@@ -76,7 +76,7 @@ export default function initSettings() {
                     // Predicates may use hooks themselves. Visibility changes
                     // must not alter their call order on an existing row.
                     const originalVisible = originalPredicate?.() ?? true;
-                    if (state.cloudcordSectionHidden ?? false) return false;
+                    if (state.cloudcordSectionHidden && row.key !== coreItem.key) return false;
                     if (configurableKeys.has(row.key) && (state.cloudcordHiddenTabs ?? []).includes(row.key)) return false;
                     return originalVisible;
                 },

@@ -30,4 +30,9 @@ for (const effects of [{ profile_effect_configs: {} }, { profileEffectConfigs: '
 const effects = api.parseCatalog([], { profile_effect_configs: [null, { sku_id: 'invalid' }, { sku_id: '1000000000000000002', title: 'Valid effect' }] });
 assert.equal(effects.effects.length, 1);
 assert.equal(effects.effects[0].title, 'Valid effect');
+const previewUrl = 'https://cdn.discordapp.com/example/effect.webp';
+const effectSku = '1000000000000000003';
+const effectProduct = { sku_id: effectSku, name: 'Effect', items: [{ type: 1, preview_image: previewUrl }] };
+assert.equal(api.parseCatalog([{ products: [effectProduct] }], null).effects[0].preview, previewUrl);
+assert.equal(api.parseCatalog([{ products: [effectProduct] }], [{ sku_id: effectSku, thumbnail_preview_src: previewUrl + '?size=128' }]).effects[0].preview, previewUrl + '?size=128');
 console.log('PASS: shared appearance validation, native aliases, black colors, reset and immutable sync round-trip.');

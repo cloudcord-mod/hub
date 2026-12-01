@@ -731,13 +731,13 @@ export function parseCatalog(categoriesBody: any, effectsBody: any): Catalog {
                     frames.set(skuId, { skuId, label: String(product?.name || item?.label || "Profile frame").slice(0, 80), preview: layerArt || firstImage(item, product) });
                 } else if (item.type === ITEM_EFFECT) {
                     const config = configs.get(skuId) || camel(item);
-                    effects.set(skuId, { skuId, title: String(config?.title || label), preview: config?.thumbnailPreviewSrc || config?.staticFrameSrc || "", config: { ...config, skuId } });
+                    effects.set(skuId, { skuId, title: String(config?.title || label), preview: config?.thumbnailPreviewSrc || config?.staticFrameSrc || firstImage(item, config, product), config: { ...config, skuId } });
                 }
             }
         }
     }
     // Effects that exist in the config list but not in the current shop.
-    for (const [skuId, config] of configs) if (!effects.has(skuId)) effects.set(skuId, { skuId, title: String(config.title || "Profile effect"), preview: config.thumbnailPreviewSrc || config.staticFrameSrc || "", config });
+    for (const [skuId, config] of configs) if (!effects.has(skuId)) effects.set(skuId, { skuId, title: String(config.title || "Profile effect"), preview: config.thumbnailPreviewSrc || config.staticFrameSrc || firstImage(config), config });
     const byLabel = <T extends { label?: string; title?: string }>(items: T[]) => items.sort((a, b) => String(a.label ?? a.title).localeCompare(String(b.label ?? b.title)));
     return { decorations: byLabel([...decorations.values()]), nameplates: byLabel([...nameplates.values()]), effects: byLabel([...effects.values()]), frames: byLabel([...frames.values()]) };
 }

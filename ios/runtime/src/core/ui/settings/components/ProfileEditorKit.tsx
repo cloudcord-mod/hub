@@ -64,6 +64,13 @@ export function CurrentRow({ label, image, wide, onRemove }: { label: string | n
     </View>;
 }
 
+function CatalogThumbnail({ image, wide }: { image?: string; wide?: boolean }) {
+    const [failed, setFailed] = useState(false);
+    if (!image || failed) return <Text variant="text-xs/medium" color="text-muted">No preview</Text>;
+    return <Image source={{ uri: image }} resizeMode={wide ? "cover" : "contain"}
+        onError={() => setFailed(true)} style={{ width: "100%", height: "100%" }} />;
+}
+
 /** Picture grid: search, "None" card first, check on the selection, "Show more". */
 export function ChoiceGrid<T>({ items, keyOf, labelOf, imageOf, isSelected, onPick, noneLabel, noneSelected, onNone, wide, status, onRetry, SearchInput }: {
     items: T[]; keyOf: (item: T) => string; labelOf: (item: T) => string; imageOf: (item: T) => string | undefined;
@@ -80,7 +87,7 @@ export function ChoiceGrid<T>({ items, keyOf, labelOf, imageOf, isSelected, onPi
         <Pressable key={key} accessibilityRole="button" accessibilityState={{ selected }} accessibilityLabel={label} onPress={onPress}
             style={{ width: cardWidth, padding: 6, borderRadius: 12, borderWidth: 2, borderColor: selected ? BRAND : "transparent", backgroundColor: selected ? "rgba(88,101,242,0.14)" : surfaceAlt(), gap: 6 }}>
             <View style={{ width: "100%", aspectRatio: wide ? 4 : 1, borderRadius: 8, overflow: "hidden", backgroundColor: "rgba(0,0,0,0.25)", alignItems: "center", justifyContent: "center" }}>
-                {none ? <Text variant="heading-lg/bold" color="text-muted">∅</Text> : image ? <Image source={{ uri: image }} resizeMode={wide ? "cover" : "contain"} style={{ width: "100%", height: "100%" }} /> : null}
+                {none ? <Text variant="heading-lg/bold" color="text-muted">∅</Text> : <CatalogThumbnail key={image} image={image} wide={wide} />}
             </View>
             <Text variant="text-xs/semibold" color="text-normal" lineClamp={1}>{label}</Text>
             {selected ? <Check /> : null}

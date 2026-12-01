@@ -137,7 +137,6 @@ export function patchTabsUI(unpatches: (() => void | boolean)[]) {
             if (accountIndex < 0) return;
             let index = accountIndex + 1;
             for (const sectionName of Object.keys(registeredSections)) {
-                if (sectionName === "CloudCord" && settings.cloudcordSectionHidden) continue;
                 const rows = registeredSections[sectionName].filter(row => !row.nativeSection);
                 if (!rows.length || sections.some((section: any) => section?.label === sectionName)) continue;
                 sections.splice(index++, 0, {
@@ -166,7 +165,6 @@ export function patchTabsUI(unpatches: (() => void | boolean)[]) {
         // before-hooks below) and never moves once present, keeping positions stable.
         let insertAt = Math.min(1, sections.length);
         Object.keys(registeredSections).forEach(sectionName => {
-            if (sectionName === "CloudCord" && settings.cloudcordSectionHidden) return;
             const rows = registeredSections[sectionName].filter(row => !row.nativeSection);
             if (!rows.length) return;
             const rowKeys = new Set(rows.map(row => row.key));

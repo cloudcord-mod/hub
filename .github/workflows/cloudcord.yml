@@ -4329,8 +4329,10 @@ jobs:
                   <K.Section title="Fake Nitro" description="Only on this device. Nothing changes for other people.">
                       <ToggleRow label="Act like I have Nitro" subLabel="Removes Nitro previews and upsells. Real Nitro features still need Nitro" value={state.fakeNitro === true} onPress={() => save({ ...state, fakeNitro: !state.fakeNitro })} />
                   </K.Section>
-                  <K.Section title="Fake orbs" description="Shows this many orbs in your wallet, only on this device. You can't spend them.">
+                  <K.Section title="Fake orbs" description="Set a local preview balance and try simulated purchases.">
                       <K.Field label="Orbs" hint="Leave empty for your real balance"><TextInput defaultValue={state.fakeOrbs == null ? "" : String(state.fakeOrbs)} placeholder="1000" keyboardType="number-pad" onChangeText={(text: string) => { const clean = text.replace(/\D/g, ""); try { installOrbHooks(); } catch {} save({ ...extrasState(), fakeOrbs: clean ? Math.min(Number(clean), 999999999) : undefined }); refreshOrbs(); }} placeholderTextColor="#777" /></K.Field>
+                      <FakeOrbPanel inventory={false} />
+                      <FakeOrbPanel inventory={true} />
                   </K.Section>
                   <K.Section title="Fake Nitro gift" description="Shows as a Nitro gift only on your device. Everyone else sees an invalid link, and it can't be redeemed.">
                       <K.Field label="Gift"><K.Chips options={GIFT_PLANS.map(item => ({ value: item.id, label: item.label }))} value={state.giftPlan ?? GIFT_PLANS[0].id} onChange={(value: string) => save({ ...state, giftPlan: value, giftCode: state.giftCode && newGiftCode() })} /></K.Field>

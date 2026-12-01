@@ -147,8 +147,8 @@ export default function General() {
                 </TableRowGroup>
                 <TableRowGroup title={Strings.MISCELLANEOUS}>
                     <TableSwitchRow
-                        label="Hide CloudCord in settings"
-                        subLabel="moves the controls into discord's developer options after a reload"
+                        label="Collapse CloudCord in settings"
+                        subLabel="Keeps Overview available so you can restore the other tabs."
                         icon={<TableRow.Icon source={findAssetId("SettingsIcon") || findAssetId("WrenchIcon")} />}
                         value={settings.cloudcordSectionHidden ?? false}
                         onValueChange={(value: boolean) => settings.cloudcordSectionHidden = value}
