@@ -10710,8 +10710,6 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       });
       var insertRootSections = (config) => {
         var _loop2 = function(sectionName2) {
-          if (sectionName2 === "CloudCord" && settings.cloudcordSectionHidden)
-            return "continue";
           var rows = registeredSections[sectionName2].filter((row) => !row.nativeSection);
           if (!rows.length || sections.some((section) => section?.label === sectionName2))
             return "continue";
@@ -10744,8 +10742,6 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       insertNativeRows(sections);
       var insertAt = Math.min(1, sections.length);
       Object.keys(registeredSections).forEach((sectionName) => {
-        if (sectionName === "CloudCord" && settings.cloudcordSectionHidden)
-          return;
         var rows = registeredSections[sectionName].filter((row) => !row.nativeSection);
         if (!rows.length)
           return;
@@ -11055,7 +11051,6 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       init_components();
       init_wrappers();
       init_settings2();
-      init_settings();
       init_modules();
       init_observeModules();
       init_jsx();
@@ -12561,8 +12556,8 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             title: Strings.MISCELLANEOUS,
             children: [
               /* @__PURE__ */ jsx(TableSwitchRow, {
-                label: "Hide CloudCord in settings",
-                subLabel: "moves the controls into discord's developer options after a reload",
+                label: "Collapse CloudCord in settings",
+                subLabel: "Keeps Overview available so you can restore the other tabs.",
                 icon: /* @__PURE__ */ jsx(TableRow.Icon, {
                   source: findAssetId("SettingsIcon") || findAssetId("WrenchIcon")
                 }),
@@ -15203,7 +15198,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             effects.set(skuId, {
               skuId,
               title: String(config1?.title || label2),
-              preview: config1?.thumbnailPreviewSrc || config1?.staticFrameSrc || "",
+              preview: config1?.thumbnailPreviewSrc || config1?.staticFrameSrc || firstImage(item, config1, product),
               config: {
                 ...config1,
                 skuId
@@ -15218,7 +15213,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         effects.set(skuId1, {
           skuId: skuId1,
           title: String(config2.title || "Profile effect"),
-          preview: config2.thumbnailPreviewSrc || config2.staticFrameSrc || "",
+          preview: config2.thumbnailPreviewSrc || config2.staticFrameSrc || firstImage(config2),
           config: config2
         });
     var byLabel = (items) => items.sort((a, b3) => String(a.label ?? a.title).localeCompare(String(b3.label ?? b3.title)));
@@ -27750,31 +27745,39 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
               })
             })
           }),
-          /* @__PURE__ */ jsx(K2.Section, {
+          /* @__PURE__ */ jsxs(K2.Section, {
             title: "Fake orbs",
-            description: "Shows this many orbs in your wallet, only on this device. You can't spend them.",
-            children: /* @__PURE__ */ jsx(K2.Field, {
-              label: "Orbs",
-              hint: "Leave empty for your real balance",
-              children: /* @__PURE__ */ jsx(TextInput4, {
-                defaultValue: state2.fakeOrbs == null ? "" : String(state2.fakeOrbs),
-                placeholder: "1000",
-                keyboardType: "number-pad",
-                onChangeText: (text) => {
-                  var clean = text.replace(/\D/g, "");
-                  try {
-                    installOrbHooks();
-                  } catch (e) {
-                  }
-                  save({
-                    ...extrasState(),
-                    fakeOrbs: clean ? Math.min(Number(clean), 999999999) : void 0
-                  });
-                  refreshOrbs();
-                },
-                placeholderTextColor: "#777"
+            description: "Set a local preview balance and try simulated purchases.",
+            children: [
+              /* @__PURE__ */ jsx(K2.Field, {
+                label: "Orbs",
+                hint: "Leave empty for your real balance",
+                children: /* @__PURE__ */ jsx(TextInput4, {
+                  defaultValue: state2.fakeOrbs == null ? "" : String(state2.fakeOrbs),
+                  placeholder: "1000",
+                  keyboardType: "number-pad",
+                  onChangeText: (text) => {
+                    var clean = text.replace(/\D/g, "");
+                    try {
+                      installOrbHooks();
+                    } catch (e) {
+                    }
+                    save({
+                      ...extrasState(),
+                      fakeOrbs: clean ? Math.min(Number(clean), 999999999) : void 0
+                    });
+                    refreshOrbs();
+                  },
+                  placeholderTextColor: "#777"
+                })
+              }),
+              /* @__PURE__ */ jsx(FakeOrbPanel, {
+                inventory: false
+              }),
+              /* @__PURE__ */ jsx(FakeOrbPanel, {
+                inventory: true
               })
-            })
+            ]
           }),
           /* @__PURE__ */ jsxs(K2.Section, {
             title: "Fake Nitro gift",
@@ -74504,7 +74507,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         usePredicate: () => {
           var state2 = useProxy(settings);
           var originalVisible = originalPredicate?.() ?? true;
-          if (state2.cloudcordSectionHidden ?? false)
+          if (state2.cloudcordSectionHidden && row.key !== coreItem.key)
             return false;
           if (configurableKeys.has(row.key) && (state2.cloudcordHiddenTabs ?? []).includes(row.key))
             return false;
@@ -75340,7 +75343,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   init_asyncIteratorSymbol();
   init_promiseAllSettled();
   init_async_to_generator();
-  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "eae2e734ae3c519105667096d30be3c52cb10645";
+  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "b1320bbaa51febc837225d49ed31a46014121f4a";
   var root = globalThis;
   var rain = root.__RAIN_LOADER__;
   var existingLoader = root.__CLOUDCORD_LOADER__;
