@@ -129,9 +129,13 @@ class HomeViewModel(
         } ?: return
 
         if (latestVersion > currentVersion) {
+            val targetVersionCode = latestVersion.toVersionCode().toInt()
             for (file in (context.externalCacheDir ?: context.cacheDir).listFiles()
                 ?: emptyArray()) {
-                if (file.isDirectory) file.deleteRecursively()
+                val cachedVersionCode = file.name.toIntOrNull() ?: continue
+                if (file.isDirectory && cachedVersionCode < targetVersionCode) {
+                    file.deleteRecursively()
+                }
             }
         }
     }
