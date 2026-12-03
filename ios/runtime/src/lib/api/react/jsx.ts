@@ -6,6 +6,12 @@ type ComponentTarget = string | object;
 const callbacks = new Map<ComponentTarget, Callback[]>();
 const finalCallbacks = new Map<ComponentTarget, Callback[]>();
 const warnedCallbacks = new WeakSet<Callback>();
+const memoType = Symbol.for("react.memo");
+const forwardRefType = Symbol.for("react.forward_ref");
+
+function registeredName(name: unknown): string | undefined {
+    return typeof name === "string" && (callbacks.has(name) || finalCallbacks.has(name)) ? name : undefined;
+}
 
 const jsxRuntime = findByPropsLazy("jsx", "jsxs");
 
@@ -36,16 +42,23 @@ export function patchJsx() {
             return { ...ret, type: "RCTView" };
         }
 
+        if ((!callbacks.size && !finalCallbacks.size) || !Component || typeof Component === "string") return;
+
         const component: any = Component;
-        const inner = component?.$$typeof === Symbol.for("react.memo") ? component.type : component;
+        const inner = component.$$typeof === memoType ? component.type : component;
         const target = typeof inner === "function" ? inner
-            : inner?.$$typeof === Symbol.for("react.forward_ref") && typeof inner.render === "function" ? inner.render : null;
-        const name = [component?.displayName, inner?.displayName, target?.displayName, target?.name].find(value =>
-            typeof value === "string" && (callbacks.has(value) || finalCallbacks.has(value))
-        );
-        const direct = target && callbacks.get(component);
-        const directFinal = target && finalCallbacks.get(component);
-        if (target && (name || direct || directFinal)) {
+            : inner?.$$typeof === forwardRefType && typeof inner.render === "function" ? inner.render : null;
+        if (!target) return;
+
+        // Most elements have no CloudCord hook. Avoid allocating a candidate
+        // array for each chat row, composer update and native control.
+        const name = registeredName(component.displayName)
+            ?? (inner !== component ? registeredName(inner?.displayName) : undefined)
+            ?? (target !== inner ? registeredName(target.displayName) : undefined)
+            ?? registeredName(target.name);
+        const direct = callbacks.get(component);
+        const directFinal = finalCallbacks.get(component);
+        if (name || direct || directFinal) {
             for (const cb of [...(callbacks.get(name) ?? []), ...(direct ?? []),
                 ...(finalCallbacks.get(name) ?? []), ...(directFinal ?? [])]) {
                 try {
