@@ -292,6 +292,9 @@ export function* getModules(uniq: string, all = false) {
     }
 
     for (const id in metroModules) {
+        // Cached entries were already inspected above. Continue scanning for
+        // newly available modules without resolving the same exports twice.
+        if (cache && Object.prototype.hasOwnProperty.call(cache, id)) continue;
         const exports = requireModule(Number(id));
         if (isBadExports(exports)) continue;
         yield [id, exports];
@@ -309,6 +312,7 @@ export function* getCachedPolyfillModules(name: string) {
 
     if (!cache[`_${ModulesMapInternal.FULL_LOOKUP}`]) {
         for (const id in metroModules) {
+            if (Object.prototype.hasOwnProperty.call(cache, id)) continue;
             const exports = requireModule(Number(id));
             if (isBadExports(exports)) continue;
             yield [id, exports];

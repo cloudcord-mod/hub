@@ -60,6 +60,12 @@ for (const bridgeless of [true, false]) {
         assert.equal(calls.length, 0);
         assert.equal(modules.exports.requireModule(8), nativeExports);
         assert.deepEqual(calls, [8]);
+        calls.length = 0;
+        const all = enumsModule.exports.ModulesMapInternal.FULL_LOOKUP;
+        cache.findIndex['test.cached'] = { 8: 1, [`_${all}`]: 1 };
+        const cachedFilter = Object.assign(value => value.NativeReady === true, { uniq: 'test.cached', raw: false });
+        assert.equal(finders.exports.findAllModule(cachedFilter).length, 1, 'cached modules appear once');
+        assert.deepEqual(calls, [8], 'cached exports are resolved once without forcing dormant modules');
     }
 }
 console.log('PASS real Metro finder + loader: synthetic default exports resolve on both architectures without forcing native modules');
