@@ -189,6 +189,7 @@ jobs:
           cp "../ios/runtime/src/lib/ui/toasts.ts" "src/lib/ui/toasts.ts"
           cp "../ios/runtime/src/lib/api/profileIdentity.ts" "src/lib/api/profileIdentity.ts"
           cp "../ios/runtime/src/lib/addons/plugins/api.ts" "src/lib/addons/plugins/api.ts"
+          cp "../ios/runtime/src/lib/addons/plugins/index.ts" "src/lib/addons/plugins/index.ts"
           cp "../ios/runtime/src/core/plugins/messagefix/index.ts" "src/core/plugins/messagefix/index.ts"
           mkdir -p src/core/plugins/ccpCharacterCounter
           cp "../ios/runtime/src/core/plugins/ccpCharacterCounter/index.ts" "src/core/plugins/ccpCharacterCounter/index.ts"
