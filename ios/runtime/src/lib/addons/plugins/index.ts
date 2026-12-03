@@ -153,7 +153,7 @@ export async function updateRepository(repoUrl: string) {
     }
 
     const pluginIds = Object.keys(repo).filter(id => !id.startsWith("$"));
-    await Promise.all(pluginIds.map(async pluginId => {
+    const refreshManifest = async (pluginId: string) => {
         if (!storedRepo || !storedRepo[pluginId] || repo[pluginId].alwaysFetch || isGreaterVersion(repo[pluginId].version, storedRepo[pluginId].version)) {
             updated = true;
             pluginRepositories[repoUrl][pluginId] = repo[pluginId];
@@ -164,7 +164,13 @@ export async function updateRepository(repoUrl: string) {
                 await updateAndWritePlugin(repoUrl, pluginId, Boolean(storedRepo && pluginSettings[pluginId]));
             }
         }
-    }));
+    };
+    // A large catalog can otherwise queue hundreds of file and network
+    // requests together while Discord is handling input.
+    const batchSize = 8;
+    for (let offset = 0; offset < pluginIds.length; offset += batchSize) {
+        await Promise.all(pluginIds.slice(offset, offset + batchSize).map(refreshManifest));
+    }
 
     // Register plugins in this repository
     for (const id of pluginIds) {
