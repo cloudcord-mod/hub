@@ -115,9 +115,11 @@ function InputAlert(props: { label: string, fetchFn: (url: string) => Promise<vo
     />;
 }
 
+const useDeferredSearch = useDeferredValue ?? ((value: string) => value);
+
 export default function AddonPage<T extends object>({ CardComponent, ...props }: AddonPageProps<T>) {
     const [search, setSearch] = useState("");
-    const query = useDeferredValue(search).trim();
+    const query = useDeferredSearch(search).trim();
     const [status, setStatus] = useState<"All" | "Enabled" | "Disabled">("All");
     const [sort, setSort] = useState<string>();
     const sortFn = sort ? props.sortOptions?.[sort] : undefined;
