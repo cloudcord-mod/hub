@@ -84,6 +84,7 @@ function enableNitroUiCapture() {
     if (uiCaptureInstalled) return;
     uiCaptureInstalled = true;
     for (const name of NITRO_COMPONENTS) onJsxCreate(name, (_component, element) => {
+        if (settings.cloudcordDiagnosticsCapture !== true) return element;
         try {
             const ret = element as any;
             const metadata = safeUiMetadata(ret?.props);
@@ -145,6 +146,7 @@ function enableSanitizedRequestCapture() {
     fetchWrapped = true;
     const originalFetch = globalThis.fetch.bind(globalThis);
     globalThis.fetch = async (input: any, init?: any) => {
+        if (settings.cloudcordDiagnosticsCapture !== true) return originalFetch(input, init);
         const started = Date.now();
         const raw = typeof input === "string" ? input : input?.url ?? "unknown";
         const details = describeTarget(raw);
