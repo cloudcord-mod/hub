@@ -1,5 +1,6 @@
 import { getCorePlugins } from "@core/plugins";
 import { readFile, removeFile, writeFile } from "@lib/api/native/fs";
+import { settings } from "@lib/api/settings";
 import { awaitStorage, createStorage, getPreloadedStorage, preloadStorageIfExists, purgeStorage, updateStorage } from "@lib/api/storage";
 import { safeFetch } from "@lib/utils";
 import { OFFICIAL_PLUGINS_REPO_URL } from "@lib/utils/constants";
@@ -368,7 +369,7 @@ export async function updateAllRepository() {
 }
 
 export async function updatePlugins() {
-    await awaitStorage(pluginRepositories, pluginSettings);
+    await awaitStorage(pluginRepositories, pluginSettings, settings);
 
     // Register core plugins
     const corePlugins = getCorePlugins();
@@ -393,7 +394,7 @@ export async function updatePlugins() {
         corePluginInstances.set(id, instance);
     }
 
-    updateAllRepository();
+    if (!settings.safeMode?.enabled) void updateAllRepository();
 }
 
 /**
