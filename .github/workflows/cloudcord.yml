@@ -1581,6 +1581,7 @@ jobs:
                   if (sharedRequests.has(candidate)) continue;
                   sharedProfileFetchedAt.delete(candidate);
                   sharedProfiles.delete(candidate);
+                  mergedOverrides.delete(candidate);
               }
           }
           function requestSharedProfile(userId?: string, force = false) {
@@ -1710,12 +1711,17 @@ jobs:
               if (isRealProfileView(id)) return undefined;
               const local = (settings as any).cloudcordLocalProfiles?.[id];
               const shared = sharedProfiles.get(id);
-              if (!local) return shared;
+              if (!local) {
+                  mergedOverrides.delete(id);
+                  return shared;
+              }
               // Same merged object while neither side changed, so profile caches below stay valid.
               const hit = mergedOverrides.get(id);
               if (hit && hit.local === local && hit.shared === shared) return hit.value;
               const value = { ...(shared || {}), ...local, __localBadges: Object.prototype.hasOwnProperty.call(local, "badgeFlags") || Object.prototype.hasOwnProperty.call(local, "customBadgeIds") };
+              mergedOverrides.delete(id);
               mergedOverrides.set(id, { local, shared, value });
+              if (mergedOverrides.size > SHARED_PROFILE_CACHE_LIMIT) mergedOverrides.delete(mergedOverrides.keys().next().value!);
               return value;
           }
           const mergedOverrides = new Map<string, { local: any; shared: any; value: any }>();

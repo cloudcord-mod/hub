@@ -8,6 +8,7 @@ const refresh = w.slice(w.indexOf('          function refreshSharedProfiles('), 
 let calls = 0;
 const state = { currentState: 'active' };
 const ctx = { AppState: state, currentUserId: '999999999999999', sharedProfileFetchedAt: new Map(), sharedProfiles: new Map(), sharedRequests: new Set(),
+    mergedOverrides: new Map(),
     SHARED_PROFILE_API: 'https://example.test', fetch: () => { calls++; return new Promise(() => {}); }, setTimeout, clearTimeout, Date };
 ctx.fetchProfileResponse = (...args) => ctx.fetch(...args);
 vm.runInNewContext(esbuild.transformSync(source, { loader: 'ts' }).code, ctx);
@@ -38,15 +39,18 @@ ctx.recordSharedProfileFetch(inFlight, 1);
 for (let n = 400; n <= 1000; n++) {
     const user = String(BigInt(id) + BigInt(n));
     ctx.sharedProfiles.set(user, { username: 'seed' });
+    ctx.mergedOverrides.set(user, { username: 'merged' });
     ctx.recordSharedProfileFetch(user, n);
 }
 assert.equal(ctx.sharedProfileFetchedAt.size, 512);
 assert.equal(ctx.sharedProfiles.size, 511, 'evict the cached profile with its timestamp');
+assert.equal(ctx.mergedOverrides.size, 511, 'merged profiles must release evicted shared records');
 assert.ok(ctx.sharedProfileFetchedAt.has(inFlight), 'pending entries stay deduplicated when the cache fills');
 console.log('PASS background suppression, request deduplication, 30-second TTL and four-request cap');
 
 let now = 1000000, lookups = 0, missing = true;
 const recentlyViewed = { AppState: { currentState: 'active' }, currentUserId: '999999999999999',
+    mergedOverrides: new Map(),
     sharedProfileFetchedAt: new Map(), sharedProfiles: new Map(), sharedRequests: new Set(),
     SHARED_PROFILE_API: 'https://example.test', Date: { now: () => now }, JSON,
     setTimeout: () => 1, clearTimeout() {},
