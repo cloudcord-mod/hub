@@ -11,7 +11,7 @@ import { AlertActionButton, AlertModal, Button, FlashList, IconButton, Stack, Te
 import { ErrorBoundary, Search } from "@ui/components";
 import { isNotNil } from "es-toolkit";
 import fuzzysort from "fuzzysort";
-import { ComponentType, ReactNode, useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { ComponentType, ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { Image, ScrollView, View } from "react-native";
 
 const { showSimpleActionSheet, hideActionSheet } = lazyDestructure(() => findByProps("showSimpleActionSheet"));
@@ -117,7 +117,7 @@ function InputAlert(props: { label: string, fetchFn: (url: string) => Promise<vo
 
 export default function AddonPage<T extends object>({ CardComponent, ...props }: AddonPageProps<T>) {
     const [search, setSearch] = useState("");
-    const query = useDeferredValue(search).trim();
+    const query = search.trim();
     const [status, setStatus] = useState<"All" | "Enabled" | "Disabled">("All");
     const [sort, setSort] = useState<string>();
     const sortFn = sort ? props.sortOptions?.[sort] : undefined;
@@ -146,18 +146,17 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
         const values = props.resolveItem ? props.items.map(props.resolveItem) : props.items;
         return values.filter(item => isNotNil(item) && typeof item === "object");
     }, [props.items, props.resolveItem]);
-    const items = useMemo(() => catalog.filter(item => !matchesFilter || matchesFilter(item)), [catalog, matchesFilter]);
-    const visible = status === "All" || !props.isEnabled ? items
-        : items.filter(item => props.isEnabled!(item) === (status === "Enabled"));
+    const items = catalog.filter(item => (!matchesFilter || matchesFilter(item))
+        && (status === "All" || !props.isEnabled || props.isEnabled(item) === (status === "Enabled")));
 
     const results = useMemo(() => {
         const matches = commandSearch
-            ? commandSearch(visible, query).map(obj => ({ obj }))
+            ? commandSearch(items, query).map(obj => ({ obj }))
             : query
-                ? fuzzysort.go(query, visible, { keys: props.searchKeywords })
-                : visible.map(obj => ({ obj }));
+                ? fuzzysort.go(query, items, { keys: props.searchKeywords })
+                : items.map(obj => ({ obj }));
         return sortFn ? Array.from(matches).sort((a, b) => sortFn(a.obj, b.obj)) : matches;
-    }, [visible, props.searchKeywords, sortFn, query, commandSearch]);
+    }, [items, props.searchKeywords, sortFn, query, commandSearch]);
 
     const getItemKey = props.getItemKey;
     const keyExtractor = useCallback(({ obj }: { obj: T }, index: number) =>
