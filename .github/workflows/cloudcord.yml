@@ -1615,7 +1615,9 @@ jobs:
                       const next = profile && typeof profile === "object" ? profile : {};
                       const previous = sharedProfiles.get(id);
                       const changed = JSON.stringify(previous ?? {}) !== JSON.stringify(next);
-                      sharedProfiles.set(id, next);
+                      // Keep the object used by the render caches on an unchanged
+                      // response. A first 404 still needs a negative cache entry.
+                      if (!previous || changed) sharedProfiles.set(id, next);
                       recordSharedProfileFetch(id, Date.now());
                       if (!changed) return;
                       try { reapplyBadgeDirectory(id); } catch {}

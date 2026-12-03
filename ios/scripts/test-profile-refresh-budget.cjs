@@ -69,6 +69,11 @@ vm.runInNewContext(esbuild.transformSync(source, { loader: 'ts' }).code, recentl
     recentlyViewed.requestSharedProfile(id, true); await settle();
     assert.equal(lookups, 2, 'actively viewed missing profiles must be checked again within a minute');
     assert.equal(recentlyViewed.sharedProfiles.get(id).badgeFlags, 8, 'newly published shared badges replace the cached miss');
+    const unchanged = recentlyViewed.sharedProfiles.get(id);
+    now += 30_000;
+    recentlyViewed.requestSharedProfile(id, true); await settle();
+    assert.equal(lookups, 3);
+    assert.equal(recentlyViewed.sharedProfiles.get(id), unchanged, 'unchanged refresh preserves the render-cache key');
     const recent = vm.runInNewContext('sharedProfileSeenAt', recentlyViewed);
     recent.clear();
     for (let n = 1; n <= 4; n++) {
