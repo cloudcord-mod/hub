@@ -83,7 +83,8 @@ const overrides = { '123456789012345': { username: 'local', bio: '', badgeFlags:
 const context = vm.createContext({ settings: { cloudcordLocalProfiles: overrides }, sharedProfiles: new Map([['123456789012345', shared]]) });
 context.isRealProfileView = () => false;
 context.isPrivateProfile = () => false;
-const helper = page.slice(page.indexOf('function getProfileOverride('), page.indexOf('function refreshSharedProfiles('));
+const cacheLimit = page.match(/^const SHARED_PROFILE_CACHE_LIMIT = \d+;/m)[0];
+const helper = cacheLimit + '\n' + page.slice(page.indexOf('function getProfileOverride('), page.indexOf('function refreshSharedProfiles('));
 vm.runInContext(esbuild.transformSync(helper, { loader: 'ts' }).code, context);
 const result = context.getProfileOverride('123456789012345');
 assert.equal(result.username, 'local');

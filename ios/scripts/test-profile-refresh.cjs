@@ -12,7 +12,7 @@ const profiles = new Map();
 const fetched = new Map();
 const requests = new Set();
 const context = vm.createContext({
-    sharedProfiles: profiles, sharedProfileFetchedAt: fetched, sharedRequests: requests,
+    sharedProfiles: profiles, sharedProfileFetchedAt: fetched, sharedRequests: requests, mergedOverrides: new Map(),
     currentUserId: '999999999999999', SHARED_PROFILE_API: 'https://example.com',
     AppState: { currentState: 'active' }, JSON, Date, setTimeout: fn => { fn(); return 0; }, clearTimeout() {},
     identityRefreshers: new Set([() => refreshes++]), safeStore: () => ({ emitChange() {} }),
