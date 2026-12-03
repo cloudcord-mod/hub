@@ -123,6 +123,12 @@ export function installRecoveryGesture() {
                 if (!exports || typeof exports !== "object" || checked.has(exports)) continue;
                 // Inspect keys before accessing React Native's lazy getters.
                 if (!Object.prototype.hasOwnProperty.call(exports, "AppRegistry") || !Object.prototype.hasOwnProperty.call(exports, "View")) { checked.add(exports); continue; }
+                // Android's Fabric settings pages can render blank when every
+                // View has touch handlers. Android has native Volume Up recovery.
+                if (exports.Platform?.OS === "android") {
+                    status.state = "native";
+                    return;
+                }
                 if (attach(exports)) { status.state = "ready"; return; }
             }
         } catch { /* Retry partial React Native initialization without forcing it. */ }
