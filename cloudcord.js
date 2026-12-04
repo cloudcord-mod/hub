@@ -656,6 +656,10 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             checked.add(exports);
             continue;
           }
+          if (exports.Platform?.OS === "android") {
+            status.state = "native";
+            return;
+          }
           if (attach(exports)) {
             status.state = "ready";
             return;
@@ -7556,6 +7560,9 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     onJsxCreate: () => onJsxCreate,
     patchJsx: () => patchJsx
   });
+  function registeredName(name) {
+    return typeof name === "string" && (callbacks.has(name) || finalCallbacks.has(name)) ? name : void 0;
+  }
   function onJsxCreate(Component2, callback, afterOthers = false) {
     var list = afterOthers ? finalCallbacks : callbacks;
     if (!list.has(Component2))
@@ -7584,18 +7591,17 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           type: "RCTView"
         };
       }
+      if (!callbacks.size && !finalCallbacks.size || !Component2 || typeof Component2 === "string")
+        return;
       var component = Component2;
-      var inner = component?.$$typeof === Symbol.for("react.memo") ? component.type : component;
-      var target = typeof inner === "function" ? inner : inner?.$$typeof === Symbol.for("react.forward_ref") && typeof inner.render === "function" ? inner.render : null;
-      var name = [
-        component?.displayName,
-        inner?.displayName,
-        target?.displayName,
-        target?.name
-      ].find((value) => typeof value === "string" && (callbacks.has(value) || finalCallbacks.has(value)));
-      var direct = target && callbacks.get(component);
-      var directFinal = target && finalCallbacks.get(component);
-      if (target && (name || direct || directFinal)) {
+      var inner = component.$$typeof === memoType ? component.type : component;
+      var target = typeof inner === "function" ? inner : inner?.$$typeof === forwardRefType && typeof inner.render === "function" ? inner.render : null;
+      if (!target)
+        return;
+      var name = registeredName(component.displayName) ?? (inner !== component ? registeredName(inner?.displayName) : void 0) ?? (target !== inner ? registeredName(target.displayName) : void 0) ?? registeredName(target.name);
+      var direct = callbacks.get(component);
+      var directFinal = finalCallbacks.get(component);
+      if (name || direct || directFinal) {
         for (var cb of [
           ...callbacks.get(name) ?? [],
           ...direct ?? [],
@@ -7630,7 +7636,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     ];
     return () => patches3.forEach((unpatch) => unpatch());
   }
-  var callbacks, finalCallbacks, warnedCallbacks, jsxRuntime2;
+  var callbacks, finalCallbacks, warnedCallbacks, memoType, forwardRefType, jsxRuntime2;
   var init_jsx = __esm({
     "src/lib/api/react/jsx.ts"() {
       "use strict";
@@ -7641,6 +7647,8 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       callbacks = /* @__PURE__ */ new Map();
       finalCallbacks = /* @__PURE__ */ new Map();
       warnedCallbacks = /* @__PURE__ */ new WeakSet();
+      memoType = Symbol.for("react.memo");
+      forwardRefType = Symbol.for("react.forward_ref");
       jsxRuntime2 = findByPropsLazy("jsx", "jsxs");
     }
   });
@@ -8718,6 +8726,8 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       ];
     }
     for (var id1 in metroModules) {
+      if (cache && Object.prototype.hasOwnProperty.call(cache, id1))
+        continue;
       var exports1 = requireModule(Number(id1));
       if (isBadExports(exports1))
         continue;
@@ -8740,6 +8750,8 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     }
     if (!cache[`_${ModulesMapInternal.FULL_LOOKUP}`]) {
       for (var id1 in metroModules) {
+        if (Object.prototype.hasOwnProperty.call(cache, id1))
+          continue;
         var exports1 = requireModule(Number(id1));
         if (isBadExports(exports1))
           continue;
@@ -11573,6 +11585,8 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
   function enableNitroUiCapture() {
     var _loop2 = function(name2) {
       onJsxCreate(name2, (_component, element) => {
+        if (settings.cloudcordDiagnosticsCapture !== true)
+          return element;
         try {
           var _loop3 = function(handler2) {
             var original = ret.props[handler2];
@@ -11648,6 +11662,8 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     fetchWrapped = true;
     var originalFetch = globalThis.fetch.bind(globalThis);
     globalThis.fetch = (input, init) => _async_to_generator(function* () {
+      if (settings.cloudcordDiagnosticsCapture !== true)
+        return originalFetch(input, init);
       var started = Date.now();
       var raw = typeof input === "string" ? input : input?.url ?? "unknown";
       var details = describeTarget(raw);
@@ -18150,7 +18166,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           }
       }
       var pluginIds = Object.keys(repo).filter((id2) => !id2.startsWith("$"));
-      yield Promise.all(pluginIds.map((pluginId) => _async_to_generator(function* () {
+      var refreshManifest = (pluginId) => _async_to_generator(function* () {
         if (!storedRepo || !storedRepo[pluginId] || repo[pluginId].alwaysFetch || isGreaterVersion(repo[pluginId].version, storedRepo[pluginId].version)) {
           updated = true;
           pluginRepositories[repoUrl][pluginId] = repo[pluginId];
@@ -18161,7 +18177,11 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             yield updateAndWritePlugin(repoUrl, pluginId, Boolean(storedRepo && pluginSettings[pluginId]));
           }
         }
-      })()));
+      })();
+      var batchSize = 8;
+      for (var offset = 0; offset < pluginIds.length; offset += batchSize) {
+        yield Promise.all(pluginIds.slice(offset, offset + batchSize).map(refreshManifest));
+      }
       for (var id1 of pluginIds) {
         var manifest = getPreloadedStorage(`plugins/manifests/${id1}.json`);
         if (manifest === void 0)
@@ -18307,17 +18327,23 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
   }
   function updatePlugins() {
     return _async_to_generator(function* () {
-      yield awaitStorage2(pluginRepositories, pluginSettings);
+      yield awaitStorage2(pluginRepositories, pluginSettings, settings);
       var corePlugins = getCorePlugins();
       for (var id in corePlugins) {
         var { default: instance, preenabled: preenabled2 } = corePlugins[id];
         pluginSettings[id] ??= {
           enabled: preenabled2 ?? true
         };
+        if (globalThis.__CLOUDCORD_LOADER__?.loaderName === "RealCord" && id === "bunny.messagefix") {
+          pluginSettings[id] = {
+            enabled: false
+          };
+        }
         registeredPlugins.set(id, instance.manifest);
         corePluginInstances.set(id, instance);
       }
-      updateAllRepository();
+      if (!settings.safeMode?.enabled)
+        void updateAllRepository();
     })();
   }
   function initPlugins() {
@@ -18341,6 +18367,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       init_async_to_generator();
       init_plugins3();
       init_fs();
+      init_settings();
       init_storage2();
       init_utils();
       init_constants();
@@ -22954,6 +22981,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         continue;
       sharedProfileFetchedAt.delete(candidate);
       sharedProfiles.delete(candidate);
+      mergedOverrides.delete(candidate);
     }
   }
   function requestSharedProfile(userId, force = false) {
@@ -22988,7 +23016,8 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       var next = profile && typeof profile === "object" ? profile : {};
       var previous = sharedProfiles.get(id);
       var changed = JSON.stringify(previous ?? {}) !== JSON.stringify(next);
-      sharedProfiles.set(id, next);
+      if (!previous || changed)
+        sharedProfiles.set(id, next);
       recordSharedProfileFetch(id, Date.now());
       if (!changed)
         return;
@@ -23166,8 +23195,10 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       return void 0;
     var local = settings.cloudcordLocalProfiles?.[id];
     var shared = sharedProfiles.get(id);
-    if (!local)
+    if (!local) {
+      mergedOverrides.delete(id);
       return shared;
+    }
     var hit = mergedOverrides.get(id);
     if (hit && hit.local === local && hit.shared === shared)
       return hit.value;
@@ -23176,11 +23207,14 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       ...local,
       __localBadges: Object.prototype.hasOwnProperty.call(local, "badgeFlags") || Object.prototype.hasOwnProperty.call(local, "customBadgeIds")
     };
+    mergedOverrides.delete(id);
     mergedOverrides.set(id, {
       local,
       shared,
       value
     });
+    if (mergedOverrides.size > SHARED_PROFILE_CACHE_LIMIT)
+      mergedOverrides.delete(mergedOverrides.keys().next().value);
     return value;
   }
   function refreshSharedProfiles() {
@@ -75343,7 +75377,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   init_asyncIteratorSymbol();
   init_promiseAllSettled();
   init_async_to_generator();
-  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "b1320bbaa51febc837225d49ed31a46014121f4a";
+  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "a51d1b708b0b3b9f7d7c8b1f33451c79f93ac0cc";
   var root = globalThis;
   var rain = root.__RAIN_LOADER__;
   var existingLoader = root.__CLOUDCORD_LOADER__;
