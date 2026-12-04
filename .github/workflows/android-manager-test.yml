@@ -59,6 +59,12 @@ jobs:
           SIGNING_KEY_PASSWORD: ${{ secrets.CLOUDCORD_MANAGER_KEY_PASSWORD }}
           SIGNING_KEY_ALIAS: cloudcord-manager
         run: |
+            # Build the pinned 2.0.1 source while Aliucord's Maven host is unavailable.
+            dependency="$RUNNER_TEMP/aliucord-binary-resources"
+            git init "$dependency"
+            git -C "$dependency" fetch --depth=1 https://github.com/Aliucord/binary-resources.git 4f620ce929d69ed65cd40946b7224e73489280f6
+            git -C "$dependency" checkout --detach FETCH_HEAD
+            (cd "$dependency" && bash ./gradlew publishToMavenLocal)
           chmod +x gradlew
           ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace
       - name: Verify persistent signing certificate

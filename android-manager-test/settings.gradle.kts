@@ -11,6 +11,7 @@ pluginManagement {
 
 dependencyResolutionManagement {
     repositories {
+        mavenLocal { content { includeModule("com.aliucord", "binary-resources") } }
         google()
         mavenCentral()
         maven {
