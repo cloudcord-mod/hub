@@ -55,7 +55,7 @@ export function CxAddonCard({ kind, entry }: { kind: CxAddonKind; entry: CxAddon
         headerSublabel={entry.restoreFailed ? "Couldn’t start automatically" : entry.needsReview ? "Review update to enable" : undefined}
         toggleType={kind === "theme" ? "radio" : "switch"} toggleValue={() => entry.active}
         actions={[{
-            icon: entry.active ? "SettingsIcon" : "CircleInformationIcon-primary",
+            icon: "WrenchIcon",
             accessibilityLabel: entry.active ? `Configure ${entry.name}` : `Review ${entry.name}`,
             onPress: review,
         }]}

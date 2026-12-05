@@ -52,6 +52,19 @@ const pluginFilters = {
   "Needs review": (item: PluginRow) => "source" in item && item.needsReview === true,
 };
 
+const recommended = ["Fake Profile", "Clean URLs", "PlatformIndicators", "ReplyPingControl", "GIF Categories", "Read All"];
+const normalizePluginName = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
+const recommendedNames = recommended.map(normalizePluginName);
+const utilityWords = /accessibility|contrast|search|notification|privacy|filter|shortcut|translate|caption|clipboard/i;
+
+function recommendationPoints(item: PluginRow) {
+  const rank = recommendedNames.indexOf(normalizePluginName(item.name));
+  const compatibilityPenalty = "source" in item && (item.needsReview || item.restoreFailed) ? 100 : 0;
+  return (rank === -1 ? 0 : 30 - rank)
+    + (utilityWords.test(item.name + " " + (item.description ?? "")) ? 10 : 0)
+    + (item.description ? 1 : 0) - compatibilityPenalty;
+}
+
 function PluginListCard({ item, result }: CardWrapper<PluginRow>) {
   return "source" in item
     ? <CxAddonCard kind="plugin" entry={item} />
@@ -80,6 +93,7 @@ function PluginPage(props: PluginPageProps) {
             .join()) || "",
       ]}
       sortOptions={{
+        Recommended: (a, b) => recommendationPoints(b) - recommendationPoints(a) || a.name.localeCompare(b.name),
         "Name (A-Z)": (a, b) => a.name.localeCompare(b.name),
         "Name (Z-A)": (a, b) => b.name.localeCompare(a.name),
       }}

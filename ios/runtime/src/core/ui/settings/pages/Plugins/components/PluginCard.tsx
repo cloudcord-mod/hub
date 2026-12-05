@@ -1,4 +1,4 @@
-import { CardWrapper } from "@core/ui/components/AddonCard";
+import { AddonSwitch, CardWrapper } from "@core/ui/components/AddonCard";
 import { UnifiedPluginModel } from "@core/ui/settings/pages/Plugins/models";
 import { usePluginCardStyles } from "@core/ui/settings/pages/Plugins/usePluginCardStyles";
 import { findAssetId } from "@lib/api/assets";
@@ -8,7 +8,6 @@ import {
   Card,
   IconButton,
   Stack,
-  TableSwitch,
   Text,
 } from "@metro/common/components";
 import { showSheet } from "@ui/sheets";
@@ -31,7 +30,6 @@ function Title() {
   const styles = usePluginCardStyles();
   const { plugin, result } = useCardContext();
 
-  // could be empty if the plugin name is irrelevant!
   const highlightedNode = result?.[0]?.highlight((m, i) => (
     <Text key={i} style={{ backgroundColor: getHighlightColor() }}>
       {m}
@@ -60,7 +58,6 @@ function Authors() {
 
   if (!plugin.authors) return null;
 
-  // could be empty if the author(s) are irrelevant with the search!
   const highlightedNode = result?.[2]?.highlight((m, i) => (
     <Text key={i} style={{ backgroundColor: getHighlightColor() }}>
       {m}
@@ -94,7 +91,6 @@ function Authors() {
 function Description() {
   const { plugin, result } = useCardContext();
 
-  // could be empty if the description is irrelevant with the search!
   const highlightedNode = result?.[1]?.highlight((m, i) => (
     <Text key={i} style={{ backgroundColor: getHighlightColor() }}>
       {m}
@@ -117,6 +113,7 @@ const Actions = () => {
       <IconButton
         size="sm"
         variant="secondary"
+        accessibilityLabel="Configure plugin"
         icon={findAssetId("WrenchIcon")}
         disabled={!plugin.getPluginSettingsComponent()}
         onPress={() =>
@@ -129,6 +126,7 @@ const Actions = () => {
       <IconButton
         size="sm"
         variant="secondary"
+        accessibilityLabel="Plugin information"
         icon={findAssetId("CircleInformationIcon-primary")}
         onPress={() =>
           void showSheet(
@@ -164,12 +162,12 @@ const cardContextValue = useMemo(() => ({ plugin, result }), [plugin, result]);
                         </View>
                         <View>
                             <Stack spacing={12} direction="horizontal">
-                                <Actions />
                                 <View style={core ? { opacity: 0.5 } : undefined}>
-                                    <TableSwitch
+                                    <AddonSwitch
+                                        label={plugin.name}
                                         value={core ? true : plugin.isEnabled()}
                                         disabled={core || toggling}
-                                        onValueChange={async (v: boolean) => {
+                                        onChange={async (v: boolean) => {
                                             if (!core) {
                                                 setToggling(true);
                                                 try {
@@ -187,6 +185,7 @@ const cardContextValue = useMemo(() => ({ plugin, result }), [plugin, result]);
                         </View>
                     </View>
                     <Description />
+                    <View style={{ alignItems: "flex-end" }}><Actions /></View>
                 </Stack>
             </Card>
         </CardContext.Provider>

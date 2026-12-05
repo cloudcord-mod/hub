@@ -1,11 +1,11 @@
 import { findAssetId } from "@lib/api/assets";
 import { lazyDestructure } from "@lib/utils/lazy";
-import { Card, FormRadio, FormSwitch, IconButton, LegacyFormRow, Stack, Text } from "@metro/common/components";
+import { Card, FormRadio, IconButton, LegacyFormRow, Stack, Text } from "@metro/common/components";
 import { findByProps } from "@metro/wrappers";
 import { semanticColors } from "@ui/color";
 import { createStyles, TextStyleSheet } from "@ui/styles";
 import type { ReactNode } from "react";
-import { TouchableOpacity, View } from "react-native";
+import { Pressable, TouchableOpacity, View } from "react-native";
 
 const { hideActionSheet } = lazyDestructure(() => findByProps("openLazy", "hideActionSheet"));
 const { showSimpleActionSheet } = lazyDestructure(() => findByProps("showSimpleActionSheet"));
@@ -23,7 +23,7 @@ const useStyles = createStyles({
         alignItems: "center"
     },
     headerLabel: {
-        ...TextStyleSheet["heading-md/semibold"],
+        ...TextStyleSheet["heading-lg/semibold"],
         color: semanticColors.MOBILE_TEXT_HEADING_PRIMARY,
     },
     headerSubtitle: {
@@ -69,12 +69,28 @@ interface CardProps {
     overflowActions?: OverflowAction[];
 }
 
+export function AddonSwitch({ value, label, disabled = false, onChange }: {
+    value: boolean;
+    label: string;
+    disabled?: boolean;
+    onChange?: (value: boolean) => void;
+}) {
+    return <Pressable accessibilityRole="switch" accessibilityLabel={label}
+        accessibilityState={{ checked: value, disabled }} disabled={disabled} hitSlop={8}
+        onPress={() => onChange?.(!value)}
+        style={{ width: 50, height: 28, padding: 4, borderRadius: 14, justifyContent: "center",
+            alignItems: value ? "flex-end" : "flex-start",
+            backgroundColor: value ? "#4389BD" : "#44516A", opacity: disabled ? 0.55 : 1 }}>
+        <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: "#F4FAFF" }} />
+    </Pressable>;
+}
+
 export default function AddonCard(props: CardProps) {
     const styles = useStyles();
 
     return (
         <Card>
-            <Stack spacing={6}>
+            <Stack spacing={12}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                     <View style={styles.headerLeading}>
                         <Text style={styles.headerLabel}>{props.headerLabel}</Text>
@@ -115,10 +131,10 @@ export default function AddonCard(props: CardProps) {
                             ))}
                         </View>
                         {props.toggleType && (props.toggleType === "switch" ?
-                            <FormSwitch
+                            <AddonSwitch
                                 value={props.toggleValue()}
-                                accessibilityLabel={props.headerLabel}
-                                onValueChange={props.onToggleChange}
+                                label={props.headerLabel}
+                                onChange={props.onToggleChange}
                             />
                             :
                             <TouchableOpacity accessibilityRole="radio" accessibilityLabel={props.headerLabel}

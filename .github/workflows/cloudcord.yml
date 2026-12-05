@@ -148,6 +148,7 @@ jobs:
           mkdir -p src/core/ui/settings/pages/Addons
           mkdir -p src/core/ui/settings/pages/Tools
           cp "../ios/runtime/src/core/ui/settings/pages/Tools/index.tsx" "src/core/ui/settings/pages/Tools/index.tsx"
+          cp "../ios/runtime/src/assets/icons/cloudcord-nim.png" "src/assets/icons/cloudcord-nim.png"
           cp "../ios/runtime/src/core/ui/settings/pages/Addons/index.tsx" "src/core/ui/settings/pages/Addons/index.tsx"
           cp "../ios/runtime/src/core/ui/components/AddonPage.tsx" "src/core/ui/components/AddonPage.tsx"
           cp "../ios/runtime/src/core/ui/components/AddonCard.tsx" "src/core/ui/components/AddonCard.tsx"
@@ -178,6 +179,8 @@ jobs:
           cp "../ios/runtime/src/core/ui/settings/pages/Customization/index.tsx" "src/core/ui/settings/pages/Customization/index.tsx"
           cp "../ios/runtime/src/core/ui/settings/pages/General/index.tsx" "src/core/ui/settings/pages/General/index.tsx"
           cp "../ios/runtime/src/core/ui/settings/pages/Plugins/index.tsx" "src/core/ui/settings/pages/Plugins/index.tsx"
+          cp "../ios/runtime/src/core/ui/settings/pages/Plugins/sheets/PluginInfoActionSheet.tsx" "src/core/ui/settings/pages/Plugins/sheets/PluginInfoActionSheet.tsx"
+          cp "../ios/runtime/src/core/ui/settings/pages/Plugins/sheets/VdPluginInfoActionSheet.tsx" "src/core/ui/settings/pages/Plugins/sheets/VdPluginInfoActionSheet.tsx"
           cp "../ios/runtime/src/core/ui/settings/pages/Plugins/components/PluginCard.tsx" "src/core/ui/settings/pages/Plugins/components/PluginCard.tsx"
           cp "../ios/runtime/src/core/ui/settings/pages/Plugins/models/index.ts" "src/core/ui/settings/pages/Plugins/models/index.ts"
           cp "../ios/runtime/src/core/ui/settings/pages/Plugins/models/vendetta.ts" "src/core/ui/settings/pages/Plugins/models/vendetta.ts"
@@ -2706,9 +2709,8 @@ jobs:
           }
 
           function openCloudCordBadgeLabel(label: string) {
-              // Discord 355's native toast renderer expects additional state.
-              // Use a React Native alert rather than enqueueing an incompatible toast.
-              Alert.alert(label);
+              const { showConfirmationAlert } = require("@core/vendetta/alerts");
+              showConfirmationAlert({ title: label, content: "CloudCord staff badge", confirmText: "Done", onConfirm: () => {} });
           }
 
           function connectBadgeRenderer() {
@@ -4620,10 +4622,12 @@ jobs:
           }
 
           function nativeNameStyleOptions(field: "fontId" | "effectId") {
-              const enums = findByProps("DisplayNameFont", "DisplayNameEffect") as any;
+              // Android can export these enums from separate Metro modules.
+              const enumKey = field === "fontId" ? "DisplayNameFont" : "DisplayNameEffect";
+              const enumValues = (findByProps(enumKey) as any)?.[enumKey];
               const key = field === "fontId" ? "DISPLAY_NAME_STYLES_FONT_NAMES" : "DISPLAY_NAME_STYLES_EFFECT_NAMES";
               const labels = (findByProps(key) as any)?.[key];
-              return appearanceOptions(enums?.[field === "fontId" ? "DisplayNameFont" : "DisplayNameEffect"]).map(option => ({ ...option, label: typeof labels?.[option.value] === "string" ? labels[option.value] : option.label }));
+              return appearanceOptions(enumValues).map(option => ({ ...option, label: typeof labels?.[option.value] === "string" ? labels[option.value] : option.label }));
           }
 
           function NameStylePreview({ styles = preview.displayNameStyles || null }: { styles?: PreviewSettings["displayNameStyles"] }) {
@@ -5672,7 +5676,7 @@ jobs:
                                   <K.Section title="Name style" description="Font, effect and colors for your display name.">
                                       <NameStylePreview />
                                       <View style={{ borderRadius: 16, overflow: "hidden" }}>
-                                          <K.PickRow label="Font" value={nativeNameStyleOptions("fontId").find(option => option.value === (preview.displayNameStyles?.fontId ?? 0))?.label || "Default"} onPress={() => chooseNameStyle("fontId")} />
+                                          <K.PickRow label="Font" value={nativeNameStyleOptions("fontId").find(option => option.value === (preview.displayNameStyles?.fontId ?? 11))?.label || "Default"} onPress={() => chooseNameStyle("fontId")} />
                                           <K.PickRow label="Effect" value={nativeNameStyleOptions("effectId").find(option => option.value === (preview.displayNameStyles?.effectId ?? 0))?.label || "None"} onPress={() => chooseNameStyle("effectId")} />
                                           {[0, 1, 2].slice(0, Math.max(1, Math.min(3, Number((findByProps("getEffectColorCount") as any)?.getEffectColorCount?.(preview.displayNameStyles?.effectId ?? 0)) || 1))).map(index => {
                                           const value = `#${(preview.displayNameStyles?.colors[index] ?? 0xffffff).toString(16).padStart(6, "0")}`;
@@ -6325,23 +6329,6 @@ jobs:
 
               vendetta_api.write_text(text, encoding="utf-8")
 
-          plugin_info = Path("src/core/ui/settings/pages/Plugins/sheets/PluginInfoActionSheet.tsx")
-          if plugin_info.exists():
-              text = plugin_info.read_text(encoding="utf-8", errors="ignore")
-
-              if 'ScaledPluginSettings' not in text:
-                  text = text.replace(
-                      'import TitleComponent from "./TitleComponent";',
-                      'import TitleComponent from "./TitleComponent";\nimport ScaledPluginSettings from "@core/ui/settings/components/ScaledPluginSettings";'
-                  )
-
-              text = text.replace(
-                  'render: plugin.getPluginSettingsComponent(),',
-                  'render: () => <ScaledPluginSettings component={plugin.getPluginSettingsComponent()!} />,'
-              )
-
-              plugin_info.write_text(text, encoding="utf-8")
-
           addon_page = Path("src/core/ui/components/AddonPage.tsx")
           if addon_page.exists():
               text = addon_page.read_text(encoding="utf-8", errors="ignore")
@@ -6360,29 +6347,10 @@ jobs:
                   'createContext, useContext, useMemo, useReducer } from "react";'
               )
               text = text.replace('React.useReducer(', 'useReducer(')
+              text = 'import ScaledPluginSettings from "@core/ui/settings/components/ScaledPluginSettings";\n' + text
+              text = text.replace('render: plugin.getPluginSettingsComponent(),', 'render: () => <ScaledPluginSettings component={plugin.getPluginSettingsComponent()!} />,')
+
               plugin_card.write_text(text, encoding="utf-8")
-
-          vd_plugin_info = Path("src/core/ui/settings/pages/Plugins/sheets/VdPluginInfoActionSheet.tsx")
-          if vd_plugin_info.exists():
-              text = vd_plugin_info.read_text(encoding="utf-8", errors="ignore")
-
-              if 'ScaledPluginSettings' not in text:
-                  text = text.replace(
-                      'import { PluginInfoActionSheetProps } from "./common";',
-                      'import { PluginInfoActionSheetProps } from "./common";\nimport ScaledPluginSettings from "@core/ui/settings/components/ScaledPluginSettings";'
-                  )
-
-              text = text.replace(
-                  'render: SettingsComponent,',
-                  'render: () => <ScaledPluginSettings component={SettingsComponent} />,'
-              )
-
-              text = text.replace(
-                  'render: SettingsComponent',
-                  'render: () => <ScaledPluginSettings component={SettingsComponent} />'
-              )
-
-              vd_plugin_info.write_text(text, encoding="utf-8")
 
           build = Path("scripts/build.mjs")
           if build.exists():

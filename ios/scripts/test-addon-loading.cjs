@@ -56,6 +56,7 @@ const walk = node => !node || typeof node !== 'object' ? [] : [node, ...(node.pr
     const addonList = { module: { exports: {} }, React, require(name) {
         if (name === 'react') return {
             useCallback: fn => fn, useEffect() {}, useMemo: fn => fn(),
+            useRef: value => ({ current: value }),
             useState(initial) {
                 const index = cursor++;
                 if (!(index in state)) state[index] = typeof initial === 'function' ? initial() : initial;

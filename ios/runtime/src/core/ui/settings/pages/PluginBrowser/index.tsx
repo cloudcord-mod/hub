@@ -11,7 +11,19 @@ import Search from "@ui/components/Search";
 import { Share, View } from "react-native";
 
 const pluginIndex = "https://raw.githubusercontent.com/Purple-EyeZ/Plugins-List/refs/heads/main/src/plugins-data.json";
-const featured = ["Clean URLs", "No typing", "Use System Emoji", "PlatformIndicators", "Read All", "Better Chat Buttons", "Gif Categories", "NoAutoReplyMention"];
+const priority = ["Clean URLs", "Better Chat Buttons", "NoAutoReplyMention", "Read All",
+    "PlatformIndicators", "Use System Emoji", "Gif Categories", "No typing"];
+const statusPriority: Readonly<Record<string, number>> = { working: 3, unknown: 2, warning: 1, broken: 0 };
+const utilityWords = /accessibility|contrast|search|notification|privacy|filter|shortcut|translate|caption|clipboard/i;
+
+function recommendationPoints(addon: PluginData) {
+    const pick = priority.indexOf(addon.name);
+    return (statusPriority[addon.status ?? "unknown"] ?? statusPriority.unknown) * 100
+        + (addon.warningMessage ? -25 : 0)
+        + (pick === -1 ? 0 : 30 - pick)
+        + (utilityWords.test(addon.name + " " + addon.description) ? 10 : 0)
+        + (addon.description ? 1 : 0);
+}
 const rankingsUrl = "https://raw.githubusercontent.com/cloudcord-mod/hub/main/assets/community-plugin-rankings.json";
 type Ranking = "Popular" | "Trending";
 
@@ -66,10 +78,12 @@ function parsePluginIndex(value: unknown): PluginData[] {
     return [...results.values()];
 }
 
-function PluginCard({ addon, installed, busy, change }: {
+function PluginCard({ addon, installed, busy, popular, recommended, change }: {
     addon: PluginData;
     installed: boolean;
     busy: boolean;
+    popular: boolean;
+    recommended?: number;
     change(addon: PluginData, remove: boolean): Promise<void>;
 }) {
     const confirm = () => {
@@ -99,8 +113,12 @@ function PluginCard({ addon, installed, busy, change }: {
     const status = addon.status === "working" ? "Reported working" : addon.status === "warning" ? "May have issues"
         : addon.status === "broken" ? "Reported broken" : "Status unknown";
     return <Card>
-        <Stack spacing={8}>
-            <Text variant="heading-md/semibold">{addon.name}</Text>
+        <Stack spacing={12}>
+            <Text variant="heading-lg/semibold">{addon.name}</Text>
+            {(popular || recommended) && <View style={{ alignSelf: "flex-start", backgroundColor: "#173D59",
+                borderRadius: 8, paddingHorizontal: 9, paddingVertical: 4 }}>
+                <Text variant="text-xs/bold" style={{ color: "#BDE6FF" }}>{popular ? "Popular" : "Recommended #" + recommended}</Text>
+            </View>}
             <Text variant="text-sm/medium" color="text-muted">
                 {[addon.authors.join(", "), status, installed ? "Installed" : ""].filter(Boolean).join(" · ")}
             </Text>
@@ -122,10 +140,10 @@ export default function BrowserPage() {
     const [loading, setLoading] = React.useState(true);
     const [error, setError] = React.useState("");
     const [search, setSearch] = React.useState("");
-    const [workingOnly, setWorkingOnly] = React.useState(true);
+    const [workingOnly, setWorkingOnly] = React.useState(false);
     const [installedOnly, setInstalledOnly] = React.useState(false);
     const [alphabetical, setAlphabetical] = React.useState(false);
-    const [section, setSection] = React.useState<"Featured" | "All" | Ranking>("Featured");
+    const [section, setSection] = React.useState<"Recommended" | "All" | Ranking>("Recommended");
     const [rankings, setRankings] = React.useState<Record<Ranking, string[]>>({ Popular: [], Trending: [] });
     const [busyIds, setBusyIds] = React.useState<Set<string>>(() => new Set());
     const actions = React.useRef(new Set<string>());
@@ -169,16 +187,23 @@ export default function BrowserPage() {
         }
     }
 
+    const popularIds = React.useMemo(() => new Set(rankings.Popular), [rankings.Popular]);
+    const cardState = React.useMemo(() => ({ busyIds, popularIds }), [busyIds, popularIds]);
     const query = search.trim().toLowerCase();
-    const rank = (addon: PluginData) => section === "Featured" ? featured.indexOf(addon.name)
+    const recommendations = React.useMemo(() => {
+        const sorted = plugins.map(addon => ({ addon, points: recommendationPoints(addon) }))
+            .sort((a, b) => b.points - a.points || a.addon.name.localeCompare(b.addon.name));
+        return new Map(sorted.map(({ addon }, index) => [addon.installUrl, index + 1]));
+    }, [plugins]);
+    const rank = (addon: PluginData) => section === "Recommended" ? recommendations.get(addon.installUrl)!
         : section === "All" ? -1 : rankings[section].indexOf(addon.installUrl);
     const shown = plugins.filter(addon =>
-        (query ? section === "All" || section === "Featured" || rank(addon) >= 0 : section === "All" || rank(addon) >= 0)
+        (query ? section === "All" || section === "Recommended" || rank(addon) >= 0 : section === "All" || rank(addon) >= 0)
         && (!workingOnly || addon.status === "working" || Boolean(library[addon.installUrl]))
         && (!installedOnly || Boolean(library[addon.installUrl]))
         && (!query || [addon.name, addon.description, ...addon.authors].some(value => value.toLowerCase().includes(query))));
     if (alphabetical) shown.sort((a, b) => a.name.localeCompare(b.name));
-    else if (section !== "All" && !query) shown.sort((a, b) => rank(a) - rank(b));
+    else if (section === "Recommended" || (section !== "All" && !query)) shown.sort((a, b) => rank(a) - rank(b));
     else shown.reverse();
     const enabled = plugins.filter(addon => library[addon.installUrl]?.enabled === true);
 
@@ -194,10 +219,9 @@ export default function BrowserPage() {
         <View style={{ paddingHorizontal: 12, paddingVertical: 8, gap: 8 }}>
             <Search placeholder="Search plugins or authors" isRound onChangeText={setSearch} />
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-                {(["Featured", "Popular", "Trending", "All"] as const).map(tab =>
+                {(["Recommended", "Popular", "Trending", "All"] as const).map(tab =>
                     <Button key={tab} size="sm" text={tab} variant={section === tab ? "primary" : "secondary"} onPress={() => setSection(tab)} />)}
             </View>
-            {section === "Featured" && !query && <Text variant="text-sm/medium" color="text-muted">CloudCord picks while community rankings get started.</Text>}
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
                 <Button size="sm" text="Working only" variant={workingOnly ? "primary" : "secondary"} onPress={() => setWorkingOnly(value => !value)} />
                 <Button size="sm" text="Installed only" variant={installedOnly ? "primary" : "secondary"} onPress={() => setInstalledOnly(value => !value)} />
@@ -215,7 +239,7 @@ export default function BrowserPage() {
         </View>
         <FlashList
             data={shown}
-            extraData={busyIds}
+            extraData={cardState}
             refreshing={loading}
             onRefresh={() => void refresh()}
             estimatedItemSize={168}
@@ -227,7 +251,7 @@ export default function BrowserPage() {
                     ? "No community rankings yet." : "No plugins match these filters."}
             </Text>}
             renderItem={({ item }: { item: PluginData; }) =>
-                <PluginCard addon={item} installed={Boolean(library[item.installUrl])} busy={busyIds.has(item.installUrl)} change={change} />}
+                <PluginCard addon={item} installed={Boolean(library[item.installUrl])} busy={busyIds.has(item.installUrl)} popular={popularIds.has(item.installUrl)} recommended={section === "Recommended" && item.status === "working" && !item.warningMessage ? recommendations.get(item.installUrl) : undefined} change={change} />}
         />
     </View>;
 }

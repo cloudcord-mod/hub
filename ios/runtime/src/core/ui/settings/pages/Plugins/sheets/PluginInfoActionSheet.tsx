@@ -24,7 +24,6 @@ function PluginInfoIconButton(props) {
 
 export default function PluginInfoActionSheet({
   plugin,
-  navigation,
 }: PluginInfoActionSheetProps) {
   plugin.usePluginState();
   const [loading, setLoading] = useState(false);
@@ -158,18 +157,6 @@ export default function PluginInfoActionSheet({
             paddingHorizontal: 4,
           }}
         >
-          <PluginInfoIconButton
-            label="Configure"
-            variant="secondary"
-            disabled={!plugin.getPluginSettingsComponent()}
-            icon={findAssetId("WrenchIcon")}
-            onPress={() => {
-              navigation.push("PUPU_CUSTOM_PAGE", {
-                title: plugin.name,
-                render: plugin.getPluginSettingsComponent(),
-              });
-            }}
-          />
           {!isCorePlugin && (
           <PluginInfoIconButton
             label="Refetch"

@@ -11,8 +11,8 @@ import { AlertActionButton, AlertModal, Button, FlashList, IconButton, Stack, Te
 import { ErrorBoundary, Search } from "@ui/components";
 import { isNotNil } from "es-toolkit";
 import fuzzysort from "fuzzysort";
-import { ComponentType, ReactNode, useCallback, useEffect, useMemo, useState } from "react";
-import { Image, ScrollView, View } from "react-native";
+import { ComponentType, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Image, Pressable, ScrollView, View } from "react-native";
 
 const { showSimpleActionSheet, hideActionSheet } = lazyDestructure(() => findByProps("showSimpleActionSheet"));
 
@@ -117,6 +117,15 @@ function InputAlert(props: { label: string, fetchFn: (url: string) => Promise<vo
 
 export default function AddonPage<T extends object>({ CardComponent, ...props }: AddonPageProps<T>) {
     const [search, setSearch] = useState("");
+    const searchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+    useEffect(() => () => clearTimeout(searchTimer.current), []);
+    const updateSearch = useCallback((value: string) => {
+        clearTimeout(searchTimer.current);
+        const next = value.trim();
+        // Keep keystrokes in Search while the catalog waits for a pause in typing.
+        if (next) searchTimer.current = setTimeout(() => setSearch(next), 100);
+        else setSearch("");
+    }, []);
     const query = search.trim();
     const [status, setStatus] = useState<"All" | "Enabled" | "Disabled">("All");
     const [sort, setSort] = useState<string>();
@@ -146,8 +155,17 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
         const values = props.resolveItem ? props.items.map(props.resolveItem) : props.items;
         return values.filter(item => isNotNil(item) && typeof item === "object");
     }, [props.items, props.resolveItem]);
-    const items = catalog.filter(item => (!matchesFilter || matchesFilter(item))
-        && (status === "All" || !props.isEnabled || props.isEnabled(item) === (status === "Enabled")));
+    const isEnabled = props.isEnabled;
+    const { items, enabledCount } = useMemo(() => {
+        let enabledCount = 0;
+        const items = catalog.filter(item => {
+            const enabled = isEnabled?.(item);
+            if (enabled) enabledCount++;
+            return (!matchesFilter || matchesFilter(item))
+                && (status === "All" || !isEnabled || enabled === (status === "Enabled"));
+        });
+        return { items, enabledCount };
+    }, [catalog, isEnabled, matchesFilter, status]);
 
     const results = useMemo(() => {
         const matches = commandSearch
@@ -200,7 +218,7 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
                 {props.safeModeHint?.footer}
             </View>}
             <View style={{ flexDirection: "row", gap: 8 }}>
-                <Search style={{ flex: 1, minWidth: 0 }} isRound={!!props.sortOptions} onChangeText={v => setSearch(v)} />
+                <Search style={{ flex: 1, minWidth: 0 }} isRound={!!props.sortOptions} onChangeText={updateSearch} />
                 {props.sortOptions && <IconButton
                     icon={findAssetId("ArrowsUpDownIcon")}
                     variant="tertiary"
@@ -222,8 +240,16 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
                 />}
             </View>
             {props.showPluginSummary && props.isEnabled && <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-                <Button size="sm" variant="secondary" text={catalog.length + " available"} onPress={() => { setStatus("All"); setFilter(""); }} />
-                <Button size="sm" variant="secondary" text={catalog.filter(props.isEnabled).length + " enabled"} onPress={() => { setStatus("Enabled"); setFilter(""); }} />
+                {([
+                    ["Available", catalog.length, "All"],
+                    ["Enabled", enabledCount, "Enabled"],
+                ] as const).map(([label, count, next]) => <Pressable key={label}
+                    accessibilityRole="button" accessibilityLabel={count + " " + label.toLowerCase()}
+                    onPress={() => { setStatus(next); setFilter(""); }}
+                    style={{ flex: 1, minWidth: 90, padding: 12, gap: 4, borderRadius: 16, backgroundColor: "#17314A" }}>
+                    <Text variant="heading-xl/bold" style={{ color: "#C5E8FF" }}>{count}</Text>
+                    <Text variant="text-sm/medium" style={{ color: "#DCEFFF" }}>{label}</Text>
+                </Pressable>)}
             </View>}
             <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
                 {props.isEnabled && (["All", "Enabled", "Disabled"] as const).map(option => (
@@ -240,7 +266,7 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
                 ))}
             </ScrollView>}
             <Text variant="text-sm/medium" color="text-muted">
-                {results.length} shown{props.isEnabled ? ` · ${catalog.filter(props.isEnabled).length} enabled` : ""}
+                {results.length} shown{props.isEnabled ? ` · ${enabledCount} enabled` : ""}
             </Text>
         </View>
     );

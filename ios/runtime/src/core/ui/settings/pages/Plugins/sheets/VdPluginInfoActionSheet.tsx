@@ -1,21 +1,20 @@
+import { hideSheet } from "@ui/sheets";
 import { formatString, Strings } from "@core/i18n";
 import { showConfirmationAlert } from "@core/vendetta/alerts";
 import { VdPluginManager } from "@core/vendetta/plugins";
 import { purgeStorage } from "@core/vendetta/storage";
 import { findAssetId } from "@lib/api/assets";
 import { clipboard } from "@metro/common";
-import { ActionSheet, ActionSheetRow, Button, TableRow, Text } from "@metro/common/components";
-import { hideSheet } from "@ui/sheets";
+import { ActionSheet, ActionSheetRow, TableRow, Text } from "@metro/common/components";
 import { showToast } from "@ui/toasts";
 import { ScrollView, View } from "react-native";
 
 import { PluginInfoActionSheetProps } from "./common";
 
-export default function PluginInfoActionSheet({ plugin, navigation }: PluginInfoActionSheetProps) {
+export default function PluginInfoActionSheet({ plugin }: PluginInfoActionSheetProps) {
     plugin.usePluginState();
 
     const vdPlugin = VdPluginManager.plugins[plugin.id];
-    const SettingsComponent = plugin.getPluginSettingsComponent();
 
     return <ActionSheet>
         <ScrollView>
@@ -23,21 +22,6 @@ export default function PluginInfoActionSheet({ plugin, navigation }: PluginInfo
                 <Text variant="heading-xl/semibold">
                     {plugin.name}
                 </Text>
-                <View style={{ marginLeft: "auto" }}>
-                    {SettingsComponent && <Button
-                        size="md"
-                        text="Configure"
-                        variant="secondary"
-                        icon={findAssetId("WrenchIcon")}
-                        onPress={() => {
-                            hideSheet("PluginInfoActionSheet");
-                            navigation.push("PUPU_CUSTOM_PAGE", {
-                                title: plugin.name,
-                                render: SettingsComponent,
-                            });
-                        }}
-                    />}
-                </View>
             </View>
             <ActionSheetRow.Group>
                 <ActionSheetRow
