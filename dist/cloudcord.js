@@ -12447,143 +12447,6 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     }
   });
 
-  // src/lib/api/ccpInspect.ts
-  function functionNames(target, includePrototype = false) {
-    var names = /* @__PURE__ */ new Set();
-    for (var object = target; object && object !== Object.prototype; object = includePrototype ? Object.getPrototypeOf(object) : null) {
-      if (object === Function.prototype)
-        break;
-      for (var [name, descriptor] of Object.entries(Object.getOwnPropertyDescriptors(object))) {
-        if (name !== "constructor" && typeof descriptor.value === "function")
-          names.add(name);
-      }
-    }
-    return [
-      ...names
-    ].sort();
-  }
-  function ownValue(target, key) {
-    return Object.getOwnPropertyDescriptor(target, key)?.value;
-  }
-  function inspectCcpRuntime(platform, resolveStore, cache) {
-    var stores = {};
-    var checks = {};
-    for (var name of [
-      ...Object.keys(storeChecks),
-      ...otherStores
-    ]) {
-      var method = storeChecks[name];
-      var label2 = name + "." + method;
-      try {
-        var store = resolveStore(name);
-        stores[name] = store && typeof store === "object" ? functionNames(store, true) : null;
-        if (!method)
-          continue;
-        var getter = store && store[method];
-        if (typeof getter !== "function") {
-          checks[label2] = "unavailable";
-          continue;
-        }
-        var result = getter.call(store);
-        checks[label2] = result === null ? "null" : Array.isArray(result) ? "array" : typeof result;
-      } catch (e) {
-        stores[name] ??= null;
-        if (method)
-          checks[label2] = "threw";
-      }
-    }
-    var modules = [];
-    if (cache && typeof cache === "object") {
-      var entries2 = cache instanceof Map ? cache : Object.keys(cache).map((id2) => [
-        id2,
-        ownValue(cache, id2)
-      ]);
-      for (var [id, entry] of entries2) {
-        if (!/^\d+$/.test(String(id)) || !entry || typeof entry !== "object")
-          continue;
-        try {
-          var publicModule = ownValue(entry, "publicModule");
-          var exports = ownValue(entry, "exports") ?? (publicModule && typeof publicModule === "object" ? ownValue(publicModule, "exports") : void 0);
-          if (!exports || typeof exports !== "object" && typeof exports !== "function")
-            continue;
-          var methods = functionNames(exports);
-          var accessorNames = Object.entries(Object.getOwnPropertyDescriptors(exports)).filter(([, descriptor]) => typeof descriptor.get === "function").map(([name2]) => name2);
-          if (methods.length || accessorNames.length || typeof exports === "function") {
-            modules.push({
-              id: String(id),
-              exports: typeof exports,
-              methods,
-              accessorNames
-            });
-          }
-        } catch (e) {
-        }
-      }
-    }
-    return {
-      format: 1,
-      platform,
-      stores,
-      checks,
-      modules
-    };
-  }
-  function describeCcpReport(report) {
-    return `Copied the diagnostic report. Found ${report.modules.length} loaded modules and checked ${Object.keys(report.checks).length} read-only calls.`;
-  }
-  var storeChecks, otherStores;
-  var init_ccpInspect = __esm({
-    "src/lib/api/ccpInspect.ts"() {
-      "use strict";
-      init_asyncIteratorSymbol();
-      init_promiseAllSettled();
-      storeChecks = {
-        UserStore: "getCurrentUser",
-        GuildStore: "getGuilds",
-        SelectedChannelStore: "getChannelId",
-        SelectedGuildStore: "getGuildId",
-        RelationshipStore: "getRelationships",
-        ConnectedAccountsStore: "getAccounts"
-      };
-      otherStores = [
-        "UserProfileStore",
-        "GuildRoleStore",
-        "GuildMemberStore",
-        "ChannelStore",
-        "MessageStore",
-        "ReadStateStore",
-        "VoiceStateStore",
-        "PresenceStore",
-        "EmojiStore",
-        "StickersStore",
-        "ThemeStore",
-        "PermissionStore",
-        "TypingStore"
-      ];
-    }
-  });
-
-  // src/lib/api/ccpReport.ts
-  function copyCcpReport() {
-    return _async_to_generator(function* () {
-      var globals = globalThis;
-      var report = inspectCcpRuntime("mobile", findByStoreName, globals.modules ?? globals.__CLOUDCORD_MODULE_VIEW__);
-      yield clipboard.setString(JSON.stringify(report));
-      return report;
-    })();
-  }
-  var init_ccpReport = __esm({
-    "src/lib/api/ccpReport.ts"() {
-      "use strict";
-      init_asyncIteratorSymbol();
-      init_promiseAllSettled();
-      init_async_to_generator();
-      init_ccpInspect();
-      init_metro();
-      init_common();
-    }
-  });
-
   // src/lib/ui/alerts.ts
   var alerts_exports = {};
   __export(alerts_exports, {
@@ -12730,21 +12593,6 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                 label: "Update through recovery",
                 subLabel: recoveryInstructions
               }),
-              /* @__PURE__ */ jsx(TableRow, {
-                label: "Copy CCP runtime report",
-                subLabel: "Loaded Discord functions and read-only checks",
-                icon: /* @__PURE__ */ jsx(TableRow.Icon, {
-                  source: findAssetId("CopyIcon") || findAssetId("WrenchIcon")
-                }),
-                onPress: () => _async_to_generator(function* () {
-                  try {
-                    yield copyCcpReport();
-                    showToast("CCP runtime report copied");
-                  } catch (e) {
-                    showToast("Could not copy the CCP runtime report");
-                  }
-                })()
-              }),
               settings.cloudcordDiagnosticsEnabled === true && /* @__PURE__ */ jsx(TableRow, {
                 arrow: true,
                 label: "Diagnostics",
@@ -12850,7 +12698,6 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       init_About();
       init_storage();
       init_assets();
-      init_ccpReport();
       init_debug();
       init_modules();
       init_runtimeUpdates();
@@ -17740,6 +17587,143 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         "command.register",
         "reply.local"
       ]);
+    }
+  });
+
+  // src/lib/api/ccpInspect.ts
+  function functionNames(target, includePrototype = false) {
+    var names = /* @__PURE__ */ new Set();
+    for (var object = target; object && object !== Object.prototype; object = includePrototype ? Object.getPrototypeOf(object) : null) {
+      if (object === Function.prototype)
+        break;
+      for (var [name, descriptor] of Object.entries(Object.getOwnPropertyDescriptors(object))) {
+        if (name !== "constructor" && typeof descriptor.value === "function")
+          names.add(name);
+      }
+    }
+    return [
+      ...names
+    ].sort();
+  }
+  function ownValue(target, key) {
+    return Object.getOwnPropertyDescriptor(target, key)?.value;
+  }
+  function inspectCcpRuntime(platform, resolveStore, cache) {
+    var stores = {};
+    var checks = {};
+    for (var name of [
+      ...Object.keys(storeChecks),
+      ...otherStores
+    ]) {
+      var method = storeChecks[name];
+      var label2 = name + "." + method;
+      try {
+        var store = resolveStore(name);
+        stores[name] = store && typeof store === "object" ? functionNames(store, true) : null;
+        if (!method)
+          continue;
+        var getter = store && store[method];
+        if (typeof getter !== "function") {
+          checks[label2] = "unavailable";
+          continue;
+        }
+        var result = getter.call(store);
+        checks[label2] = result === null ? "null" : Array.isArray(result) ? "array" : typeof result;
+      } catch (e) {
+        stores[name] ??= null;
+        if (method)
+          checks[label2] = "threw";
+      }
+    }
+    var modules = [];
+    if (cache && typeof cache === "object") {
+      var entries2 = cache instanceof Map ? cache : Object.keys(cache).map((id2) => [
+        id2,
+        ownValue(cache, id2)
+      ]);
+      for (var [id, entry] of entries2) {
+        if (!/^\d+$/.test(String(id)) || !entry || typeof entry !== "object")
+          continue;
+        try {
+          var publicModule = ownValue(entry, "publicModule");
+          var exports = ownValue(entry, "exports") ?? (publicModule && typeof publicModule === "object" ? ownValue(publicModule, "exports") : void 0);
+          if (!exports || typeof exports !== "object" && typeof exports !== "function")
+            continue;
+          var methods = functionNames(exports);
+          var accessorNames = Object.entries(Object.getOwnPropertyDescriptors(exports)).filter(([, descriptor]) => typeof descriptor.get === "function").map(([name2]) => name2);
+          if (methods.length || accessorNames.length || typeof exports === "function") {
+            modules.push({
+              id: String(id),
+              exports: typeof exports,
+              methods,
+              accessorNames
+            });
+          }
+        } catch (e) {
+        }
+      }
+    }
+    return {
+      format: 1,
+      platform,
+      stores,
+      checks,
+      modules
+    };
+  }
+  function describeCcpReport(report) {
+    return `Copied the diagnostic report. Found ${report.modules.length} loaded modules and checked ${Object.keys(report.checks).length} read-only calls.`;
+  }
+  var storeChecks, otherStores;
+  var init_ccpInspect = __esm({
+    "src/lib/api/ccpInspect.ts"() {
+      "use strict";
+      init_asyncIteratorSymbol();
+      init_promiseAllSettled();
+      storeChecks = {
+        UserStore: "getCurrentUser",
+        GuildStore: "getGuilds",
+        SelectedChannelStore: "getChannelId",
+        SelectedGuildStore: "getGuildId",
+        RelationshipStore: "getRelationships",
+        ConnectedAccountsStore: "getAccounts"
+      };
+      otherStores = [
+        "UserProfileStore",
+        "GuildRoleStore",
+        "GuildMemberStore",
+        "ChannelStore",
+        "MessageStore",
+        "ReadStateStore",
+        "VoiceStateStore",
+        "PresenceStore",
+        "EmojiStore",
+        "StickersStore",
+        "ThemeStore",
+        "PermissionStore",
+        "TypingStore"
+      ];
+    }
+  });
+
+  // src/lib/api/ccpReport.ts
+  function copyCcpReport() {
+    return _async_to_generator(function* () {
+      var globals = globalThis;
+      var report = inspectCcpRuntime("mobile", findByStoreName, globals.modules ?? globals.__CLOUDCORD_MODULE_VIEW__);
+      yield clipboard.setString(JSON.stringify(report));
+      return report;
+    })();
+  }
+  var init_ccpReport = __esm({
+    "src/lib/api/ccpReport.ts"() {
+      "use strict";
+      init_asyncIteratorSymbol();
+      init_promiseAllSettled();
+      init_async_to_generator();
+      init_ccpInspect();
+      init_metro();
+      init_common();
     }
   });
 
@@ -26483,12 +26467,27 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       role
     ]));
     var hoist = fake.roles.map((id2) => byId.get(id2)).filter((role) => role?.hoist).sort((a, b3) => (b3.position ?? 0) - (a.position ?? 0))[0];
-    var rowIndex = props.rows.findIndex((row2) => row2?.type === "MEMBER" && String(row2.userId) === me);
-    if (!hoist)
-      return props;
+    var rowIndex = props.rows.findIndex((row2) => row2?.type === "MEMBER" && String(row2.userId ?? row2.user?.id ?? row2.member?.userId ?? row2.member?.user?.id) === me);
     var mineRow = rowIndex >= 0 ? props.rows[rowIndex] : selfMemberRow(guildId, me);
     if (!mineRow)
       return props;
+    if (!hoist && rowIndex < 0)
+      return props;
+    if (!hoist) {
+      var member = fakeMember(guildId, mineRow.member ?? mineRow);
+      var rows = props.rows.slice();
+      rows[rowIndex] = mineRow.member ? {
+        ...mineRow,
+        member,
+        roles: member.roles,
+        colorString: member.colorString,
+        colorStrings: member.colorStrings
+      } : member;
+      return {
+        ...props,
+        rows
+      };
+    }
     var current = byId.get(mineRow.hoistRoleId);
     if (current && (current.position ?? 0) >= (hoist.position ?? 0))
       return props;
@@ -26496,16 +26495,16 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     var hit = listCache.get(props);
     if (hit && hit.key === key)
       return hit.value;
-    var rows = props.rows.slice();
+    var rows1 = props.rows.slice();
     var counts = new Map((props.groups ?? []).map((group) => [
       String(group.id),
       group.count ?? 0
     ]));
     var oldHeader = -1;
     if (rowIndex >= 0) {
-      rows.splice(rowIndex, 1);
+      rows1.splice(rowIndex, 1);
       for (var i = rowIndex - 1; i >= 0; i--)
-        if (rows[i]?.type === "GROUP") {
+        if (rows1[i]?.type === "GROUP") {
           oldHeader = i;
           break;
         }
@@ -26515,10 +26514,10 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         counts.set(statusGroup, Math.max(0, (counts.get(statusGroup) ?? 1) - 1));
     }
     if (oldHeader >= 0) {
-      var id = String(rows[oldHeader].id);
+      var id = String(rows1[oldHeader].id);
       counts.set(id, Math.max(0, (counts.get(id) ?? 1) - 1));
-      if (!counts.get(id) && rows[oldHeader + 1]?.type !== "MEMBER")
-        rows.splice(oldHeader, 1);
+      if (!counts.get(id) && rows1[oldHeader + 1]?.type !== "MEMBER")
+        rows1.splice(oldHeader, 1);
     }
     var row = {
       ...mineRow,
@@ -26531,39 +26530,39 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       ]
     };
     try {
-      var member = fakeMember(guildId, mineRow);
+      var member1 = fakeMember(guildId, mineRow);
       Object.assign(row, {
-        colorString: member.colorString,
-        colorStrings: member.colorStrings,
-        colorRoleId: member.colorRoleId,
-        iconRoleId: member.iconRoleId,
-        highestRoleId: member.highestRoleId,
+        colorString: member1.colorString,
+        colorStrings: member1.colorStrings,
+        colorRoleId: member1.colorRoleId,
+        iconRoleId: member1.iconRoleId,
+        highestRoleId: member1.highestRoleId,
         hoistRoleId: hoist.id
       });
     } catch (e) {
     }
-    var header = rows.findIndex((entry) => entry?.type === "GROUP" && String(entry.id) === hoist.id);
+    var header = rows1.findIndex((entry) => entry?.type === "GROUP" && String(entry.id) === hoist.id);
     if (header < 0) {
-      header = rows.findIndex((entry) => entry?.type === "GROUP" && (byId.has(String(entry.id)) ? (byId.get(String(entry.id)).position ?? 0) < (hoist.position ?? 0) : true));
+      header = rows1.findIndex((entry) => entry?.type === "GROUP" && (byId.has(String(entry.id)) ? (byId.get(String(entry.id)).position ?? 0) < (hoist.position ?? 0) : true));
       if (header < 0)
-        header = rows.length;
-      rows.splice(header, 0, {
+        header = rows1.length;
+      rows1.splice(header, 0, {
         type: "GROUP",
         key: hoist.id,
         id: hoist.id,
         title: hoist.name
       });
     }
-    rows.splice(header + 1, 0, row);
+    rows1.splice(header + 1, 0, row);
     counts.set(hoist.id, (counts.get(hoist.id) ?? 0) + 1);
-    var groups = rows.map((entry, index) => entry?.type === "GROUP" ? {
+    var groups = rows1.map((entry, index) => entry?.type === "GROUP" ? {
       ...entry,
       count: counts.get(String(entry.id)) ?? 0,
       index
     } : null).filter(Boolean);
     var value = {
       ...props,
-      rows,
+      rows: rows1,
       groups,
       version: (props.version ?? 0) + 0.5
     };
@@ -26580,7 +26579,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     var hit = ownerRowCache.get(props);
     if (hit)
       return hit;
-    var index = props.rows.findIndex((row) => row?.type === "MEMBER" && String(row.userId) === me);
+    var index = props.rows.findIndex((row) => row?.type === "MEMBER" && String(row.userId ?? row.user?.id ?? row.member?.userId ?? row.member?.user?.id) === me);
     if (index < 0 || props.rows[index].isOwner)
       return props;
     var rows = props.rows.slice();
@@ -26854,12 +26853,13 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     if (typeof list?.getProps === "function")
       after("getProps", list, (args, props) => {
         try {
-          var fake = boostFor(args[0]);
-          var next = fake?.roles?.length ? regroupMemberList(args[0], props) : props;
+          var guildId = String(props?.guildId ?? args[0]?.guildId ?? args[0] ?? "");
+          var fake = boostFor(guildId);
+          var next = fake?.roles?.length ? regroupMemberList(guildId, props) : props;
           if (fake?.owner)
             next = markOwnerRow(next);
           if (fake?.online != null || fake?.members != null)
-            next = fakeListCounts(args[0], next);
+            next = fakeListCounts(guildId, next);
           return next;
         } catch (e) {
           return props;
@@ -34414,8 +34414,8 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     var query = search.trim();
     var [status, setStatus] = (0, import_react8.useState)("All");
     var [sort, setSort] = (0, import_react8.useState)();
-    var sortFn = sort ? props.sortOptions?.[sort] : void 0;
-    var defaultSortLabel = query ? "Relevance" : "Default order";
+    var sortFn = props.sortOptions?.[sort ?? (!query ? props.defaultSort ?? "" : "")];
+    var defaultSortLabel = query ? "Relevance" : props.defaultSort ?? "Default order";
     var activeSortLabel = sort ?? defaultSortLabel;
     var [filter, setFilter] = (0, import_react8.useState)("");
     var { bottom: bottomInset } = useSafeAreaInsets();
@@ -34584,7 +34584,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                     label: defaultSortLabel,
                     onPress: () => setSort(void 0)
                   },
-                  ...Object.keys(props.sortOptions).map((name) => ({
+                  ...Object.keys(props.sortOptions).filter((name) => name !== defaultSortLabel).map((name) => ({
                     label: name,
                     onPress: () => setSort(name)
                   }))
@@ -34630,6 +34630,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
               /* @__PURE__ */ jsx(Text, {
                 variant: "heading-xl/bold",
                 style: {
+                  fontFamily: "monospace",
                   color: next === "Enabled" ? "#B1EFDA" : "#C5E8FF"
                 },
                 children: count
@@ -34655,11 +34656,34 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             "All",
             "Enabled",
             "Disabled"
-          ].map((option) => /* @__PURE__ */ jsx(Button, {
-            text: option,
-            size: "md",
-            variant: status === option ? "primary" : "secondary",
-            onPress: () => setStatus(option)
+          ].map((option) => /* @__PURE__ */ jsx(import_react_native29.View, {
+            style: {
+              flexBasis: option === "All" ? "100%" : 0,
+              flexGrow: 1
+            },
+            children: /* @__PURE__ */ jsx(import_react_native29.Pressable, {
+              accessibilityRole: "button",
+              accessibilityState: {
+                selected: status === option
+              },
+              onPress: () => setStatus(option),
+              style: {
+                minHeight: 38,
+                alignItems: "center",
+                justifyContent: "center",
+                borderRadius: 10,
+                borderWidth: 1,
+                borderColor: status === option ? "#A9DBFF" : "transparent",
+                backgroundColor: option === "All" ? "#173B60" : option === "Enabled" ? "#18483F" : "#45334E"
+              },
+              children: /* @__PURE__ */ jsx(Text, {
+                variant: "text-md/semibold",
+                style: {
+                  color: "#F4FAFF"
+                },
+                children: option
+              })
+            })
           }, option))
         }),
         props.filterOptions && /* @__PURE__ */ jsx(import_react_native29.ScrollView, {
@@ -67685,9 +67709,30 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               /* @__PURE__ */ jsxs(import_react_native31.View, {
                 style: styles2.headerLeading,
                 children: [
-                  /* @__PURE__ */ jsx(Text, {
-                    style: styles2.headerLabel,
-                    children: props.headerLabel
+                  /* @__PURE__ */ jsxs(import_react_native31.View, {
+                    style: {
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 8
+                    },
+                    children: [
+                      props.headerIcon && /* @__PURE__ */ jsx(import_react_native31.Image, {
+                        source: findAssetId(props.headerIcon) || findAssetId("AppsIcon"),
+                        style: {
+                          width: 18,
+                          height: 18
+                        }
+                      }),
+                      /* @__PURE__ */ jsx(Text, {
+                        style: [
+                          styles2.headerLabel,
+                          {
+                            flexShrink: 1
+                          }
+                        ],
+                        children: props.headerLabel
+                      })
+                    ]
                   }),
                   props.recommended && /* @__PURE__ */ jsx(RecommendedTag, {}),
                   props.headerSublabel && /* @__PURE__ */ jsx(Text, {
@@ -67868,6 +67913,8 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     ];
   }
   function PluginCard({ addon, installed, busy, popular, recommended: recommended2, change }) {
+    var navigation2 = NavigationNative.useNavigation();
+    var Settings = installed ? VdPluginManager.getSettings(addon.installUrl) : void 0;
     var confirm = () => {
       if (installed || addon.status === "working" && !addon.warningMessage) {
         void change(addon, installed);
@@ -67909,9 +67956,78 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       children: /* @__PURE__ */ jsxs(Stack, {
         spacing: 12,
         children: [
-          /* @__PURE__ */ jsx(Text, {
-            variant: "heading-lg/semibold",
-            children: addon.name
+          /* @__PURE__ */ jsxs(import_react_native32.View, {
+            style: {
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 8
+            },
+            children: [
+              /* @__PURE__ */ jsx(import_react_native32.Image, {
+                source: findAssetId("PuzzlePieceIcon") || findAssetId("AppsIcon"),
+                style: {
+                  width: 18,
+                  height: 18
+                }
+              }),
+              /* @__PURE__ */ jsx(Text, {
+                variant: "heading-lg/semibold",
+                style: {
+                  flex: 1
+                },
+                children: addon.name
+              }),
+              /* @__PURE__ */ jsx(IconButton, {
+                icon: findAssetId("MoreHorizontalIcon"),
+                size: "sm",
+                variant: "secondary",
+                accessibilityLabel: `Actions for ${addon.name}`,
+                onPress: () => {
+                  var key = "community-plugin-actions";
+                  var close = () => dismissAlert(key);
+                  openAlert(key, /* @__PURE__ */ jsx(AlertModal, {
+                    title: addon.name,
+                    content: addon.description || "Plugin actions",
+                    actions: /* @__PURE__ */ jsxs(AlertActions, {
+                      children: [
+                        Settings && /* @__PURE__ */ jsx(AlertActionButton2, {
+                          text: "Configure",
+                          variant: "primary",
+                          onPress: () => {
+                            close();
+                            navigation2.push("PUPU_CUSTOM_PAGE", {
+                              title: addon.name,
+                              render: () => /* @__PURE__ */ jsx(Settings, {})
+                            });
+                          }
+                        }),
+                        /* @__PURE__ */ jsx(AlertActionButton2, {
+                          text: "Copy plugin link",
+                          variant: "secondary",
+                          onPress: () => {
+                            close();
+                            void copy(addon.installUrl);
+                          }
+                        }),
+                        addon.sourceUrl && /* @__PURE__ */ jsx(AlertActionButton2, {
+                          text: "Copy source link",
+                          variant: "secondary",
+                          onPress: () => {
+                            close();
+                            void copy(addon.sourceUrl);
+                          }
+                        }),
+                        /* @__PURE__ */ jsx(AlertActionButton2, {
+                          text: "Done",
+                          variant: "secondary",
+                          onPress: close
+                        })
+                      ]
+                    })
+                  }));
+                }
+              })
+            ]
           }),
           (popular || recommended2) && /* @__PURE__ */ jsx(import_react_native32.View, {
             style: {
@@ -67947,34 +68063,20 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             color: "text-muted",
             children: addon.warningMessage
           }),
-          /* @__PURE__ */ jsxs(import_react_native32.View, {
+          /* @__PURE__ */ jsx(import_react_native32.View, {
             style: {
               flexDirection: "row",
               flexWrap: "wrap",
               gap: 6
             },
-            children: [
-              /* @__PURE__ */ jsx(Button, {
-                size: "sm",
-                text: installed ? "Uninstall" : "Install",
-                variant: installed ? "destructive" : "primary",
-                loading: busy,
-                disabled: busy,
-                onPress: confirm
-              }),
-              /* @__PURE__ */ jsx(Button, {
-                size: "sm",
-                text: "Copy plugin link",
-                variant: "secondary",
-                onPress: () => void copy(addon.installUrl)
-              }),
-              !!addon.sourceUrl && /* @__PURE__ */ jsx(Button, {
-                size: "sm",
-                text: "Copy source link",
-                variant: "secondary",
-                onPress: () => void copy(addon.sourceUrl)
-              })
-            ]
+            children: /* @__PURE__ */ jsx(Button, {
+              size: "sm",
+              text: installed ? "Uninstall" : "Install",
+              variant: installed ? "destructive" : "primary",
+              loading: busy,
+              disabled: busy,
+              onPress: confirm
+            })
           })
         ]
       })
@@ -68158,11 +68260,6 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               onPress: () => setAlphabetical((value) => !value)
             })
           ]
-        }),
-        /* @__PURE__ */ jsx(Text, {
-          variant: "text-xs/medium",
-          color: "text-muted",
-          children: "Community plugins run code in your app."
         }),
         !loading && /* @__PURE__ */ jsxs(Text, {
           variant: "text-sm/medium",
@@ -70062,6 +70159,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       entry.source
     ]);
     return /* @__PURE__ */ jsx(AddonCard, {
+      headerIcon: kind === "theme" ? "PaintPaletteIcon" : entry.categories?.includes("Chat") ? "ChatIcon" : "PuzzlePieceIcon",
       recommended: recommended2,
       headerLabel: entry.name,
       descriptionLabel: entry.description,
@@ -70226,7 +70324,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       },
       children: m2
     }, i));
-    var icon3 = plugin2.icon && findAssetId(plugin2.icon);
+    var icon3 = findAssetId(plugin2.icon && !/cloud/i.test(plugin2.icon) ? plugin2.icon : "PuzzlePieceIcon") || findAssetId("AppsIcon");
     var textNode = /* @__PURE__ */ jsx(Text, {
       numberOfLines: 1,
       variant: "heading-lg/semibold",
@@ -70873,6 +70971,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       CardComponent: PluginListCard,
       isEnabled: isPluginRowEnabled,
       importFile,
+      defaultSort: "Recommended",
       showPluginSummary: true,
       showHero: true,
       title: Strings.PLUGINS,
@@ -71021,8 +71120,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           category,
           (item) => "source" in item && item.categories?.includes(category) === true
         ])),
-        "Private commands": (item) => "source" in item && item.privateCommands === true,
-        "Needs review": (item) => "source" in item && item.needsReview === true
+        "Private commands": (item) => "source" in item && item.privateCommands === true
       };
       recommended = [
         "Fake Profile",
@@ -74787,7 +74885,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         return {
           default: (yield Promise.resolve().then(() => (init_FakeProfile(), FakeProfile_exports))).PreviewsPage
         };
-      })(), "Previews", void 0, "push"),
+      })(), "Profile & Visuals", void 0, "push"),
       account: wrapOnPress(void 0, navigation2, () => _async_to_generator(function* () {
         return {
           default: (yield Promise.resolve().then(() => (init_FakeProfile(), FakeProfile_exports))).AccountToolsPage
@@ -74803,7 +74901,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     var tools = [
       {
         key: "CLOUDCORD_PREVIEWS",
-        label: "Previews",
+        label: "Profile & Visuals",
         description: "Preview profile and visual changes",
         icon: "ImageIcon",
         action: actions.previews
@@ -75824,7 +75922,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   init_asyncIteratorSymbol();
   init_promiseAllSettled();
   init_async_to_generator();
-  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "1646e5e7dd5422258d166c324fd3d6f0f814d2a6";
+  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "14de4ccc086cdff25698c9d1d4a15599cd92b54c";
   var root = globalThis;
   var rain = root.__RAIN_LOADER__;
   var existingLoader = root.__CLOUDCORD_LOADER__;
