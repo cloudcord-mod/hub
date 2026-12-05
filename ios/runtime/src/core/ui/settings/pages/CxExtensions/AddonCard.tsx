@@ -29,8 +29,8 @@ export function AddonActions({ kind }: { kind: CxAddonKind; }) {
     const openFonts = wrapOnPress(undefined, navigation, () => import("@core/ui/settings/pages/Fonts"), "Fonts", undefined, "push");
 
     return <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, paddingVertical: 8 }}>
-        <Button text={discoverLabel} variant="secondary" size="small" onPress={discover} />
-        <Button text={isPlugin ? "Import plugin file" : "Import theme file"} variant="secondary" size="small" onPress={review} />
+        <Button text={discoverLabel} variant="primary" size="md" onPress={discover} />
+        <Button text={isPlugin ? "Import plugin file" : "Import theme file"} variant="secondary" size="md" onPress={review} />
         {!isPlugin && isFontSupported() && <Button text="Fonts" variant="secondary" size="small" onPress={openFonts} />}
     </View>;
 }

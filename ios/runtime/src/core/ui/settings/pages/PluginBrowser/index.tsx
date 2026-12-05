@@ -222,12 +222,12 @@ export default function BrowserPage() {
             <Search placeholder="Search plugins or authors" isRound onChangeText={setSearch} />
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
                 {(["Recommended", "Popular", "Trending", "All"] as const).map(tab =>
-                    <Button key={tab} size="sm" text={tab} variant={section === tab ? "primary" : "secondary"} onPress={() => setSection(tab)} />)}
+                    <Button key={tab} size="md" text={tab} variant={section === tab ? "primary" : "secondary"} onPress={() => setSection(tab)} />)}
             </View>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-                <Button size="sm" text="Working only" variant={workingOnly ? "primary" : "secondary"} onPress={() => setWorkingOnly(value => !value)} />
-                <Button size="sm" text="Installed only" variant={installedOnly ? "primary" : "secondary"} onPress={() => setInstalledOnly(value => !value)} />
-                <Button size="sm" text="Sort A–Z" variant={alphabetical ? "primary" : "secondary"} onPress={() => setAlphabetical(value => !value)} />
+                <Button size="md" text="Working only" variant={workingOnly ? "primary" : "secondary"} onPress={() => setWorkingOnly(value => !value)} />
+                <Button size="md" text="Installed only" variant={installedOnly ? "primary" : "secondary"} onPress={() => setInstalledOnly(value => !value)} />
+                <Button size="md" text="Sort A–Z" variant={alphabetical ? "primary" : "secondary"} onPress={() => setAlphabetical(value => !value)} />
             </View>
             <Text variant="text-xs/medium" color="text-muted">Community plugins run code in your app.</Text>
             {!loading && <Text variant="text-sm/medium" color="text-muted">

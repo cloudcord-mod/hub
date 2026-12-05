@@ -250,15 +250,15 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
             </View>}
             <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
                 {props.isEnabled && (["All", "Enabled", "Disabled"] as const).map(option => (
-                    <Button key={option} text={option} size="sm" variant={status === option ? "primary" : "secondary"} onPress={() => setStatus(option)} />
+                    <Button key={option} text={option} size="md" variant={status === option ? "primary" : "secondary"} onPress={() => setStatus(option)} />
                 ))}
-                {props.installAction && <Button text={props.installAction.label ?? "Install"} icon={findAssetId("PlusLargeIcon")}
-                    size="sm" variant="tertiary" onPress={onInstallPress} />}
             </View>
+            {props.installAction && <Button text={props.installAction.label ?? "Install"} icon={findAssetId("PlusLargeIcon")}
+                size="lg" variant="primary" onPress={onInstallPress} />}
             {props.filterOptions && <ScrollView horizontal showsHorizontalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 8 }}>
                 {["", ...Object.keys(props.filterOptions)].map(name => (
-                    <Button key={name || "default"} size="sm" text={name || "Default"}
+                    <Button key={name || "default"} size="md" text={name || "Default"}
                         variant={filter === name ? "primary" : "secondary"} onPress={() => setFilter(name)} />
                 ))}
             </ScrollView>}
