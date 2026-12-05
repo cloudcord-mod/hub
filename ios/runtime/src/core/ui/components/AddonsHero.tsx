@@ -1,6 +1,6 @@
 import nim from "@assets/icons/cloudcord-nim.png";
 import { React } from "@metro/common";
-import { AccessibilityInfo, Animated, Image, Text, View } from "react-native";
+import { AccessibilityInfo, Animated, Image, Pressable, Text, View } from "react-native";
 
 const pixelWords: Record<string, [number, number, string]> = {
     "CloudCord": [
@@ -112,8 +112,117 @@ const pixelWords: Record<string, [number, number, string]> = {
         224,
         32,
         "iVBORw0KGgoAAAANSUhEUgAAAOAAAAAgCAYAAAALxXRVAAAA5ElEQVR42u3cyQ3DIBAFUIjSQHpI/xWlB5fg3HOJEDBs7xXgDY+YL2zy57rv1NH7lXOim9Lxqx2Pf+drPd7R9xft4RUGBQgKEIiVW/f00RlB5jvr+e52/2ZAUICgAIFgz9V7/NbrRK3XRVtn6OiMtPs63OjxNwOCFhQUIHB6Bizt0Wf7tvH3eKXXW5tRW2ew2sx92rpi6fibAUELCgoQmC0D1vb8vTMJrLQuaAYELSigAGH2DChzcbLe778ZELSgoACBtPieMGnxPT9G/w84+vmM3id2t/P7HxC0oIACBAAAABjkCzZyhD6VyYk7AAAAAElFTkSuQmCC"
+    ],
+    "0": [
+        32,
+        32,
+        "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAZ0lEQVR4nO2XwQ3AIAwDbW/QHbr/RN2hI9A/HyvqIwh874AiLpEMYXjeMVDgvshKvdCMjm+Azrlz6mbEndfxCtT9AvzrcKZ6n9CM0gCioBmlAUTB6nlgppoPkgeW3wK6gvwLtp+BED4SZSA0igpurgAAAABJRU5ErkJggg=="
+    ],
+    "1": [
+        32,
+        32,
+        "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAXElEQVR4nGNkIBHcef//Pz55FUFGRlLMY2IYYMA04h3AQmmcj0bBkE+EjKRqGC0Hhl0aYBp1AMNoFAwwYBp1AMNoFAwwYBrxDmCkdxsQvd/ANOKjgGmgQ2AUjAIABZcQAUZpFrkAAAAASUVORK5CYII="
+    ],
+    "2": [
+        32,
+        32,
+        "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAaklEQVR4nGNkQAN33v//z0BFoCLIyIhPnolhgAHTiHcAI6E4JxSH6IBU85hGfBQwDXQIMFJqAKnlxmgaGHpp4A6FdcNoXTD00sAdGsf5oAsBphHvAEZKy/LRKBh5aYBSMNoeGHRpYBSMAgCQMCAyoa1NbgAAAABJRU5ErkJggg=="
+    ],
+    "3": [
+        32,
+        32,
+        "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAaklEQVR4nGNkQAN33v//z0BDoCLIyIjMZ2IYYMA04h3ASGkIEEoz6HE+GgVDPw3coTDOB10IMI14BzASCgFK64bRcmD41wWUlhNMDAMMmEa8A1ioXbaPRsGQS4SMtO4XjNYFgz4NjIJRAACRDRw151XlUgAAAABJRU5ErkJggg=="
+    ],
+    "4": [
+        32,
+        32,
+        "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAa0lEQVR4nO2UwQ3AMAgDjZUFukP3nyg7dITk30cjRCvUmPsmD4szGJz0awzP//Mwe3onkqF8gPa281Lw/w70hfP7Xkc7QiRD+QDN67wUbFdC+/rWrzpFJEP5ABadQPSOUF4BawJIhvIBimICPYsbznbJqXAAAAAASUVORK5CYII="
+    ],
+    "5": [
+        32,
+        32,
+        "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAYklEQVR4nGO88/7/fwYaAhVBRkZ88kwMAwyYRrwDWCiNw9EoGPKJkHG0HGAY6Q5gpLaBhNIUernCxDDAgGnUAQyjUTDSo4CF1Hw77EKAacQ7gBE9BKjdPhjtFwz6RDgKRgEAqksUcAJZ3BIAAAAASUVORK5CYII="
+    ],
+    "6": [
+        32,
+        32,
+        "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAZUlEQVR4nGNkIADuvP//n4ECoCLIyIhPnolhgAHTiHcAI6lxTihOR6NgyCVCRnrH+aALAaYR7wBGSst6QmC0Lhh55cAdEs1jYhhgwDTqAIbRKBjpUcCILkDtumG0Lhj0aWAUjAIAVYscM63PwCYAAAAASUVORK5CYII="
+    ],
+    "7": [
+        32,
+        32,
+        "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAYklEQVR4nO2SwQnAMAwDJdEFukP3n6g7dITkm58JBTtg3c8fI3Ti+42BRJ6bXG+hGLUPcO06i9jdlNorUHUD/Psgch5tSChG7QMw27kVHDdCZjs/rgE5AKygGDkArMAY1DIBIbgUN5wewcgAAAAASUVORK5CYII="
+    ],
+    "8": [
+        32,
+        32,
+        "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAcElEQVR4nO2WwQnAMAwDLZEFukP3n6g7dIT0708wNTitfO8kCEnGgTmue057wXkAkfO0YigvAKvMo5n691b3KR8Bqx0Y2Zl+zgHKC4B3oHeBXAkRnfPsjtCKobyAEXUguyOUj4C/2wWe/hNu34GmeQDgzSQ4ryoJoAAAAABJRU5ErkJggg=="
+    ],
+    "9": [
+        32,
+        32,
+        "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAa0lEQVR4nO2W0QnAQAhDTTboDt1/otuhI1z//ehx1GIheb+CBCNGRGJcc0Yh5wE81RnNUF4AVp6vPMzs9qO8BfQEohnKC8DXWZDxHfjdEqK6obNAbwfGy3+C0QzlBaA6C3Z/SMpbwO4JGHMDW3kcMwvlnUoAAAAASUVORK5CYII="
+    ],
+    "Available": [
+        288,
+        32,
+        "iVBORw0KGgoAAAANSUhEUgAAASAAAAAgCAYAAACy9KU0AAABJ0lEQVR4nO3cwY3DIBQFQLNKA9tD+q/IPaSE7H0vCIF5GM/cIiUGPtITIOJyVJyf7/do8P4tpeX7tKnNx+j67z7/s+vZ6ty8/j/pDgDPJYCAGAEExJTePfHqe2jG2m2+7zae82b9rbECAmIEEBAjgICYV++esnYm9P9z7Xm9/bn696169+S73wPZrf6j29+9/lZAQIwAAmIEEBDzyjW9ptFnBq1nYLX+jN6jr2b1+s9u/273ilrHbwUExAggIEYAAeueAe1+5vD08a5G/Z81H1ZAQIwAAmIEELDuGVDvPYBWrf8ta33e7HsQ9NVL/bOuvrdkBQTECCAgRgABMWX2Hvzq97Ok3/9SM/t9RNrP1n+1M6z3YuO3AgJiBBAQI4AAAAAAADiu8gedLMr0pVXLIwAAAABJRU5ErkJggg=="
+    ],
+    "Enabled": [
+        224,
+        32,
+        "iVBORw0KGgoAAAANSUhEUgAAAOAAAAAgCAYAAAALxXRVAAAA8klEQVR4nO3a0Q2CMBQFUGpcwB3cf6Lu4Aj4T2JMA/S2cM63po/CTXn6Sv2s69LR+1VKz/VG92//0/vV+nyk653tfj5Orwj4SQAhSAAh6PnvA3d/p7+77f3v/ZvB1TkBIUgAIUgAYeQe8Gxn9xStPezR9eztoffWM1sPX8P737vHdQJCkABCkABCUEn3YEfPQqZnK1vXn+36R6+3Trb/TkAIEkAIEkAIMgu6YdZxLPXis6dOQAgSQAgSQLjzLGha7/+BuPYsaysnIAQJIAQJIFx5FnT0WbzW7+/Ve/3ReljXX8yCwii8gkKQAAIAAAAs5/sCvSaEB0pf6bgAAAAASUVORK5CYII="
+    ],
+    "Disabled": [
+        256,
+        32,
+        "iVBORw0KGgoAAAANSUhEUgAAAQAAAAAgCAYAAAD9qabkAAABKElEQVR4nO3dwXHDIBQFQCnjBtJD+q9IPbgE55CbDmEYhAS83ZsvBhnNGz4geT/en892oZ/vfd86KvW3d/urGf33rL0/n+7vbOP51b1HwLAEAAQTABDs1VpTnWuO8+era7L0Gi/NebyvXrNKZwYAwQQABBMAEKy4BtBao7WuCdy9D/z0uYin27+6P7Ot2RyLjX+JGQAEEwAQTABAsOY1gNn3gUc7C391zd66BtNaw/Y+FzLa+B+V19+7/RIzAAgmACCYAIBgw68B9FZ7jqH1+0ucdR/LsfizB2YAEEwAQDABAMFeq+2jz7YP//Q+MP+b7f6tZQYAwQQABBMAEGx/+vnnu2vYu98xN1oNX/uOx97t9W7/zPXv/hcA+KMEgGACAAAAAAC2tf0CcXqvZaRnxwwAAAAASUVORK5CYII="
+    ],
+    "All": [
+        96,
+        32,
+        "iVBORw0KGgoAAAANSUhEUgAAAGAAAAAgCAYAAADtwH1UAAAApUlEQVR4nO3ZwQmAMAxG4UZcwB3cf6Lu4Ah676WEap/i+25CIcJPEqxROupxniVh3yIy5/9ef0m/kW5lADADgEV25rUzLnt+VJ1c7+n6dgDMAGAGAFtHZ1pvJ7TPT8/or7EDYAYAMwCYAcAMAGYAMAOArXffhyvHDoAZAMwA3r4Dsnc37owcOwBmADADePsOmK0OfneM/t+YXd8OgBkAzAAkSSqMC8tqP5poaO2WAAAAAElFTkSuQmCC"
+    ],
+    "Installed": [
+        288,
+        32,
+        "iVBORw0KGgoAAAANSUhEUgAAASAAAAAgCAYAAACy9KU0AAABKElEQVR4nO3dy43DIBQFUDuaBqaH9F+Re0gJnr2lSYQMXALn7LKI8QddwRPG+3ZxvM5za+j5u+8tjz+7T89ntvtb2h9rX3+6/dn756P5GQH8QwABMQIIiPkpncOuVoMg69qfWtcoR2t/dkZAQIwAAmIEEDBODai30dYd1T6f3u3frdGlr391x5f3v1JGQECMAAJiBBCwbg2o9Rz2+rt0XUfvGkZ6Hdbd/5fe/9UdlZ9nuv+X1pCMgIAYAQTECCAgZvgaUGuf5sR310V8W83Du05jOSZ/98wICIgRQECMAAJilq8Brb4OJr0OhPdG6y+1GQEBMQIIiBFAQMye3p+ndw2i9x6/vb9TVbuGVVvv/YhWb/85WA3Pd8GAYZiCATECCAAAAACArZU/dKWvZd88HfcAAAAASUVORK5CYII="
+    ],
+    "Browse": [
+        192,
+        32,
+        "iVBORw0KGgoAAAANSUhEUgAAAMAAAAAgCAYAAABEmHeFAAAA7ElEQVR4nO3byw3DIBAFQBO5gfTg/itKDynBueeCECCw3szd+CM9sWugfL73fUx0vUuZOT70eHVdDQ8nAEQTAKKVWg/QWsOPHg9mMgMQTQCIJgBEO4/NtPYQresYtR5k9LpI7/1q79v6PXZ7/9X3NwMQTQCIJgBEO2fXZKP/+9dq4N7xRtewo593tM/idZvV398MQDQBIJoAEK3aA+xWA+9WQz/dVVlHWN0Dzj6vYgYgmgAQTQCItt1eINa6BtfsvT3g7J7PDEA0ASCaABCteia419POFO++H373/f//nAeAjSmBiCYAAAAAHCl+Xj+IB5T/lokAAAAASUVORK5CYII="
     ]
 };
+
+export function PixelLabel({ text, scale = 0.45 }: { text: string; scale?: number; }) {
+    const pieces = /^\d+$/.test(text) ? [...text] : [text];
+    return <View accessible accessibilityLabel={text} style={{ flexDirection: "row", alignItems: "center" }}>
+        {pieces.map((piece, index) => {
+            const glyph = pixelWords[piece];
+            return glyph ? <Image key={index} source={{ uri: "data:image/png;base64," + glyph[2] }}
+                style={{ width: glyph[0] * scale, height: glyph[1] * scale }} resizeMode="contain" />
+                : <Text key={index} style={{ color: "#DCEFFF" }}>{piece}</Text>;
+        })}
+    </View>;
+}
+
+export function CatalogFilters<T extends string>({ options, selected, onChange }: {
+    options: readonly T[];
+    selected: T;
+    onChange: (option: T) => void;
+}) {
+    return <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        {options.map((option, index) => <View key={option} style={{ flexBasis: index === 0 ? "100%" : 0, flexGrow: 1 }}>
+            <Pressable accessibilityRole="button" accessibilityLabel={option} accessibilityState={{ selected: selected === option }}
+                onPress={() => onChange(option)} style={{ minHeight: 42, alignItems: "center", justifyContent: "center",
+                    borderRadius: 10, borderWidth: 1, borderColor: selected === option ? "#A9DBFF" : "transparent",
+                    backgroundColor: ["#173B60", "#18483F", "#45334E"][index % 3] }}>
+                <PixelLabel text={option} />
+            </Pressable>
+        </View>)}
+    </View>;
+}
 
 export default function AddonsHero({ title, color = "#12253A", halo = "#1C3B56", compact = false }: {
     title: string;

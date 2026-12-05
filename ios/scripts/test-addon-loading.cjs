@@ -69,7 +69,7 @@ const walk = node => !node || typeof node !== 'object' ? []
         if (name === '@lib/api/assets') return { findAssetId: () => 1 };
         if (name === '@lib/utils/lazy') return { lazyDestructure: () => ({}) };
         if (name === '@metro/common/components') return { FlashList: 'FlashList', Button: 'Button', useSafeAreaInsets: () => ({ bottom: 0 }) };
-        if (name === 'react-native') return { Pressable: 'Pressable' };
+        if (name === '@core/ui/components/AddonsHero') return { CatalogFilters: 'CatalogFilters' };
         if (name === 'es-toolkit') return { isNotNil: value => value != null };
         if (name === 'fuzzysort') return { go: (query, items) => items.filter(item => item.name.includes(query)).map(obj => ({ obj })) };
         return {};
@@ -81,7 +81,7 @@ const walk = node => !node || typeof node !== 'object' ? []
         return walk(addonList.module.exports.default({ title: 'Plugins', items, isEnabled: item => item.enabled, searchKeywords: ['name'] }));
     };
     const renderList = () => renderPage().find(node => node.type === 'FlashList');
-    const filter = status => renderPage().find(node => node.type === 'Pressable' && node.props.children.flat(Infinity).some(child => child?.props?.children?.includes(status)));
+    const filter = status => ({ props: { onPress: () => renderPage().find(node => node.type === 'CatalogFilters').props.onChange(status) } });
     assert.equal(renderList().props.data.length, 2);
     filter('Enabled').props.onPress();
     assert.deepEqual(renderList().props.data.map(item => item.obj.name), ['first']);

@@ -1,4 +1,4 @@
-import AddonsHero from "@core/ui/components/AddonsHero";
+import AddonsHero, { CatalogFilters } from "@core/ui/components/AddonsHero";
 import { VdPluginManager } from "@core/vendetta/plugins";
 import { useProxy } from "@core/vendetta/storage";
 import { findAssetId } from "@lib/api/assets";
@@ -160,7 +160,7 @@ export default function BrowserPage() {
     const [error, setError] = React.useState("");
     const [search, setSearch] = React.useState("");
     const [workingOnly, setWorkingOnly] = React.useState(false);
-    const [installedOnly, setInstalledOnly] = React.useState(false);
+    const [status, setStatus] = React.useState<"All" | "Enabled" | "Disabled">("All");
     const [alphabetical, setAlphabetical] = React.useState(false);
     const [section, setSection] = React.useState<"Recommended" | "All" | Ranking>("Recommended");
     const [rankings, setRankings] = React.useState<Record<Ranking, string[]>>({ Popular: [], Trending: [] });
@@ -219,7 +219,7 @@ export default function BrowserPage() {
     const shown = plugins.filter(addon =>
         (query ? section === "All" || section === "Recommended" || rank(addon) >= 0 : section === "All" || rank(addon) >= 0)
         && (!workingOnly || addon.status === "working" || Boolean(library[addon.installUrl]))
-        && (!installedOnly || Boolean(library[addon.installUrl]))
+        && (status === "All" || (status === "Enabled" ? library[addon.installUrl]?.enabled === true : library[addon.installUrl]?.enabled === false))
         && (!query || [addon.name, addon.description, ...addon.authors].some(value => value.toLowerCase().includes(query))));
     if (alphabetical) shown.sort((a, b) => a.name.localeCompare(b.name));
     else if (section === "Recommended" || (section !== "All" && !query)) shown.sort((a, b) => rank(a) - rank(b));
@@ -243,9 +243,10 @@ export default function BrowserPage() {
             </View>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
                 <Button size="md" text="Working only" variant={workingOnly ? "primary" : "secondary"} onPress={() => setWorkingOnly(value => !value)} />
-                <Button size="md" text="Installed only" variant={installedOnly ? "primary" : "secondary"} onPress={() => setInstalledOnly(value => !value)} />
+
                 <Button size="md" text="Sort A–Z" variant={alphabetical ? "primary" : "secondary"} onPress={() => setAlphabetical(value => !value)} />
             </View>
+            <CatalogFilters options={["All", "Enabled", "Disabled"]} selected={status} onChange={setStatus} />
             {!loading && <Text variant="text-sm/medium" color="text-muted">
                 {shown.length} of {plugins.length} plugins
             </Text>}

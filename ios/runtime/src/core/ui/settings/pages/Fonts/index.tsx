@@ -27,6 +27,7 @@ export default function Fonts() {
         <AddonPage<FontDefinition>
             title={Strings.FONTS}
             showHero
+            wideFilters
             searchKeywords={["name", "description"]}
             sortOptions={{
                 "Name (A-Z)": (a, b) => a.name.localeCompare(b.name),

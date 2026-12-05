@@ -31,7 +31,7 @@ export default function FontCard({ item: font }: CardWrapper<FontDefinition>) {
     return (
         <Card>
             <Stack spacing={16}>
-                <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
+                <View style={{ gap: 12 }}>
                     <View style={{ flexGrow: 1, flexShrink: 1, minWidth: 120 }}>
                         {preview ? <Image accessible accessibilityLabel={font.name}
                             source={{ uri: "data:image/png;base64," + preview[2] }} resizeMode="contain"
@@ -40,9 +40,8 @@ export default function FontCard({ item: font }: CardWrapper<FontDefinition>) {
                             : <Text variant="heading-md/semibold">{font.name}</Text>}
                         {font.description ? <Text color="text-muted" variant="text-sm/medium">{font.description}</Text> : null}
                     </View>
-                    <View style={{ marginLeft: "auto" }}>
-                        <Stack spacing={12} direction="horizontal">
-                            <IconButton
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                            {installed && !selected && <IconButton
                                 onPress={() => {
                                     navigation.push("BUNNY_CUSTOM_PAGE", {
                                         title: "Edit Font",
@@ -53,9 +52,9 @@ export default function FontCard({ item: font }: CardWrapper<FontDefinition>) {
                                 variant="secondary"
                                 disabled={!canApply || !installed || selected || busy}
                                 icon={findAssetId("WrenchIcon")}
-                            />
-                            <Button
-                                size="sm"
+                            />}
+                            <View style={{ flex: 1 }}><Button
+                                size="md"
                                 variant={selected ? "secondary" : "primary"}
                                 disabled={!canApply || busy}
                                 text={!canApply ? "Requires loader update" : busy ? "Loading…" : selected ? "Unapply" : "Use"}
@@ -80,8 +79,7 @@ export default function FontCard({ item: font }: CardWrapper<FontDefinition>) {
                                         onConfirm: BundleUpdaterManager.reload
                                     });
                                 }}
-                            />
-                        </Stack>
+                            /></View>
                     </View>
                 </View>
             </Stack>

@@ -1,4 +1,4 @@
-import AddonsHero from "@core/ui/components/AddonsHero";
+import AddonsHero, { CatalogFilters, PixelLabel } from "@core/ui/components/AddonsHero";
 import { CardWrapper } from "@core/ui/components/AddonCard";
 import { findAssetId } from "@lib/api/assets";
 import { settings } from "@lib/api/settings";
@@ -27,6 +27,7 @@ interface AddonPageProps<T extends object, I = any> {
     getItemKey?: (item: T) => string;
     defaultSort?: string;
     sortOptions?: Record<string, (a: T, b: T) => number>;
+    wideFilters?: boolean;
     filterOptions?: Record<string, (item: T) => boolean>;
     defaultFilter?: (item: T) => boolean;
     resolveItem?: (value: I) => T | undefined;
@@ -246,24 +247,14 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
                     accessibilityRole="button" accessibilityLabel={count + " " + label.toLowerCase()}
                     onPress={() => { setStatus(next); setFilter(""); }}
                     style={{ flex: 1, minWidth: 90, padding: 16, gap: 4, alignItems: "center", borderRadius: 22, backgroundColor: next === "Enabled" ? "#183D36" : "#12253A" }}>
-                    <Text variant="heading-xl/bold" style={{ fontFamily: "monospace", color: next === "Enabled" ? "#B1EFDA" : "#C5E8FF" }}>{count}</Text>
-                    <Text variant="text-sm/medium" style={{ color: "#DCEFFF" }}>{label}</Text>
+                    <PixelLabel text={String(count)} scale={0.8} />
+                    <PixelLabel text={label} />
                 </Pressable>)}
             </View>}
-            <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
-                {props.isEnabled && (["All", "Enabled", "Disabled"] as const).map(option => (
-                    <View key={option} style={{ flexBasis: option === "All" ? "100%" : 0, flexGrow: 1 }}>
-                        <Pressable accessibilityRole="button" accessibilityState={{ selected: status === option }}
-                            onPress={() => setStatus(option)} style={{ minHeight: 38, alignItems: "center", justifyContent: "center",
-                                borderRadius: 10, borderWidth: 1, borderColor: status === option ? "#A9DBFF" : "transparent",
-                                backgroundColor: option === "All" ? "#173B60" : option === "Enabled" ? "#18483F" : "#45334E" }}>
-                            <Text variant="text-md/semibold" style={{ color: "#F4FAFF" }}>{option}</Text>
-                        </Pressable>
-                    </View>
-                ))}
-            </View>
-
-            {props.filterOptions && <ScrollView horizontal showsHorizontalScrollIndicator={false}
+            {props.isEnabled && <CatalogFilters options={["All", "Enabled", "Disabled"]} selected={status} onChange={setStatus} />}
+            {props.wideFilters && props.filterOptions && <CatalogFilters options={["All", ...Object.keys(props.filterOptions)]}
+                selected={filter || "All"} onChange={name => setFilter(name === "All" ? "" : name)} />}
+            {!props.wideFilters && props.filterOptions && <ScrollView horizontal showsHorizontalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 8 }}>
                 {["", ...Object.keys(props.filterOptions)].map(name => (
                     <Button key={name || "default"} size="sm" text={name || "Default"}
