@@ -60,11 +60,14 @@ assert.ok(source.includes('onJsxCreate("ProfileBadgeRows"'));
 assert.ok(source.includes('badge_id: row.id, info_label: row.description'));
 const badgeLabelHelper = source.slice(source.indexOf('          function openCloudCordBadgeLabel('), source.indexOf('          function connectBadgeRenderer()'));
 const badgeAlerts = [];
-const labelContext = vm.createContext({ Alert: { alert: (...args) => badgeAlerts.push(args) }, showToast: () => { throw Error('Staff badge must not use the legacy toast API'); } });
+const labelContext = vm.createContext({ require: name => {
+    assert.equal(name, '@core/vendetta/alerts');
+    return { showConfirmationAlert: options => badgeAlerts.push(options.title) };
+} });
 vm.runInContext(esbuild.transformSync(badgeLabelHelper, { loader: 'ts' }).code, labelContext);
 labelContext.openCloudCordBadgeLabel('Founder');
 labelContext.openCloudCordBadgeLabel('Trial Moderator');
-assert.deepEqual(badgeAlerts, [['Founder'], ['Trial Moderator']]);
+assert.deepEqual(badgeAlerts, ['Founder', 'Trial Moderator']);
 assert.ok(source.includes('openCloudCordBadgeLabel(staff.label)'));
 assert.ok(source.includes('openCloudCordBadgeLabel(label)'));
 assert.ok(!badgeLabelHelper.includes('toast.open('));
