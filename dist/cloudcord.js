@@ -12044,186 +12044,183 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         showToast(`Could not copy module report: ${String(error?.message || error).slice(0, 100)}`, findAssetId("Small"));
       }
     };
-    return /* @__PURE__ */ jsxs(import_react_native19.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native19.ScrollView, {
       style: {
         flex: 1
       },
       contentContainerStyle: {
         paddingBottom: 48
       },
-      children: [
-        /* @__PURE__ */ jsx(AddonsHero, {
-          compact: true,
-          title: "Diagnostics"
-        }),
-        /* @__PURE__ */ jsxs(Stack, {
-          style: {
-            paddingVertical: 24,
-            paddingHorizontal: 12
-          },
-          spacing: 24,
-          children: [
-            /* @__PURE__ */ jsxs(TableRowGroup, {
-              title: "Runtime diagnostics",
-              children: [
-                /* @__PURE__ */ jsx(TableSwitchRow, {
-                  label: "Intercept CloudCord events",
-                  subLabel: "Records sanitized runtime, UI, and request timing metadata only",
-                  icon: /* @__PURE__ */ jsx(TableRow.Icon, {
-                    source: findAssetId("LogsIcon") || findAssetId("WrenchIcon")
-                  }),
-                  value: settings.cloudcordDiagnosticsCapture === true,
-                  onValueChange: (value) => settings.cloudcordDiagnosticsCapture = value
+      children: /* @__PURE__ */ jsxs(Stack, {
+        style: {
+          paddingVertical: 24,
+          paddingHorizontal: 12
+        },
+        spacing: 24,
+        children: [
+          /* @__PURE__ */ jsx(AddonsHero, {
+            title: "Diagnostics"
+          }),
+          /* @__PURE__ */ jsxs(TableRowGroup, {
+            title: "Runtime diagnostics",
+            children: [
+              /* @__PURE__ */ jsx(TableSwitchRow, {
+                label: "Intercept CloudCord events",
+                subLabel: "Records sanitized runtime, UI, and request timing metadata only",
+                icon: /* @__PURE__ */ jsx(TableRow.Icon, {
+                  source: findAssetId("LogsIcon") || findAssetId("WrenchIcon")
                 }),
-                /* @__PURE__ */ jsx(TableRow, {
-                  arrow: true,
-                  label: "Copy diagnostics",
-                  subLabel: "Copies build, loader, platform, and tab state",
-                  icon: /* @__PURE__ */ jsx(TableRow.Icon, {
-                    source: findAssetId("CopyIcon")
-                  }),
-                  onPress: copySnapshot
+                value: settings.cloudcordDiagnosticsCapture === true,
+                onValueChange: (value) => settings.cloudcordDiagnosticsCapture = value
+              }),
+              /* @__PURE__ */ jsx(TableRow, {
+                arrow: true,
+                label: "Copy diagnostics",
+                subLabel: "Copies build, loader, platform, and tab state",
+                icon: /* @__PURE__ */ jsx(TableRow.Icon, {
+                  source: findAssetId("CopyIcon")
                 }),
-                /* @__PURE__ */ jsx(TableRow, {
-                  arrow: true,
-                  label: "Copy module compatibility report",
-                  subLabel: "Copies safe module IDs, states, export-key names, hook clues, and runtime errors",
-                  icon: /* @__PURE__ */ jsx(TableRow.Icon, {
-                    source: findAssetId("CopyIcon")
-                  }),
-                  onPress: copyModuleReport
+                onPress: copySnapshot
+              }),
+              /* @__PURE__ */ jsx(TableRow, {
+                arrow: true,
+                label: "Copy module compatibility report",
+                subLabel: "Copies safe module IDs, states, export-key names, hook clues, and runtime errors",
+                icon: /* @__PURE__ */ jsx(TableRow.Icon, {
+                  source: findAssetId("CopyIcon")
                 }),
-                /* @__PURE__ */ jsx(TableRow, {
-                  arrow: true,
-                  label: "Clear captured events",
-                  subLabel: `${requestEvents.length + uiEvents.length + runtimeErrors.length} network, UI, and runtime events`,
-                  icon: /* @__PURE__ */ jsx(TableRow.Icon, {
-                    source: findAssetId("TrashIcon") || findAssetId("LogsIcon")
-                  }),
+                onPress: copyModuleReport
+              }),
+              /* @__PURE__ */ jsx(TableRow, {
+                arrow: true,
+                label: "Clear captured events",
+                subLabel: `${requestEvents.length + uiEvents.length + runtimeErrors.length} network, UI, and runtime events`,
+                icon: /* @__PURE__ */ jsx(TableRow.Icon, {
+                  source: findAssetId("TrashIcon") || findAssetId("LogsIcon")
+                }),
+                onPress: () => {
+                  requestEvents.splice(0, requestEvents.length);
+                  uiEvents.splice(0, uiEvents.length);
+                  runtimeErrors.splice(0, runtimeErrors.length);
+                  lastUiEvent.clear();
+                  showToast("Captured events cleared", findAssetId("Check"));
+                }
+              })
+            ]
+          }),
+          /* @__PURE__ */ jsxs(TableRowGroup, {
+            title: "CloudCord version",
+            children: [
+              /* @__PURE__ */ jsx(TableSwitchRow, {
+                label: "Use custom runtime",
+                subLabel: "Restart Discord to apply a change to the runtime source",
+                icon: /* @__PURE__ */ jsx(TableRow.Icon, {
+                  source: {
+                    uri: cloudcord_default
+                  }
+                }),
+                value: loaderConfig.customLoadUrl.enabled,
+                onValueChange: (value) => loaderConfig.customLoadUrl.enabled = value
+              }),
+              loaderConfig.customLoadUrl.enabled && /* @__PURE__ */ jsx(TableRow, {
+                label: /* @__PURE__ */ jsx(import_react_native19.View, {
+                  style: {
+                    width: "100%",
+                    gap: 10
+                  },
+                  children: /* @__PURE__ */ jsx(TextInput, {
+                    size: "lg",
+                    value: loaderConfig.customLoadUrl.url,
+                    placeholder: "https://\u2026/cc.js",
+                    onChange: (value) => loaderConfig.customLoadUrl.url = typeof value === "string" ? value : value?.nativeEvent?.text ?? ""
+                  })
+                })
+              }),
+              /* @__PURE__ */ jsx(TableRow, {
+                label: "Reload runtime",
+                onPress: () => _async_to_generator(function* () {
+                  try {
+                    yield BundleUpdaterManager.reload();
+                  } catch (e) {
+                    showToast("Could not reload the runtime. Close and reopen Discord to apply the selected source.");
+                  }
+                })()
+              }),
+              versions.map((version, index) => /* @__PURE__ */ jsx(TableRow, {
+                label: index === 0 ? "Current stable" : `Previous version ${index}`,
+                subLabel: `${version.sha.slice(0, 7)} \xB7 ${version.date.slice(0, 10)} \xB7 ${version.title}`,
+                trailing: /* @__PURE__ */ jsx(Button, {
+                  size: "sm",
+                  variant: "secondary",
+                  text: "Use",
                   onPress: () => {
-                    requestEvents.splice(0, requestEvents.length);
-                    uiEvents.splice(0, uiEvents.length);
-                    runtimeErrors.splice(0, runtimeErrors.length);
-                    lastUiEvent.clear();
-                    showToast("Captured events cleared", findAssetId("Check"));
+                    if (index === 0) {
+                      loaderConfig.customLoadUrl = {
+                        enabled: false,
+                        url: ""
+                      };
+                      showToast("Stable source selected. Close and reopen Discord to apply it.", findAssetId("Check"));
+                      return;
+                    }
+                    loaderConfig.customLoadUrl = {
+                      enabled: true,
+                      url: `https://raw.githubusercontent.com/cloudcord-mod/hub/${version.sha}/dist/cc.js`
+                    };
+                    showToast("Version selected. Apply and reload when ready.", findAssetId("Check"));
                   }
                 })
-              ]
-            }),
-            /* @__PURE__ */ jsxs(TableRowGroup, {
-              title: "CloudCord version",
-              children: [
-                /* @__PURE__ */ jsx(TableSwitchRow, {
-                  label: "Use custom runtime",
-                  subLabel: "Restart Discord to apply a change to the runtime source",
-                  icon: /* @__PURE__ */ jsx(TableRow.Icon, {
-                    source: {
-                      uri: cloudcord_default
-                    }
-                  }),
-                  value: loaderConfig.customLoadUrl.enabled,
-                  onValueChange: (value) => loaderConfig.customLoadUrl.enabled = value
-                }),
-                loaderConfig.customLoadUrl.enabled && /* @__PURE__ */ jsx(TableRow, {
-                  label: /* @__PURE__ */ jsx(import_react_native19.View, {
-                    style: {
-                      width: "100%",
-                      gap: 10
-                    },
-                    children: /* @__PURE__ */ jsx(TextInput, {
-                      size: "lg",
-                      value: loaderConfig.customLoadUrl.url,
-                      placeholder: "https://\u2026/cc.js",
-                      onChange: (value) => loaderConfig.customLoadUrl.url = typeof value === "string" ? value : value?.nativeEvent?.text ?? ""
-                    })
-                  })
-                }),
-                /* @__PURE__ */ jsx(TableRow, {
-                  label: "Reload runtime",
-                  onPress: () => _async_to_generator(function* () {
-                    try {
-                      yield BundleUpdaterManager.reload();
-                    } catch (e) {
-                      showToast("Could not reload the runtime. Close and reopen Discord to apply the selected source.");
-                    }
-                  })()
-                }),
-                versions.map((version, index) => /* @__PURE__ */ jsx(TableRow, {
-                  label: index === 0 ? "Current stable" : `Previous version ${index}`,
-                  subLabel: `${version.sha.slice(0, 7)} \xB7 ${version.date.slice(0, 10)} \xB7 ${version.title}`,
-                  trailing: /* @__PURE__ */ jsx(Button, {
-                    size: "sm",
-                    variant: "secondary",
-                    text: "Use",
-                    onPress: () => {
-                      if (index === 0) {
-                        loaderConfig.customLoadUrl = {
-                          enabled: false,
-                          url: ""
-                        };
-                        showToast("Stable source selected. Close and reopen Discord to apply it.", findAssetId("Check"));
-                        return;
-                      }
-                      loaderConfig.customLoadUrl = {
-                        enabled: true,
-                        url: `https://raw.githubusercontent.com/cloudcord-mod/hub/${version.sha}/dist/cc.js`
-                      };
-                      showToast("Version selected. Apply and reload when ready.", findAssetId("Check"));
-                    }
-                  })
-                }, version.sha))
-              ]
-            }),
-            /* @__PURE__ */ jsxs(TableRowGroup, {
-              title: "CloudCord tabs",
-              children: [
-                movingKey && /* @__PURE__ */ jsx(TableRow, {
-                  label: /* @__PURE__ */ jsxs(Text, {
-                    variant: "text-sm/semibold",
-                    color: "text-brand",
-                    children: [
-                      "Moving ",
-                      TAB_LABELS[movingKey],
-                      ". Tap another tab to place it there."
-                    ]
-                  })
-                }),
-                order.map((key) => /* @__PURE__ */ jsx(import_react_native19.Pressable, {
-                  delayLongPress: 350,
-                  onLongPress: () => setMovingKey(key),
-                  onPress: () => movingKey && placeBefore(key),
-                  children: /* @__PURE__ */ jsx(import_react_native19.View, {
-                    style: movingKey === key ? {
-                      borderWidth: 1,
-                      borderColor: "#5865f2",
-                      borderRadius: 8
-                    } : void 0,
-                    children: /* @__PURE__ */ jsx(TableRow, {
-                      label: TAB_LABELS[key] ?? key,
-                      subLabel: movingKey === key ? "Selected\u2014tap a destination" : "Hold to move",
-                      trailing: /* @__PURE__ */ jsx(Button, {
-                        size: "sm",
-                        variant: "secondary",
-                        text: hidden.includes(key) ? "Show" : "Hide",
-                        onPress: () => setVisible(key, hidden.includes(key))
-                      })
-                    })
-                  })
-                }, key)),
-                /* @__PURE__ */ jsx(TableRow, {
-                  arrow: true,
-                  label: "Apply tab layout",
-                  subLabel: "Reload CloudCord to apply ordering and visibility",
-                  icon: /* @__PURE__ */ jsx(TableRow.Icon, {
-                    source: findAssetId("RetryIcon")
-                  }),
-                  onPress: () => BundleUpdaterManager.reload()
+              }, version.sha))
+            ]
+          }),
+          /* @__PURE__ */ jsxs(TableRowGroup, {
+            title: "CloudCord tabs",
+            children: [
+              movingKey && /* @__PURE__ */ jsx(TableRow, {
+                label: /* @__PURE__ */ jsxs(Text, {
+                  variant: "text-sm/semibold",
+                  color: "text-brand",
+                  children: [
+                    "Moving ",
+                    TAB_LABELS[movingKey],
+                    ". Tap another tab to place it there."
+                  ]
                 })
-              ]
-            })
-          ]
-        })
-      ]
+              }),
+              order.map((key) => /* @__PURE__ */ jsx(import_react_native19.Pressable, {
+                delayLongPress: 350,
+                onLongPress: () => setMovingKey(key),
+                onPress: () => movingKey && placeBefore(key),
+                children: /* @__PURE__ */ jsx(import_react_native19.View, {
+                  style: movingKey === key ? {
+                    borderWidth: 1,
+                    borderColor: "#5865f2",
+                    borderRadius: 8
+                  } : void 0,
+                  children: /* @__PURE__ */ jsx(TableRow, {
+                    label: TAB_LABELS[key] ?? key,
+                    subLabel: movingKey === key ? "Selected\u2014tap a destination" : "Hold to move",
+                    trailing: /* @__PURE__ */ jsx(Button, {
+                      size: "sm",
+                      variant: "secondary",
+                      text: hidden.includes(key) ? "Show" : "Hide",
+                      onPress: () => setVisible(key, hidden.includes(key))
+                    })
+                  })
+                })
+              }, key)),
+              /* @__PURE__ */ jsx(TableRow, {
+                arrow: true,
+                label: "Apply tab layout",
+                subLabel: "Reload CloudCord to apply ordering and visibility",
+                icon: /* @__PURE__ */ jsx(TableRow.Icon, {
+                  source: findAssetId("RetryIcon")
+                }),
+                onPress: () => BundleUpdaterManager.reload()
+              })
+            ]
+          })
+        ]
+      })
     });
   }
   var import_react3, import_react_native19, requestEvents, uiEvents, runtimeErrors, lastUiEvent, fetchWrapped, uiCaptureInstalled, errorCaptureInstalled, requestSequence, NITRO_COMPONENTS, SAFE_UI_KEYS, TAB_KEYS, TAB_LABELS;
@@ -12883,25 +12880,24 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         ])
       ];
     };
-    return /* @__PURE__ */ jsxs(import_react_native22.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native22.ScrollView, {
       style: {
         flex: 1
       },
       contentContainerStyle: {
         paddingBottom: 48
       },
-      children: [
-        /* @__PURE__ */ jsx(AddonsHero, {
-          compact: true,
-          title: "Customization"
-        }),
-        /* @__PURE__ */ jsx(Stack, {
-          style: {
-            paddingVertical: 24,
-            paddingHorizontal: 12
-          },
-          spacing: 24,
-          children: /* @__PURE__ */ jsxs(TableRowGroup, {
+      children: /* @__PURE__ */ jsxs(Stack, {
+        style: {
+          paddingVertical: 24,
+          paddingHorizontal: 12
+        },
+        spacing: 24,
+        children: [
+          /* @__PURE__ */ jsx(AddonsHero, {
+            title: "Customization"
+          }),
+          /* @__PURE__ */ jsxs(TableRowGroup, {
             title: "Settings visibility",
             children: [
               /* @__PURE__ */ jsx(TableSwitchRow, {
@@ -12929,8 +12925,8 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
               })
             ]
           })
-        })
-      ]
+        ]
+      })
     });
   }
   var import_react_native22, tabs;
@@ -28267,11 +28263,12 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       automaticallyAdjustKeyboardInsets: true,
       contentContainerStyle: {
         padding: 12,
-        paddingBottom: 320
+        paddingTop: 24,
+        paddingBottom: 320,
+        gap: 24
       },
       children: [
         /* @__PURE__ */ jsx(AddonsHero, {
-          compact: true,
           title: section === "previews" ? "Previews" : "Account Tools"
         }),
         /* @__PURE__ */ jsx(Card2, {
@@ -30666,7 +30663,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     var appearance = studioPreviewAppearance(preview, realCurrentUser);
     var syncLabel = profileSyncLabel();
     var canSync = Boolean(currentUserId && preview.enabled && !Reflect.get(rootSettings, "fakeProfilePreviewBackup") && syncLabel !== "Syncing\u2026" && syncLabel !== "Retry scheduled");
-    return /* @__PURE__ */ jsxs(import_react_native28.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native28.ScrollView, {
       style: {
         flex: 1,
         width: "100%"
@@ -30680,1485 +30677,1482 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         paddingBottom: 48
       },
       keyboardShouldPersistTaps: "handled",
-      children: [
-        /* @__PURE__ */ jsx(AddonsHero, {
-          compact: true,
-          title: "Fake Profile"
-        }),
-        /* @__PURE__ */ jsxs(import_react_native28.View, {
-          style: {
-            width: "100%",
-            gap: 24
-          },
-          children: [
-            /* @__PURE__ */ jsx(K2.StudioHero, {
-              ...appearance,
-              accent: appearance.bannerColor,
-              enabled: preview.enabled,
-              onToggle: () => update("enabled", !preview.enabled, true),
-              syncLabel,
-              onPreview: openPreview,
-              quickLook: showPreview,
-              onQuickLook: () => setShowPreview(!showPreview)
-            }),
-            /* @__PURE__ */ jsxs(import_react_native28.View, {
+      children: /* @__PURE__ */ jsxs(import_react_native28.View, {
+        style: {
+          width: "100%",
+          gap: 24
+        },
+        children: [
+          /* @__PURE__ */ jsx(AddonsHero, {
+            title: "Fake Profile"
+          }),
+          /* @__PURE__ */ jsx(K2.StudioHero, {
+            ...appearance,
+            accent: appearance.bannerColor,
+            enabled: preview.enabled,
+            onToggle: () => update("enabled", !preview.enabled, true),
+            syncLabel,
+            onPreview: openPreview,
+            quickLook: showPreview,
+            onQuickLook: () => setShowPreview(!showPreview)
+          }),
+          /* @__PURE__ */ jsxs(import_react_native28.View, {
+            style: {
+              flexDirection: "row",
+              gap: 8
+            },
+            children: [
+              /* @__PURE__ */ jsx(K2.Button, {
+                label: "Badges",
+                grow: true,
+                onPress: () => setActiveTab("badges")
+              }),
+              /* @__PURE__ */ jsx(K2.Button, {
+                label: "Saved looks",
+                grow: true,
+                onPress: () => setActiveTab("saved")
+              })
+            ]
+          }),
+          showPreview ? /* @__PURE__ */ jsx(Card2, {
+            children: /* @__PURE__ */ jsx(import_react_native28.View, {
               style: {
-                flexDirection: "row",
-                gap: 8
+                padding: 16
+              },
+              children: /* @__PURE__ */ jsx(K2.PreviewCard, {
+                ...appearance,
+                customStatus: preview.customStatus ? `${preview.customStatus.emoji || ""} ${preview.customStatus.text || ""}`.trim() : void 0,
+                activity: preview.customActivity ? {
+                  verb: ACTIVITY_TYPES.find((type) => type.value === preview.customActivity?.type)?.label || "",
+                  name: preview.customActivity.name,
+                  details: preview.customActivity.details
+                } : null,
+                badges: studioBadgeIcons(preview),
+                officialBadgeIcon: CLOUDCORD_BADGE_ICON,
+                frame: preview.profileFrame ? catalog?.frames.find((item) => item.skuId === preview.profileFrame?.skuId)?.label || "Selected" : void 0,
+                effect: preview.profileEffect ? catalog?.effects.find((item) => item.skuId === preview.profileEffect?.skuId)?.title || "Selected" : void 0
+              })
+            })
+          }) : null,
+          /* @__PURE__ */ jsx(K2.StudioNav, {
+            selected: activeTab,
+            onSelect: setActiveTab
+          }),
+          activeTab !== "overview" ? /* @__PURE__ */ jsx(K2.StudioTitle, {
+            tab: activeTab
+          }) : null,
+          activeTab === "overview" ? (() => {
+            var badgeCount = Object.values(preview.selectedBadges || {}).filter(Boolean).length + (preview.nitroEnabled ? 1 : 0) + (preview.boostMonths > 0 ? 1 : 0) + (preview.giftLevel >= 0 ? 1 : 0);
+            var connections = (preview.customConnections || []).length;
+            var name = preview.displayName || realCurrentUser?.globalName || realCurrentUser?.username || "there";
+            return /* @__PURE__ */ jsx(OverviewPanel, {
+              name,
+              subtitle: preview.enabled ? "Your custom profile is on" : "Your custom profile is off",
+              stats: [
+                {
+                  label: "Username",
+                  value: preview.username || realCurrentUser?.username || "-",
+                  hint: "Your public name"
+                },
+                {
+                  label: "Badges",
+                  value: String(badgeCount),
+                  hint: preview.replaceBadges ? "Real badges hidden" : "Shown with your real ones"
+                },
+                {
+                  label: "Connections",
+                  value: String(connections),
+                  hint: "Accounts and domains"
+                },
+                {
+                  label: "Sync",
+                  value: syncLabel,
+                  hint: rootSettings.fakeProfileLocalOnly ? "Edits stay on this device" : "CloudCord profile sharing"
+                }
+              ],
+              tasks: [
+                {
+                  label: "Upload a profile picture",
+                  done: !!preview.avatarMedia,
+                  tab: "profile"
+                },
+                {
+                  label: "Add your name",
+                  done: !!preview.displayName,
+                  tab: "profile"
+                },
+                {
+                  label: "Write a bio",
+                  done: !!preview.bio,
+                  tab: "profile"
+                },
+                {
+                  label: "Pick a decoration, frame or nameplate",
+                  done: !!(preview.avatarDecoration || preview.profileFrame || preview.nameplate),
+                  tab: "cosmetics"
+                },
+                {
+                  label: "Choose badges",
+                  done: badgeCount > 0,
+                  tab: "badges"
+                },
+                {
+                  label: "Add a connection",
+                  done: connections > 0,
+                  tab: "social"
+                }
+              ],
+              onSelect: setActiveTab
+            });
+          })() : null,
+          activeTab === "social" ? /* @__PURE__ */ jsx(Card2, {
+            children: /* @__PURE__ */ jsx(CustomSocialEditor2, {
+              data: preview,
+              onChange: (value) => {
+                rootSettings.fakeProfile = {
+                  ...preview,
+                  ...value,
+                  syncRevision: Date.now()
+                };
+                preview = rootSettings.fakeProfile;
+                queueSharedPublish();
+                clearCache();
+                suppressOwnPullUntil = Date.now() + 15e3;
+                refreshPreview();
+                redraw();
+              },
+              resolveUser: (id) => _async_to_generator(function* () {
+                var shared = sharedProfiles.get(id);
+                if (!shared && !isCurrentUser(id)) {
+                  var controller = new AbortController();
+                  var timeout = setTimeout(() => controller.abort(), 1e4);
+                  try {
+                    var response = yield fetch(`${SHARED_PROFILE_API}/v1/profiles/user/${encodeURIComponent(id)}`, {
+                      signal: controller.signal
+                    });
+                    if (response.ok) {
+                      var payload = yield response.json();
+                      shared = payload?.profile ?? payload;
+                      sharedProfiles.set(id, shared);
+                    }
+                  } catch (e) {
+                  } finally {
+                    clearTimeout(timeout);
+                  }
+                }
+                if (isCurrentUser(id) && preview.enabled)
+                  shared = yield ownSharedProfile();
+                var user = safeStore("UserStore")?.getUser?.(id);
+                if (!shared && !user)
+                  return null;
+                var profile = safeStore("UserProfileStore")?.getUserProfile?.(id);
+                var flags = Number(shared?.badgeFlags ?? user?.publicFlags ?? user?.public_flags ?? 0);
+                var customIds = Array.isArray(shared?.customBadgeIds) ? shared.customBadgeIds : [];
+                var nativeAvatar = customDiscordMediaURL("avatars", id, user?.avatar);
+                try {
+                  nativeAvatar = user?.getAvatarURL?.() || nativeAvatar;
+                } catch (e) {
+                }
+                return {
+                  username: shared?.username || user?.username || "",
+                  displayName: shared?.globalName || shared?.displayName || user?.globalName || user?.global_name || "",
+                  avatar: shared?.avatar || nativeAvatar,
+                  banner: shared?.banner || customDiscordMediaURL("banners", id, profile?.banner ?? user?.banner),
+                  bio: shared?.bio ?? profile?.bio ?? "",
+                  badges: BADGES.filter(([, , flag, , customId]) => customId ? customIds.includes(customId) : flag && (flags & flag) !== 0).map(([, name, , icon3]) => ({
+                    name,
+                    icon: icon3
+                  }))
+                };
+              })()
+            })
+          }) : null,
+          activeTab === "templates" ? /* @__PURE__ */ jsx(ProfileTemplates, {
+            ownerId: editorOwner.current,
+            current: preview,
+            onPreview: (data) => {
+              var ownerId = editorOwner.current;
+              if (!ownerId || ownerId !== currentUserId)
+                return;
+              var backup = ownedTemplateBackup(ownerId);
+              if (data) {
+                var original = backup || preview;
+                if (!backup) {
+                  rootSettings.fakeProfilePreviewOwner = ownerId;
+                  rootSettings.fakeProfilePreviewBackup = JSON.parse(JSON.stringify(original));
+                }
+                rootSettings.fakeProfile = {
+                  ...original,
+                  avatarDecoration: null,
+                  avatarDecorationSku: null,
+                  profileEffect: null,
+                  profileFrame: null,
+                  nameplate: null,
+                  bannerMedia: null,
+                  profileColorsEnabled: false,
+                  ...data,
+                  enabled: true
+                };
+              } else if (backup) {
+                rootSettings.fakeProfile = backup;
+                clearTemplateBackup();
+              } else
+                return;
+              preview = rootSettings.fakeProfile;
+              clearCache();
+              suppressOwnPullUntil = data ? Date.now() + 24 * 36e5 : Date.now() + 15e3;
+              refreshPreview();
+              redraw();
+            },
+            onUse: (data) => {
+              if (!editorOwner.current || editorOwner.current !== currentUserId)
+                return;
+              var restored = loadSavedLook(preview, data);
+              for (var field of [
+                "avatarMedia",
+                "bannerMedia"
+              ]) {
+                if (restored[field])
+                  unmarkMediaCleared(field);
+                else
+                  markMediaCleared(field);
+              }
+              rootSettings.fakeProfile = restored;
+              preview = rootSettings.fakeProfile;
+              queueSharedPublish();
+              clearCache();
+              suppressOwnPullUntil = Date.now() + 15e3;
+              refreshPreview();
+              redraw();
+            }
+          }) : null,
+          activeTab === "saved" ? /* @__PURE__ */ jsx(SavedProfiles, {
+            ownerId: editorOwner.current,
+            current: preview,
+            realUser: realCurrentUser,
+            catalog,
+            onUse: (data) => {
+              if (!editorOwner.current || editorOwner.current !== currentUserId)
+                return;
+              var backup = ownedTemplateBackup(editorOwner.current);
+              var restored = loadSavedLook(backup || preview, data);
+              if (backup)
+                clearTemplateBackup();
+              for (var field of [
+                "avatarMedia",
+                "bannerMedia"
+              ]) {
+                if (restored[field])
+                  unmarkMediaCleared(field);
+                else
+                  markMediaCleared(field);
+              }
+              rootSettings.fakeProfile = restored;
+              preview = rootSettings.fakeProfile;
+              queueSharedPublish();
+              clearCache();
+              suppressOwnPullUntil = Date.now() + 15e3;
+              refreshPreview();
+              redraw();
+            }
+          }, editorOwner.current ?? "") : null,
+          activeTab === "others" ? /* @__PURE__ */ jsx(Card2, {
+            children: /* @__PURE__ */ jsx(LocalProfiles2, {
+              badges: BADGES,
+              refresh: () => {
+                clearCache();
+                refreshPreview();
+                redraw();
+              },
+              nitroOptions: NITRO_DURATIONS.map((months, index) => ({
+                value: index,
+                label: NITRO_LABELS.get(months) || durationLabel(months)
+              })),
+              boostOptions: BOOST_MONTHS.map((months, index) => ({
+                value: index,
+                label: boosterLabel(months)
+              })),
+              giftOptions: GIFT_LEVELS.map((gift, index) => ({
+                value: index,
+                label: gift.name
+              }))
+            })
+          }) : null,
+          activeTab === "custom" ? /* @__PURE__ */ jsx(Card2, {
+            border: "strong",
+            children: /* @__PURE__ */ jsx(import_react_native28.View, {
+              style: {
+                padding: 16
+              },
+              children: /* @__PURE__ */ jsx(CustomBadgeBeta2, {})
+            })
+          }) : null,
+          activeTab === "profile" ? /* @__PURE__ */ jsx(Card2, {
+            border: "strong",
+            children: /* @__PURE__ */ jsxs(import_react_native28.View, {
+              style: {
+                padding: 16,
+                gap: 24
               },
               children: [
-                /* @__PURE__ */ jsx(K2.Button, {
-                  label: "Badges",
-                  grow: true,
-                  onPress: () => setActiveTab("badges")
+                /* @__PURE__ */ jsxs(K2.Section, {
+                  title: "Copy someone's profile",
+                  description: "Use another person's names, pictures, colours, name style, badges, Nitro, decoration and more.",
+                  children: [
+                    /* @__PURE__ */ jsx(K2.Field, {
+                      label: "Who to copy",
+                      hint: "User ID, @username or profile link",
+                      children: /* @__PURE__ */ jsx(TextInput4, {
+                        value: copyId,
+                        placeholder: "@username or user ID",
+                        autoCapitalize: "none",
+                        autoCorrect: false,
+                        onChangeText: (text) => setCopyId(text)
+                      })
+                    }),
+                    (() => {
+                      var target = resolveCopyTarget(copyId);
+                      var both = !!target && hasCloudCordProfile(target);
+                      return [
+                        [
+                          "discord",
+                          both ? "Copy Discord profile" : "Copy profile"
+                        ],
+                        ...both ? [
+                          [
+                            "cloudcord",
+                            "Copy CloudCord profile"
+                          ]
+                        ] : []
+                      ];
+                    })().map(([source, label2]) => /* @__PURE__ */ jsx(K2.Button, {
+                      label: copying ? "Copying\u2026" : label2,
+                      primary: source === "discord",
+                      disabled: copying || !copyId.trim(),
+                      onPress: () => _async_to_generator(function* () {
+                        var target = resolveCopyTarget(copyId);
+                        if (!target) {
+                          import_react_native28.Alert.alert("Couldn't find that person", "Use their user ID (long-press them \u2192 Copy User ID), or the username of someone you share a server with.");
+                          return;
+                        }
+                        setCopying(true);
+                        try {
+                          var copied = yield buildCopiedPreview(target, source);
+                          rootSettings.fakeProfile = {
+                            ...preview,
+                            ...copied,
+                            enabled: true,
+                            syncRevision: Date.now()
+                          };
+                          preview = rootSettings.fakeProfile;
+                          queueSharedPublish();
+                          clearCache();
+                          suppressOwnPullUntil = Date.now() + 15e3;
+                          refreshPreview();
+                          redraw();
+                          showToast("Copied " + (copied.displayName || copied.username || "their profile"));
+                        } catch (error) {
+                          import_react_native28.Alert.alert("Couldn't copy", error?.message || "Try again.");
+                        } finally {
+                          setCopying(false);
+                        }
+                      })()
+                    }, source))
+                  ]
                 }),
-                /* @__PURE__ */ jsx(K2.Button, {
-                  label: "Saved looks",
-                  grow: true,
-                  onPress: () => setActiveTab("saved")
+                /* @__PURE__ */ jsxs(K2.Section, {
+                  title: "Names",
+                  children: [
+                    /* @__PURE__ */ jsx(K2.Field, {
+                      label: "Display name",
+                      children: /* @__PURE__ */ jsx(TextInput4, {
+                        defaultValue: preview.displayName,
+                        placeholder: realCurrentUser?.globalName || "Display name",
+                        maxLength: 32,
+                        onChangeText: (value) => update("displayName", value),
+                        placeholderTextColor: "#777"
+                      })
+                    }),
+                    /* @__PURE__ */ jsx(K2.Field, {
+                      label: "Username",
+                      children: /* @__PURE__ */ jsx(TextInput4, {
+                        defaultValue: preview.username,
+                        placeholder: realCurrentUser?.username || "username",
+                        maxLength: 32,
+                        autoCapitalize: "none",
+                        autoCorrect: false,
+                        onChangeText: (value) => update("username", value),
+                        placeholderTextColor: "#777"
+                      })
+                    })
+                  ]
+                }),
+                /* @__PURE__ */ jsxs(K2.Section, {
+                  title: "Pictures",
+                  description: "Shown on your profile, in chat and in member lists for CloudCord users.",
+                  children: [
+                    /* @__PURE__ */ jsx(MediaEditor, {
+                      label: "Profile picture",
+                      field: "avatarMedia"
+                    }),
+                    /* @__PURE__ */ jsx(MediaEditor, {
+                      label: "Banner",
+                      field: "bannerMedia",
+                      banner: true
+                    }),
+                    /* @__PURE__ */ jsx(ActionButton, {
+                      label: "Use profile picture as banner",
+                      muted: true,
+                      onPress: () => {
+                        var uri = preview.avatarMedia?.uri;
+                        if (!uri) {
+                          try {
+                            uri = realCurrentUser?.getAvatarURL?.(void 0, 1024);
+                          } catch (e) {
+                          }
+                        }
+                        if (!uri) {
+                          import_react_native28.Alert.alert("No profile picture", "Set a profile picture first.");
+                          return;
+                        }
+                        update("bannerMedia", {
+                          ...preview.avatarMedia || {},
+                          uri,
+                          name: preview.avatarMedia?.name || "profile-picture",
+                          type: preview.avatarMedia?.type || "image/png"
+                        }, true);
+                        showToast("Your profile picture is now your banner");
+                      }
+                    }),
+                    /* @__PURE__ */ jsx(ToggleRow, {
+                      label: "Simulate Nitro",
+                      subLabel: "Unlocks profile colors. Your banner works without it",
+                      value: preview.nitroEnabled,
+                      onPress: () => update("nitroEnabled", !preview.nitroEnabled, true)
+                    })
+                  ]
+                }),
+                /* @__PURE__ */ jsxs(K2.Section, {
+                  title: "About you",
+                  children: [
+                    /* @__PURE__ */ jsx(K2.Field, {
+                      label: "Bio",
+                      hint: `${[
+                        ...preview.bio || ""
+                      ].length}/190`,
+                      children: /* @__PURE__ */ jsx(TextInput4, {
+                        defaultValue: preview.bio,
+                        placeholder: "Tell people about yourself",
+                        multiline: true,
+                        maxLength: 190,
+                        onChangeText: (value) => update("bio", value, true),
+                        placeholderTextColor: "#777"
+                      })
+                    }),
+                    /* @__PURE__ */ jsx(K2.Field, {
+                      label: "Pronouns",
+                      children: /* @__PURE__ */ jsx(TextInput4, {
+                        defaultValue: preview.pronouns,
+                        placeholder: "they/them",
+                        maxLength: 40,
+                        onChangeText: (value) => update("pronouns", value, true),
+                        placeholderTextColor: "#777"
+                      })
+                    })
+                  ]
+                }),
+                /* @__PURE__ */ jsxs(K2.Section, {
+                  title: "Profile colors",
+                  description: "The gradient behind your profile card.",
+                  children: [
+                    /* @__PURE__ */ jsx(ToggleRow, {
+                      label: "Custom profile colors",
+                      value: preview.profileColorsEnabled,
+                      onPress: () => update("profileColorsEnabled", !preview.profileColorsEnabled, true)
+                    }),
+                    preview.profileColorsEnabled ? /* @__PURE__ */ jsxs(Fragment, {
+                      children: [
+                        /* @__PURE__ */ jsx(ColorPickerRow, {
+                          label: "Primary profile color",
+                          value: preview.primaryColor,
+                          onSelect: (value) => update("primaryColor", value, true),
+                          onOpen: () => navigation2.push("PUPU_CUSTOM_PAGE", {
+                            title: "Primary Color",
+                            render: () => /* @__PURE__ */ jsx(CustomColorPicker, {
+                              title: "Primary profile color",
+                              initialColor: preview.primaryColor,
+                              onApply: (color) => {
+                                update("primaryColor", color, true);
+                                navigation2.goBack();
+                              }
+                            })
+                          })
+                        }),
+                        /* @__PURE__ */ jsx(ColorPickerRow, {
+                          label: "Accent profile color",
+                          value: preview.accentColor,
+                          onSelect: (value) => update("accentColor", value, true),
+                          onOpen: () => navigation2.push("PUPU_CUSTOM_PAGE", {
+                            title: "Accent Color",
+                            render: () => /* @__PURE__ */ jsx(CustomColorPicker, {
+                              title: "Accent profile color",
+                              initialColor: preview.accentColor,
+                              onApply: (color) => {
+                                update("accentColor", color, true);
+                                navigation2.goBack();
+                              }
+                            })
+                          })
+                        })
+                      ]
+                    }) : null
+                  ]
                 })
               ]
-            }),
-            showPreview ? /* @__PURE__ */ jsx(Card2, {
-              children: /* @__PURE__ */ jsx(import_react_native28.View, {
-                style: {
-                  padding: 16
-                },
-                children: /* @__PURE__ */ jsx(K2.PreviewCard, {
-                  ...appearance,
-                  customStatus: preview.customStatus ? `${preview.customStatus.emoji || ""} ${preview.customStatus.text || ""}`.trim() : void 0,
-                  activity: preview.customActivity ? {
-                    verb: ACTIVITY_TYPES.find((type) => type.value === preview.customActivity?.type)?.label || "",
-                    name: preview.customActivity.name,
-                    details: preview.customActivity.details
-                  } : null,
-                  badges: studioBadgeIcons(preview),
-                  officialBadgeIcon: CLOUDCORD_BADGE_ICON,
-                  frame: preview.profileFrame ? catalog?.frames.find((item) => item.skuId === preview.profileFrame?.skuId)?.label || "Selected" : void 0,
-                  effect: preview.profileEffect ? catalog?.effects.find((item) => item.skuId === preview.profileEffect?.skuId)?.title || "Selected" : void 0
-                })
-              })
-            }) : null,
-            /* @__PURE__ */ jsx(K2.StudioNav, {
-              selected: activeTab,
-              onSelect: setActiveTab
-            }),
-            activeTab !== "overview" ? /* @__PURE__ */ jsx(K2.StudioTitle, {
-              tab: activeTab
-            }) : null,
-            activeTab === "overview" ? (() => {
-              var badgeCount = Object.values(preview.selectedBadges || {}).filter(Boolean).length + (preview.nitroEnabled ? 1 : 0) + (preview.boostMonths > 0 ? 1 : 0) + (preview.giftLevel >= 0 ? 1 : 0);
-              var connections = (preview.customConnections || []).length;
-              var name = preview.displayName || realCurrentUser?.globalName || realCurrentUser?.username || "there";
-              return /* @__PURE__ */ jsx(OverviewPanel, {
-                name,
-                subtitle: preview.enabled ? "Your custom profile is on" : "Your custom profile is off",
-                stats: [
-                  {
-                    label: "Username",
-                    value: preview.username || realCurrentUser?.username || "-",
-                    hint: "Your public name"
-                  },
-                  {
-                    label: "Badges",
-                    value: String(badgeCount),
-                    hint: preview.replaceBadges ? "Real badges hidden" : "Shown with your real ones"
-                  },
-                  {
-                    label: "Connections",
-                    value: String(connections),
-                    hint: "Accounts and domains"
-                  },
-                  {
-                    label: "Sync",
-                    value: syncLabel,
-                    hint: rootSettings.fakeProfileLocalOnly ? "Edits stay on this device" : "CloudCord profile sharing"
-                  }
-                ],
-                tasks: [
-                  {
-                    label: "Upload a profile picture",
-                    done: !!preview.avatarMedia,
-                    tab: "profile"
-                  },
-                  {
-                    label: "Add your name",
-                    done: !!preview.displayName,
-                    tab: "profile"
-                  },
-                  {
-                    label: "Write a bio",
-                    done: !!preview.bio,
-                    tab: "profile"
-                  },
-                  {
-                    label: "Pick a decoration, frame or nameplate",
-                    done: !!(preview.avatarDecoration || preview.profileFrame || preview.nameplate),
-                    tab: "cosmetics"
-                  },
-                  {
-                    label: "Choose badges",
-                    done: badgeCount > 0,
-                    tab: "badges"
-                  },
-                  {
-                    label: "Add a connection",
-                    done: connections > 0,
-                    tab: "social"
-                  }
-                ],
-                onSelect: setActiveTab
-              });
-            })() : null,
-            activeTab === "social" ? /* @__PURE__ */ jsx(Card2, {
-              children: /* @__PURE__ */ jsx(CustomSocialEditor2, {
-                data: preview,
-                onChange: (value) => {
-                  rootSettings.fakeProfile = {
-                    ...preview,
-                    ...value,
-                    syncRevision: Date.now()
-                  };
-                  preview = rootSettings.fakeProfile;
-                  queueSharedPublish();
-                  clearCache();
-                  suppressOwnPullUntil = Date.now() + 15e3;
-                  refreshPreview();
-                  redraw();
-                },
-                resolveUser: (id) => _async_to_generator(function* () {
-                  var shared = sharedProfiles.get(id);
-                  if (!shared && !isCurrentUser(id)) {
-                    var controller = new AbortController();
-                    var timeout = setTimeout(() => controller.abort(), 1e4);
-                    try {
-                      var response = yield fetch(`${SHARED_PROFILE_API}/v1/profiles/user/${encodeURIComponent(id)}`, {
-                        signal: controller.signal
-                      });
-                      if (response.ok) {
-                        var payload = yield response.json();
-                        shared = payload?.profile ?? payload;
-                        sharedProfiles.set(id, shared);
-                      }
-                    } catch (e) {
-                    } finally {
-                      clearTimeout(timeout);
-                    }
-                  }
-                  if (isCurrentUser(id) && preview.enabled)
-                    shared = yield ownSharedProfile();
-                  var user = safeStore("UserStore")?.getUser?.(id);
-                  if (!shared && !user)
-                    return null;
-                  var profile = safeStore("UserProfileStore")?.getUserProfile?.(id);
-                  var flags = Number(shared?.badgeFlags ?? user?.publicFlags ?? user?.public_flags ?? 0);
-                  var customIds = Array.isArray(shared?.customBadgeIds) ? shared.customBadgeIds : [];
-                  var nativeAvatar = customDiscordMediaURL("avatars", id, user?.avatar);
-                  try {
-                    nativeAvatar = user?.getAvatarURL?.() || nativeAvatar;
-                  } catch (e) {
-                  }
-                  return {
-                    username: shared?.username || user?.username || "",
-                    displayName: shared?.globalName || shared?.displayName || user?.globalName || user?.global_name || "",
-                    avatar: shared?.avatar || nativeAvatar,
-                    banner: shared?.banner || customDiscordMediaURL("banners", id, profile?.banner ?? user?.banner),
-                    bio: shared?.bio ?? profile?.bio ?? "",
-                    badges: BADGES.filter(([, , flag, , customId]) => customId ? customIds.includes(customId) : flag && (flags & flag) !== 0).map(([, name, , icon3]) => ({
-                      name,
-                      icon: icon3
-                    }))
-                  };
-                })()
-              })
-            }) : null,
-            activeTab === "templates" ? /* @__PURE__ */ jsx(ProfileTemplates, {
-              ownerId: editorOwner.current,
-              current: preview,
-              onPreview: (data) => {
-                var ownerId = editorOwner.current;
-                if (!ownerId || ownerId !== currentUserId)
-                  return;
-                var backup = ownedTemplateBackup(ownerId);
-                if (data) {
-                  var original = backup || preview;
-                  if (!backup) {
-                    rootSettings.fakeProfilePreviewOwner = ownerId;
-                    rootSettings.fakeProfilePreviewBackup = JSON.parse(JSON.stringify(original));
-                  }
-                  rootSettings.fakeProfile = {
-                    ...original,
-                    avatarDecoration: null,
-                    avatarDecorationSku: null,
-                    profileEffect: null,
-                    profileFrame: null,
-                    nameplate: null,
-                    bannerMedia: null,
-                    profileColorsEnabled: false,
-                    ...data,
-                    enabled: true
-                  };
-                } else if (backup) {
-                  rootSettings.fakeProfile = backup;
-                  clearTemplateBackup();
-                } else
-                  return;
-                preview = rootSettings.fakeProfile;
-                clearCache();
-                suppressOwnPullUntil = data ? Date.now() + 24 * 36e5 : Date.now() + 15e3;
-                refreshPreview();
-                redraw();
+            })
+          }) : null,
+          activeTab === "cosmetics" ? /* @__PURE__ */ jsx(Card2, {
+            border: "strong",
+            children: /* @__PURE__ */ jsxs(import_react_native28.View, {
+              style: {
+                padding: 16,
+                gap: 24
               },
-              onUse: (data) => {
-                if (!editorOwner.current || editorOwner.current !== currentUserId)
-                  return;
-                var restored = loadSavedLook(preview, data);
-                for (var field of [
-                  "avatarMedia",
-                  "bannerMedia"
-                ]) {
-                  if (restored[field])
-                    unmarkMediaCleared(field);
-                  else
-                    markMediaCleared(field);
-                }
-                rootSettings.fakeProfile = restored;
-                preview = rootSettings.fakeProfile;
-                queueSharedPublish();
-                clearCache();
-                suppressOwnPullUntil = Date.now() + 15e3;
-                refreshPreview();
-                redraw();
-              }
-            }) : null,
-            activeTab === "saved" ? /* @__PURE__ */ jsx(SavedProfiles, {
-              ownerId: editorOwner.current,
-              current: preview,
-              realUser: realCurrentUser,
-              catalog,
-              onUse: (data) => {
-                if (!editorOwner.current || editorOwner.current !== currentUserId)
-                  return;
-                var backup = ownedTemplateBackup(editorOwner.current);
-                var restored = loadSavedLook(backup || preview, data);
-                if (backup)
-                  clearTemplateBackup();
-                for (var field of [
-                  "avatarMedia",
-                  "bannerMedia"
-                ]) {
-                  if (restored[field])
-                    unmarkMediaCleared(field);
-                  else
-                    markMediaCleared(field);
-                }
-                rootSettings.fakeProfile = restored;
-                preview = rootSettings.fakeProfile;
-                queueSharedPublish();
-                clearCache();
-                suppressOwnPullUntil = Date.now() + 15e3;
-                refreshPreview();
-                redraw();
-              }
-            }, editorOwner.current ?? "") : null,
-            activeTab === "others" ? /* @__PURE__ */ jsx(Card2, {
-              children: /* @__PURE__ */ jsx(LocalProfiles2, {
-                badges: BADGES,
-                refresh: () => {
-                  clearCache();
-                  refreshPreview();
-                  redraw();
-                },
-                nitroOptions: NITRO_DURATIONS.map((months, index) => ({
-                  value: index,
-                  label: NITRO_LABELS.get(months) || durationLabel(months)
-                })),
-                boostOptions: BOOST_MONTHS.map((months, index) => ({
-                  value: index,
-                  label: boosterLabel(months)
-                })),
-                giftOptions: GIFT_LEVELS.map((gift, index) => ({
-                  value: index,
-                  label: gift.name
-                }))
-              })
-            }) : null,
-            activeTab === "custom" ? /* @__PURE__ */ jsx(Card2, {
-              border: "strong",
-              children: /* @__PURE__ */ jsx(import_react_native28.View, {
-                style: {
-                  padding: 16
-                },
-                children: /* @__PURE__ */ jsx(CustomBadgeBeta2, {})
-              })
-            }) : null,
-            activeTab === "profile" ? /* @__PURE__ */ jsx(Card2, {
-              border: "strong",
-              children: /* @__PURE__ */ jsxs(import_react_native28.View, {
-                style: {
-                  padding: 16,
-                  gap: 24
-                },
-                children: [
-                  /* @__PURE__ */ jsxs(K2.Section, {
-                    title: "Copy someone's profile",
-                    description: "Use another person's names, pictures, colours, name style, badges, Nitro, decoration and more.",
-                    children: [
-                      /* @__PURE__ */ jsx(K2.Field, {
-                        label: "Who to copy",
-                        hint: "User ID, @username or profile link",
-                        children: /* @__PURE__ */ jsx(TextInput4, {
-                          value: copyId,
-                          placeholder: "@username or user ID",
-                          autoCapitalize: "none",
-                          autoCorrect: false,
-                          onChangeText: (text) => setCopyId(text)
-                        })
-                      }),
-                      (() => {
-                        var target = resolveCopyTarget(copyId);
-                        var both = !!target && hasCloudCordProfile(target);
-                        return [
-                          [
-                            "discord",
-                            both ? "Copy Discord profile" : "Copy profile"
-                          ],
-                          ...both ? [
-                            [
-                              "cloudcord",
-                              "Copy CloudCord profile"
-                            ]
-                          ] : []
-                        ];
-                      })().map(([source, label2]) => /* @__PURE__ */ jsx(K2.Button, {
-                        label: copying ? "Copying\u2026" : label2,
-                        primary: source === "discord",
-                        disabled: copying || !copyId.trim(),
-                        onPress: () => _async_to_generator(function* () {
-                          var target = resolveCopyTarget(copyId);
-                          if (!target) {
-                            import_react_native28.Alert.alert("Couldn't find that person", "Use their user ID (long-press them \u2192 Copy User ID), or the username of someone you share a server with.");
-                            return;
-                          }
-                          setCopying(true);
-                          try {
-                            var copied = yield buildCopiedPreview(target, source);
-                            rootSettings.fakeProfile = {
-                              ...preview,
-                              ...copied,
-                              enabled: true,
-                              syncRevision: Date.now()
-                            };
-                            preview = rootSettings.fakeProfile;
-                            queueSharedPublish();
-                            clearCache();
-                            suppressOwnPullUntil = Date.now() + 15e3;
-                            refreshPreview();
-                            redraw();
-                            showToast("Copied " + (copied.displayName || copied.username || "their profile"));
-                          } catch (error) {
-                            import_react_native28.Alert.alert("Couldn't copy", error?.message || "Try again.");
-                          } finally {
-                            setCopying(false);
-                          }
-                        })()
-                      }, source))
-                    ]
-                  }),
-                  /* @__PURE__ */ jsxs(K2.Section, {
-                    title: "Names",
-                    children: [
-                      /* @__PURE__ */ jsx(K2.Field, {
-                        label: "Display name",
-                        children: /* @__PURE__ */ jsx(TextInput4, {
-                          defaultValue: preview.displayName,
-                          placeholder: realCurrentUser?.globalName || "Display name",
-                          maxLength: 32,
-                          onChangeText: (value) => update("displayName", value),
-                          placeholderTextColor: "#777"
-                        })
-                      }),
-                      /* @__PURE__ */ jsx(K2.Field, {
-                        label: "Username",
-                        children: /* @__PURE__ */ jsx(TextInput4, {
-                          defaultValue: preview.username,
-                          placeholder: realCurrentUser?.username || "username",
-                          maxLength: 32,
-                          autoCapitalize: "none",
-                          autoCorrect: false,
-                          onChangeText: (value) => update("username", value),
-                          placeholderTextColor: "#777"
-                        })
-                      })
-                    ]
-                  }),
-                  /* @__PURE__ */ jsxs(K2.Section, {
-                    title: "Pictures",
-                    description: "Shown on your profile, in chat and in member lists for CloudCord users.",
-                    children: [
-                      /* @__PURE__ */ jsx(MediaEditor, {
-                        label: "Profile picture",
-                        field: "avatarMedia"
-                      }),
-                      /* @__PURE__ */ jsx(MediaEditor, {
-                        label: "Banner",
-                        field: "bannerMedia",
-                        banner: true
-                      }),
-                      /* @__PURE__ */ jsx(ActionButton, {
-                        label: "Use profile picture as banner",
-                        muted: true,
-                        onPress: () => {
-                          var uri = preview.avatarMedia?.uri;
-                          if (!uri) {
-                            try {
-                              uri = realCurrentUser?.getAvatarURL?.(void 0, 1024);
-                            } catch (e) {
-                            }
-                          }
-                          if (!uri) {
-                            import_react_native28.Alert.alert("No profile picture", "Set a profile picture first.");
-                            return;
-                          }
-                          update("bannerMedia", {
-                            ...preview.avatarMedia || {},
-                            uri,
-                            name: preview.avatarMedia?.name || "profile-picture",
-                            type: preview.avatarMedia?.type || "image/png"
-                          }, true);
-                          showToast("Your profile picture is now your banner");
-                        }
-                      }),
-                      /* @__PURE__ */ jsx(ToggleRow, {
-                        label: "Simulate Nitro",
-                        subLabel: "Unlocks profile colors. Your banner works without it",
-                        value: preview.nitroEnabled,
-                        onPress: () => update("nitroEnabled", !preview.nitroEnabled, true)
-                      })
-                    ]
-                  }),
-                  /* @__PURE__ */ jsxs(K2.Section, {
-                    title: "About you",
-                    children: [
-                      /* @__PURE__ */ jsx(K2.Field, {
-                        label: "Bio",
-                        hint: `${[
-                          ...preview.bio || ""
-                        ].length}/190`,
-                        children: /* @__PURE__ */ jsx(TextInput4, {
-                          defaultValue: preview.bio,
-                          placeholder: "Tell people about yourself",
-                          multiline: true,
-                          maxLength: 190,
-                          onChangeText: (value) => update("bio", value, true),
-                          placeholderTextColor: "#777"
-                        })
-                      }),
-                      /* @__PURE__ */ jsx(K2.Field, {
-                        label: "Pronouns",
-                        children: /* @__PURE__ */ jsx(TextInput4, {
-                          defaultValue: preview.pronouns,
-                          placeholder: "they/them",
-                          maxLength: 40,
-                          onChangeText: (value) => update("pronouns", value, true),
-                          placeholderTextColor: "#777"
-                        })
-                      })
-                    ]
-                  }),
-                  /* @__PURE__ */ jsxs(K2.Section, {
-                    title: "Profile colors",
-                    description: "The gradient behind your profile card.",
-                    children: [
-                      /* @__PURE__ */ jsx(ToggleRow, {
-                        label: "Custom profile colors",
-                        value: preview.profileColorsEnabled,
-                        onPress: () => update("profileColorsEnabled", !preview.profileColorsEnabled, true)
-                      }),
-                      preview.profileColorsEnabled ? /* @__PURE__ */ jsxs(Fragment, {
-                        children: [
-                          /* @__PURE__ */ jsx(ColorPickerRow, {
-                            label: "Primary profile color",
-                            value: preview.primaryColor,
-                            onSelect: (value) => update("primaryColor", value, true),
-                            onOpen: () => navigation2.push("PUPU_CUSTOM_PAGE", {
-                              title: "Primary Color",
-                              render: () => /* @__PURE__ */ jsx(CustomColorPicker, {
-                                title: "Primary profile color",
-                                initialColor: preview.primaryColor,
-                                onApply: (color) => {
-                                  update("primaryColor", color, true);
-                                  navigation2.goBack();
-                                }
-                              })
-                            })
-                          }),
-                          /* @__PURE__ */ jsx(ColorPickerRow, {
-                            label: "Accent profile color",
-                            value: preview.accentColor,
-                            onSelect: (value) => update("accentColor", value, true),
-                            onOpen: () => navigation2.push("PUPU_CUSTOM_PAGE", {
-                              title: "Accent Color",
-                              render: () => /* @__PURE__ */ jsx(CustomColorPicker, {
-                                title: "Accent profile color",
-                                initialColor: preview.accentColor,
-                                onApply: (color) => {
-                                  update("accentColor", color, true);
-                                  navigation2.goBack();
-                                }
-                              })
-                            })
-                          })
-                        ]
-                      }) : null
-                    ]
-                  })
-                ]
-              })
-            }) : null,
-            activeTab === "cosmetics" ? /* @__PURE__ */ jsx(Card2, {
-              border: "strong",
-              children: /* @__PURE__ */ jsxs(import_react_native28.View, {
-                style: {
-                  padding: 16,
-                  gap: 24
-                },
-                children: [
-                  /* @__PURE__ */ jsxs(K2.Section, {
-                    title: "Avatar decoration",
-                    description: "The frame around your profile picture.",
-                    children: [
-                      /* @__PURE__ */ jsx(K2.CurrentRow, {
-                        label: preview.avatarDecoration ? decorations.find((item) => item.uri === preview.avatarDecoration)?.label || "Decoration" : null,
-                        image: preview.avatarDecoration || void 0,
-                        onRemove: () => {
-                          update("avatarDecoration", "", true);
-                          update("avatarDecorationSku", "", true);
-                        }
-                      }),
-                      /* @__PURE__ */ jsx(K2.ChoiceGrid, {
-                        SearchInput: TextInput4,
-                        items: decorations,
-                        keyOf: (item) => `${item.asset}:${item.skuId}`,
-                        labelOf: (item) => item.label,
-                        imageOf: (item) => item.uri,
-                        isSelected: (item) => item.uri === preview.avatarDecoration || !!preview.avatarDecoration && decorationAsset(preview.avatarDecoration) === item.asset,
-                        onPick: (item) => {
-                          update("avatarDecoration", item.uri, true);
-                          update("avatarDecorationSku", item.skuId || decorationSkuFor(item.asset), true);
-                        },
-                        noneLabel: "No decoration",
-                        noneSelected: !preview.avatarDecoration,
-                        onNone: () => {
-                          update("avatarDecoration", "", true);
-                          update("avatarDecorationSku", "", true);
-                        },
-                        status: {
-                          loading: decorationsLoading && !decorations.length
-                        }
-                      })
-                    ]
-                  }),
-                  /* @__PURE__ */ jsx(K2.Divider, {}),
-                  /* @__PURE__ */ jsxs(K2.Section, {
-                    title: "Profile frame",
-                    description: "A decorative frame around and above your profile card. On mobile only the top part shows.",
-                    children: [
-                      /* @__PURE__ */ jsx(K2.CurrentRow, {
-                        label: preview.profileFrame ? catalog?.frames.find((item) => item.skuId === preview.profileFrame?.skuId)?.label || "Profile frame" : null,
-                        image: catalog?.frames.find((item) => item.skuId === preview.profileFrame?.skuId)?.preview,
-                        onRemove: () => update("profileFrame", null, true)
-                      }),
-                      /* @__PURE__ */ jsx(K2.ChoiceGrid, {
-                        SearchInput: TextInput4,
-                        items: catalog?.frames || [],
-                        keyOf: (item) => item.skuId,
-                        labelOf: (item) => item.label,
-                        imageOf: (item) => item.preview,
-                        isSelected: (item) => item.skuId === preview.profileFrame?.skuId,
-                        onPick: (item) => update("profileFrame", {
-                          skuId: item.skuId
-                        }, true),
-                        noneLabel: "No frame",
-                        noneSelected: !preview.profileFrame,
-                        onNone: () => update("profileFrame", null, true),
-                        status: catalogStatus,
-                        onRetry: () => loadCatalog(true)
-                      })
-                    ]
-                  }),
-                  /* @__PURE__ */ jsx(K2.Divider, {}),
-                  /* @__PURE__ */ jsxs(K2.Section, {
-                    title: "Profile effect",
-                    description: "An animated effect that plays over your profile card. Discord's Reduced Motion setting stops its animation.",
-                    children: [
-                      /* @__PURE__ */ jsx(K2.CurrentRow, {
-                        label: preview.profileEffect ? catalog?.effects.find((item) => item.skuId === preview.profileEffect?.skuId)?.title || "Profile effect" : null,
-                        image: catalog?.effects.find((item) => item.skuId === preview.profileEffect?.skuId)?.preview,
-                        onRemove: () => update("profileEffect", null, true)
-                      }),
-                      /* @__PURE__ */ jsx(K2.ChoiceGrid, {
-                        SearchInput: TextInput4,
-                        items: catalog?.effects || [],
-                        keyOf: (item) => item.skuId,
-                        labelOf: (item) => item.title,
-                        imageOf: (item) => item.preview,
-                        isSelected: (item) => item.skuId === preview.profileEffect?.skuId,
-                        onPick: (item) => update("profileEffect", {
-                          skuId: item.skuId
-                        }, true),
-                        noneLabel: "No effect",
-                        noneSelected: !preview.profileEffect,
-                        onNone: () => update("profileEffect", null, true),
-                        status: catalogStatus,
-                        onRetry: () => loadCatalog(true)
-                      })
-                    ]
-                  }),
-                  /* @__PURE__ */ jsx(K2.Divider, {}),
-                  /* @__PURE__ */ jsxs(K2.Section, {
-                    title: "Nameplate",
-                    description: "The background behind your name in member lists and DMs.",
-                    children: [
-                      /* @__PURE__ */ jsx(K2.CurrentRow, {
-                        wide: true,
-                        label: preview.nameplate ? preview.nameplate.label || "Nameplate" : null,
-                        image: preview.nameplate ? nameplateAssetURL(preview.nameplate.asset) : void 0,
-                        onRemove: () => update("nameplate", null, true)
-                      }),
-                      /* @__PURE__ */ jsx(K2.ChoiceGrid, {
-                        SearchInput: TextInput4,
-                        wide: true,
-                        items: catalog?.nameplates || [],
-                        keyOf: (item) => item.skuId,
-                        labelOf: (item) => item.label,
-                        imageOf: (item) => nameplateAssetURL(item.asset),
-                        isSelected: (item) => item.skuId === preview.nameplate?.skuId,
-                        onPick: (item) => update("nameplate", {
-                          skuId: item.skuId,
-                          asset: item.asset,
-                          label: item.label,
-                          palette: item.palette
-                        }, true),
-                        noneLabel: "No nameplate",
-                        noneSelected: !preview.nameplate,
-                        onNone: () => update("nameplate", null, true),
-                        status: catalogStatus,
-                        onRetry: () => loadCatalog(true)
-                      })
-                    ]
-                  })
-                ]
-              })
-            }) : null,
-            activeTab === "name" ? /* @__PURE__ */ jsx(Card2, {
-              border: "strong",
-              children: /* @__PURE__ */ jsxs(import_react_native28.View, {
-                style: {
-                  padding: 16,
-                  gap: 24
-                },
-                children: [
-                  /* @__PURE__ */ jsxs(K2.Section, {
-                    title: "Name style",
-                    description: "Font, effect and colors for your display name.",
-                    children: [
-                      /* @__PURE__ */ jsx(NameStylePreview, {}),
-                      /* @__PURE__ */ jsxs(import_react_native28.View, {
-                        style: {
-                          borderRadius: 16,
-                          overflow: "hidden"
-                        },
-                        children: [
-                          /* @__PURE__ */ jsx(K2.PickRow, {
-                            label: "Font",
-                            value: nativeNameStyleOptions("fontId").find((option) => option.value === (preview.displayNameStyles?.fontId ?? 11))?.label || "Default",
-                            onPress: () => chooseNameStyle("fontId")
-                          }),
-                          /* @__PURE__ */ jsx(K2.PickRow, {
-                            label: "Effect",
-                            value: nativeNameStyleOptions("effectId").find((option) => option.value === (preview.displayNameStyles?.effectId ?? 0))?.label || "None",
-                            onPress: () => chooseNameStyle("effectId")
-                          }),
-                          [
-                            0,
-                            1,
-                            2
-                          ].slice(0, Math.max(1, Math.min(3, Number(findByProps("getEffectColorCount")?.getEffectColorCount?.(preview.displayNameStyles?.effectId ?? 0)) || 1))).map((index) => {
-                            var value = `#${(preview.displayNameStyles?.colors[index] ?? 16777215).toString(16).padStart(6, "0")}`;
-                            var apply = (color) => {
-                              var style = preview.displayNameStyles || {
-                                fontId: 11,
-                                effectId: 1,
-                                colors: [
-                                  16777215
-                                ]
-                              };
-                              var colors = [
-                                0,
-                                1,
-                                2
-                              ].map((i) => style.colors[i] ?? style.colors[0] ?? 16777215);
-                              colors[index] = parseInt(color.replace("#", ""), 16);
-                              update("displayNameStyles", {
-                                ...style,
-                                colors
-                              }, true);
-                              navigation2.goBack();
-                            };
-                            return /* @__PURE__ */ jsx(ColorPickerRow, {
-                              label: `Color ${index + 1}`,
-                              value,
-                              onSelect: apply,
-                              onOpen: () => navigation2.push("PUPU_CUSTOM_PAGE", {
-                                title: `Username Color ${index + 1}`,
-                                render: () => /* @__PURE__ */ jsx(CustomColorPicker, {
-                                  title: `Username Color ${index + 1}`,
-                                  initialColor: value,
-                                  onApply: apply
-                                })
-                              })
-                            }, `name-color-${index}`);
-                          })
-                        ]
-                      }),
-                      preview.displayNameStyles ? /* @__PURE__ */ jsx(ActionButton, {
-                        label: "Reset name style",
-                        muted: true,
-                        onPress: () => update("displayNameStyles", null, true)
-                      }) : null
-                    ]
-                  }),
-                  /* @__PURE__ */ jsxs(K2.Section, {
-                    title: "Server tag",
-                    description: "The small tag next to your name. Only changes what CloudCord users see.",
-                    children: [
-                      /* @__PURE__ */ jsx(ToggleRow, {
-                        label: "Custom server tag",
-                        value: preview.serverTag != null,
-                        onPress: () => update("serverTag", preview.serverTag ? null : {
-                          tag: "",
-                          guildId: "",
-                          badge: ""
-                        }, true)
-                      }),
-                      preview.serverTag ? /* @__PURE__ */ jsxs(Fragment, {
-                        children: [
-                          /* @__PURE__ */ jsx(K2.Field, {
-                            label: "Tag text",
-                            hint: "1\u20134 characters",
-                            children: /* @__PURE__ */ jsx(TextInput4, {
-                              defaultValue: preview.serverTag?.tag || "",
-                              placeholder: "CC",
-                              maxLength: 4,
-                              onChangeText: (value) => update("serverTag", {
-                                ...preview.serverTag || {
-                                  guildId: "",
-                                  badge: ""
-                                },
-                                tag: value
-                              }, true),
-                              placeholderTextColor: "#777"
-                            })
-                          }),
-                          /* @__PURE__ */ jsx(K2.Field, {
-                            label: "Server ID",
-                            error: preview.serverTag?.guildId && !/^\d{15,22}$/.test(preview.serverTag.guildId) ? "Server IDs are 15\u201322 digits." : void 0,
-                            children: /* @__PURE__ */ jsx(TextInput4, {
-                              defaultValue: preview.serverTag?.guildId || "",
-                              placeholder: "123456789012345678",
-                              keyboardType: "number-pad",
-                              onChangeText: (value) => update("serverTag", {
-                                ...preview.serverTag || {
-                                  tag: "",
-                                  badge: ""
-                                },
-                                guildId: value.trim()
-                              }, true),
-                              placeholderTextColor: "#777"
-                            })
-                          }),
-                          /* @__PURE__ */ jsx(import_react_native28.View, {
-                            style: {
-                              borderRadius: 16,
-                              overflow: "hidden"
-                            },
-                            children: /* @__PURE__ */ jsx(K2.PickRow, {
-                              label: "Tag Icon",
-                              subLabel: "Choose a Discord server-tag icon",
-                              onPress: () => navigation2.push("PUPU_CUSTOM_PAGE", {
-                                title: "Server Tag Icon",
-                                render: () => /* @__PURE__ */ jsx(ServerTagPicker, {
-                                  onSelect: (tag) => {
-                                    update("serverTag", {
-                                      ...tag,
-                                      tag: preview.serverTag?.tag || tag.tag
-                                    }, true);
-                                    navigation2.goBack();
-                                  }
-                                })
-                              })
-                            })
-                          }),
-                          /* @__PURE__ */ jsx(ActionButton, {
-                            label: "Copy my current tag",
-                            muted: true,
-                            onPress: () => {
-                              var user = safeStore("UserStore")?.getCurrentUser?.();
-                              var tag = user?.primaryGuild || user?.primary_guild;
-                              if (tag?.tag)
-                                update("serverTag", {
-                                  tag: tag.tag,
-                                  guildId: tag.identityGuildId || tag.identity_guild_id,
-                                  badge: tag.badge || ""
-                                }, true);
-                            }
-                          })
-                        ]
-                      }) : null
-                    ]
-                  })
-                ]
-              })
-            }) : null,
-            activeTab === "status" ? /* @__PURE__ */ jsx(Card2, {
-              border: "strong",
-              children: /* @__PURE__ */ jsxs(import_react_native28.View, {
-                style: {
-                  padding: 16,
-                  gap: 24
-                },
-                children: [
-                  /* @__PURE__ */ jsx(K2.Section, {
-                    title: "Status",
-                    description: "Seen by people using CloudCord. Only changes how you look while you're actually online.",
-                    children: /* @__PURE__ */ jsx(K2.Chips, {
-                      value: preview.presenceStatus || "",
-                      onChange: (value) => update("presenceStatus", value || null, true),
-                      options: [
-                        {
-                          value: "",
-                          label: "Real status"
-                        },
-                        ...PRESENCE_STATUSES.map((value) => ({
-                          value,
-                          label: {
-                            online: "Online",
-                            idle: "Idle",
-                            dnd: "Do Not Disturb",
-                            invisible: "Invisible"
-                          }[value],
-                          dot: {
-                            online: "#23a55a",
-                            idle: "#f0b232",
-                            dnd: "#f23f43",
-                            invisible: "#80848e"
-                          }[value]
-                        }))
-                      ]
-                    })
-                  }),
-                  /* @__PURE__ */ jsxs(K2.Section, {
-                    title: "Custom status",
-                    children: [
-                      /* @__PURE__ */ jsx(K2.Field, {
-                        label: "Emoji",
-                        children: /* @__PURE__ */ jsx(TextInput4, {
-                          defaultValue: preview.customStatus?.emoji || "",
-                          placeholder: "Emoji (optional)",
-                          maxLength: 8,
-                          onChangeText: (value) => update("customStatus", {
-                            text: preview.customStatus?.text || "",
-                            emoji: value
-                          }, true),
-                          placeholderTextColor: "#777"
-                        })
-                      }),
-                      /* @__PURE__ */ jsx(K2.Field, {
-                        label: "Text",
-                        children: /* @__PURE__ */ jsx(TextInput4, {
-                          defaultValue: preview.customStatus?.text || "",
-                          placeholder: "What's on your mind?",
-                          maxLength: 128,
-                          onChangeText: (value) => update("customStatus", {
-                            text: value,
-                            emoji: preview.customStatus?.emoji
-                          }, true),
-                          placeholderTextColor: "#777"
-                        })
-                      }),
-                      preview.customStatus ? /* @__PURE__ */ jsx(ActionButton, {
-                        label: "Clear custom status",
-                        muted: true,
-                        onPress: () => update("customStatus", null, true)
-                      }) : null
-                    ]
-                  }),
-                  /* @__PURE__ */ jsxs(K2.Section, {
-                    title: "Activity",
-                    children: [
-                      /* @__PURE__ */ jsx(K2.Chips, {
-                        value: preview.customActivity ? preview.customActivity.type : -1,
-                        onChange: (value) => update("customActivity", value < 0 ? null : {
-                          name: "",
-                          details: "",
-                          state: "",
-                          ...preview.customActivity || {},
-                          type: value
-                        }, true),
-                        options: [
-                          {
-                            value: -1,
-                            label: "None"
-                          },
-                          ...ACTIVITY_TYPES.map((type) => ({
-                            value: type.value,
-                            label: type.label
-                          }))
-                        ]
-                      }),
-                      preview.customActivity ? /* @__PURE__ */ jsxs(Fragment, {
-                        children: [
-                          /* @__PURE__ */ jsx(K2.Field, {
-                            label: preview.customActivity.type === 1 ? "What you're streaming" : "Name",
-                            error: !preview.customActivity.name?.trim() ? "Add a name or the activity won't show." : void 0,
-                            children: /* @__PURE__ */ jsx(TextInput4, {
-                              defaultValue: preview.customActivity.name,
-                              placeholder: "Game, stream, song or show",
-                              maxLength: 128,
-                              onChangeText: (value) => update("customActivity", {
-                                ...preview.customActivity,
-                                name: value
-                              }, true),
-                              placeholderTextColor: "#777"
-                            })
-                          }),
-                          /* @__PURE__ */ jsx(K2.Field, {
-                            label: "Details (optional)",
-                            children: /* @__PURE__ */ jsx(TextInput4, {
-                              defaultValue: preview.customActivity.details || "",
-                              maxLength: 128,
-                              onChangeText: (value) => update("customActivity", {
-                                ...preview.customActivity,
-                                details: value
-                              }, true),
-                              placeholderTextColor: "#777"
-                            })
-                          }),
-                          preview.customActivity.type === 1 ? /* @__PURE__ */ jsx(K2.Field, {
-                            label: "Stream link",
-                            error: preview.customActivity.url && !streamURL(preview.customActivity.url) ? "Not a stream link Discord accepts. Use twitch.tv/yourname or a YouTube video link (youtube.com/watch?v=\u2026)." : void 0,
-                            hint: "Use twitch.tv/yourname or a YouTube video link (youtube.com/watch?v=\u2026, youtu.be/\u2026 or youtube.com/live/\u2026). Channel pages don't count.",
-                            children: /* @__PURE__ */ jsx(TextInput4, {
-                              defaultValue: preview.customActivity.url || "",
-                              placeholder: "https://twitch.tv/yourname",
-                              autoCapitalize: "none",
-                              autoCorrect: false,
-                              onChangeText: (value) => update("customActivity", {
-                                ...preview.customActivity,
-                                url: value
-                              }, true),
-                              placeholderTextColor: "#777"
-                            })
-                          }) : null
-                        ]
-                      }) : null
-                    ]
-                  })
-                ]
-              })
-            }) : null,
-            activeTab === "dates" ? /* @__PURE__ */ jsx(Card2, {
-              border: "strong",
-              children: /* @__PURE__ */ jsx(import_react_native28.View, {
-                style: {
-                  padding: 16,
-                  gap: 24
-                },
-                children: /* @__PURE__ */ jsxs(K2.Section, {
-                  title: "Dates",
-                  description: "Leave empty to use your real dates.",
+              children: [
+                /* @__PURE__ */ jsxs(K2.Section, {
+                  title: "Avatar decoration",
+                  description: "The frame around your profile picture.",
                   children: [
-                    /* @__PURE__ */ jsx(DateInput, {
-                      label: "Account created",
-                      value: preview.createdAt,
-                      onSave: (value) => update("createdAt", value, true)
+                    /* @__PURE__ */ jsx(K2.CurrentRow, {
+                      label: preview.avatarDecoration ? decorations.find((item) => item.uri === preview.avatarDecoration)?.label || "Decoration" : null,
+                      image: preview.avatarDecoration || void 0,
+                      onRemove: () => {
+                        update("avatarDecoration", "", true);
+                        update("avatarDecorationSku", "", true);
+                      }
                     }),
-                    /* @__PURE__ */ jsx(DateInput, {
-                      label: "Member since",
-                      value: preview.signupDate,
-                      onSave: (value) => update("signupDate", value, true)
+                    /* @__PURE__ */ jsx(K2.ChoiceGrid, {
+                      SearchInput: TextInput4,
+                      items: decorations,
+                      keyOf: (item) => `${item.asset}:${item.skuId}`,
+                      labelOf: (item) => item.label,
+                      imageOf: (item) => item.uri,
+                      isSelected: (item) => item.uri === preview.avatarDecoration || !!preview.avatarDecoration && decorationAsset(preview.avatarDecoration) === item.asset,
+                      onPick: (item) => {
+                        update("avatarDecoration", item.uri, true);
+                        update("avatarDecorationSku", item.skuId || decorationSkuFor(item.asset), true);
+                      },
+                      noneLabel: "No decoration",
+                      noneSelected: !preview.avatarDecoration,
+                      onNone: () => {
+                        update("avatarDecoration", "", true);
+                        update("avatarDecorationSku", "", true);
+                      },
+                      status: {
+                        loading: decorationsLoading && !decorations.length
+                      }
+                    })
+                  ]
+                }),
+                /* @__PURE__ */ jsx(K2.Divider, {}),
+                /* @__PURE__ */ jsxs(K2.Section, {
+                  title: "Profile frame",
+                  description: "A decorative frame around and above your profile card. On mobile only the top part shows.",
+                  children: [
+                    /* @__PURE__ */ jsx(K2.CurrentRow, {
+                      label: preview.profileFrame ? catalog?.frames.find((item) => item.skuId === preview.profileFrame?.skuId)?.label || "Profile frame" : null,
+                      image: catalog?.frames.find((item) => item.skuId === preview.profileFrame?.skuId)?.preview,
+                      onRemove: () => update("profileFrame", null, true)
+                    }),
+                    /* @__PURE__ */ jsx(K2.ChoiceGrid, {
+                      SearchInput: TextInput4,
+                      items: catalog?.frames || [],
+                      keyOf: (item) => item.skuId,
+                      labelOf: (item) => item.label,
+                      imageOf: (item) => item.preview,
+                      isSelected: (item) => item.skuId === preview.profileFrame?.skuId,
+                      onPick: (item) => update("profileFrame", {
+                        skuId: item.skuId
+                      }, true),
+                      noneLabel: "No frame",
+                      noneSelected: !preview.profileFrame,
+                      onNone: () => update("profileFrame", null, true),
+                      status: catalogStatus,
+                      onRetry: () => loadCatalog(true)
+                    })
+                  ]
+                }),
+                /* @__PURE__ */ jsx(K2.Divider, {}),
+                /* @__PURE__ */ jsxs(K2.Section, {
+                  title: "Profile effect",
+                  description: "An animated effect that plays over your profile card. Discord's Reduced Motion setting stops its animation.",
+                  children: [
+                    /* @__PURE__ */ jsx(K2.CurrentRow, {
+                      label: preview.profileEffect ? catalog?.effects.find((item) => item.skuId === preview.profileEffect?.skuId)?.title || "Profile effect" : null,
+                      image: catalog?.effects.find((item) => item.skuId === preview.profileEffect?.skuId)?.preview,
+                      onRemove: () => update("profileEffect", null, true)
+                    }),
+                    /* @__PURE__ */ jsx(K2.ChoiceGrid, {
+                      SearchInput: TextInput4,
+                      items: catalog?.effects || [],
+                      keyOf: (item) => item.skuId,
+                      labelOf: (item) => item.title,
+                      imageOf: (item) => item.preview,
+                      isSelected: (item) => item.skuId === preview.profileEffect?.skuId,
+                      onPick: (item) => update("profileEffect", {
+                        skuId: item.skuId
+                      }, true),
+                      noneLabel: "No effect",
+                      noneSelected: !preview.profileEffect,
+                      onNone: () => update("profileEffect", null, true),
+                      status: catalogStatus,
+                      onRetry: () => loadCatalog(true)
+                    })
+                  ]
+                }),
+                /* @__PURE__ */ jsx(K2.Divider, {}),
+                /* @__PURE__ */ jsxs(K2.Section, {
+                  title: "Nameplate",
+                  description: "The background behind your name in member lists and DMs.",
+                  children: [
+                    /* @__PURE__ */ jsx(K2.CurrentRow, {
+                      wide: true,
+                      label: preview.nameplate ? preview.nameplate.label || "Nameplate" : null,
+                      image: preview.nameplate ? nameplateAssetURL(preview.nameplate.asset) : void 0,
+                      onRemove: () => update("nameplate", null, true)
+                    }),
+                    /* @__PURE__ */ jsx(K2.ChoiceGrid, {
+                      SearchInput: TextInput4,
+                      wide: true,
+                      items: catalog?.nameplates || [],
+                      keyOf: (item) => item.skuId,
+                      labelOf: (item) => item.label,
+                      imageOf: (item) => nameplateAssetURL(item.asset),
+                      isSelected: (item) => item.skuId === preview.nameplate?.skuId,
+                      onPick: (item) => update("nameplate", {
+                        skuId: item.skuId,
+                        asset: item.asset,
+                        label: item.label,
+                        palette: item.palette
+                      }, true),
+                      noneLabel: "No nameplate",
+                      noneSelected: !preview.nameplate,
+                      onNone: () => update("nameplate", null, true),
+                      status: catalogStatus,
+                      onRetry: () => loadCatalog(true)
                     })
                   ]
                 })
-              })
-            }) : null,
-            activeTab === "badges" ? /* @__PURE__ */ jsx(Card2, {
-              border: "strong",
-              children: /* @__PURE__ */ jsxs(import_react_native28.View, {
-                style: {
-                  padding: 16,
-                  gap: 24
-                },
-                children: [
-                  /* @__PURE__ */ jsxs(K2.Section, {
-                    title: "Badges",
-                    description: "Pick as many as you like.",
-                    children: [
-                      /* @__PURE__ */ jsx(ToggleRow, {
-                        label: "Hide my real badges",
-                        subLabel: "Show only the badges picked here",
-                        value: preview.replaceBadges,
-                        onPress: () => update("replaceBadges", !preview.replaceBadges, true)
-                      }),
-                      /* @__PURE__ */ jsx(ToggleRow, {
-                        label: "Hide CloudCord badges while sync is off",
-                        subLabel: "When this profile stays on this device only",
-                        value: preview.hideBadgesWhenSyncOff === true,
-                        onPress: () => update("hideBadgesWhenSyncOff", !preview.hideBadgesWhenSyncOff, true)
-                      }),
-                      /* @__PURE__ */ jsx(K2.BadgeGrid, {
-                        items: BADGES.filter(([id]) => !EXPERIMENTAL_BADGE_GROUPS.some((group) => group.tiers.some((tier) => tier.id === id))).map(([id, label2, , icon3]) => ({
-                          key: id,
-                          label: label2,
-                          icon: icon3,
-                          active: !!preview.selectedBadges?.[id],
-                          onPress: () => update("selectedBadges", {
-                            ...preview.selectedBadges,
-                            [id]: !preview.selectedBadges?.[id]
-                          }, true)
-                        }))
-                      }),
-                      preview.selectedBadges?.oldname ? /* @__PURE__ */ jsxs(import_react_native28.View, {
-                        style: {
-                          gap: 8,
-                          marginTop: 4
+              ]
+            })
+          }) : null,
+          activeTab === "name" ? /* @__PURE__ */ jsx(Card2, {
+            border: "strong",
+            children: /* @__PURE__ */ jsxs(import_react_native28.View, {
+              style: {
+                padding: 16,
+                gap: 24
+              },
+              children: [
+                /* @__PURE__ */ jsxs(K2.Section, {
+                  title: "Name style",
+                  description: "Font, effect and colors for your display name.",
+                  children: [
+                    /* @__PURE__ */ jsx(NameStylePreview, {}),
+                    /* @__PURE__ */ jsxs(import_react_native28.View, {
+                      style: {
+                        borderRadius: 16,
+                        overflow: "hidden"
+                      },
+                      children: [
+                        /* @__PURE__ */ jsx(K2.PickRow, {
+                          label: "Font",
+                          value: nativeNameStyleOptions("fontId").find((option) => option.value === (preview.displayNameStyles?.fontId ?? 11))?.label || "Default",
+                          onPress: () => chooseNameStyle("fontId")
+                        }),
+                        /* @__PURE__ */ jsx(K2.PickRow, {
+                          label: "Effect",
+                          value: nativeNameStyleOptions("effectId").find((option) => option.value === (preview.displayNameStyles?.effectId ?? 0))?.label || "None",
+                          onPress: () => chooseNameStyle("effectId")
+                        }),
+                        [
+                          0,
+                          1,
+                          2
+                        ].slice(0, Math.max(1, Math.min(3, Number(findByProps("getEffectColorCount")?.getEffectColorCount?.(preview.displayNameStyles?.effectId ?? 0)) || 1))).map((index) => {
+                          var value = `#${(preview.displayNameStyles?.colors[index] ?? 16777215).toString(16).padStart(6, "0")}`;
+                          var apply = (color) => {
+                            var style = preview.displayNameStyles || {
+                              fontId: 11,
+                              effectId: 1,
+                              colors: [
+                                16777215
+                              ]
+                            };
+                            var colors = [
+                              0,
+                              1,
+                              2
+                            ].map((i) => style.colors[i] ?? style.colors[0] ?? 16777215);
+                            colors[index] = parseInt(color.replace("#", ""), 16);
+                            update("displayNameStyles", {
+                              ...style,
+                              colors
+                            }, true);
+                            navigation2.goBack();
+                          };
+                          return /* @__PURE__ */ jsx(ColorPickerRow, {
+                            label: `Color ${index + 1}`,
+                            value,
+                            onSelect: apply,
+                            onOpen: () => navigation2.push("PUPU_CUSTOM_PAGE", {
+                              title: `Username Color ${index + 1}`,
+                              render: () => /* @__PURE__ */ jsx(CustomColorPicker, {
+                                title: `Username Color ${index + 1}`,
+                                initialColor: value,
+                                onApply: apply
+                              })
+                            })
+                          }, `name-color-${index}`);
+                        })
+                      ]
+                    }),
+                    preview.displayNameStyles ? /* @__PURE__ */ jsx(ActionButton, {
+                      label: "Reset name style",
+                      muted: true,
+                      onPress: () => update("displayNameStyles", null, true)
+                    }) : null
+                  ]
+                }),
+                /* @__PURE__ */ jsxs(K2.Section, {
+                  title: "Server tag",
+                  description: "The small tag next to your name. Only changes what CloudCord users see.",
+                  children: [
+                    /* @__PURE__ */ jsx(ToggleRow, {
+                      label: "Custom server tag",
+                      value: preview.serverTag != null,
+                      onPress: () => update("serverTag", preview.serverTag ? null : {
+                        tag: "",
+                        guildId: "",
+                        badge: ""
+                      }, true)
+                    }),
+                    preview.serverTag ? /* @__PURE__ */ jsxs(Fragment, {
+                      children: [
+                        /* @__PURE__ */ jsx(K2.Field, {
+                          label: "Tag text",
+                          hint: "1\u20134 characters",
+                          children: /* @__PURE__ */ jsx(TextInput4, {
+                            defaultValue: preview.serverTag?.tag || "",
+                            placeholder: "CC",
+                            maxLength: 4,
+                            onChangeText: (value) => update("serverTag", {
+                              ...preview.serverTag || {
+                                guildId: "",
+                                badge: ""
+                              },
+                              tag: value
+                            }, true),
+                            placeholderTextColor: "#777"
+                          })
+                        }),
+                        /* @__PURE__ */ jsx(K2.Field, {
+                          label: "Server ID",
+                          error: preview.serverTag?.guildId && !/^\d{15,22}$/.test(preview.serverTag.guildId) ? "Server IDs are 15\u201322 digits." : void 0,
+                          children: /* @__PURE__ */ jsx(TextInput4, {
+                            defaultValue: preview.serverTag?.guildId || "",
+                            placeholder: "123456789012345678",
+                            keyboardType: "number-pad",
+                            onChangeText: (value) => update("serverTag", {
+                              ...preview.serverTag || {
+                                tag: "",
+                                badge: ""
+                              },
+                              guildId: value.trim()
+                            }, true),
+                            placeholderTextColor: "#777"
+                          })
+                        }),
+                        /* @__PURE__ */ jsx(import_react_native28.View, {
+                          style: {
+                            borderRadius: 16,
+                            overflow: "hidden"
+                          },
+                          children: /* @__PURE__ */ jsx(K2.PickRow, {
+                            label: "Tag Icon",
+                            subLabel: "Choose a Discord server-tag icon",
+                            onPress: () => navigation2.push("PUPU_CUSTOM_PAGE", {
+                              title: "Server Tag Icon",
+                              render: () => /* @__PURE__ */ jsx(ServerTagPicker, {
+                                onSelect: (tag) => {
+                                  update("serverTag", {
+                                    ...tag,
+                                    tag: preview.serverTag?.tag || tag.tag
+                                  }, true);
+                                  navigation2.goBack();
+                                }
+                              })
+                            })
+                          })
+                        }),
+                        /* @__PURE__ */ jsx(ActionButton, {
+                          label: "Copy my current tag",
+                          muted: true,
+                          onPress: () => {
+                            var user = safeStore("UserStore")?.getCurrentUser?.();
+                            var tag = user?.primaryGuild || user?.primary_guild;
+                            if (tag?.tag)
+                              update("serverTag", {
+                                tag: tag.tag,
+                                guildId: tag.identityGuildId || tag.identity_guild_id,
+                                badge: tag.badge || ""
+                              }, true);
+                          }
+                        })
+                      ]
+                    }) : null
+                  ]
+                })
+              ]
+            })
+          }) : null,
+          activeTab === "status" ? /* @__PURE__ */ jsx(Card2, {
+            border: "strong",
+            children: /* @__PURE__ */ jsxs(import_react_native28.View, {
+              style: {
+                padding: 16,
+                gap: 24
+              },
+              children: [
+                /* @__PURE__ */ jsx(K2.Section, {
+                  title: "Status",
+                  description: "Seen by people using CloudCord. Only changes how you look while you're actually online.",
+                  children: /* @__PURE__ */ jsx(K2.Chips, {
+                    value: preview.presenceStatus || "",
+                    onChange: (value) => update("presenceStatus", value || null, true),
+                    options: [
+                      {
+                        value: "",
+                        label: "Real status"
+                      },
+                      ...PRESENCE_STATUSES.map((value) => ({
+                        value,
+                        label: {
+                          online: "Online",
+                          idle: "Idle",
+                          dnd: "Do Not Disturb",
+                          invisible: "Invisible"
+                        }[value],
+                        dot: {
+                          online: "#23a55a",
+                          idle: "#f0b232",
+                          dnd: "#f23f43",
+                          invisible: "#80848e"
+                        }[value]
+                      }))
+                    ]
+                  })
+                }),
+                /* @__PURE__ */ jsxs(K2.Section, {
+                  title: "Custom status",
+                  children: [
+                    /* @__PURE__ */ jsx(K2.Field, {
+                      label: "Emoji",
+                      children: /* @__PURE__ */ jsx(TextInput4, {
+                        defaultValue: preview.customStatus?.emoji || "",
+                        placeholder: "Emoji (optional)",
+                        maxLength: 8,
+                        onChangeText: (value) => update("customStatus", {
+                          text: preview.customStatus?.text || "",
+                          emoji: value
+                        }, true),
+                        placeholderTextColor: "#777"
+                      })
+                    }),
+                    /* @__PURE__ */ jsx(K2.Field, {
+                      label: "Text",
+                      children: /* @__PURE__ */ jsx(TextInput4, {
+                        defaultValue: preview.customStatus?.text || "",
+                        placeholder: "What's on your mind?",
+                        maxLength: 128,
+                        onChangeText: (value) => update("customStatus", {
+                          text: value,
+                          emoji: preview.customStatus?.emoji
+                        }, true),
+                        placeholderTextColor: "#777"
+                      })
+                    }),
+                    preview.customStatus ? /* @__PURE__ */ jsx(ActionButton, {
+                      label: "Clear custom status",
+                      muted: true,
+                      onPress: () => update("customStatus", null, true)
+                    }) : null
+                  ]
+                }),
+                /* @__PURE__ */ jsxs(K2.Section, {
+                  title: "Activity",
+                  children: [
+                    /* @__PURE__ */ jsx(K2.Chips, {
+                      value: preview.customActivity ? preview.customActivity.type : -1,
+                      onChange: (value) => update("customActivity", value < 0 ? null : {
+                        name: "",
+                        details: "",
+                        state: "",
+                        ...preview.customActivity || {},
+                        type: value
+                      }, true),
+                      options: [
+                        {
+                          value: -1,
+                          label: "None"
                         },
-                        children: [
-                          /* @__PURE__ */ jsx(Text, {
-                            variant: "text-sm/bold",
-                            color: "text-normal",
-                            children: "Previous username displayed in tooltip"
-                          }),
-                          /* @__PURE__ */ jsx(TextInput4, {
-                            defaultValue: preview.oldName,
-                            placeholder: "OldUser#0000",
-                            placeholderTextColor: "#777",
+                        ...ACTIVITY_TYPES.map((type) => ({
+                          value: type.value,
+                          label: type.label
+                        }))
+                      ]
+                    }),
+                    preview.customActivity ? /* @__PURE__ */ jsxs(Fragment, {
+                      children: [
+                        /* @__PURE__ */ jsx(K2.Field, {
+                          label: preview.customActivity.type === 1 ? "What you're streaming" : "Name",
+                          error: !preview.customActivity.name?.trim() ? "Add a name or the activity won't show." : void 0,
+                          children: /* @__PURE__ */ jsx(TextInput4, {
+                            defaultValue: preview.customActivity.name,
+                            placeholder: "Game, stream, song or show",
+                            maxLength: 128,
+                            onChangeText: (value) => update("customActivity", {
+                              ...preview.customActivity,
+                              name: value
+                            }, true),
+                            placeholderTextColor: "#777"
+                          })
+                        }),
+                        /* @__PURE__ */ jsx(K2.Field, {
+                          label: "Details (optional)",
+                          children: /* @__PURE__ */ jsx(TextInput4, {
+                            defaultValue: preview.customActivity.details || "",
+                            maxLength: 128,
+                            onChangeText: (value) => update("customActivity", {
+                              ...preview.customActivity,
+                              details: value
+                            }, true),
+                            placeholderTextColor: "#777"
+                          })
+                        }),
+                        preview.customActivity.type === 1 ? /* @__PURE__ */ jsx(K2.Field, {
+                          label: "Stream link",
+                          error: preview.customActivity.url && !streamURL(preview.customActivity.url) ? "Not a stream link Discord accepts. Use twitch.tv/yourname or a YouTube video link (youtube.com/watch?v=\u2026)." : void 0,
+                          hint: "Use twitch.tv/yourname or a YouTube video link (youtube.com/watch?v=\u2026, youtu.be/\u2026 or youtube.com/live/\u2026). Channel pages don't count.",
+                          children: /* @__PURE__ */ jsx(TextInput4, {
+                            defaultValue: preview.customActivity.url || "",
+                            placeholder: "https://twitch.tv/yourname",
                             autoCapitalize: "none",
                             autoCorrect: false,
-                            onChangeText: (value) => update("oldName", value, true),
-                            style: {
-                              color: "#fff",
-                              backgroundColor: "#1e1f22",
-                              borderRadius: 9,
-                              padding: 12
-                            }
+                            onChangeText: (value) => update("customActivity", {
+                              ...preview.customActivity,
+                              url: value
+                            }, true),
+                            placeholderTextColor: "#777"
                           })
-                        ]
-                      }) : null
-                    ]
+                        }) : null
+                      ]
+                    }) : null
+                  ]
+                })
+              ]
+            })
+          }) : null,
+          activeTab === "dates" ? /* @__PURE__ */ jsx(Card2, {
+            border: "strong",
+            children: /* @__PURE__ */ jsx(import_react_native28.View, {
+              style: {
+                padding: 16,
+                gap: 24
+              },
+              children: /* @__PURE__ */ jsxs(K2.Section, {
+                title: "Dates",
+                description: "Leave empty to use your real dates.",
+                children: [
+                  /* @__PURE__ */ jsx(DateInput, {
+                    label: "Account created",
+                    value: preview.createdAt,
+                    onSave: (value) => update("createdAt", value, true)
                   }),
-                  /* @__PURE__ */ jsxs(K2.Section, {
-                    title: "Nitro badge",
-                    description: "Changes with how long you've had Nitro.",
-                    children: [
-                      /* @__PURE__ */ jsx(K2.BadgeGrid, {
-                        items: [
-                          {
-                            key: "none",
-                            label: "None",
-                            active: !preview.nitroEnabled,
-                            onPress: () => update("nitroEnabled", false, true)
-                          },
-                          ...NITRO_DURATIONS.map((months) => ({
-                            key: String(months),
-                            label: NITRO_LABELS.get(months) || durationLabel(months),
-                            icon: milestoneIcon(months, NITRO_ICONS),
-                            active: preview.nitroEnabled && preview.nitroMonths === months,
-                            onPress: () => {
-                              update("nitroEnabled", true, true);
-                              update("nitroMonths", months, true);
-                            }
-                          }))
-                        ]
-                      }),
-                      preview.nitroEnabled ? /* @__PURE__ */ jsxs(import_react_native28.View, {
-                        style: {
-                          gap: 8
-                        },
-                        children: [
-                          /* @__PURE__ */ jsx(Text, {
-                            variant: "text-sm/bold",
-                            color: "text-normal",
-                            children: "Cosmetic subscriber date"
-                          }),
-                          /* @__PURE__ */ jsx(TextInput4, {
-                            accessibilityLabel: "Cosmetic subscriber date",
-                            defaultValue: preview.nitroSince ?? "",
-                            placeholder: "YYYY-MM-DD",
-                            placeholderTextColor: "#777",
-                            autoCorrect: false,
-                            maxLength: 10,
-                            keyboardType: "numbers-and-punctuation",
-                            onEndEditing: (event) => {
-                              var value = event.nativeEvent.text.trim();
-                              if (value !== (preview.nitroSince ?? ""))
-                                update("nitroSince", value, true);
-                            },
-                            style: {
-                              color: "#fff",
-                              backgroundColor: "#1e1f22",
-                              borderRadius: 9,
-                              padding: 12
-                            }
-                          }, preview.nitroMonths),
-                          /* @__PURE__ */ jsxs(Text, {
-                            variant: "text-sm/normal",
-                            color: "text-muted",
-                            children: [
-                              "Subscriber since ",
-                              shortDate(nitroSinceFor(preview.nitroMonths, preview.nitroSince))
-                            ]
-                          })
-                        ]
-                      }) : null
-                    ]
-                  }),
-                  /* @__PURE__ */ jsx(K2.Section, {
-                    title: "Server booster",
-                    children: /* @__PURE__ */ jsx(K2.BadgeGrid, {
-                      items: BOOST_DURATIONS.map((months) => ({
-                        key: String(months),
-                        label: boosterLabel(months),
-                        icon: months ? milestoneIcon(months, BOOST_ICONS) : void 0,
-                        active: preview.boostMonths === months,
-                        onPress: () => update("boostMonths", months, true)
+                  /* @__PURE__ */ jsx(DateInput, {
+                    label: "Member since",
+                    value: preview.signupDate,
+                    onSave: (value) => update("signupDate", value, true)
+                  })
+                ]
+              })
+            })
+          }) : null,
+          activeTab === "badges" ? /* @__PURE__ */ jsx(Card2, {
+            border: "strong",
+            children: /* @__PURE__ */ jsxs(import_react_native28.View, {
+              style: {
+                padding: 16,
+                gap: 24
+              },
+              children: [
+                /* @__PURE__ */ jsxs(K2.Section, {
+                  title: "Badges",
+                  description: "Pick as many as you like.",
+                  children: [
+                    /* @__PURE__ */ jsx(ToggleRow, {
+                      label: "Hide my real badges",
+                      subLabel: "Show only the badges picked here",
+                      value: preview.replaceBadges,
+                      onPress: () => update("replaceBadges", !preview.replaceBadges, true)
+                    }),
+                    /* @__PURE__ */ jsx(ToggleRow, {
+                      label: "Hide CloudCord badges while sync is off",
+                      subLabel: "When this profile stays on this device only",
+                      value: preview.hideBadgesWhenSyncOff === true,
+                      onPress: () => update("hideBadgesWhenSyncOff", !preview.hideBadgesWhenSyncOff, true)
+                    }),
+                    /* @__PURE__ */ jsx(K2.BadgeGrid, {
+                      items: BADGES.filter(([id]) => !EXPERIMENTAL_BADGE_GROUPS.some((group) => group.tiers.some((tier) => tier.id === id))).map(([id, label2, , icon3]) => ({
+                        key: id,
+                        label: label2,
+                        icon: icon3,
+                        active: !!preview.selectedBadges?.[id],
+                        onPress: () => update("selectedBadges", {
+                          ...preview.selectedBadges,
+                          [id]: !preview.selectedBadges?.[id]
+                        }, true)
                       }))
-                    })
-                  }),
-                  /* @__PURE__ */ jsx(K2.Section, {
-                    title: "Gifting",
-                    children: /* @__PURE__ */ jsx(K2.BadgeGrid, {
+                    }),
+                    preview.selectedBadges?.oldname ? /* @__PURE__ */ jsxs(import_react_native28.View, {
+                      style: {
+                        gap: 8,
+                        marginTop: 4
+                      },
+                      children: [
+                        /* @__PURE__ */ jsx(Text, {
+                          variant: "text-sm/bold",
+                          color: "text-normal",
+                          children: "Previous username displayed in tooltip"
+                        }),
+                        /* @__PURE__ */ jsx(TextInput4, {
+                          defaultValue: preview.oldName,
+                          placeholder: "OldUser#0000",
+                          placeholderTextColor: "#777",
+                          autoCapitalize: "none",
+                          autoCorrect: false,
+                          onChangeText: (value) => update("oldName", value, true),
+                          style: {
+                            color: "#fff",
+                            backgroundColor: "#1e1f22",
+                            borderRadius: 9,
+                            padding: 12
+                          }
+                        })
+                      ]
+                    }) : null
+                  ]
+                }),
+                /* @__PURE__ */ jsxs(K2.Section, {
+                  title: "Nitro badge",
+                  description: "Changes with how long you've had Nitro.",
+                  children: [
+                    /* @__PURE__ */ jsx(K2.BadgeGrid, {
                       items: [
                         {
                           key: "none",
                           label: "None",
-                          active: preview.giftLevel < 0,
-                          onPress: () => update("giftLevel", -1, true)
+                          active: !preview.nitroEnabled,
+                          onPress: () => update("nitroEnabled", false, true)
                         },
-                        ...GIFT_LEVELS.map((gift, index) => ({
-                          key: gift.name,
-                          label: gift.name,
-                          icon: gift.icon,
-                          active: preview.giftLevel === index,
-                          onPress: () => update("giftLevel", index, true)
+                        ...NITRO_DURATIONS.map((months) => ({
+                          key: String(months),
+                          label: NITRO_LABELS.get(months) || durationLabel(months),
+                          icon: milestoneIcon(months, NITRO_ICONS),
+                          active: preview.nitroEnabled && preview.nitroMonths === months,
+                          onPress: () => {
+                            update("nitroEnabled", true, true);
+                            update("nitroMonths", months, true);
+                          }
                         }))
                       ]
-                    })
-                  }),
-                  EXPERIMENTAL_BADGE_GROUPS.length ? /* @__PURE__ */ jsx(K2.Section, {
-                    title: "Milestone badges",
-                    children: EXPERIMENTAL_BADGE_GROUPS.map((group) => {
-                      var picked = group.tiers.find((tier) => preview.selectedBadges?.[tier.id]);
-                      var badge = ACTIVITY_BADGES.find((item) => item.key === group.id);
-                      var tierIndex = picked && badge ? badge.tiers.findIndex(([name]) => name === picked.name) : -1;
-                      var unit = group.id === "account_age" ? "Years" : group.id === "game_variety" ? "Games played" : "Hours";
-                      return /* @__PURE__ */ jsxs(import_react_native28.View, {
-                        style: {
-                          gap: 8
-                        },
-                        children: [
-                          /* @__PURE__ */ jsx(ActionButton, {
-                            label: `${group.label}: ${picked?.name || "None"}`,
-                            muted: true,
-                            onPress: () => chooseExperimentalBadge(group)
-                          }),
-                          picked ? /* @__PURE__ */ jsx(K2.Field, {
-                            label: unit + " shown on the badge",
-                            hint: "Empty uses the tier's amount.",
-                            children: /* @__PURE__ */ jsx(TextInput4, {
-                              defaultValue: preview.activityAmounts?.[group.id] != null ? String(preview.activityAmounts[group.id]) : "",
-                              placeholder: tierIndex >= 0 && badge ? String(badge.tiers[tierIndex][1]) : "",
-                              keyboardType: "number-pad",
-                              onChangeText: (text) => {
-                                var next = {
-                                  ...preview.activityAmounts || {}
-                                };
-                                var clean = text.replace(/[^0-9]/g, "");
-                                if (clean)
-                                  next[group.id] = Math.min(Number(clean), 1e6);
-                                else
-                                  delete next[group.id];
-                                update("activityAmounts", next, true);
-                              }
-                            })
-                          }) : null
-                        ]
-                      }, group.id);
-                    })
-                  }) : null,
-                  /* @__PURE__ */ jsxs(K2.Section, {
-                    title: "Badge order",
-                    description: "Top to bottom is the order on your profile.",
-                    children: [
-                      editableBadgeRows().map((badge, index, rows) => /* @__PURE__ */ jsxs(import_react_native28.View, {
-                        style: {
-                          flexDirection: "row",
-                          alignItems: "center",
-                          gap: 8,
-                          paddingVertical: 6
-                        },
-                        children: [
-                          /* @__PURE__ */ jsx(import_react_native28.Image, {
-                            source: badge.source || {
-                              uri: badge.iconSrc || (/^[a-f0-9]{32}$/i.test(badge.icon || "") ? `https://cdn.discordapp.com/badge-icons/${badge.icon}.png` : badge.icon)
-                            },
-                            style: {
-                              width: 22,
-                              height: 22,
-                              opacity: preview.hiddenBadgeIds.includes(badge.id) ? 0.4 : 1,
-                              ...badge.id.startsWith("cloudcord-official-") ? {
-                                tintColor: safeStore("ThemeStore")?.theme === "light" ? "#000000" : "#ffffff"
-                              } : {}
-                            },
-                            resizeMode: "contain"
-                          }),
-                          /* @__PURE__ */ jsx(import_react_native28.View, {
-                            style: {
-                              flex: 1
-                            },
-                            children: /* @__PURE__ */ jsx(Text, {
-                              variant: "text-sm/semibold",
-                              color: "text-normal",
-                              children: badge.description || badge.id
-                            })
-                          }),
-                          /* @__PURE__ */ jsx(import_react_native28.Pressable, {
-                            accessibilityRole: "button",
-                            accessibilityLabel: preview.hiddenBadgeIds.includes(badge.id) ? "Show badge" : "Hide badge",
-                            onPress: () => update("hiddenBadgeIds", preview.hiddenBadgeIds.includes(badge.id) ? preview.hiddenBadgeIds.filter((id) => id !== badge.id) : [
-                              ...preview.hiddenBadgeIds,
-                              badge.id
-                            ], true),
-                            style: {
-                              padding: 8
-                            },
-                            children: /* @__PURE__ */ jsx(Text, {
-                              variant: "text-sm/medium",
-                              color: "text-normal",
-                              children: preview.hiddenBadgeIds.includes(badge.id) ? "Show" : "Hide"
-                            })
-                          }),
-                          [
-                            -1,
-                            1
-                          ].map((direction) => /* @__PURE__ */ jsx(import_react_native28.Pressable, {
-                            accessibilityRole: "button",
-                            accessibilityLabel: direction === -1 ? "Move badge up" : "Move badge down",
-                            disabled: direction === -1 ? index === 0 : index === rows.length - 1,
-                            onPress: () => update("badgeOrder", moveBadgeOrder(editableBadgeRows().map((row) => row.id), badge.id, direction), true),
-                            style: {
-                              padding: 8,
-                              opacity: (direction === -1 ? index === 0 : index === rows.length - 1) ? 0.3 : 1
-                            },
-                            children: /* @__PURE__ */ jsx(Text, {
-                              variant: "heading-md/semibold",
-                              color: "text-normal",
-                              children: direction === -1 ? "\u2191" : "\u2193"
-                            })
-                          }, direction))
-                        ]
-                      }, badge.id)),
-                      /* @__PURE__ */ jsx(ActionButton, {
-                        muted: true,
-                        label: "Reset Badge Layout",
-                        onPress: () => {
-                          update("hiddenBadgeIds", [], true);
-                          update("badgeOrder", [], true);
-                        }
-                      })
+                    }),
+                    preview.nitroEnabled ? /* @__PURE__ */ jsxs(import_react_native28.View, {
+                      style: {
+                        gap: 8
+                      },
+                      children: [
+                        /* @__PURE__ */ jsx(Text, {
+                          variant: "text-sm/bold",
+                          color: "text-normal",
+                          children: "Cosmetic subscriber date"
+                        }),
+                        /* @__PURE__ */ jsx(TextInput4, {
+                          accessibilityLabel: "Cosmetic subscriber date",
+                          defaultValue: preview.nitroSince ?? "",
+                          placeholder: "YYYY-MM-DD",
+                          placeholderTextColor: "#777",
+                          autoCorrect: false,
+                          maxLength: 10,
+                          keyboardType: "numbers-and-punctuation",
+                          onEndEditing: (event) => {
+                            var value = event.nativeEvent.text.trim();
+                            if (value !== (preview.nitroSince ?? ""))
+                              update("nitroSince", value, true);
+                          },
+                          style: {
+                            color: "#fff",
+                            backgroundColor: "#1e1f22",
+                            borderRadius: 9,
+                            padding: 12
+                          }
+                        }, preview.nitroMonths),
+                        /* @__PURE__ */ jsxs(Text, {
+                          variant: "text-sm/normal",
+                          color: "text-muted",
+                          children: [
+                            "Subscriber since ",
+                            shortDate(nitroSinceFor(preview.nitroMonths, preview.nitroSince))
+                          ]
+                        })
+                      ]
+                    }) : null
+                  ]
+                }),
+                /* @__PURE__ */ jsx(K2.Section, {
+                  title: "Server booster",
+                  children: /* @__PURE__ */ jsx(K2.BadgeGrid, {
+                    items: BOOST_DURATIONS.map((months) => ({
+                      key: String(months),
+                      label: boosterLabel(months),
+                      icon: months ? milestoneIcon(months, BOOST_ICONS) : void 0,
+                      active: preview.boostMonths === months,
+                      onPress: () => update("boostMonths", months, true)
+                    }))
+                  })
+                }),
+                /* @__PURE__ */ jsx(K2.Section, {
+                  title: "Gifting",
+                  children: /* @__PURE__ */ jsx(K2.BadgeGrid, {
+                    items: [
+                      {
+                        key: "none",
+                        label: "None",
+                        active: preview.giftLevel < 0,
+                        onPress: () => update("giftLevel", -1, true)
+                      },
+                      ...GIFT_LEVELS.map((gift, index) => ({
+                        key: gift.name,
+                        label: gift.name,
+                        icon: gift.icon,
+                        active: preview.giftLevel === index,
+                        onPress: () => update("giftLevel", index, true)
+                      }))
                     ]
                   })
-                ]
-              })
-            }) : null,
-            [
-              "profile",
-              "name",
-              "cosmetics",
-              "status",
-              "badges",
-              "dates"
-            ].includes(activeTab) ? /* @__PURE__ */ jsx(Card2, {
-              border: "strong",
-              children: /* @__PURE__ */ jsxs(import_react_native28.View, {
-                style: {
-                  padding: 16,
-                  gap: 12
-                },
-                children: [
-                  /* @__PURE__ */ jsx(ActionButton, {
-                    label: "Apply preview",
-                    onPress: () => {
-                      diagnostics.last = "Preview refreshed";
-                      refreshPreview();
-                      redraw();
-                    }
-                  }),
-                  /* @__PURE__ */ jsx(ToggleRow, {
-                    label: "Keep this profile on this device only",
-                    value: Boolean(rootSettings.fakeProfileLocalOnly),
-                    onPress: () => {
-                      var value = !rootSettings.fakeProfileLocalOnly;
-                      rootSettings.fakeProfileLocalOnly = value;
-                      if (publishTimer) {
-                        clearTimeout(publishTimer);
-                        publishTimer = null;
+                }),
+                EXPERIMENTAL_BADGE_GROUPS.length ? /* @__PURE__ */ jsx(K2.Section, {
+                  title: "Milestone badges",
+                  children: EXPERIMENTAL_BADGE_GROUPS.map((group) => {
+                    var picked = group.tiers.find((tier) => preview.selectedBadges?.[tier.id]);
+                    var badge = ACTIVITY_BADGES.find((item) => item.key === group.id);
+                    var tierIndex = picked && badge ? badge.tiers.findIndex(([name]) => name === picked.name) : -1;
+                    var unit = group.id === "account_age" ? "Years" : group.id === "game_variety" ? "Games played" : "Hours";
+                    return /* @__PURE__ */ jsxs(import_react_native28.View, {
+                      style: {
+                        gap: 8
+                      },
+                      children: [
+                        /* @__PURE__ */ jsx(ActionButton, {
+                          label: `${group.label}: ${picked?.name || "None"}`,
+                          muted: true,
+                          onPress: () => chooseExperimentalBadge(group)
+                        }),
+                        picked ? /* @__PURE__ */ jsx(K2.Field, {
+                          label: unit + " shown on the badge",
+                          hint: "Empty uses the tier's amount.",
+                          children: /* @__PURE__ */ jsx(TextInput4, {
+                            defaultValue: preview.activityAmounts?.[group.id] != null ? String(preview.activityAmounts[group.id]) : "",
+                            placeholder: tierIndex >= 0 && badge ? String(badge.tiers[tierIndex][1]) : "",
+                            keyboardType: "number-pad",
+                            onChangeText: (text) => {
+                              var next = {
+                                ...preview.activityAmounts || {}
+                              };
+                              var clean = text.replace(/[^0-9]/g, "");
+                              if (clean)
+                                next[group.id] = Math.min(Number(clean), 1e6);
+                              else
+                                delete next[group.id];
+                              update("activityAmounts", next, true);
+                            }
+                          })
+                        }) : null
+                      ]
+                    }, group.id);
+                  })
+                }) : null,
+                /* @__PURE__ */ jsxs(K2.Section, {
+                  title: "Badge order",
+                  description: "Top to bottom is the order on your profile.",
+                  children: [
+                    editableBadgeRows().map((badge, index, rows) => /* @__PURE__ */ jsxs(import_react_native28.View, {
+                      style: {
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: 8,
+                        paddingVertical: 6
+                      },
+                      children: [
+                        /* @__PURE__ */ jsx(import_react_native28.Image, {
+                          source: badge.source || {
+                            uri: badge.iconSrc || (/^[a-f0-9]{32}$/i.test(badge.icon || "") ? `https://cdn.discordapp.com/badge-icons/${badge.icon}.png` : badge.icon)
+                          },
+                          style: {
+                            width: 22,
+                            height: 22,
+                            opacity: preview.hiddenBadgeIds.includes(badge.id) ? 0.4 : 1,
+                            ...badge.id.startsWith("cloudcord-official-") ? {
+                              tintColor: safeStore("ThemeStore")?.theme === "light" ? "#000000" : "#ffffff"
+                            } : {}
+                          },
+                          resizeMode: "contain"
+                        }),
+                        /* @__PURE__ */ jsx(import_react_native28.View, {
+                          style: {
+                            flex: 1
+                          },
+                          children: /* @__PURE__ */ jsx(Text, {
+                            variant: "text-sm/semibold",
+                            color: "text-normal",
+                            children: badge.description || badge.id
+                          })
+                        }),
+                        /* @__PURE__ */ jsx(import_react_native28.Pressable, {
+                          accessibilityRole: "button",
+                          accessibilityLabel: preview.hiddenBadgeIds.includes(badge.id) ? "Show badge" : "Hide badge",
+                          onPress: () => update("hiddenBadgeIds", preview.hiddenBadgeIds.includes(badge.id) ? preview.hiddenBadgeIds.filter((id) => id !== badge.id) : [
+                            ...preview.hiddenBadgeIds,
+                            badge.id
+                          ], true),
+                          style: {
+                            padding: 8
+                          },
+                          children: /* @__PURE__ */ jsx(Text, {
+                            variant: "text-sm/medium",
+                            color: "text-normal",
+                            children: preview.hiddenBadgeIds.includes(badge.id) ? "Show" : "Hide"
+                          })
+                        }),
+                        [
+                          -1,
+                          1
+                        ].map((direction) => /* @__PURE__ */ jsx(import_react_native28.Pressable, {
+                          accessibilityRole: "button",
+                          accessibilityLabel: direction === -1 ? "Move badge up" : "Move badge down",
+                          disabled: direction === -1 ? index === 0 : index === rows.length - 1,
+                          onPress: () => update("badgeOrder", moveBadgeOrder(editableBadgeRows().map((row) => row.id), badge.id, direction), true),
+                          style: {
+                            padding: 8,
+                            opacity: (direction === -1 ? index === 0 : index === rows.length - 1) ? 0.3 : 1
+                          },
+                          children: /* @__PURE__ */ jsx(Text, {
+                            variant: "heading-md/semibold",
+                            color: "text-normal",
+                            children: direction === -1 ? "\u2191" : "\u2193"
+                          })
+                        }, direction))
+                      ]
+                    }, badge.id)),
+                    /* @__PURE__ */ jsx(ActionButton, {
+                      muted: true,
+                      label: "Reset Badge Layout",
+                      onPress: () => {
+                        update("hiddenBadgeIds", [], true);
+                        update("badgeOrder", [], true);
                       }
-                      if (!value)
-                        queueSharedPublish();
-                      redraw();
+                    })
+                  ]
+                })
+              ]
+            })
+          }) : null,
+          [
+            "profile",
+            "name",
+            "cosmetics",
+            "status",
+            "badges",
+            "dates"
+          ].includes(activeTab) ? /* @__PURE__ */ jsx(Card2, {
+            border: "strong",
+            children: /* @__PURE__ */ jsxs(import_react_native28.View, {
+              style: {
+                padding: 16,
+                gap: 12
+              },
+              children: [
+                /* @__PURE__ */ jsx(ActionButton, {
+                  label: "Apply preview",
+                  onPress: () => {
+                    diagnostics.last = "Preview refreshed";
+                    refreshPreview();
+                    redraw();
+                  }
+                }),
+                /* @__PURE__ */ jsx(ToggleRow, {
+                  label: "Keep this profile on this device only",
+                  value: Boolean(rootSettings.fakeProfileLocalOnly),
+                  onPress: () => {
+                    var value = !rootSettings.fakeProfileLocalOnly;
+                    rootSettings.fakeProfileLocalOnly = value;
+                    if (publishTimer) {
+                      clearTimeout(publishTimer);
+                      publishTimer = null;
                     }
-                  }),
-                  /* @__PURE__ */ jsx(Text, {
-                    variant: "text-sm/normal",
-                    color: "text-muted",
-                    children: "Device only stops profile uploads and downloads here. A previously shared profile remains shared until replaced."
-                  }),
-                  /* @__PURE__ */ jsx(ActionButton, {
-                    label: "Use this profile on all devices",
-                    disabled: !canSync,
-                    onPress: () => void (() => _async_to_generator(function* () {
-                      var ownerId = currentUserId;
-                      if (!ownerId || !canSync)
+                    if (!value)
+                      queueSharedPublish();
+                    redraw();
+                  }
+                }),
+                /* @__PURE__ */ jsx(Text, {
+                  variant: "text-sm/normal",
+                  color: "text-muted",
+                  children: "Device only stops profile uploads and downloads here. A previously shared profile remains shared until replaced."
+                }),
+                /* @__PURE__ */ jsx(ActionButton, {
+                  label: "Use this profile on all devices",
+                  disabled: !canSync,
+                  onPress: () => void (() => _async_to_generator(function* () {
+                    var ownerId = currentUserId;
+                    if (!ownerId || !canSync)
+                      return;
+                    if (publishTimer) {
+                      clearTimeout(publishTimer);
+                      publishTimer = null;
+                    }
+                    rootSettings.fakeProfileLocalOnly = false;
+                    preview.syncRevision = Math.max(Date.now(), Number(preview.syncRevision || 0) + 1);
+                    rootSettings.fakeProfile = {
+                      ...preview,
+                      selectedBadges: {
+                        ...preview.selectedBadges || {}
+                      }
+                    };
+                    preview = rootSettings.fakeProfile;
+                    suppressOwnPullUntil = Date.now() + 6e4;
+                    refreshPreview();
+                    try {
+                      var confirmed = yield publishSharedProfile();
+                      if (confirmed && currentUserId === ownerId && profileSyncLabel() === "Synced")
+                        import_react_native28.Alert.alert("Profile synced", "CloudCord accepted the current profile for sharing.");
+                    } catch (error) {
+                      if (currentUserId !== ownerId || rootSettings.fakeProfileLocalOnly)
                         return;
-                      if (publishTimer) {
-                        clearTimeout(publishTimer);
-                        publishTimer = null;
-                      }
-                      rootSettings.fakeProfileLocalOnly = false;
-                      preview.syncRevision = Math.max(Date.now(), Number(preview.syncRevision || 0) + 1);
-                      rootSettings.fakeProfile = {
-                        ...preview,
-                        selectedBadges: {
-                          ...preview.selectedBadges || {}
-                        }
-                      };
-                      preview = rootSettings.fakeProfile;
-                      suppressOwnPullUntil = Date.now() + 6e4;
-                      refreshPreview();
-                      try {
-                        var confirmed = yield publishSharedProfile();
-                        if (confirmed && currentUserId === ownerId && profileSyncLabel() === "Synced")
-                          import_react_native28.Alert.alert("Profile synced", "CloudCord accepted the current profile for sharing.");
-                      } catch (error) {
-                        if (currentUserId !== ownerId || rootSettings.fakeProfileLocalOnly)
-                          return;
-                        diagnostics.last = error?.message || "Could not sync this profile";
-                        import_react_native28.Alert.alert("FakeProfile", diagnostics.last);
-                      }
-                      redraw();
-                    })())()
-                  })
-                ]
-              })
-            }) : null,
-            /* @__PURE__ */ jsx(ActionButton, {
-              label: showDetails ? "Hide connection details" : "Connection details",
-              muted: true,
-              onPress: () => setShowDetails(!showDetails)
-            }),
-            showDetails ? /* @__PURE__ */ jsx(Card2, {
-              border: "strong",
-              children: /* @__PURE__ */ jsxs(import_react_native28.View, {
-                style: {
-                  padding: 14,
-                  gap: 5
-                },
-                children: [
-                  /* @__PURE__ */ jsx(Text, {
-                    variant: "text-sm/bold",
-                    color: "text-normal",
-                    children: "Diagnostics"
-                  }),
-                  /* @__PURE__ */ jsxs(Text, {
-                    variant: "text-xs/medium",
-                    color: "text-muted",
-                    children: [
-                      "Preview hooks: ",
-                      diagnostics.patches
-                    ]
-                  }),
-                  /* @__PURE__ */ jsxs(Text, {
-                    variant: "text-xs/medium",
-                    color: "text-muted",
-                    children: [
-                      "User source: ",
-                      diagnostics.userStore ? "Connected" : "Unavailable"
-                    ]
-                  }),
-                  /* @__PURE__ */ jsxs(Text, {
-                    variant: "text-xs/medium",
-                    color: "text-muted",
-                    children: [
-                      "Profile source: ",
-                      diagnostics.profileStore ? "Connected" : "Unavailable"
-                    ]
-                  }),
-                  /* @__PURE__ */ jsxs(Text, {
-                    variant: "text-xs/medium",
-                    color: "text-muted",
-                    children: [
-                      "Identity renders: ",
-                      diagnostics.identityMatches
-                    ]
-                  }),
-                  /* @__PURE__ */ jsxs(Text, {
-                    variant: "text-xs/medium",
-                    color: "text-muted",
-                    children: [
-                      "Last identity user: ",
-                      diagnostics.identityUser
-                    ]
-                  }),
-                  /* @__PURE__ */ jsxs(Text, {
-                    variant: "text-xs/medium",
-                    color: "text-muted",
-                    children: [
-                      "Synced names: ",
-                      diagnostics.identityData ? "Available" : "Not received"
-                    ]
-                  }),
-                  /* @__PURE__ */ jsxs(Text, {
-                    variant: "text-xs/medium",
-                    color: "text-muted",
-                    children: [
-                      "Profile picture resolver: ",
-                      diagnostics.avatarResolver ? "Connected" : "Unavailable"
-                    ]
-                  }),
-                  /* @__PURE__ */ jsxs(Text, {
-                    variant: "text-xs/medium",
-                    color: "text-muted",
-                    children: [
-                      "Banner resolver: ",
-                      diagnostics.bannerResolver ? "Connected" : "Unavailable"
-                    ]
-                  }),
-                  /* @__PURE__ */ jsxs(Text, {
-                    variant: "text-xs/medium",
-                    color: "text-muted",
-                    children: [
-                      "Last action: ",
-                      diagnostics.last
-                    ]
-                  })
-                ]
-              })
-            }) : null
-          ]
-        })
-      ]
+                      diagnostics.last = error?.message || "Could not sync this profile";
+                      import_react_native28.Alert.alert("FakeProfile", diagnostics.last);
+                    }
+                    redraw();
+                  })())()
+                })
+              ]
+            })
+          }) : null,
+          /* @__PURE__ */ jsx(ActionButton, {
+            label: showDetails ? "Hide connection details" : "Connection details",
+            muted: true,
+            onPress: () => setShowDetails(!showDetails)
+          }),
+          showDetails ? /* @__PURE__ */ jsx(Card2, {
+            border: "strong",
+            children: /* @__PURE__ */ jsxs(import_react_native28.View, {
+              style: {
+                padding: 14,
+                gap: 5
+              },
+              children: [
+                /* @__PURE__ */ jsx(Text, {
+                  variant: "text-sm/bold",
+                  color: "text-normal",
+                  children: "Diagnostics"
+                }),
+                /* @__PURE__ */ jsxs(Text, {
+                  variant: "text-xs/medium",
+                  color: "text-muted",
+                  children: [
+                    "Preview hooks: ",
+                    diagnostics.patches
+                  ]
+                }),
+                /* @__PURE__ */ jsxs(Text, {
+                  variant: "text-xs/medium",
+                  color: "text-muted",
+                  children: [
+                    "User source: ",
+                    diagnostics.userStore ? "Connected" : "Unavailable"
+                  ]
+                }),
+                /* @__PURE__ */ jsxs(Text, {
+                  variant: "text-xs/medium",
+                  color: "text-muted",
+                  children: [
+                    "Profile source: ",
+                    diagnostics.profileStore ? "Connected" : "Unavailable"
+                  ]
+                }),
+                /* @__PURE__ */ jsxs(Text, {
+                  variant: "text-xs/medium",
+                  color: "text-muted",
+                  children: [
+                    "Identity renders: ",
+                    diagnostics.identityMatches
+                  ]
+                }),
+                /* @__PURE__ */ jsxs(Text, {
+                  variant: "text-xs/medium",
+                  color: "text-muted",
+                  children: [
+                    "Last identity user: ",
+                    diagnostics.identityUser
+                  ]
+                }),
+                /* @__PURE__ */ jsxs(Text, {
+                  variant: "text-xs/medium",
+                  color: "text-muted",
+                  children: [
+                    "Synced names: ",
+                    diagnostics.identityData ? "Available" : "Not received"
+                  ]
+                }),
+                /* @__PURE__ */ jsxs(Text, {
+                  variant: "text-xs/medium",
+                  color: "text-muted",
+                  children: [
+                    "Profile picture resolver: ",
+                    diagnostics.avatarResolver ? "Connected" : "Unavailable"
+                  ]
+                }),
+                /* @__PURE__ */ jsxs(Text, {
+                  variant: "text-xs/medium",
+                  color: "text-muted",
+                  children: [
+                    "Banner resolver: ",
+                    diagnostics.bannerResolver ? "Connected" : "Unavailable"
+                  ]
+                }),
+                /* @__PURE__ */ jsxs(Text, {
+                  variant: "text-xs/medium",
+                  color: "text-muted",
+                  children: [
+                    "Last action: ",
+                    diagnostics.last
+                  ]
+                })
+              ]
+            })
+          }) : null
+        ]
+      })
     });
   }
   var import_react7, import_react_native28, EXPERIMENTAL_BADGE_GROUPS, EVENT_BADGES, EXTRA_BADGES, BADGES, GIFT_LEVELS, CLOUDCORD_BADGE_ICON, CLOUDCORD_STAFF_ROLES, useBadgesModule2, useUserProfileModule, useDisplayProfileModule, badgeRenderProps, simpleSheets, LinearGradient, NITRO_DURATIONS, BOOST_DURATIONS, NITRO_ICONS, NITRO_LABELS, BOOST_ICONS, BOOST_ICON_BY_MONTHS, rootSettings, defaultPreview, preview, configReady, initPromise, realCordSyncTimer, realCordManagedPlugins, realCordConfigFingerprint, REALCORD_NITRO_MONTHS, diagnostics, initialized, currentUserId, realCurrentUser, readNativeProfile, readNativePresence, userCache, profileCache, SHARED_PROFILE_API, sharedProfiles, sharedProfileFetchedAt, sharedRequests, publishTimer, sharedSyncTimer, fakeProfileEditorOpen, suppressOwnPullUntil, mediaSelections, REPLACE_BADGES_SYNC_ID, activeMobileTemplate, profileSyncFeedback, profileSyncRetry, profileSyncListeners, sharedProfileSeenAt, SHARED_RECENT_PROFILE_LIMIT, SHARED_PROFILE_CACHE_LIMIT, sharedRenderTimer, realProfileMenuConnected, checkingPrivacy, mergedOverrides, sharedUserPresentation, sharedDecorations, collectiblesCatalog, collectiblesRequest, collectiblesGeneration, decorationRequest, publishedBadges, publishedBadgeRequest, publishedBadgeFetchedAt, nativeBadgeRows, NATIVE_BADGE_IDS, DIRECTORY_BADGE_IDS, BOOST_MONTHS, DIRECTORY_ONLY_BADGES, shortDate, ACTIVITY_BADGES, ACTIVITY_ICON_HASHES, originalProfileBadges, restoredProfileBadges, KNOWN_BADGE_INFO, nativeBadgeDirectories, badgeDirectoryReplays, queuedBadgeDirectoryReplays, nativeBadgeHooksInstalled, identityRefreshers, identityRenderers, socialRenderers, socialWrapperTypes, EXTRAS_KEY, NITRO_APP_ID, NITRO_SKU, NITRO_BASIC_SKU, GIFT_PLANS, GIFT_STYLES, fakeRequestIds, localRequestActions, ownedNitroOverride, shopPaused, shopResumeTimer, resumeAfterShop, pauseForShop, rememberTheme, themeTimer, restoreKeptTheme, fakeNitroActive, currentUserNitroHooked, giftHookInstalled, rawUser, guildOverlays, overlaySet, featureCache, boostHooksInstalled, orbHooked, fakeOrbCount, orbPreviews, orbSearches, switcherHooked, switcherSearches, fakeMemberCache, listCache, ownerRowCache, countCache, hexNumber, visualRoleCache, visualRoleLists, roleHooksInstalled, leavingServers, fakeMessages, NamePreviewBoundary, SHARE_VISIBILITIES, shareLink, shareCodeFrom, TEMPLATE_CATEGORIES, countTemplateUse, DISCORD_BADGE_FLAGS, PROFILE_COLORS;
@@ -34508,7 +34502,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         onPress?.();
       }
     }, []);
-    if (results.length === 0 && !query && status === "All" && !filter && !props.ListHeaderComponent && !props.items.length) {
+    if (results.length === 0 && !query && status === "All" && !filter && !props.showHero && !props.ListHeaderComponent && !props.items.length) {
       return /* @__PURE__ */ jsxs(import_react_native29.View, {
         style: {
           gap: 32,
@@ -34548,17 +34542,18 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     }
     var headerElement = /* @__PURE__ */ jsxs(import_react_native29.View, {
       style: {
-        paddingHorizontal: 16,
-        paddingTop: 12,
+        paddingTop: 24,
         paddingBottom: 10,
         gap: 10
       },
       children: [
-        props.heroColors && /* @__PURE__ */ jsx(AddonsHero, {
-          compact: true,
-          title: props.title,
-          color: props.heroColors[0],
-          halo: props.heroColors[1]
+        props.showHero && /* @__PURE__ */ jsx(import_react_native29.View, {
+          style: {
+            marginBottom: 14
+          },
+          children: /* @__PURE__ */ jsx(AddonsHero, {
+            title: props.title
+          })
         }),
         /* @__PURE__ */ jsxs(import_react_native29.View, {
           style: {
@@ -34704,14 +34699,18 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           maxWidth: 840
         },
         children: [
-          headerElement,
           /* @__PURE__ */ jsx(FlashList, {
             data: results,
             extraData: search,
             keyExtractor: getItemKey ? keyExtractor : void 0,
             keyboardShouldPersistTaps: "handled",
             estimatedItemSize: 136,
-            ListHeaderComponent: props.ListHeaderComponent,
+            ListHeaderComponent: /* @__PURE__ */ jsxs(Fragment, {
+              children: [
+                headerElement,
+                props.ListHeaderComponent && /* @__PURE__ */ jsx(props.ListHeaderComponent, {})
+              ]
+            }),
             ListEmptyComponent: () => /* @__PURE__ */ jsxs(import_react_native29.View, {
               style: {
                 gap: 12,
@@ -34739,8 +34738,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
               ]
             }),
             contentContainerStyle: {
-              paddingTop: 12,
-              paddingHorizontal: 16,
+              paddingHorizontal: 12,
               paddingBottom: bottomInset + (props.installAction ? 84 : 16)
             },
             ItemSeparatorComponent: () => /* @__PURE__ */ jsx(import_react_native29.View, {
@@ -68096,153 +68094,155 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         }
       })();
     }
-    return /* @__PURE__ */ jsxs(import_react_native32.View, {
+    var header = /* @__PURE__ */ jsxs(import_react_native32.View, {
+      style: {
+        paddingTop: 24,
+        paddingBottom: 12,
+        gap: 10
+      },
+      children: [
+        /* @__PURE__ */ jsx(import_react_native32.View, {
+          style: {
+            marginBottom: 14
+          },
+          children: /* @__PURE__ */ jsx(AddonsHero, {
+            title: "Community plugins"
+          })
+        }),
+        /* @__PURE__ */ jsx(Search_default, {
+          placeholder: "Search plugins or authors",
+          isRound: true,
+          onChangeText: setSearch
+        }),
+        /* @__PURE__ */ jsx(import_react_native32.View, {
+          style: {
+            flexDirection: "row",
+            flexWrap: "wrap",
+            gap: 6
+          },
+          children: [
+            "Recommended",
+            "Popular",
+            "Trending",
+            "All"
+          ].map((tab) => /* @__PURE__ */ jsx(Button, {
+            size: "md",
+            text: tab,
+            variant: section === tab ? "primary" : "secondary",
+            onPress: () => setSection(tab)
+          }, tab))
+        }),
+        /* @__PURE__ */ jsxs(import_react_native32.View, {
+          style: {
+            flexDirection: "row",
+            flexWrap: "wrap",
+            gap: 6
+          },
+          children: [
+            /* @__PURE__ */ jsx(Button, {
+              size: "md",
+              text: "Working only",
+              variant: workingOnly ? "primary" : "secondary",
+              onPress: () => setWorkingOnly((value) => !value)
+            }),
+            /* @__PURE__ */ jsx(Button, {
+              size: "md",
+              text: "Installed only",
+              variant: installedOnly ? "primary" : "secondary",
+              onPress: () => setInstalledOnly((value) => !value)
+            }),
+            /* @__PURE__ */ jsx(Button, {
+              size: "md",
+              text: "Sort A\u2013Z",
+              variant: alphabetical ? "primary" : "secondary",
+              onPress: () => setAlphabetical((value) => !value)
+            })
+          ]
+        }),
+        /* @__PURE__ */ jsx(Text, {
+          variant: "text-xs/medium",
+          color: "text-muted",
+          children: "Community plugins run code in your app."
+        }),
+        !loading && /* @__PURE__ */ jsxs(Text, {
+          variant: "text-sm/medium",
+          color: "text-muted",
+          children: [
+            shown.length,
+            " of ",
+            plugins2.length,
+            " plugins"
+          ]
+        }),
+        !!enabled.length && /* @__PURE__ */ jsx(Button, {
+          size: "sm",
+          text: "Share enabled community plugins",
+          variant: "tertiary",
+          onPress: () => void shareEnabled()
+        }),
+        !!error && /* @__PURE__ */ jsxs(import_react_native32.View, {
+          style: {
+            gap: 6
+          },
+          children: [
+            /* @__PURE__ */ jsx(Text, {
+              variant: "text-sm/medium",
+              color: "text-muted",
+              children: error
+            }),
+            /* @__PURE__ */ jsx(Button, {
+              size: "sm",
+              text: "Try again",
+              variant: "secondary",
+              onPress: () => void refresh()
+            })
+          ]
+        })
+      ]
+    });
+    return /* @__PURE__ */ jsx(import_react_native32.View, {
       style: {
         flex: 1,
         width: "100%",
         maxWidth: 840,
         alignSelf: "center"
       },
-      children: [
-        /* @__PURE__ */ jsxs(import_react_native32.View, {
+      children: /* @__PURE__ */ jsx(FlashList, {
+        ListHeaderComponent: header,
+        keyboardShouldPersistTaps: "handled",
+        data: shown,
+        extraData: cardState,
+        refreshing: loading,
+        onRefresh: () => void refresh(),
+        estimatedItemSize: 168,
+        keyExtractor: (addon) => addon.installUrl,
+        contentContainerStyle: {
+          paddingHorizontal: 12,
+          paddingBottom: 48
+        },
+        ItemSeparatorComponent: () => /* @__PURE__ */ jsx(import_react_native32.View, {
           style: {
-            paddingHorizontal: 16,
-            paddingVertical: 12,
-            gap: 10
-          },
-          children: [
-            /* @__PURE__ */ jsx(AddonsHero, {
-              compact: true,
-              title: "Community plugins",
-              color: "#172A43",
-              halo: "#253E61"
-            }),
-            /* @__PURE__ */ jsx(Search_default, {
-              placeholder: "Search plugins or authors",
-              isRound: true,
-              onChangeText: setSearch
-            }),
-            /* @__PURE__ */ jsx(import_react_native32.View, {
-              style: {
-                flexDirection: "row",
-                flexWrap: "wrap",
-                gap: 6
-              },
-              children: [
-                "Recommended",
-                "Popular",
-                "Trending",
-                "All"
-              ].map((tab) => /* @__PURE__ */ jsx(Button, {
-                size: "md",
-                text: tab,
-                variant: section === tab ? "primary" : "secondary",
-                onPress: () => setSection(tab)
-              }, tab))
-            }),
-            /* @__PURE__ */ jsxs(import_react_native32.View, {
-              style: {
-                flexDirection: "row",
-                flexWrap: "wrap",
-                gap: 6
-              },
-              children: [
-                /* @__PURE__ */ jsx(Button, {
-                  size: "md",
-                  text: "Working only",
-                  variant: workingOnly ? "primary" : "secondary",
-                  onPress: () => setWorkingOnly((value) => !value)
-                }),
-                /* @__PURE__ */ jsx(Button, {
-                  size: "md",
-                  text: "Installed only",
-                  variant: installedOnly ? "primary" : "secondary",
-                  onPress: () => setInstalledOnly((value) => !value)
-                }),
-                /* @__PURE__ */ jsx(Button, {
-                  size: "md",
-                  text: "Sort A\u2013Z",
-                  variant: alphabetical ? "primary" : "secondary",
-                  onPress: () => setAlphabetical((value) => !value)
-                })
-              ]
-            }),
-            /* @__PURE__ */ jsx(Text, {
-              variant: "text-xs/medium",
-              color: "text-muted",
-              children: "Community plugins run code in your app."
-            }),
-            !loading && /* @__PURE__ */ jsxs(Text, {
-              variant: "text-sm/medium",
-              color: "text-muted",
-              children: [
-                shown.length,
-                " of ",
-                plugins2.length,
-                " plugins"
-              ]
-            }),
-            !!enabled.length && /* @__PURE__ */ jsx(Button, {
-              size: "sm",
-              text: "Share enabled community plugins",
-              variant: "tertiary",
-              onPress: () => void shareEnabled()
-            }),
-            !!error && /* @__PURE__ */ jsxs(import_react_native32.View, {
-              style: {
-                gap: 6
-              },
-              children: [
-                /* @__PURE__ */ jsx(Text, {
-                  variant: "text-sm/medium",
-                  color: "text-muted",
-                  children: error
-                }),
-                /* @__PURE__ */ jsx(Button, {
-                  size: "sm",
-                  text: "Try again",
-                  variant: "secondary",
-                  onPress: () => void refresh()
-                })
-              ]
-            })
-          ]
+            height: 8
+          }
         }),
-        /* @__PURE__ */ jsx(FlashList, {
-          data: shown,
-          extraData: cardState,
-          refreshing: loading,
-          onRefresh: () => void refresh(),
-          estimatedItemSize: 168,
-          keyExtractor: (addon) => addon.installUrl,
-          contentContainerStyle: {
-            paddingHorizontal: 12,
-            paddingBottom: 48
+        ListEmptyComponent: !error && /* @__PURE__ */ jsx(Text, {
+          variant: "text-md/medium",
+          color: "text-muted",
+          style: {
+            padding: 24,
+            textAlign: "center"
           },
-          ItemSeparatorComponent: () => /* @__PURE__ */ jsx(import_react_native32.View, {
-            style: {
-              height: 8
-            }
-          }),
-          ListEmptyComponent: !error && /* @__PURE__ */ jsx(Text, {
-            variant: "text-md/medium",
-            color: "text-muted",
-            style: {
-              padding: 24,
-              textAlign: "center"
-            },
-            children: loading ? "Loading plugins\u2026" : (section === "Popular" || section === "Trending") && !rankings[section].length ? "No community rankings yet." : "No plugins match these filters."
-          }),
-          renderItem: ({ item }) => /* @__PURE__ */ jsx(PluginCard, {
-            addon: item,
-            installed: Boolean(library[item.installUrl]),
-            busy: busyIds.has(item.installUrl),
-            popular: popularIds.has(item.installUrl),
-            recommended: section === "Recommended" && item.status === "working" && !item.warningMessage ? recommendations.get(item.installUrl) : void 0,
-            change
-          })
+          children: loading ? "Loading plugins\u2026" : (section === "Popular" || section === "Trending") && !rankings[section].length ? "No community rankings yet." : "No plugins match these filters."
+        }),
+        renderItem: ({ item }) => /* @__PURE__ */ jsx(PluginCard, {
+          addon: item,
+          installed: Boolean(library[item.installUrl]),
+          busy: busyIds.has(item.installUrl),
+          popular: popularIds.has(item.installUrl),
+          recommended: section === "Recommended" && item.status === "working" && !item.warningMessage ? recommendations.get(item.installUrl) : void 0,
+          change
         })
-      ]
+      })
     });
   }
   var import_react_native32, pluginIndex, priority, statusPriority, utilityWords, rankingsUrl;
@@ -69925,10 +69925,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     var navigation2 = NavigationNative.useNavigation();
     return /* @__PURE__ */ jsx(AddonPage, {
       title: Strings.FONTS,
-      heroColors: [
-        "#25213D",
-        "#382F58"
-      ],
+      showHero: true,
       searchKeywords: [
         "name",
         "description"
@@ -70877,10 +70874,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       isEnabled: isPluginRowEnabled,
       importFile,
       showPluginSummary: true,
-      heroColors: [
-        "#12253A",
-        "#1C3B56"
-      ],
+      showHero: true,
       title: Strings.PLUGINS,
       filterOptions: pluginFilters,
       defaultFilter: showDefaultRow,
@@ -71357,10 +71351,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     var themeName = (theme) => "source" in theme ? theme.name : theme.data.name;
     return /* @__PURE__ */ jsx(AddonPage, {
       title: Strings.THEMES,
-      heroColors: [
-        "#112D35",
-        "#1C4650"
-      ],
+      showHero: true,
       getItemKey: (theme) => "source" in theme ? "cx:" + theme.name : "native:" + theme.id,
       isEnabled: (theme) => "source" in theme ? theme.active : !activeCxTheme && theme.selected,
       searchKeywords: [
@@ -72734,93 +72725,90 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         component: SettingsComponent
       }, `storecloud-settings-${refresh}`);
     }
-    return /* @__PURE__ */ jsxs(import_react_native46.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native46.ScrollView, {
       style: {
         flex: 1
       },
       contentContainerStyle: {
         paddingBottom: 38
       },
-      children: [
-        /* @__PURE__ */ jsx(AddonsHero, {
-          compact: true,
-          title: "CloudSync"
-        }),
-        /* @__PURE__ */ jsxs(Stack, {
-          style: {
-            paddingVertical: 24,
-            paddingHorizontal: 12
-          },
-          spacing: 24,
-          children: [
-            /* @__PURE__ */ jsxs(TableRowGroup, {
-              title: "CloudSync",
-              children: [
-                /* @__PURE__ */ jsxs(import_react_native46.View, {
-                  style: {
-                    paddingHorizontal: 12,
-                    paddingBottom: 12
-                  },
-                  children: [
-                    /* @__PURE__ */ jsx(Text, {
-                      variant: "heading-md/semibold",
-                      color: "text-normal",
-                      children: "CloudSync"
-                    }),
-                    /* @__PURE__ */ jsx(Text, {
-                      variant: "text-sm/medium",
-                      color: "text-muted",
-                      children: "Connect StoreCloud to sync supported settings and manage cloud backups on this device."
-                    })
-                  ]
-                }),
-                /* @__PURE__ */ jsx(TableRow, {
-                  arrow: true,
-                  label: plugin2 ? "Start StoreCloud" : "Enable StoreCloud",
-                  subLabel: busy ? "Please wait..." : "Loads the StoreCloud sync engine",
-                  icon: /* @__PURE__ */ jsx(TableRow.Icon, {
-                    source: {
-                      uri: STORECLOUD_ICON
-                    }
-                  }),
-                  onPress: installOrStart
-                }),
-                plugin2 && /* @__PURE__ */ jsx(TableRow, {
-                  arrow: true,
-                  label: "Refresh StoreCloud",
-                  subLabel: "Refreshes the StoreCloud sync engine",
-                  icon: /* @__PURE__ */ jsx(TableRow.Icon, {
-                    source: findAssetId("RetryIcon")
-                  }),
-                  onPress: refetchPlugin
-                }),
-                plugin2 && /* @__PURE__ */ jsx(TableRow, {
-                  arrow: true,
-                  label: "Disable StoreCloud",
-                  subLabel: "Removes the StoreCloud sync engine",
-                  icon: /* @__PURE__ */ jsx(TableRow.Icon, {
-                    source: findAssetId("TrashIcon") ?? findAssetId("CircleXIcon-primary")
-                  }),
-                  onPress: removePlugin
-                })
-              ]
-            }),
-            /* @__PURE__ */ jsx(Card, {
-              border: "strong",
-              children: /* @__PURE__ */ jsx(import_react_native46.View, {
+      children: /* @__PURE__ */ jsxs(Stack, {
+        style: {
+          paddingVertical: 24,
+          paddingHorizontal: 12
+        },
+        spacing: 24,
+        children: [
+          /* @__PURE__ */ jsx(AddonsHero, {
+            title: "CloudSync"
+          }),
+          /* @__PURE__ */ jsxs(TableRowGroup, {
+            title: "CloudSync",
+            children: [
+              /* @__PURE__ */ jsxs(import_react_native46.View, {
                 style: {
-                  padding: 12
+                  paddingHorizontal: 12,
+                  paddingBottom: 12
                 },
-                children: /* @__PURE__ */ jsx(Text, {
-                  variant: "text-sm/medium",
-                  color: "text-muted",
-                  children: "StoreCloud uses the existing mobile sync engine for OAuth, settings synchronization, backups, and files."
-                })
+                children: [
+                  /* @__PURE__ */ jsx(Text, {
+                    variant: "heading-md/semibold",
+                    color: "text-normal",
+                    children: "CloudSync"
+                  }),
+                  /* @__PURE__ */ jsx(Text, {
+                    variant: "text-sm/medium",
+                    color: "text-muted",
+                    children: "Connect StoreCloud to sync supported settings and manage cloud backups on this device."
+                  })
+                ]
+              }),
+              /* @__PURE__ */ jsx(TableRow, {
+                arrow: true,
+                label: plugin2 ? "Start StoreCloud" : "Enable StoreCloud",
+                subLabel: busy ? "Please wait..." : "Loads the StoreCloud sync engine",
+                icon: /* @__PURE__ */ jsx(TableRow.Icon, {
+                  source: {
+                    uri: STORECLOUD_ICON
+                  }
+                }),
+                onPress: installOrStart
+              }),
+              plugin2 && /* @__PURE__ */ jsx(TableRow, {
+                arrow: true,
+                label: "Refresh StoreCloud",
+                subLabel: "Refreshes the StoreCloud sync engine",
+                icon: /* @__PURE__ */ jsx(TableRow.Icon, {
+                  source: findAssetId("RetryIcon")
+                }),
+                onPress: refetchPlugin
+              }),
+              plugin2 && /* @__PURE__ */ jsx(TableRow, {
+                arrow: true,
+                label: "Disable StoreCloud",
+                subLabel: "Removes the StoreCloud sync engine",
+                icon: /* @__PURE__ */ jsx(TableRow.Icon, {
+                  source: findAssetId("TrashIcon") ?? findAssetId("CircleXIcon-primary")
+                }),
+                onPress: removePlugin
+              })
+            ]
+          }),
+          /* @__PURE__ */ jsx(Card, {
+            border: "strong",
+            children: /* @__PURE__ */ jsx(import_react_native46.View, {
+              style: {
+                padding: 12
+              },
+              children: /* @__PURE__ */ jsx(Text, {
+                variant: "text-sm/medium",
+                color: "text-muted",
+                children: "StoreCloud uses the existing mobile sync engine for OAuth, settings synchronization, backups, and files."
               })
             })
-          ]
-        })
-      ]
+          })
+        ]
+      })
     });
   }
   var import_react14, import_react_native46, PLUGIN_URL, STORECLOUD_ICON;
@@ -74340,116 +74328,107 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         activeId: active.id,
         onExit: () => setOpened(false)
       });
-    return /* @__PURE__ */ jsxs(import_react_native47.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native47.ScrollView, {
       style: {
         flex: 1
       },
       contentContainerStyle: {
         paddingBottom: 38
       },
-      children: [
-        /* @__PURE__ */ jsx(AddonsHero, {
-          compact: true,
-          title: "BotCord"
-        }),
-        /* @__PURE__ */ jsxs(Stack, {
-          style: {
-            paddingVertical: 24,
-            paddingHorizontal: 12
-          },
-          spacing: 16,
-          children: [
-            /* @__PURE__ */ jsxs(import_react_native47.View, {
-              children: [
-                /* @__PURE__ */ jsx(Text, {
-                  variant: "heading-xl/bold",
-                  children: "BotCord"
+      children: /* @__PURE__ */ jsxs(Stack, {
+        style: {
+          paddingVertical: 24,
+          paddingHorizontal: 12
+        },
+        spacing: 24,
+        children: [
+          /* @__PURE__ */ jsx(AddonsHero, {
+            title: "BotCord"
+          }),
+          /* @__PURE__ */ jsx(import_react_native47.View, {
+            children: /* @__PURE__ */ jsx(Text, {
+              variant: "text-sm/normal",
+              color: "text-muted",
+              children: "Bot accounts use Discord's mobile components and stay only on this device."
+            })
+          }),
+          /* @__PURE__ */ jsxs(TableRowGroup, {
+            title: "Bot Accounts",
+            children: [
+              accounts.map((account) => /* @__PURE__ */ jsx(TableRow, {
+                label: account.username,
+                subLabel: state2.activeAccountId === account.id ? "Active bot" : `Bot ID: ${account.id}`,
+                icon: /* @__PURE__ */ jsx(TableRow.Icon, {
+                  source: findAssetId("RobotIcon") || findAssetId("AppsIcon")
                 }),
-                /* @__PURE__ */ jsx(Text, {
-                  variant: "text-sm/normal",
-                  color: "text-muted",
-                  children: "Bot accounts use Discord's mobile components and stay only on this device."
+                onPress: () => _async_to_generator(function* () {
+                  yield setActiveBotAccount(account.id);
+                  setOpened(true);
+                })(),
+                trailing: /* @__PURE__ */ jsx(Button, {
+                  size: "sm",
+                  variant: "secondary",
+                  text: "Remove",
+                  onPress: () => removeBotAccount(account.id)
                 })
-              ]
-            }),
-            /* @__PURE__ */ jsxs(TableRowGroup, {
-              title: "Bot Accounts",
-              children: [
-                accounts.map((account) => /* @__PURE__ */ jsx(TableRow, {
-                  label: account.username,
-                  subLabel: state2.activeAccountId === account.id ? "Active bot" : `Bot ID: ${account.id}`,
-                  icon: /* @__PURE__ */ jsx(TableRow.Icon, {
-                    source: findAssetId("RobotIcon") || findAssetId("AppsIcon")
+              }, account.id)),
+              !state2.loaded ? /* @__PURE__ */ jsx(TableRow, {
+                label: "Loading bot accounts"
+              }) : null,
+              state2.loaded && accounts.length === 0 ? /* @__PURE__ */ jsx(TableRow, {
+                label: "No bot accounts added yet"
+              }) : null
+            ]
+          }),
+          /* @__PURE__ */ jsx(TableRowGroup, {
+            title: "Add Bot Account",
+            children: /* @__PURE__ */ jsx(TableRow, {
+              label: /* @__PURE__ */ jsxs(import_react_native47.View, {
+                style: {
+                  width: "100%",
+                  gap: 10
+                },
+                children: [
+                  /* @__PURE__ */ jsx(TextInput, {
+                    size: "lg",
+                    value: token,
+                    placeholder: "Bot token",
+                    onChange: setToken,
+                    secureTextEntry: true,
+                    state: error ? "error" : void 0,
+                    errorMessage: error || void 0
                   }),
-                  onPress: () => _async_to_generator(function* () {
-                    yield setActiveBotAccount(account.id);
-                    setOpened(true);
-                  })(),
-                  trailing: /* @__PURE__ */ jsx(Button, {
-                    size: "sm",
-                    variant: "secondary",
-                    text: "Remove",
-                    onPress: () => removeBotAccount(account.id)
+                  /* @__PURE__ */ jsx(Button, {
+                    size: "md",
+                    variant: "primary",
+                    text: "Add Bot Account",
+                    loading: adding,
+                    disabled: adding || !token.trim(),
+                    onPress: () => _async_to_generator(function* () {
+                      setAdding(true);
+                      setError(null);
+                      try {
+                        yield addBotAccount(token);
+                        setToken("");
+                      } catch (e) {
+                        setError(String(e));
+                      } finally {
+                        setAdding(false);
+                      }
+                    })()
                   })
-                }, account.id)),
-                !state2.loaded ? /* @__PURE__ */ jsx(TableRow, {
-                  label: "Loading bot accounts"
-                }) : null,
-                state2.loaded && accounts.length === 0 ? /* @__PURE__ */ jsx(TableRow, {
-                  label: "No bot accounts added yet"
-                }) : null
-              ]
-            }),
-            /* @__PURE__ */ jsx(TableRowGroup, {
-              title: "Add Bot Account",
-              children: /* @__PURE__ */ jsx(TableRow, {
-                label: /* @__PURE__ */ jsxs(import_react_native47.View, {
-                  style: {
-                    width: "100%",
-                    gap: 10
-                  },
-                  children: [
-                    /* @__PURE__ */ jsx(TextInput, {
-                      size: "lg",
-                      value: token,
-                      placeholder: "Bot token",
-                      onChange: setToken,
-                      secureTextEntry: true,
-                      state: error ? "error" : void 0,
-                      errorMessage: error || void 0
-                    }),
-                    /* @__PURE__ */ jsx(Button, {
-                      size: "md",
-                      variant: "primary",
-                      text: "Add Bot Account",
-                      loading: adding,
-                      disabled: adding || !token.trim(),
-                      onPress: () => _async_to_generator(function* () {
-                        setAdding(true);
-                        setError(null);
-                        try {
-                          yield addBotAccount(token);
-                          setToken("");
-                        } catch (e) {
-                          setError(String(e));
-                        } finally {
-                          setAdding(false);
-                        }
-                      })()
-                    })
-                  ]
-                })
+                ]
               })
-            }),
-            active ? /* @__PURE__ */ jsx(Button, {
-              size: "lg",
-              variant: "primary",
-              text: `Open as ${active.username}`,
-              onPress: () => setOpened(true)
-            }) : null
-          ]
-        })
-      ]
+            })
+          }),
+          active ? /* @__PURE__ */ jsx(Button, {
+            size: "lg",
+            variant: "primary",
+            text: `Open as ${active.username}`,
+            onPress: () => setOpened(true)
+          }) : null
+        ]
+      })
     });
   }
   var import_react16, import_react_native47, useStyles3, avatarUrl, guildIconUrl, displayName, getNativeColors;
@@ -74872,22 +74851,21 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       index
     ]));
     var visible = tools.filter((item) => item.visible !== false && !hidden.includes(item.key)).sort((a, b3) => (order.get(a.key) ?? Infinity) - (order.get(b3.key) ?? Infinity));
-    return /* @__PURE__ */ jsxs(import_react_native49.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native49.ScrollView, {
       contentContainerStyle: {
         paddingBottom: 38
       },
-      children: [
-        /* @__PURE__ */ jsx(AddonsHero, {
-          compact: true,
-          title: "Tools"
-        }),
-        /* @__PURE__ */ jsx(Stack, {
-          style: {
-            paddingVertical: 24,
-            paddingHorizontal: 12
-          },
-          spacing: 24,
-          children: /* @__PURE__ */ jsx(TableRowGroup, {
+      children: /* @__PURE__ */ jsxs(Stack, {
+        style: {
+          paddingVertical: 24,
+          paddingHorizontal: 12
+        },
+        spacing: 24,
+        children: [
+          /* @__PURE__ */ jsx(AddonsHero, {
+            title: "Tools"
+          }),
+          /* @__PURE__ */ jsx(TableRowGroup, {
             children: visible.map((item) => {
               var icon3 = findAssetId(item.icon) || findAssetId("SettingsIcon");
               return /* @__PURE__ */ jsx(TableRow, {
@@ -74901,8 +74879,8 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               }, item.key);
             })
           })
-        })
-      ]
+        ]
+      })
     });
   }
   var import_react_native49;
@@ -75846,7 +75824,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   init_asyncIteratorSymbol();
   init_promiseAllSettled();
   init_async_to_generator();
-  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "6eb28767b7b63f7b7477244c88207530622a18bd";
+  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "1646e5e7dd5422258d166c324fd3d6f0f814d2a6";
   var root = globalThis;
   var rain = root.__RAIN_LOADER__;
   var existingLoader = root.__CLOUDCORD_LOADER__;
