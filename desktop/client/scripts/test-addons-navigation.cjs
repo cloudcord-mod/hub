@@ -148,7 +148,7 @@ assert.ok(renderList().some(node => node.props.children.includes("No plugins mat
 const mobileModule = { exports: {} };
 let filterSheet;
 const mobileMocks = {
-    react: { ...commonHooks, useCallback: callback => callback },
+    react: { ...commonHooks, useCallback: callback => callback, useRef: value => ({ current: value }) },
     "react-native": { View: "View", Image: "Image" },
     "@lib/api/settings": { settings: {} },
     "@lib/api/assets": { findAssetId: () => 1 },
@@ -164,7 +164,8 @@ const mobileMocks = {
 };
 vm.runInNewContext(esbuild.transformSync(fs.readFileSync("../../ios/runtime/src/core/ui/components/AddonPage.tsx", "utf8"),
     { loader: "tsx", format: "cjs" }).code, {
-    module: mobileModule, React, require: name => mobileMocks[name] ?? {},
+    module: mobileModule, React, setTimeout: callback => callback(), clearTimeout() {},
+    require: name => mobileMocks[name] ?? {},
 });
 states.length = 0;
 const MobileAddonPage = mobileModule.exports.default;
