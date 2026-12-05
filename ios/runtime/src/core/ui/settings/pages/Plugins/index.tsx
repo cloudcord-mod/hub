@@ -77,7 +77,7 @@ function PluginPage(props: PluginPageProps) {
       isEnabled={isPluginRowEnabled}
       importFile={importFile}
       showPluginSummary
-      heroColors={["#12253A", "#1C3B56"]}
+      showHero
       title={Strings.PLUGINS}
       filterOptions={pluginFilters}
       defaultFilter={showDefaultRow}

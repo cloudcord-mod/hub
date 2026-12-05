@@ -267,8 +267,9 @@ export default function Diagnostics() {
     };
 
     return <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 48 }}>
-            <AddonsHero compact title="Diagnostics" />
+
         <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
+            <AddonsHero title="Diagnostics" />
             <TableRowGroup title="Runtime diagnostics">
                 <TableSwitchRow
                     label="Intercept CloudCord events"

@@ -64,8 +64,9 @@ export default function Developer() {
     return (
         <ErrorBoundary>
             <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 38 }}>
-            <AddonsHero compact title="Developer" />
+
                 <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
+                    <AddonsHero title="Developer" />
 
                     <TableRowGroup title={Strings.DEBUGGER_URL}>
                         <TextInput

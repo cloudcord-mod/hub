@@ -24,7 +24,8 @@ const page = { module: { exports: {} }, React, require: name => {
     return {};
 } };
 vm.runInNewContext(compile('ios/runtime/src/core/ui/settings/pages/Addons/index.tsx'), page);
-const walk = node => !node || typeof node !== 'object' ? [] : [node, ...(node.props?.children || []).flat(Infinity).flatMap(walk)];
+const walk = node => !node || typeof node !== 'object' ? []
+    : [node, ...(node.props?.children || []).flat(Infinity).flatMap(walk), ...walk(node.props?.ListHeaderComponent)];
 (async () => {
     const rows = walk(page.module.exports.default());
     const installed = rows.find(n => n.props?.label === 'Plugins');

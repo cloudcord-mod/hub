@@ -111,7 +111,8 @@ vm.runInNewContext(esbuild.transformSync(addonSource, { loader: "tsx", format: "
 });
 const { useAddonCounts, PluginsPage } = countModule.exports;
 assert.deepEqual({ ...useAddonCounts() }, { plugins: 3, activePlugins: 1, activeThemes: 3 });
-const walk = tree => Array.isArray(tree) ? tree.flatMap(walk) : tree?.props ? [tree, ...walk(tree.props.children)] : [];
+const walk = tree => Array.isArray(tree) ? tree.flatMap(walk) : tree?.props
+    ? [tree, ...walk(tree.props.children), ...walk(tree.props.ListHeaderComponent)] : [];
 const renderList = () => { cursor = 0; return walk(PluginsPage()); };
 const beforeFiltering = renderList();
 assert.ok(beforeFiltering.some(node => node.type === "CatalogCard" && node.props.name === "Local"));

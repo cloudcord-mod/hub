@@ -26,7 +26,7 @@ export default function Fonts() {
     return (
         <AddonPage<FontDefinition>
             title={Strings.FONTS}
-            heroColors={["#25213D", "#382F58"]}
+            showHero
             searchKeywords={["name", "description"]}
             sortOptions={{
                 "Name (A-Z)": (a, b) => a.name.localeCompare(b.name),

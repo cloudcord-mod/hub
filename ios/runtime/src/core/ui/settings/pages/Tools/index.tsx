@@ -37,8 +37,9 @@ export default function Tools() {
     const visible = tools.filter(item => item.visible !== false && !hidden.includes(item.key))
         .sort((a, b) => (order.get(a.key) ?? Infinity) - (order.get(b.key) ?? Infinity));
     return <ScrollView contentContainerStyle={{ paddingBottom: 38 }}>
-            <AddonsHero compact title="Tools" />
+
         <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
+            <AddonsHero title="Tools" />
             <TableRowGroup>
                 {visible.map(item => {
                     const icon = findAssetId(item.icon) || findAssetId("SettingsIcon");

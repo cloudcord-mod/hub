@@ -512,9 +512,10 @@ export default function BotCord() {
     if (opened && active) return <BotClient accounts={accounts} activeId={active.id} onExit={() => setOpened(false)} />;
 
     return <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 38 }}>
-            <AddonsHero compact title="BotCord" />
-        <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={16}>
-            <View><Text variant="heading-xl/bold">BotCord</Text><Text variant="text-sm/normal" color="text-muted">Bot accounts use Discord's mobile components and stay only on this device.</Text></View>
+
+        <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
+            <AddonsHero title="BotCord" />
+            <View><Text variant="text-sm/normal" color="text-muted">Bot accounts use Discord's mobile components and stay only on this device.</Text></View>
             <TableRowGroup title="Bot Accounts">
                 {accounts.map(account => <TableRow key={account.id} label={account.username} subLabel={state.activeAccountId === account.id ? "Active bot" : `Bot ID: ${account.id}`} icon={<TableRow.Icon source={findAssetId("RobotIcon") || findAssetId("AppsIcon")} />} onPress={async () => { await setActiveBotAccount(account.id); setOpened(true); }} trailing={<Button size="sm" variant="secondary" text="Remove" onPress={() => removeBotAccount(account.id)} />} />)}
                 {!state.loaded ? <TableRow label="Loading bot accounts" /> : null}

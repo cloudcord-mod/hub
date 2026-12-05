@@ -31,7 +31,7 @@ interface AddonPageProps<T extends object, I = any> {
     resolveItem?: (value: I) => T | undefined;
     isEnabled?: (item: T) => boolean;
     showPluginSummary?: boolean;
-    heroColors?: [string, string];
+    showHero?: boolean;
     safeModeHint?: {
         message?: string;
         footer?: ReactNode;
@@ -195,7 +195,7 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
         }
     }, []);
 
-    if (results.length === 0 && !query && status === "All" && !filter && !props.ListHeaderComponent && !props.items.length) {
+    if (results.length === 0 && !query && status === "All" && !filter && !props.showHero && !props.ListHeaderComponent && !props.items.length) {
         return <View style={{ gap: 32, flexGrow: 1, justifyContent: "center", alignItems: "center" }}>
             <View style={{ gap: 8, alignItems: "center" }}>
                 <Image source={findAssetId("empty_quick_switcher")!} />
@@ -213,8 +213,8 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
     }
 
     const headerElement = (
-        <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 10, gap: 10 }}>
-            {props.heroColors && <AddonsHero compact title={props.title} color={props.heroColors[0]} halo={props.heroColors[1]} />}
+        <View style={{ paddingTop: 24, paddingBottom: 10, gap: 10 }}>
+            {props.showHero && <View style={{ marginBottom: 14 }}><AddonsHero title={props.title} /></View>}
             <View style={{ flexDirection: "row", gap: 8 }}>
                 <Search style={{ flex: 1, minWidth: 0 }} isRound={!!props.sortOptions} onChangeText={updateSearch} />
                 {props.sortOptions && <IconButton
@@ -271,14 +271,13 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
     return (
         <ErrorBoundary>
             <View style={{ flex: 1, alignSelf: "center", width: "100%", maxWidth: 840 }}>
-            {headerElement}
             <FlashList
                 data={results}
                 extraData={search}
                 keyExtractor={getItemKey ? keyExtractor : undefined}
                 keyboardShouldPersistTaps="handled"
                 estimatedItemSize={136}
-                ListHeaderComponent={props.ListHeaderComponent}
+                ListHeaderComponent={<>{headerElement}{props.ListHeaderComponent && <props.ListHeaderComponent />}</>}
                 ListEmptyComponent={() => <View style={{ gap: 12, padding: 12, alignItems: "center" }}>
                     <Image source={findAssetId("devices_not_found")!} />
                     <Text variant="text-lg/semibold" color="text-default">
@@ -289,7 +288,7 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
                         setStatus("All");
                     }} />}
                 </View>}
-                contentContainerStyle={{ paddingTop: 12, paddingHorizontal: 16, paddingBottom: bottomInset + (props.installAction ? 84 : 16) }}
+                contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: bottomInset + (props.installAction ? 84 : 16) }}
                 ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
                 ListFooterComponent={settings.safeMode?.enabled && props.safeModeHint?.message ? <>
                     <Text variant="text-sm/medium" color="text-muted" style={{ marginTop: 16 }}>{props.safeModeHint.message}</Text>

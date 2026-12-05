@@ -216,9 +216,8 @@ export default function BrowserPage() {
         }
     }
 
-    return <View style={{ flex: 1, width: "100%", maxWidth: 840, alignSelf: "center" }}>
-        <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 10 }}>
-            <AddonsHero compact title="Community plugins" color="#172A43" halo="#253E61" />
+    const header = <View style={{ paddingTop: 24, paddingBottom: 12, gap: 10 }}>
+            <View style={{ marginBottom: 14 }}><AddonsHero title="Community plugins" /></View>
             <Search placeholder="Search plugins or authors" isRound onChangeText={setSearch} />
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
                 {(["Recommended", "Popular", "Trending", "All"] as const).map(tab =>
@@ -238,8 +237,12 @@ export default function BrowserPage() {
                 <Text variant="text-sm/medium" color="text-muted">{error}</Text>
                 <Button size="sm" text="Try again" variant="secondary" onPress={() => void refresh()} />
             </View>}
-        </View>
+        </View>;
+
+    return <View style={{ flex: 1, width: "100%", maxWidth: 840, alignSelf: "center" }}>
         <FlashList
+            ListHeaderComponent={header}
+            keyboardShouldPersistTaps="handled"
             data={shown}
             extraData={cardState}
             refreshing={loading}

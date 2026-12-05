@@ -383,8 +383,8 @@ jobs:
 
               return (
                   <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 38 }}>
-                      <AddonsHero compact title="CloudSync" />
                       <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
+                          <AddonsHero title="CloudSync" />
                           <TableRowGroup title="CloudSync">
                               <View style={{ paddingHorizontal: 12, paddingBottom: 12 }}>
                                   <Text variant="heading-md/semibold" color="text-normal">
@@ -4390,8 +4390,8 @@ jobs:
 
           function ExtrasPage({ section }: { section: "previews" | "tools"; }) {
               // Keep taps working with the keyboard open and scroll fields above it.
-              return <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets contentContainerStyle={{ padding: 12, paddingBottom: 320 }}>
-                  <AddonsHero compact title={section === "previews" ? "Previews" : "Account Tools"} />
+              return <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets contentContainerStyle={{ padding: 12, paddingTop: 24, paddingBottom: 320, gap: 24 }}>
+                  <AddonsHero title={section === "previews" ? "Previews" : "Account Tools"} />
                   <Card border="strong"><ExtrasCard section={section} onReset={() => { try { bindSavedPreview(); clearCache(); refreshPreview(); } catch {} }} /></Card>
               </ScrollView>;
           }
@@ -5499,8 +5499,8 @@ jobs:
                   && syncLabel !== "Syncing…" && syncLabel !== "Retry scheduled");
               return (
                   <ScrollView style={{ flex: 1, width: "100%" }} contentContainerStyle={{ width: "100%", maxWidth: 640, alignSelf: "center", paddingHorizontal: 12, paddingTop: 24, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
-                      <AddonsHero compact title="Fake Profile" />
                       <View style={{ width: "100%", gap: 24 }}>
+                          <AddonsHero title="Fake Profile" />
                           <K.StudioHero {...appearance} accent={appearance.bannerColor}
                               enabled={preview.enabled} onToggle={() => update("enabled", !preview.enabled, true)} syncLabel={syncLabel}
                               onPreview={openPreview} quickLook={showPreview} onQuickLook={() => setShowPreview(!showPreview)} />

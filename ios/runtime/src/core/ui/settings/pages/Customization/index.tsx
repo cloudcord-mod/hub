@@ -25,8 +25,9 @@ export default function Customization() {
     };
 
     return <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 48 }}>
-            <AddonsHero compact title="Customization" />
+
         <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
+            <AddonsHero title="Customization" />
             <TableRowGroup title="Settings visibility">
                 <TableSwitchRow
                     label="Show the CloudCord section"
