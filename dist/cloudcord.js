@@ -11112,6 +11112,78 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
   });
 
   // src/core/ui/components/AddonsHero.tsx
+  function PixelLabel({ text, scale = 0.45 }) {
+    var pieces = /^\d+$/.test(text) ? [
+      ...text
+    ] : [
+      text
+    ];
+    return /* @__PURE__ */ jsx(import_react_native15.View, {
+      accessible: true,
+      accessibilityLabel: text,
+      style: {
+        flexDirection: "row",
+        alignItems: "center"
+      },
+      children: pieces.map((piece, index) => {
+        var glyph = pixelWords[piece];
+        return glyph ? /* @__PURE__ */ jsx(import_react_native15.Image, {
+          source: {
+            uri: "data:image/png;base64," + glyph[2]
+          },
+          style: {
+            width: glyph[0] * scale,
+            height: glyph[1] * scale
+          },
+          resizeMode: "contain"
+        }, index) : /* @__PURE__ */ jsx(import_react_native15.Text, {
+          style: {
+            color: "#DCEFFF"
+          },
+          children: piece
+        }, index);
+      })
+    });
+  }
+  function CatalogFilters({ options, selected, onChange }) {
+    return /* @__PURE__ */ jsx(import_react_native15.View, {
+      style: {
+        flexDirection: "row",
+        flexWrap: "wrap",
+        gap: 8
+      },
+      children: options.map((option, index) => /* @__PURE__ */ jsx(import_react_native15.View, {
+        style: {
+          flexBasis: index === 0 ? "100%" : 0,
+          flexGrow: 1
+        },
+        children: /* @__PURE__ */ jsx(import_react_native15.Pressable, {
+          accessibilityRole: "button",
+          accessibilityLabel: option,
+          accessibilityState: {
+            selected: selected === option
+          },
+          onPress: () => onChange(option),
+          style: {
+            minHeight: 42,
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: 10,
+            borderWidth: 1,
+            borderColor: selected === option ? "#A9DBFF" : "transparent",
+            backgroundColor: [
+              "#173B60",
+              "#18483F",
+              "#45334E"
+            ][index % 3]
+          },
+          children: /* @__PURE__ */ jsx(PixelLabel, {
+            text: option
+          })
+        })
+      }, option))
+    });
+  }
   function AddonsHero({ title, color = "#12253A", halo = "#1C3B56", compact = false }) {
     var entrance = React2.useRef(new import_react_native15.Animated.Value(1)).current;
     React2.useEffect(() => {
@@ -11329,6 +11401,86 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           224,
           32,
           "iVBORw0KGgoAAAANSUhEUgAAAOAAAAAgCAYAAAALxXRVAAAA5ElEQVR42u3cyQ3DIBAFUIjSQHpI/xWlB5fg3HOJEDBs7xXgDY+YL2zy57rv1NH7lXOim9Lxqx2Pf+drPd7R9xft4RUGBQgKEIiVW/f00RlB5jvr+e52/2ZAUICgAIFgz9V7/NbrRK3XRVtn6OiMtPs63OjxNwOCFhQUIHB6Bizt0Wf7tvH3eKXXW5tRW2ew2sx92rpi6fibAUELCgoQmC0D1vb8vTMJrLQuaAYELSigAGH2DChzcbLe778ZELSgoACBtPieMGnxPT9G/w84+vmM3id2t/P7HxC0oIACBAAAABjkCzZyhD6VyYk7AAAAAElFTkSuQmCC"
+        ],
+        "0": [
+          32,
+          32,
+          "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAZ0lEQVR4nO2XwQ3AIAwDbW/QHbr/RN2hI9A/HyvqIwh874AiLpEMYXjeMVDgvshKvdCMjm+Azrlz6mbEndfxCtT9AvzrcKZ6n9CM0gCioBmlAUTB6nlgppoPkgeW3wK6gvwLtp+BED4SZSA0igpurgAAAABJRU5ErkJggg=="
+        ],
+        "1": [
+          32,
+          32,
+          "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAXElEQVR4nGNkIBHcef//Pz55FUFGRlLMY2IYYMA04h3AQmmcj0bBkE+EjKRqGC0Hhl0aYBp1AMNoFAwwYBp1AMNoFAwwYBrxDmCkdxsQvd/ANOKjgGmgQ2AUjAIABZcQAUZpFrkAAAAASUVORK5CYII="
+        ],
+        "2": [
+          32,
+          32,
+          "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAaklEQVR4nGNkQAN33v//z0BFoCLIyIhPnolhgAHTiHcAI6E4JxSH6IBU85hGfBQwDXQIMFJqAKnlxmgaGHpp4A6FdcNoXTD00sAdGsf5oAsBphHvAEZKy/LRKBh5aYBSMNoeGHRpYBSMAgCQMCAyoa1NbgAAAABJRU5ErkJggg=="
+        ],
+        "3": [
+          32,
+          32,
+          "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAaklEQVR4nGNkQAN33v//z0BDoCLIyIjMZ2IYYMA04h3ASGkIEEoz6HE+GgVDPw3coTDOB10IMI14BzASCgFK64bRcmD41wWUlhNMDAMMmEa8A1ioXbaPRsGQS4SMtO4XjNYFgz4NjIJRAACRDRw151XlUgAAAABJRU5ErkJggg=="
+        ],
+        "4": [
+          32,
+          32,
+          "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAa0lEQVR4nO2UwQ3AMAgDjZUFukP3nyg7dITk30cjRCvUmPsmD4szGJz0awzP//Mwe3onkqF8gPa281Lw/w70hfP7Xkc7QiRD+QDN67wUbFdC+/rWrzpFJEP5ABadQPSOUF4BawJIhvIBimICPYsbznbJqXAAAAAASUVORK5CYII="
+        ],
+        "5": [
+          32,
+          32,
+          "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAYklEQVR4nGO88/7/fwYaAhVBRkZ88kwMAwyYRrwDWCiNw9EoGPKJkHG0HGAY6Q5gpLaBhNIUernCxDDAgGnUAQyjUTDSo4CF1Hw77EKAacQ7gBE9BKjdPhjtFwz6RDgKRgEAqksUcAJZ3BIAAAAASUVORK5CYII="
+        ],
+        "6": [
+          32,
+          32,
+          "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAZUlEQVR4nGNkIADuvP//n4ECoCLIyIhPnolhgAHTiHcAI6lxTihOR6NgyCVCRnrH+aALAaYR7wBGSst6QmC0Lhh55cAdEs1jYhhgwDTqAIbRKBjpUcCILkDtumG0Lhj0aWAUjAIAVYscM63PwCYAAAAASUVORK5CYII="
+        ],
+        "7": [
+          32,
+          32,
+          "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAYklEQVR4nO2SwQnAMAwDJdEFukP3n6g7dITkm58JBTtg3c8fI3Ti+42BRJ6bXG+hGLUPcO06i9jdlNorUHUD/Psgch5tSChG7QMw27kVHDdCZjs/rgE5AKygGDkArMAY1DIBIbgUN5wewcgAAAAASUVORK5CYII="
+        ],
+        "8": [
+          32,
+          32,
+          "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAcElEQVR4nO2WwQnAMAwDLZEFukP3n6g7dIT0708wNTitfO8kCEnGgTmue057wXkAkfO0YigvAKvMo5n691b3KR8Bqx0Y2Zl+zgHKC4B3oHeBXAkRnfPsjtCKobyAEXUguyOUj4C/2wWe/hNu34GmeQDgzSQ4ryoJoAAAAABJRU5ErkJggg=="
+        ],
+        "9": [
+          32,
+          32,
+          "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAa0lEQVR4nO2W0QnAQAhDTTboDt1/otuhI1z//ehx1GIheb+CBCNGRGJcc0Yh5wE81RnNUF4AVp6vPMzs9qO8BfQEohnKC8DXWZDxHfjdEqK6obNAbwfGy3+C0QzlBaA6C3Z/SMpbwO4JGHMDW3kcMwvlnUoAAAAASUVORK5CYII="
+        ],
+        "Available": [
+          288,
+          32,
+          "iVBORw0KGgoAAAANSUhEUgAAASAAAAAgCAYAAACy9KU0AAABJ0lEQVR4nO3cwY3DIBQFQLNKA9tD+q/IPaSE7H0vCIF5GM/cIiUGPtITIOJyVJyf7/do8P4tpeX7tKnNx+j67z7/s+vZ6ty8/j/pDgDPJYCAGAEExJTePfHqe2jG2m2+7zae82b9rbECAmIEEBAjgICYV++esnYm9P9z7Xm9/bn696169+S73wPZrf6j29+9/lZAQIwAAmIEEBDzyjW9ptFnBq1nYLX+jN6jr2b1+s9u/273ilrHbwUExAggIEYAAeueAe1+5vD08a5G/Z81H1ZAQIwAAmIEELDuGVDvPYBWrf8ta33e7HsQ9NVL/bOuvrdkBQTECCAgRgABMWX2Hvzq97Ok3/9SM/t9RNrP1n+1M6z3YuO3AgJiBBAQI4AAAAAAADiu8gedLMr0pVXLIwAAAABJRU5ErkJggg=="
+        ],
+        "Enabled": [
+          224,
+          32,
+          "iVBORw0KGgoAAAANSUhEUgAAAOAAAAAgCAYAAAALxXRVAAAA8klEQVR4nO3a0Q2CMBQFUGpcwB3cf6Lu4Aj4T2JMA/S2cM63po/CTXn6Sv2s69LR+1VKz/VG92//0/vV+nyk653tfj5Orwj4SQAhSAAh6PnvA3d/p7+77f3v/ZvB1TkBIUgAIUgAYeQe8Gxn9xStPezR9eztoffWM1sPX8P737vHdQJCkABCkABCUEn3YEfPQqZnK1vXn+36R6+3Trb/TkAIEkAIEkAIMgu6YdZxLPXis6dOQAgSQAgSQLjzLGha7/+BuPYsaysnIAQJIAQJIFx5FnT0WbzW7+/Ve/3ReljXX8yCwii8gkKQAAIAAAAs5/sCvSaEB0pf6bgAAAAASUVORK5CYII="
+        ],
+        "Disabled": [
+          256,
+          32,
+          "iVBORw0KGgoAAAANSUhEUgAAAQAAAAAgCAYAAAD9qabkAAABKElEQVR4nO3dwXHDIBQFQCnjBtJD+q9IPbgE55CbDmEYhAS83ZsvBhnNGz4geT/en892oZ/vfd86KvW3d/urGf33rL0/n+7vbOP51b1HwLAEAAQTABDs1VpTnWuO8+era7L0Gi/NebyvXrNKZwYAwQQABBMAEKy4BtBao7WuCdy9D/z0uYin27+6P7Ot2RyLjX+JGQAEEwAQTABAsOY1gNn3gUc7C391zd66BtNaw/Y+FzLa+B+V19+7/RIzAAgmACCYAIBgw68B9FZ7jqH1+0ucdR/LsfizB2YAEEwAQDABAMFeq+2jz7YP//Q+MP+b7f6tZQYAwQQABBMAEGx/+vnnu2vYu98xN1oNX/uOx97t9W7/zPXv/hcA+KMEgGACAAAAAAC2tf0CcXqvZaRnxwwAAAAASUVORK5CYII="
+        ],
+        "All": [
+          96,
+          32,
+          "iVBORw0KGgoAAAANSUhEUgAAAGAAAAAgCAYAAADtwH1UAAAApUlEQVR4nO3ZwQmAMAxG4UZcwB3cf6Lu4Ah676WEap/i+25CIcJPEqxROupxniVh3yIy5/9ef0m/kW5lADADgEV25rUzLnt+VJ1c7+n6dgDMAGAGAFtHZ1pvJ7TPT8/or7EDYAYAMwCYAcAMAGYAMAOArXffhyvHDoAZAMwA3r4Dsnc37owcOwBmADADePsOmK0OfneM/t+YXd8OgBkAzAAkSSqMC8tqP5poaO2WAAAAAElFTkSuQmCC"
+        ],
+        "Installed": [
+          288,
+          32,
+          "iVBORw0KGgoAAAANSUhEUgAAASAAAAAgCAYAAACy9KU0AAABKElEQVR4nO3dy43DIBQFUDuaBqaH9F+Re0gJnr2lSYQMXALn7LKI8QddwRPG+3ZxvM5za+j5u+8tjz+7T89ntvtb2h9rX3+6/dn756P5GQH8QwABMQIIiPkpncOuVoMg69qfWtcoR2t/dkZAQIwAAmIEEDBODai30dYd1T6f3u3frdGlr391x5f3v1JGQECMAAJiBBCwbg2o9Rz2+rt0XUfvGkZ6Hdbd/5fe/9UdlZ9nuv+X1pCMgIAYAQTECCAgZvgaUGuf5sR310V8W83Du05jOSZ/98wICIgRQECMAAJilq8Brb4OJr0OhPdG6y+1GQEBMQIIiBFAQMye3p+ndw2i9x6/vb9TVbuGVVvv/YhWb/85WA3Pd8GAYZiCATECCAAAAACArZU/dKWvZd88HfcAAAAASUVORK5CYII="
+        ],
+        "Browse": [
+          192,
+          32,
+          "iVBORw0KGgoAAAANSUhEUgAAAMAAAAAgCAYAAABEmHeFAAAA7ElEQVR4nO3byw3DIBAFQBO5gfTg/itKDynBueeCECCw3szd+CM9sWugfL73fUx0vUuZOT70eHVdDQ8nAEQTAKKVWg/QWsOPHg9mMgMQTQCIJgBEO4/NtPYQresYtR5k9LpI7/1q79v6PXZ7/9X3NwMQTQCIJgBEO2fXZKP/+9dq4N7xRtewo593tM/idZvV398MQDQBIJoAEK3aA+xWA+9WQz/dVVlHWN0Dzj6vYgYgmgAQTQCItt1eINa6BtfsvT3g7J7PDEA0ASCaABCteia419POFO++H373/f//nAeAjSmBiCYAAAAAHCl+Xj+IB5T/lokAAAAASUVORK5CYII="
         ]
       };
     }
@@ -34627,66 +34779,34 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
               backgroundColor: next === "Enabled" ? "#183D36" : "#12253A"
             },
             children: [
-              /* @__PURE__ */ jsx(Text, {
-                variant: "heading-xl/bold",
-                style: {
-                  fontFamily: "monospace",
-                  color: next === "Enabled" ? "#B1EFDA" : "#C5E8FF"
-                },
-                children: count
+              /* @__PURE__ */ jsx(PixelLabel, {
+                text: String(count),
+                scale: 0.8
               }),
-              /* @__PURE__ */ jsx(Text, {
-                variant: "text-sm/medium",
-                style: {
-                  color: "#DCEFFF"
-                },
-                children: label2
+              /* @__PURE__ */ jsx(PixelLabel, {
+                text: label2
               })
             ]
           }, label2))
         }),
-        /* @__PURE__ */ jsx(import_react_native29.View, {
-          style: {
-            flexDirection: "row",
-            flexWrap: "wrap",
-            alignItems: "center",
-            gap: 8
-          },
-          children: props.isEnabled && [
+        props.isEnabled && /* @__PURE__ */ jsx(CatalogFilters, {
+          options: [
             "All",
             "Enabled",
             "Disabled"
-          ].map((option) => /* @__PURE__ */ jsx(import_react_native29.View, {
-            style: {
-              flexBasis: option === "All" ? "100%" : 0,
-              flexGrow: 1
-            },
-            children: /* @__PURE__ */ jsx(import_react_native29.Pressable, {
-              accessibilityRole: "button",
-              accessibilityState: {
-                selected: status === option
-              },
-              onPress: () => setStatus(option),
-              style: {
-                minHeight: 38,
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: 10,
-                borderWidth: 1,
-                borderColor: status === option ? "#A9DBFF" : "transparent",
-                backgroundColor: option === "All" ? "#173B60" : option === "Enabled" ? "#18483F" : "#45334E"
-              },
-              children: /* @__PURE__ */ jsx(Text, {
-                variant: "text-md/semibold",
-                style: {
-                  color: "#F4FAFF"
-                },
-                children: option
-              })
-            })
-          }, option))
+          ],
+          selected: status,
+          onChange: setStatus
         }),
-        props.filterOptions && /* @__PURE__ */ jsx(import_react_native29.ScrollView, {
+        props.wideFilters && props.filterOptions && /* @__PURE__ */ jsx(CatalogFilters, {
+          options: [
+            "All",
+            ...Object.keys(props.filterOptions)
+          ],
+          selected: filter || "All",
+          onChange: (name) => setFilter(name === "All" ? "" : name)
+        }),
+        !props.wideFilters && props.filterOptions && /* @__PURE__ */ jsx(import_react_native29.ScrollView, {
           horizontal: true,
           showsHorizontalScrollIndicator: false,
           keyboardShouldPersistTaps: "handled",
@@ -68089,7 +68209,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     var [error, setError] = React2.useState("");
     var [search, setSearch] = React2.useState("");
     var [workingOnly, setWorkingOnly] = React2.useState(false);
-    var [installedOnly, setInstalledOnly] = React2.useState(false);
+    var [status, setStatus] = React2.useState("All");
     var [alphabetical, setAlphabetical] = React2.useState(false);
     var [section, setSection] = React2.useState("Recommended");
     var [rankings, setRankings] = React2.useState({
@@ -68173,7 +68293,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       plugins2
     ]);
     var rank = (addon) => section === "Recommended" ? recommendations.get(addon.installUrl) : section === "All" ? -1 : rankings[section].indexOf(addon.installUrl);
-    var shown = plugins2.filter((addon) => (query ? section === "All" || section === "Recommended" || rank(addon) >= 0 : section === "All" || rank(addon) >= 0) && (!workingOnly || addon.status === "working" || Boolean(library[addon.installUrl])) && (!installedOnly || Boolean(library[addon.installUrl])) && (!query || [
+    var shown = plugins2.filter((addon) => (query ? section === "All" || section === "Recommended" || rank(addon) >= 0 : section === "All" || rank(addon) >= 0) && (!workingOnly || addon.status === "working" || Boolean(library[addon.installUrl])) && (status === "All" || (status === "Enabled" ? library[addon.installUrl]?.enabled === true : library[addon.installUrl]?.enabled === false)) && (!query || [
       addon.name,
       addon.description,
       ...addon.authors
@@ -68249,17 +68369,20 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             }),
             /* @__PURE__ */ jsx(Button, {
               size: "md",
-              text: "Installed only",
-              variant: installedOnly ? "primary" : "secondary",
-              onPress: () => setInstalledOnly((value) => !value)
-            }),
-            /* @__PURE__ */ jsx(Button, {
-              size: "md",
               text: "Sort A\u2013Z",
               variant: alphabetical ? "primary" : "secondary",
               onPress: () => setAlphabetical((value) => !value)
             })
           ]
+        }),
+        /* @__PURE__ */ jsx(CatalogFilters, {
+          options: [
+            "All",
+            "Enabled",
+            "Disabled"
+          ],
+          selected: status,
+          onChange: setStatus
         }),
         !loading && /* @__PURE__ */ jsxs(Text, {
           variant: "text-sm/medium",
@@ -69884,9 +70007,6 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         spacing: 16,
         children: /* @__PURE__ */ jsxs(import_react_native35.View, {
           style: {
-            flexDirection: "row",
-            flexWrap: "wrap",
-            alignItems: "center",
             gap: 12
           },
           children: [
@@ -69921,30 +70041,33 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 }) : null
               ]
             }),
-            /* @__PURE__ */ jsx(import_react_native35.View, {
+            /* @__PURE__ */ jsxs(import_react_native35.View, {
               style: {
-                marginLeft: "auto"
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 10
               },
-              children: /* @__PURE__ */ jsxs(Stack, {
-                spacing: 12,
-                direction: "horizontal",
-                children: [
-                  /* @__PURE__ */ jsx(IconButton, {
-                    onPress: () => {
-                      navigation2.push("BUNNY_CUSTOM_PAGE", {
-                        title: "Edit Font",
-                        render: () => /* @__PURE__ */ jsx(FontEditor, {
-                          name: font.name
-                        })
-                      });
-                    },
-                    size: "sm",
-                    variant: "secondary",
-                    disabled: !canApply || !installed || selected || busy,
-                    icon: findAssetId("WrenchIcon")
-                  }),
-                  /* @__PURE__ */ jsx(Button, {
-                    size: "sm",
+              children: [
+                installed && !selected && /* @__PURE__ */ jsx(IconButton, {
+                  onPress: () => {
+                    navigation2.push("BUNNY_CUSTOM_PAGE", {
+                      title: "Edit Font",
+                      render: () => /* @__PURE__ */ jsx(FontEditor, {
+                        name: font.name
+                      })
+                    });
+                  },
+                  size: "sm",
+                  variant: "secondary",
+                  disabled: !canApply || !installed || selected || busy,
+                  icon: findAssetId("WrenchIcon")
+                }),
+                /* @__PURE__ */ jsx(import_react_native35.View, {
+                  style: {
+                    flex: 1
+                  },
+                  children: /* @__PURE__ */ jsx(Button, {
+                    size: "md",
                     variant: selected ? "secondary" : "primary",
                     disabled: !canApply || busy,
                     text: !canApply ? "Requires loader update" : busy ? "Loading\u2026" : selected ? "Unapply" : "Use",
@@ -69976,8 +70099,8 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                       });
                     })()
                   })
-                ]
-              })
+                })
+              ]
             })
           ]
         })
@@ -70023,6 +70146,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     return /* @__PURE__ */ jsx(AddonPage, {
       title: Strings.FONTS,
       showHero: true,
+      wideFilters: true,
       searchKeywords: [
         "name",
         "description"
@@ -75922,7 +76046,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   init_asyncIteratorSymbol();
   init_promiseAllSettled();
   init_async_to_generator();
-  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "14de4ccc086cdff25698c9d1d4a15599cd92b54c";
+  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "823e2ce70f4fa35221fe7e11076ccfbf199031a2";
   var root = globalThis;
   var rain = root.__RAIN_LOADER__;
   var existingLoader = root.__CLOUDCORD_LOADER__;
