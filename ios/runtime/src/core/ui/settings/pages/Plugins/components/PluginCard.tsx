@@ -36,7 +36,7 @@ function Title() {
     </Text>
   ));
 
-  const icon = plugin.icon && findAssetId(plugin.icon);
+  const icon = findAssetId(plugin.icon && !/cloud/i.test(plugin.icon) ? plugin.icon : "PuzzlePieceIcon") || findAssetId("AppsIcon");
 
   const textNode = (
     <Text numberOfLines={1} variant="heading-lg/semibold">

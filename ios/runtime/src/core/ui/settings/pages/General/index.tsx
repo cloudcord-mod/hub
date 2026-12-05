@@ -5,7 +5,6 @@ import { PupuIcon } from "@core/ui/settings";
 import About from "@core/ui/settings/pages/General/About";
 import { useProxy } from "@core/vendetta/storage";
 import { findAssetId } from "@lib/api/assets";
-import { copyCcpReport } from "@lib/api/ccpReport";
 import { getDebugInfo } from "@lib/api/debug";
 import { BundleUpdaterManager } from "@lib/api/native/modules";
 import { fetchRuntimeUpdate } from "@lib/api/native/runtimeUpdates";
@@ -95,16 +94,6 @@ export default function General() {
                             showToast(message);
                         }
                     }} /> : <TableRow label="Update through recovery" subLabel={recoveryInstructions} />}
-                    <TableRow label="Copy CCP runtime report" subLabel="Loaded Discord functions and read-only checks"
-                        icon={<TableRow.Icon source={findAssetId("CopyIcon") || findAssetId("WrenchIcon")} />}
-                        onPress={async () => {
-                            try {
-                                await copyCcpReport();
-                                showToast("CCP runtime report copied");
-                            } catch {
-                                showToast("Could not copy the CCP runtime report");
-                            }
-                        }} />
                     {settings.cloudcordDiagnosticsEnabled === true && <TableRow arrow label="Diagnostics" subLabel="Runtime status and troubleshooting"
                         onPress={() => navigation.push("PUPU_CUSTOM_PAGE", { title: "Diagnostics", render: () => {
                             const Diagnostics = require("@core/ui/settings/pages/Diagnostics").default;

@@ -5,7 +5,7 @@ import { findByProps } from "@metro/wrappers";
 import { semanticColors } from "@ui/color";
 import { createStyles, TextStyleSheet } from "@ui/styles";
 import type { ReactNode } from "react";
-import { Pressable, TouchableOpacity, View } from "react-native";
+import { Image, Pressable, TouchableOpacity, View } from "react-native";
 
 const { hideActionSheet } = lazyDestructure(() => findByProps("openLazy", "hideActionSheet"));
 const { showSimpleActionSheet } = lazyDestructure(() => findByProps("showSimpleActionSheet"));
@@ -101,7 +101,11 @@ export default function AddonCard(props: CardProps) {
             <Stack spacing={12}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                     <View style={styles.headerLeading}>
-                        <Text style={styles.headerLabel}>{props.headerLabel}</Text>
+                        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                            {props.headerIcon && <Image source={findAssetId(props.headerIcon) || findAssetId("AppsIcon")}
+                                style={{ width: 18, height: 18 }} />}
+                            <Text style={[styles.headerLabel, { flexShrink: 1 }]}>{props.headerLabel}</Text>
+                        </View>
                         {props.recommended && <RecommendedTag />}
                         {props.headerSublabel && (
                             <Text style={styles.headerSubtitle}>{props.headerSublabel}</Text>

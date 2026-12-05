@@ -44,7 +44,6 @@ const pluginFilters = {
   ...Object.fromEntries(CX_CATALOG_CATEGORIES.filter(category => category !== "All" && category !== "Themes")
     .map(category => [category, (item: PluginRow) => "source" in item && item.categories?.includes(category) === true])),
   "Private commands": (item: PluginRow) => "source" in item && item.privateCommands === true,
-  "Needs review": (item: PluginRow) => "source" in item && item.needsReview === true,
 };
 
 const recommended = ["Fake Profile", "Clean URLs", "PlatformIndicators", "ReplyPingControl", "GIF Categories", "Read All"];
@@ -76,6 +75,7 @@ function PluginPage(props: PluginPageProps) {
       CardComponent={PluginListCard}
       isEnabled={isPluginRowEnabled}
       importFile={importFile}
+      defaultSort="Recommended"
       showPluginSummary
       showHero
       title={Strings.PLUGINS}

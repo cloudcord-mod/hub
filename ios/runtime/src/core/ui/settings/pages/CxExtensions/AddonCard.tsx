@@ -46,7 +46,7 @@ export function CxAddonCard({ kind, entry, recommended }: { kind: CxAddonKind; e
             return [];
         }
     }, [kind, entry.source]);
-    return <AddonCard recommended={recommended} headerLabel={entry.name} descriptionLabel={entry.description}
+    return <AddonCard headerIcon={kind === "theme" ? "PaintPaletteIcon" : entry.categories?.includes("Chat") ? "ChatIcon" : "PuzzlePieceIcon"} recommended={recommended} headerLabel={entry.name} descriptionLabel={entry.description}
         preview={palette.length > 0 ? <View accessible accessibilityLabel={`Theme colors: ${palette.join(", ")}`}
             style={{ flexDirection: "row", height: 18, overflow: "hidden", borderRadius: 5 }}>
             {palette.map(color => <View key={color} style={{ flex: 1, backgroundColor: color }} />)}

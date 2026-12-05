@@ -25,6 +25,7 @@ interface AddonPageProps<T extends object, I = any> {
     searchKeywords: SearchKeywords<T>;
     searchCommands?: (items: readonly T[], query: string) => readonly T[];
     getItemKey?: (item: T) => string;
+    defaultSort?: string;
     sortOptions?: Record<string, (a: T, b: T) => number>;
     filterOptions?: Record<string, (item: T) => boolean>;
     defaultFilter?: (item: T) => boolean;
@@ -132,8 +133,8 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
     const query = search.trim();
     const [status, setStatus] = useState<"All" | "Enabled" | "Disabled">("All");
     const [sort, setSort] = useState<string>();
-    const sortFn = sort ? props.sortOptions?.[sort] : undefined;
-    const defaultSortLabel = query ? "Relevance" : "Default order";
+    const sortFn = props.sortOptions?.[sort ?? (!query ? props.defaultSort ?? "" : "")];
+    const defaultSortLabel = query ? "Relevance" : props.defaultSort ?? "Default order";
     const activeSortLabel = sort ?? defaultSortLabel;
     const [filter, setFilter] = useState("");
     const { bottom: bottomInset } = useSafeAreaInsets();
@@ -229,7 +230,7 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
                         },
                         options: [
                             { label: defaultSortLabel, onPress: () => setSort(undefined) },
-                            ...Object.keys(props.sortOptions!).map(name => ({
+                            ...Object.keys(props.sortOptions!).filter(name => name !== defaultSortLabel).map(name => ({
                                 label: name,
                                 onPress: () => setSort(name),
                             })),
@@ -245,13 +246,20 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
                     accessibilityRole="button" accessibilityLabel={count + " " + label.toLowerCase()}
                     onPress={() => { setStatus(next); setFilter(""); }}
                     style={{ flex: 1, minWidth: 90, padding: 16, gap: 4, alignItems: "center", borderRadius: 22, backgroundColor: next === "Enabled" ? "#183D36" : "#12253A" }}>
-                    <Text variant="heading-xl/bold" style={{ color: next === "Enabled" ? "#B1EFDA" : "#C5E8FF" }}>{count}</Text>
+                    <Text variant="heading-xl/bold" style={{ fontFamily: "monospace", color: next === "Enabled" ? "#B1EFDA" : "#C5E8FF" }}>{count}</Text>
                     <Text variant="text-sm/medium" style={{ color: "#DCEFFF" }}>{label}</Text>
                 </Pressable>)}
             </View>}
             <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
                 {props.isEnabled && (["All", "Enabled", "Disabled"] as const).map(option => (
-                    <Button key={option} text={option} size="md" variant={status === option ? "primary" : "secondary"} onPress={() => setStatus(option)} />
+                    <View key={option} style={{ flexBasis: option === "All" ? "100%" : 0, flexGrow: 1 }}>
+                        <Pressable accessibilityRole="button" accessibilityState={{ selected: status === option }}
+                            onPress={() => setStatus(option)} style={{ minHeight: 38, alignItems: "center", justifyContent: "center",
+                                borderRadius: 10, borderWidth: 1, borderColor: status === option ? "#A9DBFF" : "transparent",
+                                backgroundColor: option === "All" ? "#173B60" : option === "Enabled" ? "#18483F" : "#45334E" }}>
+                            <Text variant="text-md/semibold" style={{ color: "#F4FAFF" }}>{option}</Text>
+                        </Pressable>
+                    </View>
                 ))}
             </View>
 

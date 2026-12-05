@@ -6,10 +6,10 @@ import { dismissAlert, openAlert } from "@lib/ui/alerts";
 import { AlertActionButton } from "@lib/ui/components/wrappers";
 import { showToast } from "@lib/ui/toasts";
 import safeFetch from "@lib/utils/safeFetch";
-import { clipboard, React } from "@metro/common";
-import { AlertActions, AlertModal, Button, Card, FlashList, Stack, Text } from "@metro/common/components";
+import { clipboard, NavigationNative, React } from "@metro/common";
+import { AlertActions, AlertModal, Button, Card, FlashList, IconButton, Stack, Text } from "@metro/common/components";
 import Search from "@ui/components/Search";
-import { Share, View } from "react-native";
+import { Image, Share, View } from "react-native";
 
 const pluginIndex = "https://raw.githubusercontent.com/Purple-EyeZ/Plugins-List/refs/heads/main/src/plugins-data.json";
 const priority = ["Clean URLs", "Better Chat Buttons", "NoAutoReplyMention", "Read All",
@@ -87,6 +87,8 @@ function PluginCard({ addon, installed, busy, popular, recommended, change }: {
     recommended?: number;
     change(addon: PluginData, remove: boolean): Promise<void>;
 }) {
+    const navigation = NavigationNative.useNavigation();
+    const Settings = installed ? VdPluginManager.getSettings(addon.installUrl) : undefined;
     const confirm = () => {
         if (installed || (addon.status === "working" && !addon.warningMessage)) {
             void change(addon, installed);
@@ -115,7 +117,25 @@ function PluginCard({ addon, installed, busy, popular, recommended, change }: {
         : addon.status === "broken" ? "Reported broken" : "Status unknown";
     return <Card>
         <Stack spacing={12}>
-            <Text variant="heading-lg/semibold">{addon.name}</Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <Image source={findAssetId("PuzzlePieceIcon") || findAssetId("AppsIcon")} style={{ width: 18, height: 18 }} />
+                <Text variant="heading-lg/semibold" style={{ flex: 1 }}>{addon.name}</Text>
+                <IconButton icon={findAssetId("MoreHorizontalIcon")} size="sm" variant="secondary"
+                    accessibilityLabel={`Actions for ${addon.name}`} onPress={() => {
+                        const key = "community-plugin-actions";
+                        const close = () => dismissAlert(key);
+                        openAlert(key, <AlertModal title={addon.name} content={addon.description || "Plugin actions"}
+                            actions={<AlertActions>
+                                {Settings && <AlertActionButton text="Configure" variant="primary" onPress={() => {
+                                    close();
+                                    navigation.push("PUPU_CUSTOM_PAGE", { title: addon.name, render: () => <Settings /> });
+                                }} />}
+                                <AlertActionButton text="Copy plugin link" variant="secondary" onPress={() => { close(); void copy(addon.installUrl); }} />
+                                {addon.sourceUrl && <AlertActionButton text="Copy source link" variant="secondary" onPress={() => { close(); void copy(addon.sourceUrl!); }} />}
+                                <AlertActionButton text="Done" variant="secondary" onPress={close} />
+                            </AlertActions>} />);
+                    }} />
+            </View>
             {(popular || recommended) && <View style={{ alignSelf: "flex-start", backgroundColor: "#173D59",
                 borderRadius: 8, paddingHorizontal: 9, paddingVertical: 4 }}>
                 <Text variant="text-xs/bold" style={{ color: "#BDE6FF" }}>{popular ? "Popular" : "Recommended #" + recommended}</Text>
@@ -128,8 +148,6 @@ function PluginCard({ addon, installed, busy, popular, recommended, change }: {
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
                 <Button size="sm" text={installed ? "Uninstall" : "Install"} variant={installed ? "destructive" : "primary"}
                     loading={busy} disabled={busy} onPress={confirm} />
-                <Button size="sm" text="Copy plugin link" variant="secondary" onPress={() => void copy(addon.installUrl)} />
-                {!!addon.sourceUrl && <Button size="sm" text="Copy source link" variant="secondary" onPress={() => void copy(addon.sourceUrl!)} />}
             </View>
         </Stack>
     </Card>;
@@ -228,7 +246,6 @@ export default function BrowserPage() {
                 <Button size="md" text="Installed only" variant={installedOnly ? "primary" : "secondary"} onPress={() => setInstalledOnly(value => !value)} />
                 <Button size="md" text="Sort A–Z" variant={alphabetical ? "primary" : "secondary"} onPress={() => setAlphabetical(value => !value)} />
             </View>
-            <Text variant="text-xs/medium" color="text-muted">Community plugins run code in your app.</Text>
             {!loading && <Text variant="text-sm/medium" color="text-muted">
                 {shown.length} of {plugins.length} plugins
             </Text>}

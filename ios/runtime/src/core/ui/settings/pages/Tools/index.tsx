@@ -16,7 +16,7 @@ export default function Tools() {
     const actions = React.useMemo(() => ({
         previews: wrapOnPress(undefined, navigation, async () => ({
             default: (await import("@core/ui/settings/pages/FakeProfile")).PreviewsPage,
-        }), "Previews", undefined, "push"),
+        }), "Profile & Visuals", undefined, "push"),
         account: wrapOnPress(undefined, navigation, async () => ({
             default: (await import("@core/ui/settings/pages/FakeProfile")).AccountToolsPage,
         }), "Account Tools", undefined, "push"),
@@ -26,7 +26,7 @@ export default function Tools() {
         diagnostics: wrapOnPress(undefined, navigation, () => import("@core/ui/settings/pages/Diagnostics"), "Diagnostics", undefined, "push"),
     }), [navigation]);
     const tools = [
-        { key: "CLOUDCORD_PREVIEWS", label: "Previews", description: "Preview profile and visual changes", icon: "ImageIcon", action: actions.previews },
+        { key: "CLOUDCORD_PREVIEWS", label: "Profile & Visuals", description: "Preview profile and visual changes", icon: "ImageIcon", action: actions.previews },
         { key: "CLOUDCORD_ACCOUNT_TOOLS", label: "Account Tools", description: "Manage account options", icon: "UserIcon", action: actions.account },
         { key: "STORE_CLOUD", label: "CloudSync", description: "Manage cloud sync", icon: "CloudIcon", action: actions.sync },
         { key: "BOTCORD", label: "Botcord", description: "Open Botcord tools", icon: "RobotIcon", action: actions.bot },
