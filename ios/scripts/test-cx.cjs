@@ -763,6 +763,7 @@ console.log("PASS CX permission review, denial, revocation, rollback, plugin and
         const localNotes = {};
         let noteAlert, confirmNotes;
         const mocks = {
+            "@core/ui/components/AddonsHero": { default: () => null },
             "react/jsx-runtime": { jsx, jsxs: jsx, Fragment: "Fragment" },
             "@utils/cxCatalog": { cxCatalog: { ...cxCatalog, themes: [...cxCatalog.themes, lazyEntry] } },
             "@api/AudioPlayer": { playAudio: name => queueSounds.push(name) },
