@@ -6416,8 +6416,8 @@ jobs:
           node --check ../dist/cc.js
           grep -q 'CloudSync' ../dist/cc.js
           grep -q 'BotCord' ../dist/cc.js
-          grep -F -q 'Import plugin file' ../dist/cc.js
-          grep -F -q 'Import theme file' ../dist/cc.js
+          grep -F -q 'Import .cx file' ../dist/cc.js
+          grep -F -q 'Install from URL' ../dist/cc.js
           if grep -Eq 'label:[[:space:]]*"CX Extensions"' ../dist/cc.js; then
             echo "CX add-ons must use the Plugins and Themes pages"
             exit 1
