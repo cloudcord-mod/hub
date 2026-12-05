@@ -1,3 +1,4 @@
+import AddonsHero from "@core/ui/components/AddonsHero";
 import { CardWrapper } from "@core/ui/components/AddonCard";
 import { findAssetId } from "@lib/api/assets";
 import { settings } from "@lib/api/settings";
@@ -30,6 +31,7 @@ interface AddonPageProps<T extends object, I = any> {
     resolveItem?: (value: I) => T | undefined;
     isEnabled?: (item: T) => boolean;
     showPluginSummary?: boolean;
+    heroColors?: [string, string];
     safeModeHint?: {
         message?: string;
         footer?: ReactNode;
@@ -64,7 +66,7 @@ function InputAlert(props: { label: string, fetchFn: (url: string) => Promise<vo
 
     return <AlertModal
         title={props.label}
-        content="Type in the source URL you want to install from:"
+        content="Source URL"
         extraContent={
             <Stack style={{ marginTop: -12 }}>
                 <TextInput
@@ -211,12 +213,7 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
 
     const headerElement = (
         <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 10, gap: 10 }}>
-            {settings.safeMode?.enabled && <View style={{ marginBottom: 10 }}>
-                <Text variant="text-sm/medium" color="text-muted">
-                    {props.safeModeHint?.message}
-                </Text>
-                {props.safeModeHint?.footer}
-            </View>}
+            {props.heroColors && <AddonsHero compact title={props.title} color={props.heroColors[0]} halo={props.heroColors[1]} />}
             <View style={{ flexDirection: "row", gap: 8 }}>
                 <Search style={{ flex: 1, minWidth: 0 }} isRound={!!props.sortOptions} onChangeText={updateSearch} />
                 {props.sortOptions && <IconButton
@@ -246,8 +243,8 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
                 ] as const).map(([label, count, next]) => <Pressable key={label}
                     accessibilityRole="button" accessibilityLabel={count + " " + label.toLowerCase()}
                     onPress={() => { setStatus(next); setFilter(""); }}
-                    style={{ flex: 1, minWidth: 90, padding: 12, gap: 4, borderRadius: 16, backgroundColor: "#17314A" }}>
-                    <Text variant="heading-xl/bold" style={{ color: "#C5E8FF" }}>{count}</Text>
+                    style={{ flex: 1, minWidth: 90, padding: 12, gap: 4, borderRadius: 16, backgroundColor: next === "Enabled" ? "#183D36" : "#17314A" }}>
+                    <Text variant="heading-xl/bold" style={{ color: next === "Enabled" ? "#B1EFDA" : "#C5E8FF" }}>{count}</Text>
                     <Text variant="text-sm/medium" style={{ color: "#DCEFFF" }}>{label}</Text>
                 </Pressable>)}
             </View>}
@@ -294,7 +291,11 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
                 </View>}
                 contentContainerStyle={{ paddingTop: 12, paddingHorizontal: 16, paddingBottom: bottomInset + 16 }}
                 ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
-                ListFooterComponent={props.ListFooterComponent}
+                ListFooterComponent={settings.safeMode?.enabled && props.safeModeHint?.message ? <>
+                    <Text variant="text-sm/medium" color="text-muted" style={{ marginTop: 16 }}>{props.safeModeHint.message}</Text>
+                    {props.safeModeHint.footer}
+                    {props.ListFooterComponent && <props.ListFooterComponent />}
+                </> : props.ListFooterComponent}
                 renderItem={renderItem}
             />
             </View>

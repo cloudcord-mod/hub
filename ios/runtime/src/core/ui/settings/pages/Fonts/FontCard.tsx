@@ -6,16 +6,17 @@ import { FontDefinition, fonts, saveFont, selectFont } from "@lib/addons/fonts";
 import { findAssetId } from "@lib/api/assets";
 import { isFontSupported } from "@lib/api/native/loader";
 import { BundleUpdaterManager } from "@lib/api/native/modules";
-import { lazyDestructure } from "@lib/utils/lazy";
-import { findByProps } from "@metro";
-import { NavigationNative, tokens } from "@metro/common";
+import { NavigationNative } from "@metro/common";
 import { Button, Card, IconButton, Stack, Text } from "@metro/common/components";
 import { useState } from "react";
-import { Alert, View } from "react-native";
+import { Image, View } from "react-native";
 
 import FontEditor from "./FontEditor";
 
-const { useToken } = lazyDestructure(() => findByProps("useToken"));
+import fontPreviews from "@lib/addons/fonts/fontPreviews.json";
+import { resolveSemanticColor, semanticColors } from "@lib/ui/color";
+
+const previews = fontPreviews as Record<string, [number, number, string]>;
 
 export default function FontCard({ item: font }: CardWrapper<FontDefinition>) {
     useProxy(fonts);
@@ -25,15 +26,18 @@ export default function FontCard({ item: font }: CardWrapper<FontDefinition>) {
     const canApply = isFontSupported();
     const installed = Boolean(fonts[font.name]);
     const selected = fonts.__selected === font.name;
+    const preview = previews[font.name];
 
     return (
         <Card>
             <Stack spacing={16}>
                 <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
                     <View style={{ flexGrow: 1, flexShrink: 1, minWidth: 120 }}>
-                        <Text variant="heading-md/semibold">
-                            {font.name}
-                        </Text>
+                        {preview ? <Image accessible accessibilityLabel={font.name}
+                            source={{ uri: "data:image/png;base64," + preview[2] }} resizeMode="contain"
+                            style={{ width: Math.min(212, preview[0]), maxWidth: "100%",
+                                height: 28, tintColor: resolveSemanticColor(semanticColors.TEXT_DEFAULT) }} />
+                            : <Text variant="heading-md/semibold">{font.name}</Text>}
                         {font.description ? <Text color="text-muted" variant="text-sm/medium">{font.description}</Text> : null}
                     </View>
                     <View style={{ marginLeft: "auto" }}>
@@ -61,7 +65,8 @@ export default function FontCard({ item: font }: CardWrapper<FontDefinition>) {
                                         if (!fonts[font.name]) await saveFont(font);
                                         await selectFont(selected ? null : font.name);
                                     } catch {
-                                        Alert.alert("Couldn't apply font", "Check your connection and try again.");
+                                        showConfirmationAlert({ title: "Couldn’t apply font",
+                                            content: "Check your connection and try again.", confirmText: "Done", onConfirm: () => {} });
                                         return;
                                     } finally {
                                         setBusy(false);

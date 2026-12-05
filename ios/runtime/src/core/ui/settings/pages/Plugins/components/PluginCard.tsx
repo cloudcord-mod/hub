@@ -1,4 +1,4 @@
-import { AddonSwitch, CardWrapper } from "@core/ui/components/AddonCard";
+import { AddonSwitch, CardWrapper, RecommendedTag } from "@core/ui/components/AddonCard";
 import { UnifiedPluginModel } from "@core/ui/settings/pages/Plugins/models";
 import { usePluginCardStyles } from "@core/ui/settings/pages/Plugins/usePluginCardStyles";
 import { findAssetId } from "@lib/api/assets";
@@ -143,7 +143,8 @@ const Actions = () => {
 export default function PluginCard({
   result,
   item: plugin,
-}: CardWrapper<UnifiedPluginModel>) {
+  recommended,
+}: CardWrapper<UnifiedPluginModel> & { recommended?: boolean; }) {
   plugin.usePluginState();
 
   
@@ -158,6 +159,7 @@ const cardContextValue = useMemo(() => ({ plugin, result }), [plugin, result]);
                     <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
                         <View style={{ flexShrink: 1 }}>
                             <Title />
+                            {recommended && <RecommendedTag />}
                             <Authors />
                         </View>
                         <View>

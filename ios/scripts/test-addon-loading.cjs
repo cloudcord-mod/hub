@@ -1,6 +1,6 @@
 const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict'), esbuild = require('esbuild');
 const compile = file => esbuild.transformSync(fs.readFileSync(file, 'utf8'), { loader: 'tsx', format: 'cjs' }).code;
-const React = { memo: fn => fn, useMemo: fn => fn(), createElement: (type, props, ...children) => ({ type, props: { ...props, children } }) };
+const React = { memo: fn => fn, useMemo: fn => fn(), useRef: value => ({ current: value }), useEffect() {}, createElement: (type, props, ...children) => ({ type, props: { ...props, children } }) };
 const alerts = [], navigations = [];
 const history = [{ name: 'PUPU_CUSTOM_PAGE', params: { title: 'Add-ons' } }];
 const navigation = {
@@ -16,7 +16,7 @@ const Plugin = () => null;
 const page = { module: { exports: {} }, React, require: name => {
     if (name === '@metro/common') return common;
     if (name === '@metro/common/components') return { Stack: 'Stack', TableRow: Object.assign(() => null, { Icon: 'Icon' }), TableRowGroup: 'Group' };
-    if (name === 'react-native') return { ScrollView: 'ScrollView' };
+    if (name === 'react-native') return { ScrollView: 'ScrollView', Animated: { Value: class {}, View: 'AnimatedView' } };
     if (name === '@lib/api/native/loader') return { isThemeSupported: () => false, isFontSupported: () => false };
     if (name === '@lib/api/assets') return { findAssetId: () => 1 };
     if (name === '@lib/ui/settings/patches/shared') return shared.module.exports;

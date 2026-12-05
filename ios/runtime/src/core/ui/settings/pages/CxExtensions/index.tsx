@@ -1,3 +1,4 @@
+import AddonsHero from "@core/ui/components/AddonsHero";
 import { onEditMessage, onSendMessage } from "@core/plugins/shared/sendMessage";
 import { instead } from "@lib/api/patcher";
 import { animateCxAssets, bindCxSocialEvents, createCxPlusReactionHandler, createCxPreviousSendHandler, createCxSession, createCxSplitSender, cxAppearanceTargets, cxProfileMenuActions, CX_INLINE_EDITOR_LIMIT, filterCxEmojiAutocomplete, fixCxFileExtensions, floorCxRelativeTime, formatCxRandomMember, formatCxRoleMembers, formatCxSpotify, getCxProfileMenuCopy, isCxProfileUserId, markCxServersRead, MAX_CX_SOURCE, overrideCxMethods, raiseCxAvatarResolution, reviewCx, runCxFriendInvites, runCxIncomingRules, type CxProfileMenuAction, type CxUploadAnonymiser } from "@lib/api/cx";
@@ -3287,20 +3288,20 @@ export default function CxExtensions({ kind, entry }: { kind?: CxAddonKind; entr
                     </TableRowGroup>;
                 })}
             </>}
-            {!entry && <Text style={{ color: "#b5bac1" }}>Paste the contents of a .cx file to review it.</Text>}
+            {!entry && <AddonsHero compact title={`Import ${kind ?? "add-on"}`} color="#142B41" halo="#21455F" />}
             {!entry && <TextInput
                 accessibilityLabel="CX source"
-                placeholder={kind === "plugin" ? 'plugin "My Plugin":' : 'theme "Midnight":'}
+                placeholder="Paste .cx source"
                 placeholderTextColor="#b5bac1"
                 value={source}
                 maxLength={MAX_CX_SOURCE}
                 multiline
                 autoCapitalize="none"
                 autoCorrect={false}
-                style={{ color: "#fff", backgroundColor: "#27282d", minHeight: 140, padding: 12 }}
+                style={{ color: "#fff", backgroundColor: "#27282d", minHeight: 140, padding: 12, borderRadius: 14, textAlignVertical: "top" }}
                 onChangeText={value => { selection.current++; setCandidate(undefined); setSource(value); }}
             />}
-            <TableRowGroup title={kind ? (entry?.name ?? `Import ${kind}`) : "CX Extensions"}>
+            <TableRowGroup title={entry?.name}>
                 {!entry && <TableRow label="Open a .cx file" onPress={openFile} />}
                 {!entry && <TableRow label={kind ? "Review" : "Review CX"} onPress={() => review(source)} />}
                 {candidate && <TableRow

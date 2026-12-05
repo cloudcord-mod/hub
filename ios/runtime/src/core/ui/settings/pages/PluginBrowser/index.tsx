@@ -1,3 +1,4 @@
+import AddonsHero from "@core/ui/components/AddonsHero";
 import { VdPluginManager } from "@core/vendetta/plugins";
 import { useProxy } from "@core/vendetta/storage";
 import { findAssetId } from "@lib/api/assets";
@@ -93,7 +94,7 @@ function PluginCard({ addon, installed, busy, popular, recommended, change }: {
         }
         const key = "plugin-catalog-install";
         openAlert(key, <AlertModal title={"Install " + addon.name + "?"}
-            content={addon.warningMessage || "The catalog reports this plugin as untested or potentially incompatible."}
+            content={addon.warningMessage || "This plugin may be untested. Community plugins run code in your client."}
             actions={<AlertActions>
                 <AlertActionButton text="Install" variant="primary" onPress={() => {
                     dismissAlert(key);
@@ -216,7 +217,8 @@ export default function BrowserPage() {
     }
 
     return <View style={{ flex: 1, width: "100%", maxWidth: 840, alignSelf: "center" }}>
-        <View style={{ paddingHorizontal: 12, paddingVertical: 8, gap: 8 }}>
+        <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 10 }}>
+            <AddonsHero compact title="Community plugins" color="#172A43" halo="#253E61" />
             <Search placeholder="Search plugins or authors" isRound onChangeText={setSearch} />
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
                 {(["Recommended", "Popular", "Trending", "All"] as const).map(tab =>
@@ -227,10 +229,10 @@ export default function BrowserPage() {
                 <Button size="sm" text="Installed only" variant={installedOnly ? "primary" : "secondary"} onPress={() => setInstalledOnly(value => !value)} />
                 <Button size="sm" text="Sort A–Z" variant={alphabetical ? "primary" : "secondary"} onPress={() => setAlphabetical(value => !value)} />
             </View>
+            <Text variant="text-xs/medium" color="text-muted">Community plugins run code in your app.</Text>
             {!loading && <Text variant="text-sm/medium" color="text-muted">
-                {shown.length} of {plugins.length} · Status reported by the catalog
+                {shown.length} of {plugins.length} plugins
             </Text>}
-            <Text variant="text-sm/medium" color="text-muted">Third-party plugins run code in your client. Install plugins from authors you trust.</Text>
             {!!enabled.length && <Button size="sm" text="Share enabled community plugins" variant="tertiary" onPress={() => void shareEnabled()} />}
             {!!error && <View style={{ gap: 6 }}>
                 <Text variant="text-sm/medium" color="text-muted">{error}</Text>

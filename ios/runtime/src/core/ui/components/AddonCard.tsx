@@ -58,6 +58,7 @@ interface CardProps {
     index?: number;
     headerLabel: string;
     headerSublabel?: string;
+    recommended?: boolean;
     headerIcon?: string;
     toggleType?: "switch" | "radio";
     toggleValue: () => boolean;
@@ -85,6 +86,13 @@ export function AddonSwitch({ value, label, disabled = false, onChange }: {
     </Pressable>;
 }
 
+export function RecommendedTag() {
+    return <View style={{ alignSelf: "flex-start", backgroundColor: "#173D59",
+        borderRadius: 8, paddingHorizontal: 9, paddingVertical: 4 }}>
+        <Text variant="text-xs/bold" style={{ color: "#BDE6FF" }}>Recommended</Text>
+    </View>;
+}
+
 export default function AddonCard(props: CardProps) {
     const styles = useStyles();
 
@@ -94,6 +102,7 @@ export default function AddonCard(props: CardProps) {
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                     <View style={styles.headerLeading}>
                         <Text style={styles.headerLabel}>{props.headerLabel}</Text>
+                        {props.recommended && <RecommendedTag />}
                         {props.headerSublabel && (
                             <Text style={styles.headerSubtitle}>{props.headerSublabel}</Text>
                         )}

@@ -66,9 +66,10 @@ function recommendationPoints(item: PluginRow) {
 }
 
 function PluginListCard({ item, result }: CardWrapper<PluginRow>) {
+  const recommended = recommendationPoints(item) >= 10;
   return "source" in item
-    ? <CxAddonCard kind="plugin" entry={item} />
-    : <PluginCard item={item} result={result as Fuzzysort.KeysResult<UnifiedPluginModel>} />;
+    ? <CxAddonCard kind="plugin" entry={item} recommended={recommended} />
+    : <PluginCard item={item} result={result as Fuzzysort.KeysResult<UnifiedPluginModel>} recommended={recommended} />;
 }
 
 function PluginPage(props: PluginPageProps) {
@@ -79,6 +80,7 @@ function PluginPage(props: PluginPageProps) {
       CardComponent={PluginListCard}
       isEnabled={isPluginRowEnabled}
       showPluginSummary
+      heroColors={["#12253A", "#1C3B56"]}
       title={Strings.PLUGINS}
       filterOptions={pluginFilters}
       defaultFilter={showDefaultRow}

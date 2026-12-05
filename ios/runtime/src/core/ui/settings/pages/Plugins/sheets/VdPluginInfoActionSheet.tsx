@@ -23,6 +23,8 @@ export default function PluginInfoActionSheet({ plugin }: PluginInfoActionSheetP
                     {plugin.name}
                 </Text>
             </View>
+            {!!plugin.description && <Text variant="text-md/medium" color="text-muted"
+                style={{ paddingHorizontal: 16, paddingBottom: 16 }}>{plugin.description}</Text>}
             <ActionSheetRow.Group>
                 <ActionSheetRow
                     label={Strings.REFETCH}

@@ -1,3 +1,4 @@
+import { showConfirmationAlert } from "@core/vendetta/alerts";
 import AddonCard from "@core/ui/components/AddonCard";
 import { parseCx } from "@lib/api/cx";
 import { isFontSupported } from "@lib/api/native/loader";
@@ -34,7 +35,7 @@ export function AddonActions({ kind }: { kind: CxAddonKind; }) {
     </View>;
 }
 
-export function CxAddonCard({ kind, entry }: { kind: CxAddonKind; entry: CxAddonRow; }) {
+export function CxAddonCard({ kind, entry, recommended }: { kind: CxAddonKind; entry: CxAddonRow; recommended?: boolean; }) {
     const review = useAddonReview(kind, entry);
     const palette = React.useMemo(() => {
         if (kind !== "theme") return [];
@@ -47,7 +48,7 @@ export function CxAddonCard({ kind, entry }: { kind: CxAddonKind; entry: CxAddon
             return [];
         }
     }, [kind, entry.source]);
-    return <AddonCard headerLabel={entry.name} descriptionLabel={entry.description}
+    return <AddonCard recommended={recommended} headerLabel={entry.name} descriptionLabel={entry.description}
         preview={palette.length > 0 ? <View accessible accessibilityLabel={`Theme colors: ${palette.join(", ")}`}
             style={{ flexDirection: "row", height: 18, overflow: "hidden", borderRadius: 5 }}>
             {palette.map(color => <View key={color} style={{ flex: 1, backgroundColor: color }} />)}
@@ -58,6 +59,15 @@ export function CxAddonCard({ kind, entry }: { kind: CxAddonKind; entry: CxAddon
             icon: "WrenchIcon",
             accessibilityLabel: entry.active ? `Configure ${entry.name}` : `Review ${entry.name}`,
             onPress: review,
+        }, {
+            icon: "CircleInformationIcon-primary",
+            accessibilityLabel: `About ${entry.name}`,
+            onPress: () => showConfirmationAlert({
+                title: entry.name,
+                content: [entry.description, entry.categories?.join(" · ")].filter(Boolean).join("\n\n") || "No description provided.",
+                confirmText: "Done",
+                onConfirm: () => {},
+            }),
         }]}
         onToggleChange={enabled => {
             if (enabled) return review();

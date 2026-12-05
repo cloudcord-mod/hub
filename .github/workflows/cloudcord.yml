@@ -151,6 +151,7 @@ jobs:
           cp "../ios/runtime/src/assets/icons/cloudcord-nim.png" "src/assets/icons/cloudcord-nim.png"
           cp "../ios/runtime/src/core/ui/settings/pages/Addons/index.tsx" "src/core/ui/settings/pages/Addons/index.tsx"
           cp "../ios/runtime/src/core/ui/components/AddonPage.tsx" "src/core/ui/components/AddonPage.tsx"
+          cp "../ios/runtime/src/core/ui/components/AddonsHero.tsx" "src/core/ui/components/AddonsHero.tsx"
           cp "../ios/runtime/src/core/ui/components/AddonCard.tsx" "src/core/ui/components/AddonCard.tsx"
           mkdir -p src/core/ui/settings/pages/CxExtensions
           cp "../ios/runtime/src/core/ui/settings/pages/CxExtensions/index.tsx" "src/core/ui/settings/pages/CxExtensions/index.tsx"
@@ -243,6 +244,7 @@ jobs:
           cp "../ios/runtime/src/recoveryGesture.ts" "src/recoveryGesture.ts"
           cp "../ios/runtime/src/index.ts" "src/index.ts"
           cp "../ios/runtime/src/lib/addons/fonts/index.ts" "src/lib/addons/fonts/index.ts"
+          cp "../ios/runtime/src/lib/addons/fonts/fontPreviews.json" "src/lib/addons/fonts/fontPreviews.json"
           cp "../ios/runtime/src/lib/addons/fonts/googleFonts.json" "src/lib/addons/fonts/googleFonts.json"
           cp "../ios/runtime/src/core/ui/settings/pages/Fonts/index.tsx" "src/core/ui/settings/pages/Fonts/index.tsx"
           cp "../ios/runtime/src/core/ui/settings/pages/Fonts/FontCard.tsx" "src/core/ui/settings/pages/Fonts/FontCard.tsx"
@@ -2710,7 +2712,7 @@ jobs:
 
           function openCloudCordBadgeLabel(label: string) {
               const { showConfirmationAlert } = require("@core/vendetta/alerts");
-              showConfirmationAlert({ title: label, content: "CloudCord staff badge", confirmText: "Done", onConfirm: () => {} });
+              showConfirmationAlert({ title: label, content: "", confirmText: "Done", onConfirm: () => {} });
           }
 
           function connectBadgeRenderer() {
