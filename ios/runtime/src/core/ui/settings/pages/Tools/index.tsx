@@ -1,3 +1,4 @@
+import AddonsHero from "@core/ui/components/AddonsHero";
 import { useProxy } from "@core/vendetta/storage";
 import { findAssetId } from "@lib/api/assets";
 import { useMobileTestingAssignment } from "@lib/api/pluginTesting";
@@ -36,8 +37,9 @@ export default function Tools() {
     const visible = tools.filter(item => item.visible !== false && !hidden.includes(item.key))
         .sort((a, b) => (order.get(a.key) ?? Infinity) - (order.get(b.key) ?? Infinity));
     return <ScrollView contentContainerStyle={{ paddingBottom: 38 }}>
+            <AddonsHero compact title="Tools" />
         <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-            <TableRowGroup title="Tools">
+            <TableRowGroup>
                 {visible.map(item => {
                     const icon = findAssetId(item.icon) || findAssetId("SettingsIcon");
                     return <TableRow key={item.key} arrow label={item.label} subLabel={item.description}

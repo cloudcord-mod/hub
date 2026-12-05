@@ -2,7 +2,7 @@ import { Strings } from "@core/i18n";
 import type { CardWrapper } from "@core/ui/components/AddonCard";
 import AddonPage from "@core/ui/components/AddonPage";
 import { type CxAddonRow, useCxAddonRows } from "@core/ui/settings/pages/CxExtensions";
-import { AddonActions, CxAddonCard } from "@core/ui/settings/pages/CxExtensions/AddonCard";
+import { AddonActions, CxAddonCard, useAddonReview } from "@core/ui/settings/pages/CxExtensions/AddonCard";
 import PluginCard from "@core/ui/settings/pages/Plugins/components/PluginCard";
 import { VdPluginManager } from "@core/vendetta/plugins";
 import { useProxy } from "@core/vendetta/storage";
@@ -16,16 +16,11 @@ import { showToast } from "@lib/ui/toasts";
 import { BUNNY_PROXY_PREFIX, VD_PROXY_PREFIX } from "@lib/utils/constants";
 import { lazyDestructure } from "@lib/utils/lazy";
 import { findByProps } from "@metro";
-import { NavigationNative } from "@metro/common";
 import {
-  Button,
   Card,
-  FlashList,
-  IconButton,
   Text,
 } from "@metro/common/components";
 import { ComponentProps } from "react";
-import { View } from "react-native";
 
 import { UnifiedPluginModel } from "./models";
 import unifyBunnyPlugin from "./models/bunny";
@@ -74,11 +69,13 @@ function PluginListCard({ item, result }: CardWrapper<PluginRow>) {
 
 function PluginPage(props: PluginPageProps) {
   const items = props.useItems();
+  const importFile = useAddonReview("plugin");
 
   return (
     <AddonPage<PluginRow>
       CardComponent={PluginListCard}
       isEnabled={isPluginRowEnabled}
+      importFile={importFile}
       showPluginSummary
       heroColors={["#12253A", "#1C3B56"]}
       title={Strings.PLUGINS}
@@ -108,7 +105,6 @@ function PluginPage(props: PluginPageProps) {
 
 export default function Plugins() {
   useProxy(settings);
-  const navigation = NavigationNative.useNavigation();
 
   return (
     <PluginPage
@@ -126,65 +122,7 @@ export default function Plugins() {
               ? { ...plugin, alternate: true } : plugin);
             return [...native, ...entries];
         }}
-        ListHeaderComponent={() => {
-            const unproxiedPlugins = Object.values(VdPluginManager.plugins).filter(p => !p.id.startsWith(VD_PROXY_PREFIX) && !p.id.startsWith(BUNNY_PROXY_PREFIX));
-            if (!unproxiedPlugins.length) return <AddonActions kind="plugin" />;
-
-        return (
-          <View style={{ marginVertical: 12, marginHorizontal: 10 }}>
-            <AddonActions kind="plugin" />
-            <Card border="strong">
-              <View
-                style={{
-                  flex: 1,
-                  justifyContent: "center",
-                  alignItems: "center",
-                  flexDirection: "row",
-                }}
-              >
-                <View style={{ gap: 6, flexShrink: 1 }}>
-                  <Text variant="heading-md/bold">Unproxied Plugins Found</Text>
-                  <Text variant="text-sm/medium" color="text-muted">
-                    Plugins installed from unproxied sources may run unverified
-                    code in this app without your awareness.
-                  </Text>
-                </View>
-                <View style={{ marginLeft: "auto" }}>
-                  <IconButton
-                    size="sm"
-                    variant="secondary"
-                    icon={findAssetId("CircleInformationIcon-primary")}
-                    style={{ marginLeft: 8 }}
-                    onPress={() => {
-                      navigation.push("PUPU_CUSTOM_PAGE", {
-                        title: "Unproxied Plugins",
-                        render: () => {
-                          return (
-                            <FlashList
-                              data={unproxiedPlugins}
-                              contentContainerStyle={{ padding: 8 }}
-                              ItemSeparatorComponent={() => (
-                                <View style={{ height: 8 }} />
-                              )}
-                              renderItem={({ item: p }: any) => (
-                                <Card>
-                                  <Text variant="heading-md/semibold">
-                                    {p.id}
-                                  </Text>
-                                </Card>
-                              )}
-                            />
-                          );
-                        },
-                      });
-                    }}
-                  />
-                </View>
-              </View>
-            </Card>
-          </View>
-        );
-      }}
+      ListHeaderComponent={() => <AddonActions kind="plugin" />}
       installAction={{
         label: "Install a plugin",
         fetchFn: async (url: string) => {
@@ -196,8 +134,8 @@ export default function Plugins() {
             openAlert(
               "bunny-plugin-unproxied-confirmation",
               <AlertModal
-                title="Hold On!"
-                content="You're trying to install a plugin from an unproxied external source. This means you're trusting the creator to run their code in this app without your knowledge. Are you sure you want to continue?"
+                title="Install from an external source?"
+                content="This plugin runs code in CloudCord. Continue only if you trust its source."
                 extraContent={
                   <Card>
                     <Text variant="text-md/bold">{url}</Text>

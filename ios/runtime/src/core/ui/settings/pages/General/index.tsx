@@ -1,3 +1,4 @@
+import AddonsHero from "@core/ui/components/AddonsHero";
 import { isSafeMode, requestDiscordReload, toggleSafeMode } from "@core/debug/safeMode";
 import { Strings } from "@core/i18n";
 import { PupuIcon } from "@core/ui/settings";
@@ -30,6 +31,7 @@ export default function General() {
     return (
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 38 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
+                <AddonsHero title="Overview" />
                 <TableRowGroup title={Strings.INFO}>
                     <TableRow
                         label={Strings.PUPU}

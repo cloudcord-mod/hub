@@ -1,3 +1,4 @@
+import AddonsHero from "@core/ui/components/AddonsHero";
 import { findAssetId } from "@lib/api/assets";
 import {
     addBotAccount,
@@ -511,6 +512,7 @@ export default function BotCord() {
     if (opened && active) return <BotClient accounts={accounts} activeId={active.id} onExit={() => setOpened(false)} />;
 
     return <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 38 }}>
+            <AddonsHero compact title="BotCord" />
         <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={16}>
             <View><Text variant="heading-xl/bold">BotCord</Text><Text variant="text-sm/normal" color="text-muted">Bot accounts use Discord's mobile components and stay only on this device.</Text></View>
             <TableRowGroup title="Bot Accounts">

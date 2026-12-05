@@ -178,6 +178,7 @@ jobs:
           cp "../ios/runtime/src/core/ui/botcord/FloatingSwitcher.tsx" "src/core/ui/botcord/FloatingSwitcher.tsx"
           cp "../ios/runtime/src/core/ui/settings/pages/Diagnostics/index.tsx" "src/core/ui/settings/pages/Diagnostics/index.tsx"
           cp "../ios/runtime/src/core/ui/settings/pages/Customization/index.tsx" "src/core/ui/settings/pages/Customization/index.tsx"
+          cp "../ios/runtime/src/core/ui/settings/pages/Developer/index.tsx" "src/core/ui/settings/pages/Developer/index.tsx"
           cp "../ios/runtime/src/core/ui/settings/pages/General/index.tsx" "src/core/ui/settings/pages/General/index.tsx"
           cp "../ios/runtime/src/core/ui/settings/pages/Plugins/index.tsx" "src/core/ui/settings/pages/Plugins/index.tsx"
           cp "../ios/runtime/src/core/ui/settings/pages/Plugins/sheets/PluginInfoActionSheet.tsx" "src/core/ui/settings/pages/Plugins/sheets/PluginInfoActionSheet.tsx"
@@ -285,6 +286,7 @@ jobs:
           TSX
 
           cat > src/core/ui/settings/pages/StoreCloud/index.tsx <<'TSX'
+          import AddonsHero from "@core/ui/components/AddonsHero";
           import { VdPluginManager } from "@core/vendetta/plugins";
           import { useProxy } from "@core/vendetta/storage";
           import ScaledPluginSettings from "@core/ui/settings/components/ScaledPluginSettings";
@@ -381,6 +383,7 @@ jobs:
 
               return (
                   <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 38 }}>
+                      <AddonsHero compact title="CloudSync" />
                       <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
                           <TableRowGroup title="CloudSync">
                               <View style={{ paddingHorizontal: 12, paddingBottom: 12 }}>
@@ -442,6 +445,7 @@ jobs:
           cp ../config/staff-badge-icons.json src/assets/staff-badge-icons.json
 
           cat > src/core/ui/settings/pages/FakeProfile/index.tsx <<'TSX'
+          import AddonsHero from "@core/ui/components/AddonsHero";
           import staffBadgeIcons from "@assets/staff-badge-icons.json";
           import type { ProfileTab } from "@core/ui/settings/components/FakeProfileGlass";
           // FakeProfile is imported for its profile patches during startup.
@@ -4387,6 +4391,7 @@ jobs:
           function ExtrasPage({ section }: { section: "previews" | "tools"; }) {
               // Keep taps working with the keyboard open and scroll fields above it.
               return <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets contentContainerStyle={{ padding: 12, paddingBottom: 320 }}>
+                  <AddonsHero compact title={section === "previews" ? "Previews" : "Account Tools"} />
                   <Card border="strong"><ExtrasCard section={section} onReset={() => { try { bindSavedPreview(); clearCache(); refreshPreview(); } catch {} }} /></Card>
               </ScrollView>;
           }
@@ -5494,6 +5499,7 @@ jobs:
                   && syncLabel !== "Syncing…" && syncLabel !== "Retry scheduled");
               return (
                   <ScrollView style={{ flex: 1, width: "100%" }} contentContainerStyle={{ width: "100%", maxWidth: 640, alignSelf: "center", paddingHorizontal: 12, paddingTop: 24, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+                      <AddonsHero compact title="Fake Profile" />
                       <View style={{ width: "100%", gap: 24 }}>
                           <K.StudioHero {...appearance} accent={appearance.bannerColor}
                               enabled={preview.enabled} onToggle={() => update("enabled", !preview.enabled, true)} syncLabel={syncLabel}

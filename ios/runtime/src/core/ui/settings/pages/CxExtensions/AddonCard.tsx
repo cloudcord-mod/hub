@@ -10,7 +10,7 @@ import { View } from "react-native";
 
 import CxExtensions, { type CxAddonKind, type CxAddonRow, disableCxAddon } from ".";
 
-function useAddonReview(kind: CxAddonKind, entry?: CxAddonRow) {
+export function useAddonReview(kind: CxAddonKind, entry?: CxAddonRow) {
     const navigation = NavigationNative.useNavigation();
     const title = entry?.name ?? `Import ${kind}`;
     return React.useMemo(() => wrapOnPress(undefined, navigation, async () => ({
@@ -20,7 +20,6 @@ function useAddonReview(kind: CxAddonKind, entry?: CxAddonRow) {
 
 export function AddonActions({ kind }: { kind: CxAddonKind; }) {
     const navigation = NavigationNative.useNavigation();
-    const review = useAddonReview(kind);
     const isPlugin = kind === "plugin";
     const discoverLabel = isPlugin ? "Community Plugins" : "Discover themes";
     const discover = wrapOnPress(undefined, navigation, () => isPlugin
@@ -28,9 +27,8 @@ export function AddonActions({ kind }: { kind: CxAddonKind; }) {
         : import("@core/ui/settings/pages/ThemeStore"), discoverLabel, undefined, "push");
     const openFonts = wrapOnPress(undefined, navigation, () => import("@core/ui/settings/pages/Fonts"), "Fonts", undefined, "push");
 
-    return <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, paddingVertical: 8 }}>
-        <Button text={discoverLabel} variant="primary" size="md" onPress={discover} />
-        <Button text={isPlugin ? "Import plugin file" : "Import theme file"} variant="secondary" size="md" onPress={review} />
+    return <View style={{ gap: 8, paddingVertical: 8 }}>
+        <Button text={discoverLabel} variant="primary" size="lg" onPress={discover} />
         {!isPlugin && isFontSupported() && <Button text="Fonts" variant="secondary" size="small" onPress={openFonts} />}
     </View>;
 }

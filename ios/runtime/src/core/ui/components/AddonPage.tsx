@@ -36,6 +36,7 @@ interface AddonPageProps<T extends object, I = any> {
         message?: string;
         footer?: ReactNode;
     };
+    importFile?: () => void;
     installAction?: {
         label?: string;
         // Ignored when onPress is defined!
@@ -243,7 +244,7 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
                 ] as const).map(([label, count, next]) => <Pressable key={label}
                     accessibilityRole="button" accessibilityLabel={count + " " + label.toLowerCase()}
                     onPress={() => { setStatus(next); setFilter(""); }}
-                    style={{ flex: 1, minWidth: 90, padding: 12, gap: 4, borderRadius: 16, backgroundColor: next === "Enabled" ? "#183D36" : "#17314A" }}>
+                    style={{ flex: 1, minWidth: 90, padding: 16, gap: 4, alignItems: "center", borderRadius: 22, backgroundColor: next === "Enabled" ? "#183D36" : "#12253A" }}>
                     <Text variant="heading-xl/bold" style={{ color: next === "Enabled" ? "#B1EFDA" : "#C5E8FF" }}>{count}</Text>
                     <Text variant="text-sm/medium" style={{ color: "#DCEFFF" }}>{label}</Text>
                 </Pressable>)}
@@ -253,12 +254,11 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
                     <Button key={option} text={option} size="md" variant={status === option ? "primary" : "secondary"} onPress={() => setStatus(option)} />
                 ))}
             </View>
-            {props.installAction && <Button text={props.installAction.label ?? "Install"} icon={findAssetId("PlusLargeIcon")}
-                size="lg" variant="primary" onPress={onInstallPress} />}
+
             {props.filterOptions && <ScrollView horizontal showsHorizontalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 8 }}>
                 {["", ...Object.keys(props.filterOptions)].map(name => (
-                    <Button key={name || "default"} size="md" text={name || "Default"}
+                    <Button key={name || "default"} size="sm" text={name || "Default"}
                         variant={filter === name ? "primary" : "secondary"} onPress={() => setFilter(name)} />
                 ))}
             </ScrollView>}
@@ -289,7 +289,7 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
                         setStatus("All");
                     }} />}
                 </View>}
-                contentContainerStyle={{ paddingTop: 12, paddingHorizontal: 16, paddingBottom: bottomInset + 16 }}
+                contentContainerStyle={{ paddingTop: 12, paddingHorizontal: 16, paddingBottom: bottomInset + (props.installAction ? 84 : 16) }}
                 ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
                 ListFooterComponent={settings.safeMode?.enabled && props.safeModeHint?.message ? <>
                     <Text variant="text-sm/medium" color="text-muted" style={{ marginTop: 16 }}>{props.safeModeHint.message}</Text>
@@ -298,6 +298,21 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
                 </> : props.ListFooterComponent}
                 renderItem={renderItem}
             />
+            {props.installAction && <View style={{ position: "absolute", right: 16, bottom: bottomInset + 12 }}>
+                <IconButton icon={findAssetId("PlusLargeIcon")} size="lg" variant="primary"
+                    accessibilityLabel={props.installAction.label ?? "Install"}
+                    onPress={() => {
+                        if (!props.importFile) return onInstallPress();
+                        showSimpleActionSheet({
+                            key: "AddonInstallOptions",
+                            header: { title: props.installAction?.label ?? "Install", onClose: () => hideActionSheet("AddonInstallOptions") },
+                            options: [
+                                { label: "Install from URL", onPress: onInstallPress },
+                                { label: "Import .cx file", onPress: props.importFile },
+                            ],
+                        });
+                    }} />
+            </View>}
             </View>
         </ErrorBoundary>
     );

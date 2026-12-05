@@ -1,3 +1,4 @@
+import AddonsHero from "@core/ui/components/AddonsHero";
 import { PupuIcon } from "@core/ui/settings";
 import { useProxy } from "@core/vendetta/storage";
 import { findAssetId } from "@lib/api/assets";
@@ -266,6 +267,7 @@ export default function Diagnostics() {
     };
 
     return <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 48 }}>
+            <AddonsHero compact title="Diagnostics" />
         <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
             <TableRowGroup title="Runtime diagnostics">
                 <TableSwitchRow
