@@ -34852,7 +34852,9 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             ListHeaderComponent: /* @__PURE__ */ jsxs(Fragment, {
               children: [
                 headerElement,
-                props.ListHeaderComponent && /* @__PURE__ */ jsx(props.ListHeaderComponent, {})
+                props.ListHeaderComponent && /* @__PURE__ */ jsx(props.ListHeaderComponent, {
+                  ...props.listHeaderProps
+                })
               ]
             }),
             ListEmptyComponent: () => /* @__PURE__ */ jsxs(import_react_native29.View, {
@@ -66755,10 +66757,20 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       }
     }
     React2.useEffect(() => {
-      if (!entry || entry.active)
+      if (!entry)
         return;
-      setSource(entry.source.length <= CX_INLINE_EDITOR_LIMIT ? entry.source : "");
-      review(entry.source);
+      var active = entry.active ? session.source(entry.id) : void 0;
+      var next = active ?? entry.source;
+      setSource(next.length <= CX_INLINE_EDITOR_LIMIT ? next : "");
+      review(next);
+      if (active) {
+        var selected = session.appearanceOptions(entry.id).filter((option) => option.enabled).map((option) => option.target);
+        setCandidate((current) => current ? {
+          ...current,
+          originalSource: entry.source,
+          selected
+        } : current);
+      }
     }, [
       entry
     ]);
@@ -68034,6 +68046,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   }
   function PluginCard({ addon, installed, busy, popular, recommended: recommended2, change }) {
     var navigation2 = NavigationNative.useNavigation();
+    var [toggling, setToggling] = React2.useState(false);
     var Settings = installed ? VdPluginManager.getSettings(addon.installUrl) : void 0;
     var confirm = () => {
       if (installed || addon.status === "working" && !addon.warningMessage) {
@@ -68137,6 +68150,14 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                             void copy(addon.sourceUrl);
                           }
                         }),
+                        installed && /* @__PURE__ */ jsx(AlertActionButton2, {
+                          text: "Uninstall",
+                          variant: "secondary",
+                          onPress: () => {
+                            close();
+                            confirm();
+                          }
+                        }),
                         /* @__PURE__ */ jsx(AlertActionButton2, {
                           text: "Done",
                           variant: "secondary",
@@ -68185,14 +68206,29 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           }),
           /* @__PURE__ */ jsx(import_react_native32.View, {
             style: {
-              flexDirection: "row",
-              flexWrap: "wrap",
-              gap: 6
+              alignItems: "flex-end"
             },
-            children: /* @__PURE__ */ jsx(Button, {
+            children: installed ? /* @__PURE__ */ jsx(AddonSwitch, {
+              label: addon.name,
+              value: VdPluginManager.plugins[addon.installUrl]?.enabled === true,
+              disabled: busy || toggling || !!settings.safeMode?.enabled,
+              onChange: (enabled) => _async_to_generator(function* () {
+                setToggling(true);
+                try {
+                  if (enabled)
+                    yield VdPluginManager.startPlugin(addon.installUrl);
+                  else
+                    VdPluginManager.stopPlugin(addon.installUrl);
+                } catch (e) {
+                  showToast("Couldn\u2019t change plugin state");
+                } finally {
+                  setToggling(false);
+                }
+              })()
+            }) : /* @__PURE__ */ jsx(Button, {
               size: "sm",
-              text: installed ? "Uninstall" : "Install",
-              variant: installed ? "destructive" : "primary",
+              text: "Install",
+              variant: "primary",
               loading: busy,
               disabled: busy,
               onPress: confirm
@@ -68204,6 +68240,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   }
   function BrowserPage() {
     var library = useProxy(VdPluginManager.plugins);
+    useProxy(settings);
     var [plugins2, setPlugins] = React2.useState([]);
     var [loading, setLoading] = React2.useState(true);
     var [error, setError] = React2.useState("");
@@ -68331,6 +68368,15 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             title: "Community plugins"
           })
         }),
+        /* @__PURE__ */ jsx(CatalogFilters, {
+          options: [
+            "All",
+            "Enabled",
+            "Disabled"
+          ],
+          selected: status,
+          onChange: setStatus
+        }),
         /* @__PURE__ */ jsx(Search_default, {
           placeholder: "Search plugins or authors",
           isRound: true,
@@ -68374,15 +68420,6 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               onPress: () => setAlphabetical((value) => !value)
             })
           ]
-        }),
-        /* @__PURE__ */ jsx(CatalogFilters, {
-          options: [
-            "All",
-            "Enabled",
-            "Disabled"
-          ],
-          selected: status,
-          onChange: setStatus
         }),
         !loading && /* @__PURE__ */ jsxs(Text, {
           variant: "text-sm/medium",
@@ -68473,6 +68510,8 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_promiseAllSettled();
       init_async_to_generator();
       init_jsxRuntime();
+      init_AddonCard();
+      init_settings();
       init_AddonsHero();
       init_plugins();
       init_storage();
@@ -71088,6 +71127,100 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       recommended: recommended2
     });
   }
+  function PluginSetup({ items }) {
+    var [expanded2, setExpanded] = (0, import_react13.useState)(false);
+    var [code, setCode] = (0, import_react13.useState)("");
+    var [busy, setBusy] = (0, import_react13.useState)(false);
+    var configurable = items.filter((item) => !("source" in item) && !isCorePlugin(item.id));
+    return /* @__PURE__ */ jsxs(Stack, {
+      spacing: 8,
+      children: [
+        /* @__PURE__ */ jsx(AddonActions, {
+          kind: "plugin"
+        }),
+        /* @__PURE__ */ jsx(Button, {
+          text: "Share or apply plugin setup",
+          variant: "tertiary",
+          onPress: () => setExpanded((value) => !value)
+        }),
+        expanded2 && /* @__PURE__ */ jsxs(Fragment, {
+          children: [
+            /* @__PURE__ */ jsx(Button, {
+              text: "Copy enabled plugin setup",
+              variant: "secondary",
+              onPress: () => _async_to_generator(function* () {
+                try {
+                  yield clipboard.setString(JSON.stringify({
+                    version: 1,
+                    enabled: configurable.filter((item) => item.isEnabled()).map((item) => item.id)
+                  }));
+                  showToast("Plugin setup copied");
+                } catch (e) {
+                  showToast("Couldn\u2019t copy plugin setup");
+                }
+              })()
+            }),
+            /* @__PURE__ */ jsx(TextInput, {
+              accessibilityLabel: "Plugin setup code",
+              placeholder: "Paste plugin setup code",
+              value: code,
+              onChange: setCode
+            }),
+            /* @__PURE__ */ jsx(Button, {
+              text: "Review setup",
+              variant: "secondary",
+              disabled: !code.trim() || busy || !!settings.safeMode?.enabled,
+              onPress: () => {
+                var ids;
+                try {
+                  if (code.length > 1e5)
+                    throw new Error();
+                  var setup = JSON.parse(code);
+                  if (setup?.version !== 1 || !Array.isArray(setup.enabled) || !setup.enabled.every((id) => typeof id === "string"))
+                    throw new Error();
+                  ids = new Set(setup.enabled);
+                } catch (e) {
+                  showToast("Invalid plugin setup code");
+                  return;
+                }
+                var matches = configurable.filter((item) => ids.has(item.id));
+                var pending = matches.filter((item) => !item.isEnabled());
+                var missing2 = ids.size - new Set(matches.map((item) => item.id)).size;
+                if (!pending.length) {
+                  showToast(missing2 ? "Install the missing plugins first" : "These plugins are already enabled");
+                  return;
+                }
+                showConfirmationAlert({
+                  title: "Enable plugins?",
+                  content: pending.map((item) => item.name).join(", ") + (missing2 ? "\n\n" + missing2 + " plugins are missing on this device." : ""),
+                  confirmText: "Enable",
+                  cancelText: "Cancel",
+                  onConfirm: () => _async_to_generator(function* () {
+                    if (settings.safeMode?.enabled)
+                      return;
+                    setBusy(true);
+                    var enabled = 0;
+                    try {
+                      for (var item of pending) {
+                        try {
+                          yield item.toggle(true);
+                          enabled++;
+                        } catch (e) {
+                        }
+                      }
+                      showToast(enabled + " of " + pending.length + " plugins enabled");
+                    } finally {
+                      setBusy(false);
+                    }
+                  })()
+                });
+              }
+            })
+          ]
+        })
+      ]
+    });
+  }
   function PluginPage(props) {
     var items = props.useItems();
     var importFile = useAddonReview("plugin");
@@ -71096,6 +71229,10 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       isEnabled: isPluginRowEnabled,
       importFile,
       defaultSort: "Recommended",
+      ListHeaderComponent: PluginSetup,
+      listHeaderProps: {
+        items
+      },
       showPluginSummary: true,
       showHero: true,
       title: Strings.PLUGINS,
@@ -71154,9 +71291,6 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           ...entries2
         ];
       },
-      ListHeaderComponent: () => /* @__PURE__ */ jsx(AddonActions, {
-        kind: "plugin"
-      }),
       installAction: {
         label: "Install a plugin",
         fetchFn: (url2) => _async_to_generator(function* () {
@@ -71206,7 +71340,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       }
     });
   }
-  var openAlert3, AlertModal4, AlertActions2, AlertActionButton4, isPluginRowEnabled, showDefaultRow, getPluginRowKey, searchPluginCommands, pluginFilters, recommended, normalizePluginName, recommendedNames, utilityWords2;
+  var import_react13, openAlert3, AlertModal4, AlertActions2, AlertActionButton4, isPluginRowEnabled, showDefaultRow, getPluginRowKey, searchPluginCommands, pluginFilters, recommended, normalizePluginName, recommendedNames, utilityWords2;
   var init_Plugins = __esm({
     "src/core/ui/settings/pages/Plugins/index.tsx"() {
       "use strict";
@@ -71214,6 +71348,10 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_promiseAllSettled();
       init_async_to_generator();
       init_jsxRuntime();
+      init_alerts2();
+      init_common();
+      init_components();
+      import_react13 = __toESM(require_react());
       init_i18n();
       init_AddonPage();
       init_CxExtensions();
@@ -71318,11 +71456,11 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function ThemeInfoActionSheet({ theme, navigation: navigation2 }) {
-    var [themeState, setThemeState] = (0, import_react13.useState)({
+    var [themeState, setThemeState] = (0, import_react14.useState)({
       ...theme
     });
-    var [loading, setLoading] = (0, import_react13.useState)(false);
-    (0, import_react13.useEffect)(() => {
+    var [loading, setLoading] = (0, import_react14.useState)(false);
+    (0, import_react14.useEffect)(() => {
       var interval = setInterval(() => {
         setThemeState({
           ...theme
@@ -71456,7 +71594,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       })
     });
   }
-  var import_react13, import_react_native41;
+  var import_react14, import_react_native41;
   var init_ThemeInfoActionSheet = __esm({
     "src/core/ui/settings/pages/Themes/sheets/ThemeInfoActionSheet.tsx"() {
       "use strict";
@@ -71468,7 +71606,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_sheets();
       init_components();
       init_common();
-      import_react13 = __toESM(require_react());
+      import_react14 = __toESM(require_react());
       import_react_native41 = __toESM(require_react_native());
       init_toasts();
       init_alerts2();
@@ -72874,8 +73012,8 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   });
   function StoreCloud() {
     useProxy(VdPluginManager.plugins);
-    var [busy, setBusy] = (0, import_react14.useState)(false);
-    var [refresh, setRefresh] = (0, import_react14.useState)(0);
+    var [busy, setBusy] = (0, import_react15.useState)(false);
+    var [refresh, setRefresh] = (0, import_react15.useState)(0);
     var plugin2 = VdPluginManager.plugins[PLUGIN_URL];
     var SettingsComponent = plugin2?.enabled ? VdPluginManager.getSettings(PLUGIN_URL) : null;
     function installOrStart() {
@@ -73033,7 +73171,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       })
     });
   }
-  var import_react14, import_react_native46, PLUGIN_URL, STORECLOUD_ICON;
+  var import_react15, import_react_native46, PLUGIN_URL, STORECLOUD_ICON;
   var init_StoreCloud = __esm({
     "src/core/ui/settings/pages/StoreCloud/index.tsx"() {
       "use strict";
@@ -73048,7 +73186,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_assets();
       init_toasts();
       init_components();
-      import_react14 = __toESM(require_react());
+      import_react15 = __toESM(require_react());
       import_react_native46 = __toESM(require_react_native());
       PLUGIN_URL = "https://revenge.nexpid.xyz/cloud-sync/";
       STORECLOUD_ICON = "https://raw.githubusercontent.com/cloudcord-mod/release-hub/main/cloudcord-favicon.png";
@@ -73217,8 +73355,8 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     })();
   }
   function useBotCordState() {
-    var [value, setValue] = import_react15.default.useState(() => snapshot());
-    import_react15.default.useEffect(() => {
+    var [value, setValue] = import_react16.default.useState(() => snapshot());
+    import_react16.default.useEffect(() => {
       var active = true;
       var update = () => active && setValue(snapshot());
       listeners.add(update);
@@ -73434,7 +73572,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       return response.json();
     })();
   }
-  var import_react15, FILE_PATH, SECRET_PREFIX, MAX_FILE_BYTES, MAX_ACCOUNTS, DEFAULT_STATE, state, loadPromise, listeners, keychainAvailable, keychainGet, keychainSet, keychainDelete;
+  var import_react16, FILE_PATH, SECRET_PREFIX, MAX_FILE_BYTES, MAX_ACCOUNTS, DEFAULT_STATE, state, loadPromise, listeners, keychainAvailable, keychainGet, keychainSet, keychainDelete;
   var init_botcord = __esm({
     "src/lib/api/botcord.ts"() {
       "use strict";
@@ -73443,7 +73581,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_async_to_generator();
       init_type_of();
       init_modules();
-      import_react15 = __toESM(require_react());
+      import_react16 = __toESM(require_react());
       FILE_PATH = "botcord/accounts.json";
       SECRET_PREFIX = "bot-token:";
       MAX_FILE_BYTES = 256 * 1024;
@@ -73668,21 +73806,21 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     var navigation2 = NavigationNative.useNavigation();
     var state2 = useBotCordState();
     var active = accounts.find((a) => a.id === activeId) ?? accounts[0] ?? null;
-    var [guilds, setGuilds] = (0, import_react16.useState)([]);
-    var [channels2, setChannels] = (0, import_react16.useState)([]);
-    var [guild, setGuild] = (0, import_react16.useState)(null);
-    var [channel, setChannel] = (0, import_react16.useState)(null);
-    var [messages, setMessages] = (0, import_react16.useState)([]);
-    var [composer, setComposer] = (0, import_react16.useState)("");
-    var [selectedImage, setSelectedImage] = (0, import_react16.useState)(null);
-    var [loading, setLoading] = (0, import_react16.useState)(false);
-    var [error, setError] = (0, import_react16.useState)(null);
-    var [screen, setScreen] = (0, import_react16.useState)("messages");
-    var [members, setMembers] = (0, import_react16.useState)([]);
-    var [memberSearch, setMemberSearch] = (0, import_react16.useState)("");
-    var [memberStatus, setMemberStatus] = (0, import_react16.useState)("");
-    var listRef = (0, import_react16.useRef)(null);
-    (0, import_react16.useEffect)(() => {
+    var [guilds, setGuilds] = (0, import_react17.useState)([]);
+    var [channels2, setChannels] = (0, import_react17.useState)([]);
+    var [guild, setGuild] = (0, import_react17.useState)(null);
+    var [channel, setChannel] = (0, import_react17.useState)(null);
+    var [messages, setMessages] = (0, import_react17.useState)([]);
+    var [composer, setComposer] = (0, import_react17.useState)("");
+    var [selectedImage, setSelectedImage] = (0, import_react17.useState)(null);
+    var [loading, setLoading] = (0, import_react17.useState)(false);
+    var [error, setError] = (0, import_react17.useState)(null);
+    var [screen, setScreen] = (0, import_react17.useState)("messages");
+    var [members, setMembers] = (0, import_react17.useState)([]);
+    var [memberSearch, setMemberSearch] = (0, import_react17.useState)("");
+    var [memberStatus, setMemberStatus] = (0, import_react17.useState)("");
+    var listRef = (0, import_react17.useRef)(null);
+    (0, import_react17.useEffect)(() => {
       if (!active)
         return;
       setLoading(true);
@@ -73699,7 +73837,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     }, [
       active?.id
     ]);
-    (0, import_react16.useEffect)(() => {
+    (0, import_react17.useEffect)(() => {
       if (!active || !channel?.id)
         return;
       var disposed = false;
@@ -74535,12 +74673,12 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   }
   function BotCord() {
     var state2 = useBotCordState();
-    var [token, setToken] = (0, import_react16.useState)("");
-    var [adding, setAdding] = (0, import_react16.useState)(false);
-    var [error, setError] = (0, import_react16.useState)(null);
-    var [opened, setOpened] = (0, import_react16.useState)(false);
+    var [token, setToken] = (0, import_react17.useState)("");
+    var [adding, setAdding] = (0, import_react17.useState)(false);
+    var [error, setError] = (0, import_react17.useState)(null);
+    var [opened, setOpened] = (0, import_react17.useState)(false);
     var accounts = state2.accounts;
-    var active = (0, import_react16.useMemo)(() => accounts.find((a) => a.id === state2.activeAccountId) ?? accounts[0] ?? null, [
+    var active = (0, import_react17.useMemo)(() => accounts.find((a) => a.id === state2.activeAccountId) ?? accounts[0] ?? null, [
       accounts,
       state2.activeAccountId
     ]);
@@ -74653,7 +74791,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       })
     });
   }
-  var import_react16, import_react_native47, useStyles3, avatarUrl, guildIconUrl, displayName, getNativeColors;
+  var import_react17, import_react_native47, useStyles3, avatarUrl, guildIconUrl, displayName, getNativeColors;
   var init_BotCord = __esm({
     "src/core/ui/settings/pages/BotCord/index.tsx"() {
       "use strict";
@@ -74670,7 +74808,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_metro();
       init_common();
       init_components();
-      import_react16 = __toESM(require_react());
+      import_react17 = __toESM(require_react());
       import_react_native47 = __toESM(require_react_native());
       useStyles3 = createStyles({
         root: {
@@ -75460,7 +75598,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   });
 
   // src/core/vendetta/api.tsx
-  var import_react17, import_react_native51, makeIcon, CompatRow, CompatSwitchRow, CompatSection, PatchedFormRow, PatchedFormSwitchRow, PatchedFormSection, PatchedForms, initVendettaObject;
+  var import_react18, import_react_native51, makeIcon, CompatRow, CompatSwitchRow, CompatSection, PatchedFormRow, PatchedFormSwitchRow, PatchedFormSection, PatchedForms, initVendettaObject;
   var init_api3 = __esm({
     "src/core/vendetta/api.tsx"() {
       "use strict";
@@ -75490,14 +75628,14 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_styles();
       init_toasts();
       init_dist();
-      import_react17 = __toESM(require_react());
+      import_react18 = __toESM(require_react());
       import_react_native51 = __toESM(require_react_native());
       init_plugins();
       makeIcon = (leading) => leading;
       CompatRow = TableRow ?? Forms.FormRow ?? ReactNative.View;
       CompatSwitchRow = TableSwitchRow ?? Forms.FormSwitchRow ?? CompatRow;
       CompatSection = TableRowGroup ?? Forms.FormSection ?? ReactNative.View;
-      PatchedFormRow = (props) => /* @__PURE__ */ (0, import_react17.createElement)(CompatRow, {
+      PatchedFormRow = (props) => /* @__PURE__ */ (0, import_react18.createElement)(CompatRow, {
         label: props.label,
         subLabel: props.subLabel,
         icon: makeIcon(props.leading),
@@ -75508,7 +75646,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       });
       PatchedFormRow.Icon = Forms.FormRow?.Icon ?? TableRow?.Icon ?? (() => null);
       PatchedFormRow.Arrow = Forms.FormRow?.Arrow ?? TableRow?.Arrow ?? (() => null);
-      PatchedFormSwitchRow = (props) => /* @__PURE__ */ (0, import_react17.createElement)(CompatSwitchRow, {
+      PatchedFormSwitchRow = (props) => /* @__PURE__ */ (0, import_react18.createElement)(CompatSwitchRow, {
         label: props.label,
         subLabel: props.subLabel,
         icon: makeIcon(props.leading),
@@ -75516,7 +75654,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         onValueChange: props.onValueChange,
         disabled: props.disabled
       });
-      PatchedFormSection = (props) => /* @__PURE__ */ (0, import_react17.createElement)(CompatSection, {
+      PatchedFormSection = (props) => /* @__PURE__ */ (0, import_react18.createElement)(CompatSection, {
         title: props.title,
         ...props
       }, props.children);
@@ -75555,8 +75693,8 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                     ...module,
                     ActionSheetTitleHeader: module.BottomSheetTitleHeader,
                     ActionSheetContentContainer: ({ children }) => {
-                      (0, import_react17.useEffect)(() => console.warn("Discord has removed 'ActionSheetContentContainer', please move into something else. This has been temporarily replaced with View"), []);
-                      return /* @__PURE__ */ (0, import_react17.createElement)(import_react_native51.View, null, children);
+                      (0, import_react18.useEffect)(() => console.warn("Discord has removed 'ActionSheetContentContainer', please move into something else. This has been temporarily replaced with View"), []);
+                      return /* @__PURE__ */ (0, import_react18.createElement)(import_react_native51.View, null, children);
                     }
                   };
                 }
@@ -76046,7 +76184,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   init_asyncIteratorSymbol();
   init_promiseAllSettled();
   init_async_to_generator();
-  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "823e2ce70f4fa35221fe7e11076ccfbf199031a2";
+  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "088a30c4e21b8a3ddd94f9d7b0ad24bea7f2472d";
   var root = globalThis;
   var rain = root.__RAIN_LOADER__;
   var existingLoader = root.__CLOUDCORD_LOADER__;
