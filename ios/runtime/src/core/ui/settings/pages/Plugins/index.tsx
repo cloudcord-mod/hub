@@ -1,3 +1,7 @@
+import { showConfirmationAlert } from "@core/vendetta/alerts";
+import { clipboard } from "@metro/common";
+import { Button, Stack, TextInput } from "@metro/common/components";
+import { useState } from "react";
 import { Strings } from "@core/i18n";
 import type { CardWrapper } from "@core/ui/components/AddonCard";
 import AddonPage from "@core/ui/components/AddonPage";
@@ -66,6 +70,52 @@ function PluginListCard({ item, result }: CardWrapper<PluginRow>) {
     : <PluginCard item={item} result={result as Fuzzysort.KeysResult<UnifiedPluginModel>} recommended={recommended} />;
 }
 
+function PluginSetup({ items }: { items: PluginRow[] }) {
+  const [expanded, setExpanded] = useState(false);
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const configurable = items.filter((item): item is UnifiedPluginModel => !("source" in item) && !isCorePlugin(item.id));
+  return <Stack spacing={8}>
+    <AddonActions kind="plugin" />
+    <Button text="Share or apply plugin setup" variant="tertiary" onPress={() => setExpanded(value => !value)} />
+    {expanded && <>
+    <Button text="Copy enabled plugin setup" variant="secondary" onPress={async () => {
+      try {
+        await clipboard.setString(JSON.stringify({ version: 1, enabled: configurable.filter(item => item.isEnabled()).map(item => item.id) }));
+        showToast("Plugin setup copied");
+      } catch { showToast("Couldn’t copy plugin setup"); }
+    }} />
+    <TextInput accessibilityLabel="Plugin setup code" placeholder="Paste plugin setup code" value={code} onChange={setCode} />
+    <Button text="Review setup" variant="secondary" disabled={!code.trim() || busy || !!settings.safeMode?.enabled} onPress={() => {
+      let ids: Set<string>;
+      try {
+        if (code.length > 100000) throw new Error();
+        const setup = JSON.parse(code);
+        if (setup?.version !== 1 || !Array.isArray(setup.enabled) || !setup.enabled.every((id: unknown) => typeof id === "string")) throw new Error();
+        ids = new Set(setup.enabled);
+      } catch { showToast("Invalid plugin setup code"); return; }
+      const matches = configurable.filter(item => ids.has(item.id));
+      const pending = matches.filter(item => !item.isEnabled());
+      const missing = ids.size - new Set(matches.map(item => item.id)).size;
+      if (!pending.length) { showToast(missing ? "Install the missing plugins first" : "These plugins are already enabled"); return; }
+      showConfirmationAlert({ title: "Enable plugins?", content: pending.map(item => item.name).join(", ")
+        + (missing ? "\n\n" + missing + " plugins are missing on this device." : ""),
+        confirmText: "Enable", cancelText: "Cancel", onConfirm: async () => {
+          if (settings.safeMode?.enabled) return;
+          setBusy(true);
+          let enabled = 0;
+          try {
+            for (const item of pending) {
+              try { await item.toggle(true); enabled++; } catch {}
+            }
+            showToast(enabled + " of " + pending.length + " plugins enabled");
+          } finally { setBusy(false); }
+        } });
+    }} />
+    </>}
+  </Stack>;
+}
+
 function PluginPage(props: PluginPageProps) {
   const items = props.useItems();
   const importFile = useAddonReview("plugin");
@@ -76,6 +126,8 @@ function PluginPage(props: PluginPageProps) {
       isEnabled={isPluginRowEnabled}
       importFile={importFile}
       defaultSort="Recommended"
+      ListHeaderComponent={PluginSetup}
+      listHeaderProps={{ items }}
       showPluginSummary
       showHero
       title={Strings.PLUGINS}
@@ -122,7 +174,6 @@ export default function Plugins() {
               ? { ...plugin, alternate: true } : plugin);
             return [...native, ...entries];
         }}
-      ListHeaderComponent={() => <AddonActions kind="plugin" />}
       installAction={{
         label: "Install a plugin",
         fetchFn: async (url: string) => {

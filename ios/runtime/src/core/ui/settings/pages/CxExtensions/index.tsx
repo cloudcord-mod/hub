@@ -3175,9 +3175,15 @@ export default function CxExtensions({ kind, entry }: { kind?: CxAddonKind; entr
     }
 
     React.useEffect(() => {
-        if (!entry || entry.active) return;
-        setSource(entry.source.length <= CX_INLINE_EDITOR_LIMIT ? entry.source : "");
-        review(entry.source);
+        if (!entry) return;
+        const active = entry.active ? session.source(entry.id) : undefined;
+        const next = active ?? entry.source;
+        setSource(next.length <= CX_INLINE_EDITOR_LIMIT ? next : "");
+        review(next);
+        if (active) {
+            const selected = session.appearanceOptions(entry.id).filter(option => option.enabled).map(option => option.target);
+            setCandidate(current => current ? { ...current, originalSource: entry.source, selected } : current);
+        }
     }, [entry]);
 
     async function openFile() {

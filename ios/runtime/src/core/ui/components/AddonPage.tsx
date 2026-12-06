@@ -51,6 +51,7 @@ interface AddonPageProps<T extends object, I = any> {
     CardComponent: ComponentType<CardWrapper<T>>;
     ListHeaderComponent?: ComponentType<any>;
     ListFooterComponent?: ComponentType<any>;
+    listHeaderProps?: Record<string, unknown>;
 }
 
 function InputAlert(props: { label: string, fetchFn: (url: string) => Promise<void>; }) {
@@ -276,7 +277,7 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
                 keyExtractor={getItemKey ? keyExtractor : undefined}
                 keyboardShouldPersistTaps="handled"
                 estimatedItemSize={136}
-                ListHeaderComponent={<>{headerElement}{props.ListHeaderComponent && <props.ListHeaderComponent />}</>}
+                ListHeaderComponent={<>{headerElement}{props.ListHeaderComponent && <props.ListHeaderComponent {...props.listHeaderProps} />}</>}
                 ListEmptyComponent={() => <View style={{ gap: 12, padding: 12, alignItems: "center" }}>
                     <Image source={findAssetId("devices_not_found")!} />
                     <Text variant="text-lg/semibold" color="text-default">

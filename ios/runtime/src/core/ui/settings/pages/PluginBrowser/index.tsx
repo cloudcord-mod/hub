@@ -1,3 +1,5 @@
+import { AddonSwitch } from "@core/ui/components/AddonCard";
+import { settings } from "@lib/api/settings";
 import AddonsHero, { CatalogFilters } from "@core/ui/components/AddonsHero";
 import { VdPluginManager } from "@core/vendetta/plugins";
 import { useProxy } from "@core/vendetta/storage";
@@ -88,6 +90,7 @@ function PluginCard({ addon, installed, busy, popular, recommended, change }: {
     change(addon: PluginData, remove: boolean): Promise<void>;
 }) {
     const navigation = NavigationNative.useNavigation();
+    const [toggling, setToggling] = React.useState(false);
     const Settings = installed ? VdPluginManager.getSettings(addon.installUrl) : undefined;
     const confirm = () => {
         if (installed || (addon.status === "working" && !addon.warningMessage)) {
@@ -132,6 +135,7 @@ function PluginCard({ addon, installed, busy, popular, recommended, change }: {
                                 }} />}
                                 <AlertActionButton text="Copy plugin link" variant="secondary" onPress={() => { close(); void copy(addon.installUrl); }} />
                                 {addon.sourceUrl && <AlertActionButton text="Copy source link" variant="secondary" onPress={() => { close(); void copy(addon.sourceUrl!); }} />}
+                                {installed && <AlertActionButton text="Uninstall" variant="secondary" onPress={() => { close(); confirm(); }} />}
                                 <AlertActionButton text="Done" variant="secondary" onPress={close} />
                             </AlertActions>} />);
                     }} />
@@ -145,9 +149,17 @@ function PluginCard({ addon, installed, busy, popular, recommended, change }: {
             </Text>
             {!!addon.description && <Text variant="text-md/medium">{addon.description}</Text>}
             {!!addon.warningMessage && <Text variant="text-sm/medium" color="text-muted">{addon.warningMessage}</Text>}
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-                <Button size="sm" text={installed ? "Uninstall" : "Install"} variant={installed ? "destructive" : "primary"}
-                    loading={busy} disabled={busy} onPress={confirm} />
+            <View style={{ alignItems: "flex-end" }}>
+                {installed ? <AddonSwitch label={addon.name} value={VdPluginManager.plugins[addon.installUrl]?.enabled === true}
+                    disabled={busy || toggling || !!settings.safeMode?.enabled}
+                    onChange={async enabled => {
+                        setToggling(true);
+                        try {
+                            if (enabled) await VdPluginManager.startPlugin(addon.installUrl);
+                            else VdPluginManager.stopPlugin(addon.installUrl);
+                        } catch { showToast("Couldn’t change plugin state"); }
+                        finally { setToggling(false); }
+                    }} /> : <Button size="sm" text="Install" variant="primary" loading={busy} disabled={busy} onPress={confirm} />}
             </View>
         </Stack>
     </Card>;
@@ -155,6 +167,7 @@ function PluginCard({ addon, installed, busy, popular, recommended, change }: {
 
 export default function BrowserPage() {
     const library = useProxy(VdPluginManager.plugins);
+    useProxy(settings);
     const [plugins, setPlugins] = React.useState<PluginData[]>([]);
     const [loading, setLoading] = React.useState(true);
     const [error, setError] = React.useState("");
@@ -236,6 +249,7 @@ export default function BrowserPage() {
 
     const header = <View style={{ paddingTop: 24, paddingBottom: 12, gap: 10 }}>
             <View style={{ marginBottom: 14 }}><AddonsHero title="Community plugins" /></View>
+            <CatalogFilters options={["All", "Enabled", "Disabled"]} selected={status} onChange={setStatus} />
             <Search placeholder="Search plugins or authors" isRound onChangeText={setSearch} />
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
                 {(["Recommended", "Popular", "Trending", "All"] as const).map(tab =>
@@ -246,7 +260,7 @@ export default function BrowserPage() {
 
                 <Button size="md" text="Sort A–Z" variant={alphabetical ? "primary" : "secondary"} onPress={() => setAlphabetical(value => !value)} />
             </View>
-            <CatalogFilters options={["All", "Enabled", "Disabled"]} selected={status} onChange={setStatus} />
+
             {!loading && <Text variant="text-sm/medium" color="text-muted">
                 {shown.length} of {plugins.length} plugins
             </Text>}
