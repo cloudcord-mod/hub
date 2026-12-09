@@ -24,6 +24,36 @@ source = source.replace(old_candidates, '''        listOf(
 old = ').mapNotNull { classLoader.safeLoadClass(it) }.forEach { hook(it) }'
 if source.count(old) != 1:
     raise SystemExit("Unexpected script loader class discovery")
+source = source.replace(old, '''    ).mapNotNull { classLoader.safeLoadClass(it) }.takeUnless {
+            hookReactInstance(classLoader)
+        }?.forEach { hook(it) }''')
+source = source.replace('    private fun hook(instance:', '''    private val loadedReactInstances =
+        java.util.Collections.newSetFromMap(java.util.WeakHashMap<Any, Boolean>())
+
+    private fun hookReactInstance(classLoader: ClassLoader): Boolean = runCatching {
+        val instance = classLoader.loadClass("com.facebook.react.runtime.ReactInstance")
+        val loadAssets = instance.method("a", instance, AssetManager::class.java, String::class.java)
+        val loadFile = instance.method("b", instance, String::class.java, String::class.java)
+        require(java.lang.reflect.Modifier.isStatic(loadAssets.modifiers))
+        require(java.lang.reflect.Modifier.isStatic(loadFile.modifiers))
+        val hook = object : de.robv.android.xposed.XC_MethodHook() {
+            override fun beforeHookedMethod(param: MethodHookParam) {
+                val reactInstance = param.args[0]
+                if (!synchronized(loadedReactInstances) { loadedReactInstances.add(reactInstance) }) return
+                Log.i("Running CloudCord scripts on ReactInstance")
+                runCustomScripts(loadFile, null, reactInstance)
+            }
+        }
+        val assetHook = XposedBridge.hookMethod(loadAssets, hook)
+        try {
+            XposedBridge.hookMethod(loadFile, hook)
+        } catch (error: Throwable) {
+            assetHook.unhook()
+            throw error
+        }
+    }.isSuccess
+
+    private fun hook(instance:''', 1)
 # Some delegates expose only file loading. Keep that hook available even
 # when the asset method is absent.
 old_asset_lookup = '''        val loadScriptFromAssets = instance.method(
@@ -35,7 +65,30 @@ source = source.replace(old_asset_lookup, '''        val loadScriptFromAssets = 
             instance.method("loadScriptFromAssets", AssetManager::class.java, String::class.java, Boolean::class.javaPrimitiveType)
         }.getOrNull()''')
 source = source.replace("        loadScriptFromAssets.hook {", "        loadScriptFromAssets?.hook {", 1)
-source = source.replace("loadScriptFromAssets: Method)", "loadScriptFromAssets: Method?)", 1)
+source = source.replace(
+    "private fun HookScope.runCustomScripts(loadScriptFromFile: Method, loadScriptFromAssets: Method)",
+    """private fun runCustomScripts(
+        loadScriptFromFile: Method,
+        loadScriptFromAssets: Method?,
+        reactInstance: Any? = null,
+        receiver: Any? = null,
+        loadSynchronously: Any? = null
+    )""",
+    1,
+)
+source = source.replace(
+    "runCustomScripts(loadScriptFromFile, loadScriptFromAssets)",
+    "runCustomScripts(loadScriptFromFile, loadScriptFromAssets, receiver = thisObject, loadSynchronously = args[2])",
+)
+source = source.replace("        val loadSynchronously = args[2]\n", "", 1)
+source = source.replace(
+    "loadScriptFromFile, thisObject, arrayOf(file.absolutePath, file.absolutePath, loadSynchronously)",
+    """loadScriptFromFile,
+                if (reactInstance == null) receiver else null,
+                if (reactInstance == null) arrayOf(file.absolutePath, file.absolutePath, loadSynchronously)
+                else arrayOf(reactInstance, file.absolutePath, file.absolutePath)""",
+    1,
+)
 old_asset_call = '''                    XposedBridge.invokeOriginalMethod(
                         loadScriptFromAssets,
                         thisObject,
@@ -46,7 +99,7 @@ if source.count(old_asset_call) != 1:
 source = source.replace(old_asset_call, '''                    if (loadScriptFromAssets != null) {
                         XposedBridge.invokeOriginalMethod(
                             loadScriptFromAssets,
-                            thisObject,
+                            receiver,
                             arrayOf(resources.assets, "assets://revenge.bundle", loadSynchronously)
                         )
                     } else {
@@ -71,6 +124,32 @@ old = '        listOf(catalystInstance, scriptLoader).forEach { if (it != null) 
 if payload.count(old) != 1:
     raise SystemExit("Unexpected payload script loader discovery")
 payload = payload.replace('scriptLoader!!.method(', 'param.method.declaringClass.method(')
+old_payload_invoke = '''                    XposedBridge.invokeOriginalMethod(
+                        param.method.declaringClass.method(
+                            "loadScriptFromFile",
+                            String::class.java,
+                            String::class.java,
+                            Boolean::class.javaPrimitiveType
+                        ), param.thisObject, arrayOf(absolutePath, absolutePath, param.args[2])
+                    )'''
+if payload.count(old_payload_invoke) != 1:
+    raise SystemExit("Unexpected payload invocation")
+payload = payload.replace(old_payload_invoke, '''                    try {
+                        val owner = param.method.declaringClass
+                        if (owner.name == "com.facebook.react.runtime.ReactInstance") {
+                            XposedBridge.invokeOriginalMethod(
+                                owner.method("b", owner, String::class.java, String::class.java),
+                                null, arrayOf(param.args[0], absolutePath, absolutePath)
+                            )
+                        } else {
+                            XposedBridge.invokeOriginalMethod(
+                                owner.method("loadScriptFromFile", String::class.java, String::class.java, Boolean::class.javaPrimitiveType),
+                                param.thisObject, arrayOf(absolutePath, absolutePath, param.args[2])
+                            )
+                        }
+                    } catch (error: Throwable) {
+                        io.github.revenge.xposed.Utils.Log.e("Could not set loader metadata", error)
+                    }''')
 old = '''        val hook = MethodHookBuilder().run {
             before {
                 setGlobalVariable(param, GLOBAL_NAME, getPayloadString())
@@ -88,7 +167,24 @@ payload = payload.replace(old, '''        // Loader metadata must exist before t
         }''')
 payload = payload.replace(
     '        listOf(catalystInstance, scriptLoader).forEach { if (it != null) hook(it, hook) }',
-    '''        listOfNotNull(
+    '''        val reactInstance = runCatching {
+            classLoader.loadClass("com.facebook.react.runtime.ReactInstance")
+        }.getOrNull()
+        if (reactInstance != null && runCatching {
+            val assets = reactInstance.method("a", reactInstance, AssetManager::class.java, String::class.java)
+            val file = reactInstance.method("b", reactInstance, String::class.java, String::class.java)
+            require(java.lang.reflect.Modifier.isStatic(assets.modifiers))
+            require(java.lang.reflect.Modifier.isStatic(file.modifiers))
+            val assetHook = XposedBridge.hookMethod(assets, hook)
+            try {
+                XposedBridge.hookMethod(file, hook)
+            } catch (error: Throwable) {
+                assetHook.unhook()
+                throw error
+            }
+        }.isSuccess) return@with
+
+        listOfNotNull(
             catalystInstance,
             scriptLoader,
             classLoader.safeLoadClass("f8.d"),
