@@ -62,7 +62,8 @@ export default function initSettings() {
 
     const defaultOrder = ["CLOUDCORD", "FAKE_PROFILE", "CLOUDCORD_TOOLS", "BUNNY_PLUGINS"];
     const configurableKeys = new Set(defaultOrder.filter(key => key !== "CLOUDCORD"));
-    const configuredOrder = settings.cloudcordTabOrder ?? [];
+    const savedOrder = settings.cloudcordTabOrder;
+    const configuredOrder = Array.isArray(savedOrder) ? savedOrder : [];
     const orderIndex = new Map(configuredOrder.map((key, index) => [key, index]));
     const items = [...baseItems, hiddenControlsItem]
         .filter(row => !["CLOUDCORD_PLUGIN_BROWSER", "CLOUDCORD_RECOVERY"].includes(row.key))
@@ -77,7 +78,7 @@ export default function initSettings() {
                     // must not alter their call order on an existing row.
                     const originalVisible = originalPredicate?.() ?? true;
                     if (state.cloudcordSectionHidden && row.key !== coreItem.key) return false;
-                    if (configurableKeys.has(row.key) && (state.cloudcordHiddenTabs ?? []).includes(row.key)) return false;
+                    if (configurableKeys.has(row.key) && Array.isArray(state.cloudcordHiddenTabs) && state.cloudcordHiddenTabs.includes(row.key)) return false;
                     return originalVisible;
                 },
             };

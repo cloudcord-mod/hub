@@ -22,6 +22,40 @@ source = source.replace(old_candidates, '''        listOf(
 old = ').mapNotNull { classLoader.safeLoadClass(it) }.forEach { hook(it) }'
 if source.count(old) != 1:
     raise SystemExit("Unexpected script loader class discovery")
+# Some delegates expose only file loading. Keep that hook available even
+# when the asset method is absent.
+old_asset_lookup = '''        val loadScriptFromAssets = instance.method(
+            "loadScriptFromAssets", AssetManager::class.java, String::class.java, Boolean::class.javaPrimitiveType
+        )'''
+if source.count(old_asset_lookup) != 1:
+    raise SystemExit("Unexpected asset loader method lookup")
+source = source.replace(old_asset_lookup, '''        val loadScriptFromAssets = runCatching {
+            instance.method("loadScriptFromAssets", AssetManager::class.java, String::class.java, Boolean::class.javaPrimitiveType)
+        }.getOrNull()''')
+source = source.replace("        loadScriptFromAssets.hook {", "        loadScriptFromAssets?.hook {", 1)
+source = source.replace("loadScriptFromAssets: Method)", "loadScriptFromAssets: Method?)", 1)
+old_asset_call = '''                    XposedBridge.invokeOriginalMethod(
+                        loadScriptFromAssets,
+                        thisObject,
+                        arrayOf(resources.assets, "assets://revenge.bundle", loadSynchronously)
+                    )'''
+if source.count(old_asset_call) != 1:
+    raise SystemExit("Unexpected bundled asset invocation")
+source = source.replace(old_asset_call, '''                    if (loadScriptFromAssets != null) {
+                        XposedBridge.invokeOriginalMethod(
+                            loadScriptFromAssets,
+                            thisObject,
+                            arrayOf(resources.assets, "assets://revenge.bundle", loadSynchronously)
+                        )
+                    } else {
+                        val bundled = File(mainScript.parentFile, "cloudcord-embedded.bundle")
+                        if (!bundled.isFile || bundled.length() == 0L) {
+                            resources.assets.open("revenge.bundle").use { input ->
+                                bundled.outputStream().use { output -> input.copyTo(output) }
+                            }
+                        }
+                        runScriptFile(bundled)
+                    }''')
 path.write_text(source, encoding="utf-8")
 
 payload_path = path.with_name("PayloadGlobalModule.kt")
