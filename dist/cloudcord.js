@@ -7558,28 +7558,34 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
   __export(jsx_exports, {
     deleteJsxCreate: () => deleteJsxCreate,
     onJsxCreate: () => onJsxCreate,
-    patchJsx: () => patchJsx
+    patchJsx: () => patchJsx,
+    settingsListShape: () => settingsListShape
   });
-  function registeredName(name) {
-    return typeof name === "string" && (callbacks.has(name) || finalCallbacks.has(name)) ? name : void 0;
+  function namedHooks(name) {
+    return typeof name === "string" ? hooks.get(name) : void 0;
   }
   function onJsxCreate(Component2, callback, afterOthers = false) {
-    var list = afterOthers ? finalCallbacks : callbacks;
-    if (!list.has(Component2))
-      list.set(Component2, []);
-    list.get(Component2).push(callback);
+    var entry = hooks.get(Component2);
+    if (!entry) {
+      entry = {
+        normal: [],
+        final: []
+      };
+      hooks.set(Component2, entry);
+    }
+    (afterOthers ? entry.final : entry.normal).push(callback);
   }
   function deleteJsxCreate(Component2, callback, afterOthers = false) {
-    var list = afterOthers ? finalCallbacks : callbacks;
-    var cbs = list.get(Component2);
-    if (!cbs)
+    var entry = hooks.get(Component2);
+    if (!entry)
       return;
+    var cbs = afterOthers ? entry.final : entry.normal;
     var index = cbs.indexOf(callback);
     if (index < 0)
       return;
     cbs.splice(index, 1);
-    if (cbs.length === 0)
-      list.delete(Component2);
+    if (!entry.normal.length && !entry.final.length)
+      hooks.delete(Component2);
   }
   function patchJsx() {
     var callback = ([Component2], ret) => {
@@ -7591,22 +7597,24 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           type: "RCTView"
         };
       }
-      if (!callbacks.size && !finalCallbacks.size || !Component2 || typeof Component2 === "string")
+      if (!hooks.size || !Component2 || typeof Component2 === "string")
         return;
       var component = Component2;
       var inner = component.$$typeof === memoType ? component.type : component;
       var target = typeof inner === "function" ? inner : inner?.$$typeof === forwardRefType && typeof inner.render === "function" ? inner.render : null;
       if (!target)
         return;
-      var name = registeredName(component.displayName) ?? (inner !== component ? registeredName(inner?.displayName) : void 0) ?? (target !== inner ? registeredName(target.displayName) : void 0) ?? registeredName(target.name);
-      var direct = callbacks.get(component);
-      var directFinal = finalCallbacks.get(component);
-      if (name || direct || directFinal) {
+      var named = namedHooks(component.displayName) ?? (inner !== component ? namedHooks(inner?.displayName) : void 0) ?? (target !== inner ? namedHooks(target.displayName) : void 0) ?? namedHooks(target.name);
+      var direct = hooks.get(component);
+      var shape = Array.isArray(ret.props?.node?.sections) ? hooks.get(settingsListShape) : void 0;
+      if (named || direct || shape) {
         for (var cb of [
-          ...callbacks.get(name) ?? [],
-          ...direct ?? [],
-          ...finalCallbacks.get(name) ?? [],
-          ...directFinal ?? []
+          ...named?.normal ?? [],
+          ...direct?.normal ?? [],
+          ...shape?.normal ?? [],
+          ...named?.final ?? [],
+          ...direct?.final ?? [],
+          ...shape?.final ?? []
         ]) {
           try {
             var editable = {
@@ -7623,7 +7631,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           } catch (error) {
             if (!warnedCallbacks.has(cb)) {
               warnedCallbacks.add(cb);
-              console.warn(`[CloudCord] Skipped failed JSX hook for ${name ?? target.name ?? "component"}`, error);
+              console.warn(`[CloudCord] Skipped failed JSX hook for ${target.name || component.displayName || "component"}`, error);
             }
           }
         }
@@ -7636,7 +7644,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     ];
     return () => patches3.forEach((unpatch) => unpatch());
   }
-  var callbacks, finalCallbacks, warnedCallbacks, memoType, forwardRefType, jsxRuntime2;
+  var hooks, settingsListShape, warnedCallbacks, memoType, forwardRefType, jsxRuntime2;
   var init_jsx = __esm({
     "src/lib/api/react/jsx.ts"() {
       "use strict";
@@ -7644,8 +7652,8 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       init_promiseAllSettled();
       init_patcher();
       init_metro();
-      callbacks = /* @__PURE__ */ new Map();
-      finalCallbacks = /* @__PURE__ */ new Map();
+      hooks = /* @__PURE__ */ new Map();
+      settingsListShape = {};
       warnedCallbacks = /* @__PURE__ */ new WeakSet();
       memoType = Symbol.for("react.memo");
       forwardRefType = Symbol.for("react.forward_ref");
@@ -10845,6 +10853,10 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
     onJsxCreate("SearchableSettingsList", listJsx);
     unpatches.push(() => deleteJsxCreate("SearchableSettingsList", listJsx));
+    if (useRootShapeFallback && settingsListShape) {
+      onJsxCreate(settingsListShape, listJsx);
+      unpatches.push(() => deleteJsxCreate(settingsListShape, listJsx));
+    }
     var patchedSearchLists = /* @__PURE__ */ new WeakSet();
     var searchListComponents = /* @__PURE__ */ new WeakSet();
     var patchSearchList = (module) => {
@@ -41467,7 +41479,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       })(exports, function() {
         "use strict";
         var hookCallback;
-        function hooks() {
+        function hooks2() {
           return hookCallback.apply(null, arguments);
         }
         function setHookCallback(callback) {
@@ -41594,7 +41606,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           }
           return m2;
         }
-        var momentProperties = hooks.momentProperties = [];
+        var momentProperties = hooks2.momentProperties = [];
         function copyConfig(to2, from2) {
           var i, prop, val;
           if (!isUndefined(from2._isAMomentObject)) {
@@ -41647,7 +41659,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           }
           if (updateInProgress === false) {
             updateInProgress = true;
-            hooks.updateOffset(this);
+            hooks2.updateOffset(this);
             updateInProgress = false;
           }
         }
@@ -41678,15 +41690,15 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           return diffs + lengthDiff;
         }
         function warn(msg) {
-          if (hooks.suppressDeprecationWarnings === false && typeof console !== "undefined" && console.warn) {
+          if (hooks2.suppressDeprecationWarnings === false && typeof console !== "undefined" && console.warn) {
             console.warn("Deprecation warning: " + msg);
           }
         }
         function deprecate(msg, fn) {
           var firstTime = true;
           return extend(function() {
-            if (hooks.deprecationHandler != null) {
-              hooks.deprecationHandler(null, msg);
+            if (hooks2.deprecationHandler != null) {
+              hooks2.deprecationHandler(null, msg);
             }
             if (firstTime) {
               var args = [];
@@ -41712,16 +41724,16 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         }
         var deprecations = {};
         function deprecateSimple(name, msg) {
-          if (hooks.deprecationHandler != null) {
-            hooks.deprecationHandler(name, msg);
+          if (hooks2.deprecationHandler != null) {
+            hooks2.deprecationHandler(name, msg);
           }
           if (!deprecations[name]) {
             warn(msg);
             deprecations[name] = true;
           }
         }
-        hooks.suppressDeprecationWarnings = false;
-        hooks.deprecationHandler = null;
+        hooks2.suppressDeprecationWarnings = false;
+        hooks2.deprecationHandler = null;
         function isFunction(input) {
           return input instanceof Function || Object.prototype.toString.call(input) === "[object Function]";
         }
@@ -42061,10 +42073,10 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           "YYYYYY"
         ], YEAR);
         addParseToken("YYYY", function(input, array) {
-          array[YEAR] = input.length === 2 ? hooks.parseTwoDigitYear(input) : toInt(input);
+          array[YEAR] = input.length === 2 ? hooks2.parseTwoDigitYear(input) : toInt(input);
         });
         addParseToken("YY", function(input, array) {
-          array[YEAR] = hooks.parseTwoDigitYear(input);
+          array[YEAR] = hooks2.parseTwoDigitYear(input);
         });
         addParseToken("Y", function(input, array) {
           array[YEAR] = parseInt(input, 10);
@@ -42075,7 +42087,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         function isLeapYear(year) {
           return year % 4 === 0 && year % 100 !== 0 || year % 400 === 0;
         }
-        hooks.parseTwoDigitYear = function(input) {
+        hooks2.parseTwoDigitYear = function(input) {
           return toInt(input) + (toInt(input) > 68 ? 1900 : 2e3);
         };
         var getSetYear = makeGetSet("FullYear", true);
@@ -42086,7 +42098,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           return function(value) {
             if (value != null) {
               set$1(this, unit, value);
-              hooks.updateOffset(this, keepTime);
+              hooks2.updateOffset(this, keepTime);
               return this;
             } else {
               return get(this, unit);
@@ -42301,7 +42313,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         function getSetMonth(value) {
           if (value != null) {
             setMonth(this, value);
-            hooks.updateOffset(this, true);
+            hooks2.updateOffset(this, true);
             return this;
           } else {
             return get(this, "Month");
@@ -43083,7 +43095,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           return c2;
         }
         function currentDateArray(config) {
-          var nowValue = new Date(hooks.now());
+          var nowValue = new Date(hooks2.now());
           if (config._useUTC) {
             return [
               nowValue.getUTCFullYear(),
@@ -43410,21 +43422,21 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           } else {
             return;
           }
-          hooks.createFromInputFallback(config);
+          hooks2.createFromInputFallback(config);
         }
-        hooks.createFromInputFallback = deprecate("value provided is not in a recognized RFC2822 or ISO format. moment construction falls back to js Date(), which is not reliable across all browsers and versions. Non RFC2822/ISO date formats are discouraged and will be removed in an upcoming major release. Please refer to http://momentjs.com/guides/#/warnings/js-date/ for more info.", function(config) {
+        hooks2.createFromInputFallback = deprecate("value provided is not in a recognized RFC2822 or ISO format. moment construction falls back to js Date(), which is not reliable across all browsers and versions. Non RFC2822/ISO date formats are discouraged and will be removed in an upcoming major release. Please refer to http://momentjs.com/guides/#/warnings/js-date/ for more info.", function(config) {
           config._d = /* @__PURE__ */ new Date(config._i + (config._useUTC ? " UTC" : ""));
         });
-        hooks.ISO_8601 = function() {
+        hooks2.ISO_8601 = function() {
         };
-        hooks.RFC_2822 = function() {
+        hooks2.RFC_2822 = function() {
         };
         function configFromStringAndFormat(config) {
-          if (config._f === hooks.ISO_8601) {
+          if (config._f === hooks2.ISO_8601) {
             configFromISO(config);
             return;
           }
-          if (config._f === hooks.RFC_2822) {
+          if (config._f === hooks2.RFC_2822) {
             configFromRFC2822(config);
             return;
           }
@@ -43571,7 +43583,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         function configFromInput(config) {
           var input = config._i;
           if (isUndefined(input)) {
-            config._d = new Date(hooks.now());
+            config._d = new Date(hooks2.now());
           } else if (isDate(input)) {
             config._d = new Date(input.valueOf());
           } else if (typeof input === "string") {
@@ -43586,7 +43598,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           } else if (isNumber(input)) {
             config._d = new Date(input);
           } else {
-            hooks.createFromInputFallback(config);
+            hooks2.createFromInputFallback(config);
           }
         }
         function createLocalOrUTC(input, format2, locale2, strict, isUTC) {
@@ -43753,7 +43765,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             res = model.clone();
             _$diff = (isMoment(input) || isDate(input) ? input.valueOf() : createLocal(input).valueOf()) - res.valueOf();
             res._d.setTime(res._d.valueOf() + _$diff);
-            hooks.updateOffset(res, false);
+            hooks2.updateOffset(res, false);
             return res;
           } else {
             return createLocal(input).local();
@@ -43762,7 +43774,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         function getDateOffset(m2) {
           return -Math.round(m2._d.getTimezoneOffset() / 15) * 15;
         }
-        hooks.updateOffset = function() {
+        hooks2.updateOffset = function() {
         };
         function getSetOffset(input, keepLocalTime, keepMinutes) {
           var _$offset = this._offset || 0, localAdjust;
@@ -43791,7 +43803,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 addSubtract(this, createDuration(input - _$offset, "m"), 1, false);
               } else if (!this._changeInProgress) {
                 this._changeInProgress = true;
-                hooks.updateOffset(this, true);
+                hooks2.updateOffset(this, true);
                 this._changeInProgress = null;
               }
             }
@@ -43991,7 +44003,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             mom._d.setTime(mom._d.valueOf() + milliseconds2 * isAdding);
           }
           if (updateOffset) {
-            hooks.updateOffset(mom, days2 || months2);
+            hooks2.updateOffset(mom, days2 || months2);
           }
         }
         var add = createAdder(1, "add");
@@ -44001,7 +44013,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           return _$diff < -6 ? "sameElse" : _$diff < -1 ? "lastWeek" : _$diff < 0 ? "lastDay" : _$diff < 1 ? "sameDay" : _$diff < 2 ? "nextDay" : _$diff < 7 ? "nextWeek" : "sameElse";
         }
         function calendar$1(time, formats) {
-          var now2 = time || createLocal(), sod = cloneWithOffset(now2, this).startOf("day"), _$format = hooks.calendarFormat(this, sod) || "sameElse";
+          var now2 = time || createLocal(), sod = cloneWithOffset(now2, this).startOf("day"), _$format = hooks2.calendarFormat(this, sod) || "sameElse";
           var output = formats && (isFunction(formats[_$format]) ? formats[_$format].call(this, now2) : formats[_$format]);
           return this.format(output || this.localeData().calendar(_$format, this, createLocal(now2)));
         }
@@ -44107,8 +44119,8 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           }
           return -(wholeMonthDiff + adjust) || 0;
         }
-        hooks.defaultFormat = "YYYY-MM-DDTHH:mm:ssZ";
-        hooks.defaultFormatUtc = "YYYY-MM-DDTHH:mm:ss[Z]";
+        hooks2.defaultFormat = "YYYY-MM-DDTHH:mm:ssZ";
+        hooks2.defaultFormatUtc = "YYYY-MM-DDTHH:mm:ss[Z]";
         function toString() {
           return this.clone().locale("en").format("ddd MMM DD YYYY HH:mm:ss [GMT]ZZ");
         }
@@ -44148,7 +44160,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         }
         function format(inputString) {
           if (!inputString) {
-            inputString = this.isUtc() ? hooks.defaultFormatUtc : hooks.defaultFormat;
+            inputString = this.isUtc() ? hooks2.defaultFormatUtc : hooks2.defaultFormat;
           }
           var output = formatMoment(this, inputString);
           return this.localeData().postformat(output);
@@ -44342,7 +44354,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           "gg",
           "GG"
         ], function(input, week, config, token2) {
-          week[token2] = hooks.parseTwoDigitYear(input);
+          week[token2] = hooks2.parseTwoDigitYear(input);
         });
         function getSetWeekYear(input) {
           return getSetWeekYearHelper.call(this, input, this.week(), this.weekday(), this.localeData()._week.dow, this.localeData()._week.doy);
@@ -44705,8 +44717,8 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             return number + output;
           }
         });
-        hooks.lang = deprecate("moment.lang is deprecated. Use moment.locale instead.", getSetGlobalLocale);
-        hooks.langData = deprecate("moment.langData is deprecated. Use moment.localeData instead.", getLocale);
+        hooks2.lang = deprecate("moment.lang is deprecated. Use moment.locale instead.", getSetGlobalLocale);
+        hooks2.langData = deprecate("moment.langData is deprecated. Use moment.localeData instead.", getLocale);
         var mathAbs = Math.abs;
         function abs() {
           var data = this._data;
@@ -45019,36 +45031,36 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         addParseToken("x", function(input, array, config) {
           config._d = new Date(toInt(input));
         });
-        hooks.version = "2.22.2";
+        hooks2.version = "2.22.2";
         setHookCallback(createLocal);
-        hooks.fn = proto;
-        hooks.min = min;
-        hooks.max = max;
-        hooks.now = now;
-        hooks.utc = createUTC;
-        hooks.unix = createUnix;
-        hooks.months = listMonths;
-        hooks.isDate = isDate;
-        hooks.locale = getSetGlobalLocale;
-        hooks.invalid = createInvalid;
-        hooks.duration = createDuration;
-        hooks.isMoment = isMoment;
-        hooks.weekdays = listWeekdays;
-        hooks.parseZone = createInZone;
-        hooks.localeData = getLocale;
-        hooks.isDuration = isDuration;
-        hooks.monthsShort = listMonthsShort;
-        hooks.weekdaysMin = listWeekdaysMin;
-        hooks.defineLocale = defineLocale;
-        hooks.updateLocale = updateLocale;
-        hooks.locales = listLocales;
-        hooks.weekdaysShort = listWeekdaysShort;
-        hooks.normalizeUnits = normalizeUnits;
-        hooks.relativeTimeRounding = getSetRelativeTimeRounding;
-        hooks.relativeTimeThreshold = getSetRelativeTimeThreshold;
-        hooks.calendarFormat = getCalendarFormat;
-        hooks.prototype = proto;
-        hooks.HTML5_FMT = {
+        hooks2.fn = proto;
+        hooks2.min = min;
+        hooks2.max = max;
+        hooks2.now = now;
+        hooks2.utc = createUTC;
+        hooks2.unix = createUnix;
+        hooks2.months = listMonths;
+        hooks2.isDate = isDate;
+        hooks2.locale = getSetGlobalLocale;
+        hooks2.invalid = createInvalid;
+        hooks2.duration = createDuration;
+        hooks2.isMoment = isMoment;
+        hooks2.weekdays = listWeekdays;
+        hooks2.parseZone = createInZone;
+        hooks2.localeData = getLocale;
+        hooks2.isDuration = isDuration;
+        hooks2.monthsShort = listMonthsShort;
+        hooks2.weekdaysMin = listWeekdaysMin;
+        hooks2.defineLocale = defineLocale;
+        hooks2.updateLocale = updateLocale;
+        hooks2.locales = listLocales;
+        hooks2.weekdaysShort = listWeekdaysShort;
+        hooks2.normalizeUnits = normalizeUnits;
+        hooks2.relativeTimeRounding = getSetRelativeTimeRounding;
+        hooks2.relativeTimeThreshold = getSetRelativeTimeThreshold;
+        hooks2.calendarFormat = getCalendarFormat;
+        hooks2.prototype = proto;
+        hooks2.HTML5_FMT = {
           DATETIME_LOCAL: "YYYY-MM-DDTHH:mm",
           DATETIME_LOCAL_SECONDS: "YYYY-MM-DDTHH:mm:ss",
           DATETIME_LOCAL_MS: "YYYY-MM-DDTHH:mm:ss.SSS",
@@ -45060,7 +45072,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           MONTH: "YYYY-MM"
           // <input type="month" />
         };
-        return hooks;
+        return hooks2;
       });
     }
   });
@@ -48163,9 +48175,9 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     } catch (e) {
     }
   }
-  function runCxCleanups(callbacks2) {
+  function runCxCleanups(callbacks) {
     var errors = [];
-    for (var cleanup of callbacks2) {
+    for (var cleanup of callbacks) {
       try {
         cleanup();
       } catch (error) {
@@ -48223,12 +48235,12 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       for (var controller of activeLookups.values())
         controller.abort();
       activeLookups.clear();
-      var callbacks2 = [
+      var callbacks = [
         ...cleanups.splice(0),
         ...optionCleanups.values()
       ].reverse();
       optionCleanups.clear();
-      runCxCleanups(callbacks2);
+      runCxCleanups(callbacks);
     }
     try {
       var _loop2 = function(stage2) {
@@ -76184,7 +76196,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   init_asyncIteratorSymbol();
   init_promiseAllSettled();
   init_async_to_generator();
-  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "088a30c4e21b8a3ddd94f9d7b0ad24bea7f2472d";
+  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "87667f2e3baf03d8490ea42d30734213d1ffe524";
   var root = globalThis;
   var rain = root.__RAIN_LOADER__;
   var existingLoader = root.__CLOUDCORD_LOADER__;
