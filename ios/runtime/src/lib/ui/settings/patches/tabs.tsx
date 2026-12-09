@@ -5,7 +5,7 @@ import { registeredSections } from "@ui/settings";
 import { settings } from "@lib/api/settings";
 import { NativeClientInfoModule } from "@lib/api/native/modules";
 import { observeSettingsModules } from "../observeModules";
-import { onJsxCreate, deleteJsxCreate } from "@lib/api/react/jsx";
+import { onJsxCreate, deleteJsxCreate, settingsListShape } from "@lib/api/react/jsx";
 
 import { CustomPageRenderer, wrapOnPress } from "./shared";
 import { findInReactTree } from "@lib/utils";
@@ -246,6 +246,10 @@ export function patchTabsUI(unpatches: (() => void | boolean)[]) {
     const listJsx = (_component: any, element: any) => ({ ...element, props: prepareListProps(element.props) });
     onJsxCreate("SearchableSettingsList", listJsx);
     unpatches.push(() => deleteJsxCreate("SearchableSettingsList", listJsx));
+    if (useRootShapeFallback && settingsListShape) {
+        onJsxCreate(settingsListShape, listJsx);
+        unpatches.push(() => deleteJsxCreate(settingsListShape, listJsx));
+    }
     const patchedSearchLists = new WeakSet<object>();
     const searchListComponents = new WeakSet<object>();
     const patchSearchList = (module: any) => {

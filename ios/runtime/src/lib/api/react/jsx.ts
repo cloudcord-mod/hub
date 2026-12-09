@@ -3,32 +3,36 @@ import { findByPropsLazy } from "@metro";
 
 type Callback = (Component: any, ret: JSX.Element) => JSX.Element;
 type ComponentTarget = string | object;
-const callbacks = new Map<ComponentTarget, Callback[]>();
-const finalCallbacks = new Map<ComponentTarget, Callback[]>();
+type Hooks = { normal: Callback[]; final: Callback[]; };
+const hooks = new Map<ComponentTarget, Hooks>();
+export const settingsListShape = {};
 const warnedCallbacks = new WeakSet<Callback>();
 const memoType = Symbol.for("react.memo");
 const forwardRefType = Symbol.for("react.forward_ref");
 
-function registeredName(name: unknown): string | undefined {
-    return typeof name === "string" && (callbacks.has(name) || finalCallbacks.has(name)) ? name : undefined;
+function namedHooks(name: unknown): Hooks | undefined {
+    return typeof name === "string" ? hooks.get(name) : undefined;
 }
 
 const jsxRuntime = findByPropsLazy("jsx", "jsxs");
 
 export function onJsxCreate(Component: ComponentTarget, callback: Callback, afterOthers = false) {
-    const list = afterOthers ? finalCallbacks : callbacks;
-    if (!list.has(Component)) list.set(Component, []);
-    list.get(Component)!.push(callback);
+    let entry = hooks.get(Component);
+    if (!entry) {
+        entry = { normal: [], final: [] };
+        hooks.set(Component, entry);
+    }
+    (afterOthers ? entry.final : entry.normal).push(callback);
 }
 
 export function deleteJsxCreate(Component: ComponentTarget, callback: Callback, afterOthers = false) {
-    const list = afterOthers ? finalCallbacks : callbacks;
-    const cbs = list.get(Component);
-    if (!cbs) return;
+    const entry = hooks.get(Component);
+    if (!entry) return;
+    const cbs = afterOthers ? entry.final : entry.normal;
     const index = cbs.indexOf(callback);
     if (index < 0) return;
     cbs.splice(index, 1);
-    if (cbs.length === 0) list.delete(Component);
+    if (!entry.normal.length && !entry.final.length) hooks.delete(Component);
 }
 
 /**
@@ -42,7 +46,7 @@ export function patchJsx() {
             return { ...ret, type: "RCTView" };
         }
 
-        if ((!callbacks.size && !finalCallbacks.size) || !Component || typeof Component === "string") return;
+        if (!hooks.size || !Component || typeof Component === "string") return;
 
         const component: any = Component;
         const inner = component.$$typeof === memoType ? component.type : component;
@@ -52,15 +56,15 @@ export function patchJsx() {
 
         // Most elements have no CloudCord hook. Avoid allocating a candidate
         // array for each chat row, composer update and native control.
-        const name = registeredName(component.displayName)
-            ?? (inner !== component ? registeredName(inner?.displayName) : undefined)
-            ?? (target !== inner ? registeredName(target.displayName) : undefined)
-            ?? registeredName(target.name);
-        const direct = callbacks.get(component);
-        const directFinal = finalCallbacks.get(component);
-        if (name || direct || directFinal) {
-            for (const cb of [...(callbacks.get(name) ?? []), ...(direct ?? []),
-                ...(finalCallbacks.get(name) ?? []), ...(directFinal ?? [])]) {
+        const named = namedHooks(component.displayName)
+            ?? (inner !== component ? namedHooks(inner?.displayName) : undefined)
+            ?? (target !== inner ? namedHooks(target.displayName) : undefined)
+            ?? namedHooks(target.name);
+        const direct = hooks.get(component);
+        const shape = Array.isArray((ret.props as any)?.node?.sections) ? hooks.get(settingsListShape) : undefined;
+        if (named || direct || shape) {
+            for (const cb of [...(named?.normal ?? []), ...(direct?.normal ?? []),
+                ...(shape?.normal ?? []), ...(named?.final ?? []), ...(direct?.final ?? []), ...(shape?.final ?? [])]) {
                 try {
                     // Discord/React may freeze these objects. Never write into
                     // its native element or leak a half-applied hook on failure.
@@ -72,7 +76,7 @@ export function patchJsx() {
                 } catch (error) {
                     if (!warnedCallbacks.has(cb)) {
                         warnedCallbacks.add(cb);
-                        console.warn(`[CloudCord] Skipped failed JSX hook for ${name ?? target.name ?? "component"}`, error);
+                        console.warn(`[CloudCord] Skipped failed JSX hook for ${target.name || component.displayName || "component"}`, error);
                     }
                 }
             }

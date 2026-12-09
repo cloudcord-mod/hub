@@ -37,6 +37,7 @@ for (const platform of ['android', 'ios']) for (const version of ['352.17', '354
         const searchList = { SearchableSettingsList: props => props.node };
         const capturedSearchList = searchList.SearchableSettingsList;
         const jsxCallbacks = new Map();
+        const settingsListShape = {};
         let factoryCalls = 0, lookupCalls = 0;
         // Native/intl proxies can claim every requested property exists. They are
         // not settings namespaces and must never be patched as createList.
@@ -64,6 +65,7 @@ for (const platform of ['android', 'ios']) for (const version of ['352.17', '354
                 if (name === '../observeModules') return observer.exports;
                 if (name === '@lib/api/patcher') return patcher;
                 if (name === '@lib/api/react/jsx') return {
+                    settingsListShape,
                     onJsxCreate: (name, cb) => jsxCallbacks.set(name, cb),
                     deleteJsxCreate: name => jsxCallbacks.delete(name)
                 };
@@ -108,6 +110,11 @@ for (const platform of ['android', 'ios']) for (const version of ['352.17', '354
         assert.equal(searchList.SearchableSettingsList(element.props), element.props.node, 'already prepared list props are reused without cloning');
         assert.equal(frozenNode.sections.length, root.length, 'native frozen node remains untouched');
         if (fallback) {
+            const minified = function a(props) { return props.node; };
+            const result = jsxCallbacks.get(settingsListShape)(minified, { type: minified, props: frozenProps });
+            assert.equal(minified(result.props).sections[1]?.label, 'CloudCord', 'minified cached root works without a named export');
+            const nested = { node: { sections: [{ settings: ['PASSWORD'] }] } };
+            assert.equal(jsxCallbacks.get(settingsListShape)(minified, { props: nested }).props, nested, 'account subpage is untouched');
             const rootNode = Object.freeze({ sections: Object.freeze([
                 { label: 'Account Settings', settings: ['account_route'] },
                 { label: 'Billing', settings: ['billing'] },
