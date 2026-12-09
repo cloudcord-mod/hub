@@ -5,7 +5,10 @@ from pathlib import Path
 def patch_loader(path: Path) -> None:
     source = path.read_text(encoding="utf-8")
     start = source.index("        runBlocking {")
-    end = source.index("        val loadSynchronously = args[2]", start)
+    end = source.index("        val runScriptFile =", start)
+    legacy_sync = source.find("        val loadSynchronously = args[2]", start, end)
+    if legacy_sync != -1:
+        end = legacy_sync
     old = source[start:end]
     if "HookStateHolder.readyDeferred" not in old or "UpdaterModule.downloadScript" not in old:
         raise ValueError("Unexpected upstream script loader startup block")
