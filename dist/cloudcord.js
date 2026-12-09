@@ -76197,7 +76197,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   init_asyncIteratorSymbol();
   init_promiseAllSettled();
   init_async_to_generator();
-  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "c35b387f12003be7a21fab5b2e5b99a698ceeeee";
+  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "edd72df78b1cd2f80ade333fc83c14d8aa1aa7c3";
   var root = globalThis;
   var rain = root.__RAIN_LOADER__;
   var existingLoader = root.__CLOUDCORD_LOADER__;
