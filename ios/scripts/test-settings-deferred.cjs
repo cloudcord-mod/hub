@@ -9,7 +9,7 @@ const patcher = require('spitroast');
 
 // Execute real settings code with modules that become available only when
 // Discord opens settings. A startup-only finder can never pass this fixture.
-for (const platform of ['android', 'ios']) for (const version of ['352.17', '354.12', '355.0', '356.11', '']) for (const delayed of [false, true]) {
+for (const platform of ['android', 'ios']) for (const version of ['352.17', '354.12', '355.0', '356.11', '357.13', '']) for (const delayed of [false, true]) {
   for (const screenKind of ['memo-sections', 'default-node', 'named-node']) {
     const fallback = Number.parseInt(version, 10) >= 355 || version === '';
     const root = fallback ? [{ settings: ['ACCOUNT_SETTINGS'] }, { settings: ['NOTIFICATIONS', 'ACCESSIBILITY'] }] : [{ settings: ['ACCOUNT'] }];

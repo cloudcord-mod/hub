@@ -7,13 +7,14 @@ import java.util.zip.CRC32
 
 /** Validate the central directory before native patching, including cached/imported APKs. */
 object ApkValidation {
-    fun validateDiscordBase(apk: File, context: Context, expectedVersion: String) {
+    fun validateDiscordBase(apk: File, context: Context, expectedVersion: String, vararg additionalVersions: String) {
         @Suppress("DEPRECATION")
         val info = context.packageManager.getPackageArchiveInfo(apk.absolutePath, 0)
             ?: error("Cannot read Discord APK metadata. Import a complete Discord base APK/APKM.")
         require(info.packageName == "com.discord") { "Import must contain the original Discord APK, not another app or a previously patched client." }
-        require(info.longVersionCode.toString() == expectedVersion) {
-            "This CloudCord loader supports Discord version code $expectedVersion; imported APK is ${info.longVersionCode}."
+        val supportedVersions = listOf(expectedVersion, *additionalVersions).distinct()
+        require(info.longVersionCode.toString() in supportedVersions) {
+            "Expected Discord version code ${supportedVersions.joinToString(" or ")}; APK is ${info.longVersionCode}."
         }
     }
 

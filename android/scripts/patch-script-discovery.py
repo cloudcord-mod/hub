@@ -9,7 +9,9 @@ old_candidates = '''        listOf(
 if source.count(old_candidates) != 1:
     raise SystemExit("Unexpected script loader class candidates")
 source = source.replace(old_candidates, '''        listOf(
-            // Discord 355.10 uses these names for the React bundle delegates.
+            // Discord 357.13 ships the React bundle delegates under these names.
+            "f8.d",
+            "cq.d",
             // Discord 356.11 moves the delegates to yp.
             "yp.z",
             "yp.d",
@@ -89,6 +91,8 @@ payload = payload.replace(
     '''        listOfNotNull(
             catalystInstance,
             scriptLoader,
+            classLoader.safeLoadClass("f8.d"),
+            classLoader.safeLoadClass("cq.d"),
             classLoader.safeLoadClass("yp.z"),
             classLoader.safeLoadClass("yp.d"),
             classLoader.safeLoadClass("kp.z"),
