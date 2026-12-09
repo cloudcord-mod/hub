@@ -24,9 +24,7 @@ source = source.replace(old_candidates, '''        listOf(
 old = ').mapNotNull { classLoader.safeLoadClass(it) }.forEach { hook(it) }'
 if source.count(old) != 1:
     raise SystemExit("Unexpected script loader class discovery")
-source = source.replace(old, '''    ).mapNotNull { classLoader.safeLoadClass(it) }.takeUnless {
-            hookReactInstance(classLoader)
-        }?.forEach { hook(it) }''')
+source = source.replace('        listOf(\n', '        if (hookReactInstance(classLoader)) return@with\n\n        listOf(\n', 1)
 source = source.replace('    private fun hook(instance:', '''    private val loadedReactInstances =
         java.util.Collections.newSetFromMap(java.util.WeakHashMap<Any, Boolean>())
 
