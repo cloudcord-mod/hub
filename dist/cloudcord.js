@@ -75340,7 +75340,8 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       "BUNNY_PLUGINS"
     ];
     var configurableKeys = new Set(defaultOrder.filter((key) => key !== "CLOUDCORD"));
-    var configuredOrder = settings.cloudcordTabOrder ?? [];
+    var savedOrder = settings.cloudcordTabOrder;
+    var configuredOrder = Array.isArray(savedOrder) ? savedOrder : [];
     var orderIndex = new Map(configuredOrder.map((key, index) => [
       key,
       index
@@ -75362,7 +75363,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           var originalVisible = originalPredicate?.() ?? true;
           if (state2.cloudcordSectionHidden && row.key !== coreItem.key)
             return false;
-          if (configurableKeys.has(row.key) && (state2.cloudcordHiddenTabs ?? []).includes(row.key))
+          if (configurableKeys.has(row.key) && Array.isArray(state2.cloudcordHiddenTabs) && state2.cloudcordHiddenTabs.includes(row.key))
             return false;
           return originalVisible;
         }
@@ -76196,7 +76197,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   init_asyncIteratorSymbol();
   init_promiseAllSettled();
   init_async_to_generator();
-  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "87667f2e3baf03d8490ea42d30734213d1ffe524";
+  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "c35b387f12003be7a21fab5b2e5b99a698ceeeee";
   var root = globalThis;
   var rain = root.__RAIN_LOADER__;
   var existingLoader = root.__CLOUDCORD_LOADER__;
