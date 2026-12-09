@@ -67,9 +67,9 @@ android {
         applicationId = "com.getcloudcord.manager"
         minSdk = 28
         targetSdk = 36
-        versionCode = 1026
+        versionCode = 1027
         // InstallMetadata uses the upstream numeric-only SemVer serializer.
-        versionName = "v1.0.17"
+        versionName = "v1.0.18"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         vectorDrawables {

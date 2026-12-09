@@ -2,7 +2,7 @@ name: CloudCord Manager Preview
 # Isolated tester build; never publishes over the production Android release.
 on:
   push:
-    branches: [xohus/rain-manager-test, xohus/android-manager-upgrade, xohus/manager-1026-build]
+    branches: [xohus/rain-manager-test, xohus/android-manager-upgrade, xohus/manager-1027-build]
     paths: ['android-manager-test/**', '.github/workflows/android-manager-test.yml']
   workflow_dispatch:
 permissions:
@@ -36,7 +36,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: CloudCord-Android-loader
-          run-id: 46932628628
+          run-id: 48402118103
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/cloudcord-loader
       - name: Prepare CloudCord branding and pinned module
@@ -45,8 +45,8 @@ jobs:
           node android-manager-test/prepare-cloudcord.cjs
           python3 android-manager-test/prepare-lspatch.py
           module="$RUNNER_TEMP/cloudcord-loader/cloudcord-module.apk"
-          echo "d6596b317b96f08a31349bdc422be2116839ab95b5c374526b76079fa7523faa  $module" | sha256sum --check
-          unzip -p "$module" assets/revenge.bundle | sha256sum | grep -q '^a7f4fd72f0054d362d5ca367f17fad702d767e5325e52246aad99469e6ade6af  '
+          echo "de071c48358c43d9aba3ce69cff33c5ffc4bea0d2b480e189b8f4b26287eb027  $module" | sha256sum --check
+          unzip -p "$module" assets/revenge.bundle | sha256sum | grep -q '^900477edc977cd0fbcfbda0a41aedf725a9ca0f685c91b23a62753a1966282f2  '
           mkdir -p android-manager-test/app/src/main/assets
           unzip -p "$module" assets/xposed_init > "$RUNNER_TEMP/cloudcord-xposed-init"
           test -s "$RUNNER_TEMP/cloudcord-xposed-init"
@@ -109,8 +109,8 @@ jobs:
           set -euo pipefail
           apk="$RUNNER_TEMP/cloudcord-manager-public.apk"
           curl --fail --location --retry 3 --output "$apk" \
-            "https://github.com/cloudcord-mod/hub/releases/download/manager-1025/CloudCordManager.apk"
-          echo "dcf7d9f14a29fb81b0f159ae6b610576e69adac785df3ff6d21ce41f3be15602  $apk" | sha256sum --check
+            "https://github.com/cloudcord-mod/hub/releases/download/manager-1026/CloudCordManager.apk"
+          echo "ddca8e2a768107345b01df896e1ee9ed4786ca8402a849b113d829cf272b7338  $apk" | sha256sum --check
       - name: Patch, install and launch real Discord on Android 15
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -124,8 +124,8 @@ jobs:
           script: |
             adb install "$RUNNER_TEMP/cloudcord-manager-public.apk"
             adb install -r android-manager-test/app/build/outputs/apk/debug/app-debug.apk
-            adb shell dumpsys package com.getcloudcord.manager | grep 'versionCode=1026 '
-            cd android-manager-test && CLOUDCORD_TEST_DISCORD_VERSION=356011 CHECK_NATIVE_RECOVERY=1 bash test-patched-install.sh
+            adb shell dumpsys package com.getcloudcord.manager | grep 'versionCode=1027 '
+            cd android-manager-test && CLOUDCORD_TEST_DISCORD_VERSION=357013 CHECK_NATIVE_RECOVERY=1 bash test-patched-install.sh
       - name: Upload patched Discord diagnostics
         if: always()
         uses: actions/upload-artifact@v4
