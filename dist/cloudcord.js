@@ -32798,6 +32798,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         "1394648991223779328": "Management Supervisor",
         "1526004298020950075": "Management Supervisor",
         "1330236504198611029": "Manager",
+        "801526290623627315": "Manager",
         "1340400343573336126": "Social Media Manager",
         "562677177779224588": "Admin",
         "1497588725788442637": "Admin",
@@ -76197,7 +76198,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   init_asyncIteratorSymbol();
   init_promiseAllSettled();
   init_async_to_generator();
-  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "edd72df78b1cd2f80ade333fc83c14d8aa1aa7c3";
+  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "06037074e399b39687e2f32dc5bbc0d8b4b5ecac";
   var root = globalThis;
   var rain = root.__RAIN_LOADER__;
   var existingLoader = root.__CLOUDCORD_LOADER__;
