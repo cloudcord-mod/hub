@@ -8,7 +8,7 @@ assert.deepEqual(roster.roles[0].userIds, ['1417880742502994042']);
 assert.equal(roster.roles[1].name, 'Management Supervisor');
 assert.deepEqual(roster.roles[1].userIds, ['1394648991223779328', '1526004298020950075']);
 const entries = roster.roles.flatMap(role => role.userIds.map(id => [id, role.name]));
-assert.equal(entries.length, 17, 'the Discord snapshot has 17 staff accounts plus the server owner');
+assert.equal(entries.length, 18, 'the badge roster has 18 staff accounts plus the server owner');
 assert.equal(new Set(entries.map(([id]) => id)).size, entries.length, 'each staff account has exactly one highest-rank badge');
 assert(!entries.some(([id]) => id === roster.owner), 'owner is outside the staff slots');
 const founderIds = [roster.owner, ...roster.additionalFounderIds];
@@ -21,6 +21,7 @@ for (const role of ['Founder', ...roster.roles.map(role => role.name)]) {
 const removedStaff = ['318501167741272066', '1121228881425354832', '1169999011642605628', '1312331817818394665', '1453130879537905734', '1541881462914023501', '1465007041390317579', '1470732628461359251'];
 for (const id of removedStaff) assert.equal(expected[id], undefined, 'former staff must not keep an official badge');
 assert.equal(expected['1330236504198611029'], 'Manager', 'highest rank wins over trial/support roles');
+assert.equal(expected['801526290623627315'], 'Manager');
 assert.equal(expected['1416192374895542455'], 'Mod');
 assert.equal(expected['544915373812744216'], 'Founder');
 assert.equal(expected['463515440606609419'], 'Founder');

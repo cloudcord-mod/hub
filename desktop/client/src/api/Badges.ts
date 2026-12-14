@@ -103,6 +103,7 @@ export const CLOUDCORD_STAFF_ROLES: Record<string, string> = {
     "1394648991223779328": "Management Supervisor",
     "1526004298020950075": "Management Supervisor",
     "1330236504198611029": "Manager",
+    "801526290623627315": "Manager",
     "1340400343573336126": "Social Media Manager",
     "562677177779224588": "Admin",
     "1497588725788442637": "Admin",
