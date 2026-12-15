@@ -22,18 +22,26 @@ import (
 
 var regexpReleaseRevision = regexp.MustCompile(`^[0-9a-f]{40}$`)
 var IsSelfOutdated = false
-var SelfUpdateCheckDoneChan = make(chan bool, 1)
+var selfUpdateCheckDone = make(chan struct{})
+var selfUpdateCheckSucceeded bool
+
+func waitForSelfUpdateCheck() bool {
+	<-selfUpdateCheckDone
+	return selfUpdateCheckSucceeded
+}
 
 func init() {
 	//goland:noinspection GoBoolExpressions
 	if buildinfo.InstallerTag == buildinfo.VersionUnknown {
 		Log.Debug("Disabling self updater as this is not a release build")
+		close(selfUpdateCheckDone)
 		return
 	}
 
 	go DeleteOldExecutable()
 
 	go func() {
+		defer close(selfUpdateCheckDone)
 		Log.Debug("Checking for Installer Updates...")
 
 		releaseURL := InstallerReleaseUrl
@@ -43,7 +51,6 @@ func init() {
 		res, err := GetGithubRelease(releaseURL, InstallerReleaseUrlFallback)
 		if err != nil {
 			Log.Warn("Failed to check for self updates:", err)
-			SelfUpdateCheckDoneChan <- false
 		} else {
 			IsSelfOutdated = res.TagName != buildinfo.InstallerTag
 			if runtime.GOOS == "windows" {
@@ -51,7 +58,7 @@ func init() {
 				IsSelfOutdated = regexpReleaseRevision.MatchString(revision) && revision != buildinfo.InstallerGitHash
 			}
 			Log.Debug("Is self outdated?", IsSelfOutdated)
-			SelfUpdateCheckDoneChan <- true
+			selfUpdateCheckSucceeded = true
 		}
 	}()
 }

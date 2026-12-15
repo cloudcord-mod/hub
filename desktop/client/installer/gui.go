@@ -95,7 +95,7 @@ func (a *App) startup(ctx context.Context) {
 		wr.EventsEmit(a.ctx, "state")
 	}()
 	go func() {
-		<-SelfUpdateCheckDoneChan
+		waitForSelfUpdateCheck()
 		wr.EventsEmit(a.ctx, "state")
 	}()
 }

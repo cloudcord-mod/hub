@@ -80,7 +80,7 @@ func main() {
 	}
 
 	if *updateSelfFlag {
-		if !<-SelfUpdateCheckDoneChan {
+		if !waitForSelfUpdateCheck() {
 			die("Can't update self because checking for updates failed")
 		}
 		if err := UpdateSelf(); err != nil {
@@ -110,7 +110,7 @@ func main() {
 		interactive = true
 
 		go func() {
-			<-SelfUpdateCheckDoneChan
+			waitForSelfUpdateCheck()
 			if IsSelfOutdated {
 				Log.Warn("Your installer is outdated.")
 				Log.Warn("To update, select the 'Update CloudCord Setup' option to update, or run with --update-self")

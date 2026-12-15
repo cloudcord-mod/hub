@@ -28,6 +28,7 @@ import { CLOUDCORD_STAFF_ROLES, getCloudCordStaffBadgeIcon, ProfileBadge } from 
 import { applyBadgeLayout, badgeLayoutKey, defaultBadgeOrder, moveBadgeOrder } from "@api/BadgeLayout";
 import { addContextMenuPatch, NavContextMenuPatchCallback, removeContextMenuPatch } from "@api/ContextMenu";
 import { addHeaderBarButton, HeaderBarButton, removeHeaderBarButton } from "@api/HeaderBar";
+import { useSettings } from "@api/Settings";
 import { DataStore } from "@api/index";
 import { localStorage } from "@utils/localStorage";
 import { isRealProfileView, setRealProfileView } from "@utils/realProfileView";
@@ -2177,6 +2178,8 @@ const openProfileEditor = () => openModal(props => <CustomProfileModal rootProps
 const HeaderEditIcon = () => <EditIcon size={18} />;
 
 function CustomProfileButton() {
+    const { plugins: { ProfileSpoofer } } = useSettings(["plugins.ProfileSpoofer.showHeaderButton"]);
+    if (ProfileSpoofer.showHeaderButton === false) return null;
     return <HeaderBarButton tooltip="Custom Profile" icon={HeaderEditIcon} onClick={openProfileEditor} />;
 }
 
@@ -2231,6 +2234,11 @@ export default definePlugin({
     authors: [Devs.Xohus, SincordDevs.nobody],
     dependencies: ["HeaderBarAPI", "ContextMenuAPI", "ProfileSectionsAPI"],
     options: {
+        showHeaderButton: {
+            type: OptionType.BOOLEAN,
+            default: true,
+            description: "Show the Custom Profile pencil in the Discord header."
+        },
         sendDeviceId: {
             type: OptionType.BOOLEAN,
             default: true,
