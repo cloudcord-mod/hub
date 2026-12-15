@@ -157,21 +157,20 @@ jobs:
 
       - name: Build browser clients
         working-directory: desktop/client
-        shell: bash
+        shell: pwsh
         run: |
-          set -e
           pnpm buildWeb
-          for archive in dist/extension-chrome.zip dist/extension-firefox.zip; do
-            files=$(unzip -Z1 "$archive")
-            grep -Fxq 'dist/CloudCord.js' <<< "$files"
-            if grep -Fxq 'dist/Discord.js' <<< "$files"; then
-              echo "stale Discord.js found in $archive"
-              exit 1
-            fi
-            unzip -p "$archive" dist/cx/midnight.cx > /dev/null
-            unzip -p "$archive" dist/cx/pilot/character-counter.cx > /dev/null
-          done
-          test -f dist/CloudCord.user.js
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($archive in @('dist/extension-chrome.zip', 'dist/extension-firefox.zip')) {
+            $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path $archive).Path)
+            try {
+              foreach ($entry in @('dist/CloudCord.js', 'dist/cx/midnight.cx', 'dist/cx/pilot/character-counter.cx')) {
+                if (!$zip.GetEntry($entry)) { throw "Missing $entry in $archive" }
+              }
+              if ($zip.GetEntry('dist/Discord.js')) { throw "Stale Discord.js in $archive" }
+            } finally { $zip.Dispose() }
+          }
+          if (!(Test-Path -LiteralPath 'dist/CloudCord.user.js' -PathType Leaf)) { throw 'Missing userscript' }
 
       - name: Upload browser clients
         uses: actions/upload-artifact@v4
