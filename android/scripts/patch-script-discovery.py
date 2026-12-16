@@ -25,7 +25,7 @@ old = ').mapNotNull { classLoader.safeLoadClass(it) }.forEach { hook(it) }'
 if source.count(old) != 1:
     raise SystemExit("Unexpected script loader class discovery")
 source = source.replace('        listOf(\n', '''        // These 358.15 delegates are the entry points for both bundle-loading paths.
-        val discord358Delegates = listOf("dq.d", "sn.m").mapNotNull(classLoader::safeLoadClass)
+        val discord358Delegates = listOf("dq.d", "sn.m").mapNotNull { classLoader.safeLoadClass(it) }
         if (discord358Delegates.size == 2 && discord358Delegates.map(::hook).any { it.isSuccess }) return@with
         if (hookReactInstance(classLoader)) return@with
 
@@ -171,7 +171,7 @@ payload = payload.replace(old, '''        // Loader metadata must exist before t
         }''')
 payload = payload.replace(
     '        listOf(catalystInstance, scriptLoader).forEach { if (it != null) hook(it, hook) }',
-    '''        val discord358Delegates = listOf("dq.d", "sn.m").mapNotNull(classLoader::safeLoadClass)
+    '''        val discord358Delegates = listOf("dq.d", "sn.m").mapNotNull { classLoader.safeLoadClass(it) }
         if (discord358Delegates.size == 2 && discord358Delegates.map { candidate ->
             runCatching { hook(candidate, hook) }
         }.any { it.isSuccess }) return@with
