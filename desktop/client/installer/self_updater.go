@@ -7,6 +7,9 @@
 package main
 
 import (
+	"crypto/sha256"
+	"debug/buildinfo"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -15,7 +18,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
-	"sinlotl/buildinfo"
+	installerBuild "sinlotl/buildinfo"
 	"strings"
 	"time"
 )
@@ -24,6 +27,7 @@ var regexpReleaseRevision = regexp.MustCompile(`^[0-9a-f]{40}$`)
 var IsSelfOutdated = false
 var selfUpdateCheckDone = make(chan struct{})
 var selfUpdateCheckSucceeded bool
+var installerUpdateRevision, installerUpdateDigest string
 
 func waitForSelfUpdateCheck() bool {
 	<-selfUpdateCheckDone
@@ -32,7 +36,7 @@ func waitForSelfUpdateCheck() bool {
 
 func init() {
 	//goland:noinspection GoBoolExpressions
-	if buildinfo.InstallerTag == buildinfo.VersionUnknown {
+	if installerBuild.InstallerTag == installerBuild.VersionUnknown {
 		Log.Debug("Disabling self updater as this is not a release build")
 		close(selfUpdateCheckDone)
 		return
@@ -52,10 +56,17 @@ func init() {
 		if err != nil {
 			Log.Warn("Failed to check for self updates:", err)
 		} else {
-			IsSelfOutdated = res.TagName != buildinfo.InstallerTag
+			IsSelfOutdated = res.TagName != installerBuild.InstallerTag
 			if runtime.GOOS == "windows" {
 				revision := res.Name[strings.LastIndex(res.Name, " ")+1:]
-				IsSelfOutdated = regexpReleaseRevision.MatchString(revision) && revision != buildinfo.InstallerGitHash
+				IsSelfOutdated = false
+				for _, asset := range res.Assets {
+					if asset.DownloadURL == GetInstallerDownloadLink() && regexpReleaseRevision.MatchString(revision) {
+						installerUpdateRevision, installerUpdateDigest = revision, asset.Digest
+						IsSelfOutdated = revision != installerBuild.InstallerGitHash
+						break
+					}
+				}
 			}
 			Log.Debug("Is self outdated?", IsSelfOutdated)
 			selfUpdateCheckSucceeded = true
@@ -93,6 +104,7 @@ func CanUpdateSelf() bool {
 }
 
 func UpdateSelf() error {
+	waitForSelfUpdateCheck()
 	if !CanUpdateSelf() {
 		return errors.New("Cannot update self. Either no update available or macos")
 	}
@@ -133,7 +145,8 @@ func UpdateSelf() error {
 	}
 
 	const maxInstallerSize = 128 << 20
-	written, err := io.Copy(tmp, io.LimitReader(res.Body, maxInstallerSize+1))
+	hash := sha256.New()
+	written, err := io.Copy(io.MultiWriter(tmp, hash), io.LimitReader(res.Body, maxInstallerSize+1))
 	if err != nil {
 		return err
 	}
@@ -143,6 +156,37 @@ func UpdateSelf() error {
 
 	if err = tmp.Close(); err != nil {
 		return err
+	}
+	if runtime.GOOS == "windows" {
+		if installerUpdateDigest != "" && installerUpdateDigest != "sha256:"+hex.EncodeToString(hash.Sum(nil)) {
+			return errors.New("installer download does not match the release checksum")
+		}
+		info, err := buildinfo.ReadFile(tmp.Name())
+		if err != nil {
+			return fmt.Errorf("could not verify the downloaded installer version: %w", err)
+		}
+		matchesRelease := false
+		var releaseTime time.Time
+		for _, setting := range info.Settings {
+			switch setting.Key {
+			case "vcs.revision":
+				matchesRelease = setting.Value == installerUpdateRevision
+			case "vcs.time":
+				releaseTime, _ = time.Parse(time.RFC3339, setting.Value)
+			}
+		}
+		if !matchesRelease {
+			return errors.New("downloaded installer revision does not match the release")
+		}
+		if current, err := buildinfo.ReadFile(ownExePath); err == nil && !releaseTime.IsZero() {
+			for _, setting := range current.Settings {
+				if setting.Key == "vcs.time" {
+					if currentTime, err := time.Parse(time.RFC3339, setting.Value); err == nil && releaseTime.Before(currentTime) {
+						return errors.New("published installer is older than this copy")
+					}
+				}
+			}
+		}
 	}
 
 	backup := ownExePath + ".old"
@@ -178,16 +222,13 @@ func RelaunchSelf() error {
 	attr := new(os.ProcAttr)
 	attr.Files = []*os.File{os.Stdin, os.Stdout, os.Stderr}
 
-	var argv []string
-	if len(os.Args) > 1 {
-		argv = os.Args[1:]
-	} else {
-		argv = []string{}
+	executable, err := os.Executable()
+	if err != nil {
+		return err
 	}
-
-	Log.Debug("Restarting self with exe", os.Args[0], "and args", argv)
-
-	proc, err := os.StartProcess(os.Args[0], argv, attr)
+	argv := append([]string{executable}, os.Args[1:]...)
+	Log.Debug("Restarting self with exe", executable, "and args", argv[1:])
+	proc, err := os.StartProcess(executable, argv, attr)
 	if err != nil {
 		return fmt.Errorf("Failed to start new process: %w", err)
 	}

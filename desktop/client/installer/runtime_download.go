@@ -1,6 +1,8 @@
 package main
 
 import (
+	"bytes"
+	"crypto/sha256"
 	"fmt"
 	"io"
 	"net/http"
@@ -34,7 +36,8 @@ func downloadRuntimeFile(client *http.Client, req *http.Request, destination str
 	temporary := out.Name()
 	defer os.Remove(temporary)
 	defer out.Close()
-	read, err := io.Copy(out, io.LimitReader(res.Body, maxSize+1))
+	hash := sha256.New()
+	read, err := io.Copy(io.MultiWriter(out, hash), io.LimitReader(res.Body, maxSize+1))
 	if err != nil {
 		return fmt.Errorf("runtime download interrupted: %w", err)
 	}
@@ -51,6 +54,16 @@ func downloadRuntimeFile(client *http.Client, req *http.Request, destination str
 		return err
 	}
 	if err = os.Rename(temporary, destination); err != nil {
+		// Discord can keep the shared runtime open on Windows during repair.
+		existing, openErr := os.Open(destination)
+		if openErr == nil {
+			defer existing.Close()
+			current := sha256.New()
+			size, readErr := io.Copy(current, io.LimitReader(existing, read+1))
+			if readErr == nil && size == read && bytes.Equal(current.Sum(nil), hash.Sum(nil)) {
+				return nil
+			}
+		}
 		return fmt.Errorf("could not replace runtime; existing installation preserved: %w", err)
 	}
 	return nil
