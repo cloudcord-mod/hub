@@ -6439,6 +6439,22 @@ jobs:
             legacy-settings-panel legacy-screen-route; do
             grep -q "$fallback" ../dist/cc.js
           done
+      - name: Write preview runtime manifest
+        if: github.ref != 'refs/heads/main'
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          bundle = Path("dist/cc.js").read_bytes()
+          manifest = {
+              "schema": 1,
+              "version": os.environ["GITHUB_SHA"],
+              "sha256": hashlib.sha256(bundle).hexdigest(),
+              "size": len(bundle),
+          }
+          Path("dist/runtime-manifest.json").write_text(json.dumps(manifest) + "\n", encoding="utf-8")
+          PY
+
       - name: Publish runtime to main
         if: github.ref == 'refs/heads/main'
         run: |
