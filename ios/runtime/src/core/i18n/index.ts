@@ -156,6 +156,15 @@ export function formatString<T = void>(
     val: Record<string, T>,
 ): FormatStringRet<T> {
     const str = Strings[key];
-    // @ts-ignore
-    return new IntlMessageFormat(str).format(val);
+    try {
+        // @ts-ignore
+        return new IntlMessageFormat(str).format(val);
+    } catch (error) {
+        if (str !== langDefault[key]) {
+            logger.warn(`[i18n] Invalid translation for ${key} in ${_currentLocale}`, error);
+            // @ts-ignore
+            return new IntlMessageFormat(langDefault[key]).format(val);
+        }
+        throw error;
+    }
 }

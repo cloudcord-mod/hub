@@ -24,7 +24,13 @@ source = source.replace(old_candidates, '''        listOf(
 old = ').mapNotNull { classLoader.safeLoadClass(it) }.forEach { hook(it) }'
 if source.count(old) != 1:
     raise SystemExit("Unexpected script loader class discovery")
-source = source.replace('        listOf(\n', '        if (hookReactInstance(classLoader)) return@with\n\n        listOf(\n', 1)
+source = source.replace('        listOf(\n', '''        // These 358.15 delegates are the entry points for both bundle-loading paths.
+        val discord358Delegates = listOf("dq.d", "sn.m").mapNotNull(classLoader::safeLoadClass)
+        if (discord358Delegates.size == 2 && discord358Delegates.map(::hook).any { it.isSuccess }) return@with
+        if (hookReactInstance(classLoader)) return@with
+
+        listOf(
+''', 1)
 source = source.replace('    private fun hook(instance:', '''    private val loadedReactInstances =
         java.util.Collections.newSetFromMap(java.util.WeakHashMap<Any, Boolean>())
 
@@ -165,7 +171,12 @@ payload = payload.replace(old, '''        // Loader metadata must exist before t
         }''')
 payload = payload.replace(
     '        listOf(catalystInstance, scriptLoader).forEach { if (it != null) hook(it, hook) }',
-    '''        val reactInstance = runCatching {
+    '''        val discord358Delegates = listOf("dq.d", "sn.m").mapNotNull(classLoader::safeLoadClass)
+        if (discord358Delegates.size == 2 && discord358Delegates.map { candidate ->
+            runCatching { hook(candidate, hook) }
+        }.any { it.isSuccess }) return@with
+
+        val reactInstance = runCatching {
             classLoader.loadClass("com.facebook.react.runtime.ReactInstance")
         }.getOrNull()
         if (reactInstance != null && runCatching {
