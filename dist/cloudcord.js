@@ -9560,7 +9560,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         _loadedStrings[resolvedLocale] = default_default;
         _currentLocale = resolvedLocale;
       } else {
-        fetch(`https://codeberg.org/cocobo1/kettu-i18n/raw/branch/main/base/${resolvedLocale}.json`).then((r) => r.json()).then((strings) => {
+        fetch(`https://codeberg.org/cocobo1/cloudcord-i18n/raw/branch/main/base/${resolvedLocale}.json`).then((r) => r.json()).then((strings) => {
           logger.log("[i18n] Loaded strings for:", resolvedLocale);
           _loadedStrings[resolvedLocale] = strings;
           _currentLocale = resolvedLocale;
@@ -9623,7 +9623,15 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
   }
   function formatString(key, val) {
     var str = Strings[key];
-    return new IntlMessageFormat(str).format(val);
+    try {
+      return new IntlMessageFormat(str).format(val);
+    } catch (error) {
+      if (str !== default_default[key]) {
+        logger.warn(`[i18n] Invalid translation for ${key} in ${_currentLocale}`, error);
+        return new IntlMessageFormat(default_default[key]).format(val);
+      }
+      throw error;
+    }
   }
   var IntlMessageFormat, _currentLocale, _lastSetLocale, _loadedLocale, _loadedStrings, Strings, languageMap;
   var init_i18n = __esm({
@@ -32798,7 +32806,6 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         "1394648991223779328": "Management Supervisor",
         "1526004298020950075": "Management Supervisor",
         "1330236504198611029": "Manager",
-        "801526290623627315": "Manager",
         "1340400343573336126": "Social Media Manager",
         "562677177779224588": "Admin",
         "1497588725788442637": "Admin",
@@ -76198,7 +76205,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   init_asyncIteratorSymbol();
   init_promiseAllSettled();
   init_async_to_generator();
-  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "06037074e399b39687e2f32dc5bbc0d8b4b5ecac";
+  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "2fa1202731f37669655e11894ee30f171b5bee85";
   var root = globalThis;
   var rain = root.__RAIN_LOADER__;
   var existingLoader = root.__CLOUDCORD_LOADER__;
