@@ -36,14 +36,14 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: CloudCord-Android-loader
-          run-id: 49865096977
+          run-id: 49865834082
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/cloudcord-loader
       - name: Download the matched runtime
         uses: actions/download-artifact@v4
         with:
           name: cloudcord-mobile-shared-runtime
-          run-id: 49864934986
+          run-id: 49865686088
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/cloudcord-runtime
       - name: Prepare CloudCord branding and pinned module
@@ -53,7 +53,7 @@ jobs:
           python3 android-manager-test/prepare-lspatch.py
           module="$RUNNER_TEMP/cloudcord-loader/cloudcord-module.apk"
           test -s "$module"
-          unzip -p "$module" assets/cloudcord-build.json | python3 -c 'import json,sys; assert json.load(sys.stdin)["run_id"] == "49865096977"'
+          unzip -p "$module" assets/cloudcord-build.json | python3 -c 'import json,sys; assert json.load(sys.stdin)["run_id"] == "49865834082"'
           cmp "$RUNNER_TEMP/cloudcord-runtime/dist/cc.js" <(unzip -p "$module" assets/revenge.bundle)
           mkdir -p android-manager-test/app/src/main/assets
           unzip -p "$module" assets/xposed_init > "$RUNNER_TEMP/cloudcord-xposed-init"
