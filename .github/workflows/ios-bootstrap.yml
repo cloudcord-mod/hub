@@ -1,0 +1,31 @@
+name: Build CloudCord iOS bootstrap
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ios/rain-original/**
+      - .github/workflows/ios-bootstrap.yml
+
+permissions:
+  contents: read
+
+jobs:
+  bootstrap:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build arm64 bootstrap
+        run: |
+          mkdir -p build
+          xcrun --sdk iphoneos clang -arch arm64 -fobjc-arc -dynamiclib \
+            -miphoneos-version-min=14.0 -framework Foundation \
+            -install_name @executable_path/Frameworks/CloudCordBootstrap.dylib \
+            ios/rain-original/CloudCordBootstrap.m -o build/CloudCordBootstrap.dylib
+          xcrun lipo build/CloudCordBootstrap.dylib -verify_arch arm64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloudcord-ios-bootstrap
+          path: build/CloudCordBootstrap.dylib
+          if-no-files-found: error
