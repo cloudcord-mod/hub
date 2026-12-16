@@ -72,6 +72,8 @@ jobs:
           git init "$dependency"
           git -C "$dependency" fetch --depth=1 https://github.com/Aliucord/binary-resources.git 4f620ce929d69ed65cd40946b7224e73489280f6
           git -C "$dependency" checkout --detach FETCH_HEAD
+          # Prefer the Maven Central mirror when the runner IP is rate limited.
+          sed -i '/mavenCentral()/i\        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }' "$dependency/settings.gradle.kts" settings.gradle.kts
           (cd "$dependency" && bash ./gradlew publishToMavenLocal)
           chmod +x gradlew
           ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace
