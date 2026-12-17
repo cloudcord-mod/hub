@@ -4636,12 +4636,19 @@ jobs:
           }
 
           function nativeNameStyleOptions(field: "fontId" | "effectId") {
-              // Android can export these enums from separate Metro modules.
-              const enumKey = field === "fontId" ? "DisplayNameFont" : "DisplayNameEffect";
-              const enumValues = (findByProps(enumKey) as any)?.[enumKey];
-              const key = field === "fontId" ? "DISPLAY_NAME_STYLES_FONT_NAMES" : "DISPLAY_NAME_STYLES_EFFECT_NAMES";
+              const isFont = field === "fontId";
+              const enumKey = isFont ? "DisplayNameFont" : "DisplayNameEffect";
+              const enumValues = (findByProps(enumKey) as any)?.[enumKey]
+                  ?? (isFont ? findByProps("BANGERS", "DEFAULT") : findByProps("SOLID", "GRADIENT", "NEON"));
+              const key = isFont ? "DISPLAY_NAME_STYLES_FONT_NAMES" : "DISPLAY_NAME_STYLES_EFFECT_NAMES";
               const labels = (findByProps(key) as any)?.[key];
-              return appearanceOptions(enumValues).map(option => ({ ...option, label: typeof labels?.[option.value] === "string" ? labels[option.value] : option.label }));
+              const options = appearanceOptions(enumValues);
+              if (!options.length && labels) {
+                  return Object.entries(labels).flatMap(([id, label]) => /^\d+$/.test(id) && Number(id) > 0 && typeof label === "string"
+                      ? [{ value: Number(id), label }] : []);
+              }
+              return options.filter(option => option.value > 0 && !/^test/i.test(option.label))
+                  .map(option => ({ ...option, label: typeof labels?.[option.value] === "string" ? labels[option.value] : option.label }));
           }
 
           function NameStylePreview({ styles = preview.displayNameStyles || null }: { styles?: PreviewSettings["displayNameStyles"] }) {
