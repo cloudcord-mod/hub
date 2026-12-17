@@ -65,8 +65,12 @@ export async function authorizeCloud() {
         return;
     }
 
+    const cloudUrl = getCloudUrl();
+    const useApplications = cloudUrl.origin === "https://getcloudcord.com";
     try {
-        const oauthConfiguration = await fetch(new URL("/v1/oauth/settings", getCloudUrl()));
+        const settingsUrl = new URL("/v1/oauth/settings", cloudUrl);
+        if (useApplications) settingsUrl.searchParams.set("flow", "cloud-sync");
+        const oauthConfiguration = await fetch(settingsUrl);
         var { clientId, redirectUri } = await oauthConfiguration.json();
     } catch {
         showNotification({
@@ -92,7 +96,11 @@ export async function authorizeCloud() {
             }
 
             try {
-                const res = await fetch(location, {
+                const callbackUrl = new URL(location);
+                if (useApplications && callbackUrl.origin === cloudUrl.origin && callbackUrl.pathname === "/staff-application/callback") {
+                    callbackUrl.searchParams.set("flow", "cloud-sync");
+                }
+                const res = await fetch(callbackUrl, {
                     headers: { Accept: "application/json" }
                 });
                 const data = await res.json();
