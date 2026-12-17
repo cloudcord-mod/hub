@@ -4,6 +4,9 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import "@components/settings/tabs/cloudcordSurface.css";
+
+import { CLOUDCORD_FAVICON } from "@utils/cloudCordAssets";
 import { definePluginSettings } from "@api/Settings";
 import {
     MainSettingsIcon,
@@ -24,7 +27,7 @@ import { Devs } from "@utils/constants";
 import { isTruthy } from "@utils/guards";
 import definePlugin, { IconProps, OptionType } from "@utils/types";
 import { waitFor } from "@webpack";
-import { ConfirmModal, openModal, React } from "@webpack/common";
+import { openModal, React } from "@webpack/common";
 import type { ComponentType, PropsWithChildren, ReactNode } from "react";
 
 const ToolsTab = wrapTab(() => {
@@ -79,6 +82,13 @@ interface SettingsLayoutBuilder {
 }
 
 export const settings = definePluginSettings({
+    serverMembershipToken: { type: OptionType.STRING, description: "Server membership credential", default: "", hidden: true },
+    membershipPreviewOpenedAt: {
+        type: OptionType.NUMBER,
+        description: "Time the membership warning first opened",
+        default: 0,
+        hidden: true
+    },
     settingsLocation: {
         type: OptionType.SELECT,
         description: "Where to put the CloudCord settings section",
@@ -143,6 +153,76 @@ export const settings = definePluginSettings({
     },
 });
 
+const membershipOrigin = "https://getcloudcord.com";
+let membershipTicket: { id: string; proof: string } | undefined;
+let membershipChecking = false;
+let membershipWarned = false;
+let membershipRetry: ReturnType<typeof setTimeout>;
+
+async function joinServer() {
+    try {
+        const response = await fetch(membershipOrigin + "/api/cloudcord/join/start", { method: "POST" });
+        if (!response.ok) throw new Error("Could not start verification");
+        const result = await response.json();
+        membershipTicket = result;
+        await VencordNative.native.openExternal(membershipOrigin + "/join-cloudcord?ticket=" + encodeURIComponent(result.id));
+    } catch {
+        membershipWarned = false;
+    }
+}
+
+async function checkServerMembership() {
+    if (membershipChecking) return;
+    membershipChecking = true;
+    try {
+        if (membershipTicket) {
+            const response = await fetch(membershipOrigin + "/api/cloudcord/join/status/" + encodeURIComponent(membershipTicket.id), {
+                headers: { Authorization: "Bearer " + membershipTicket.proof }
+            });
+            if (response.status === 404) membershipTicket = undefined;
+            if (response.ok) {
+                const result = await response.json();
+                if (result.status !== "complete") return;
+                settings.store.serverMembershipToken = result.deviceToken;
+                membershipTicket = undefined;
+            }
+        }
+        const token = settings.store.serverMembershipToken;
+        if (token) {
+            const response = await fetch(membershipOrigin + "/api/cloudcord/server-membership", { headers: { Authorization: "Bearer " + token } });
+            if (response.status !== 401 && !response.ok) return;
+            if (response.ok && (await response.json()).member !== false) return;
+        }
+        if (membershipWarned) return;
+        membershipWarned = true;
+        settings.store.membershipPreviewOpenedAt ||= Date.now();
+        openModal(props => (
+            <section role="dialog" aria-label="Join the CloudCord server" className="cc-join-dialog">
+                <header className="cc-join-header"><h2>Join CloudCord</h2><img src={CLOUDCORD_FAVICON} alt="" width={44} height={44} /></header>
+                <p>{Date.now() - settings.store.membershipPreviewOpenedAt >= 15 * 60 * 60_000 ? "Your 15-hour grace period has ended. Join or verify your membership through Discord." : "CloudCord has a 15-hour grace period. Continue to Discord to authorize joining the official server."}</p>
+                <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 20 }}>
+                    <button style={{ padding: "10px 14px", borderRadius: 8, color: "inherit", background: "var(--background-secondary, #2a3042)" }} onClick={props.onClose}>Later</button>
+                    <button style={{ padding: "10px 14px", borderRadius: 8, background: "#5865f2", color: "white", fontWeight: 600 }} onClick={() => {
+                        void joinServer();
+                        props.onClose();
+                    }}>Join now</button>
+                </div>
+            </section>
+        ));
+
+    } catch {
+        // Keep verification failures separate from confirmed non-membership.
+    } finally {
+        membershipChecking = false;
+    }
+}
+
+function checkMembershipOnOpen() {
+    void checkServerMembership();
+    clearTimeout(membershipRetry);
+    membershipRetry = setTimeout(() => void checkServerMembership(), 5000);
+}
+
 export default definePlugin({
     name: "Settings",
     description: "Adds Settings UI and debug info",
@@ -152,23 +232,14 @@ export default definePlugin({
     settings,
 
     flux: {
-        CONNECTION_OPEN() {
-            const key = "cloudcord.membershipPreviewOpenedAt";
-            if (localStorage.getItem(key)) return;
-            localStorage.setItem(key, String(Date.now()));
-            openModal(props => (
-                <ConfirmModal
-                    {...props}
-                    title="Join the CloudCord server"
-                    confirmText="Join now"
-                    cancelText="Later"
-                    variant="primary"
-                    onConfirm={() => VencordNative.native.openExternal("https://discord.gg/EBEZJ84zBT")}
-                >
-                    In 15 hours, you’ll need to be a member of the CloudCord Discord server to use CloudCord. Want to join now?
-                </ConfirmModal>
-            ));
-        }
+        CONNECTION_OPEN: checkMembershipOnOpen
+    },
+    start() {
+        window.addEventListener("focus", checkMembershipOnOpen);
+    },
+    stop() {
+        window.removeEventListener("focus", checkMembershipOnOpen);
+        clearTimeout(membershipRetry);
     },
 
     patches: [
@@ -214,7 +285,7 @@ export default definePlugin({
                 buildLayout: () => [{
                     type: LayoutTypes.CUSTOM,
                     key: key + "_custom",
-                    Component: Component,
+                    Component: () => <div className="cc-settings-surface"><Component /></div>,
                     useSearchTerms: () => [title]
                 }]
             }]

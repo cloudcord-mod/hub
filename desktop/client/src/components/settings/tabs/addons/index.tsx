@@ -9,6 +9,7 @@ import "./styles.css";
 import { useSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { PaintbrushIcon, PluginsIcon } from "@components/Icons";
+import { CLOUDCORD_FAVICON } from "@utils/cloudCordAssets";
 import { classNameFactory } from "@utils/css";
 import { IconProps } from "@utils/types";
 import { React } from "@webpack/common";
@@ -78,6 +79,7 @@ function Addons() {
             </nav>
             <div id="cloudcord-addons-panel" role="tabpanel" aria-labelledby={`cloudcord-addons-${active.name.toLowerCase()}`}
                 className={cl("page")} key={active.name}>
+                <header className="cc-settings-banner"><h2>{active.name}</h2><img src={CLOUDCORD_FAVICON} alt="" width={44} height={44} /></header>
                 <ErrorBoundary message={`Couldn't open ${active.name}. Try another tab, then come back.`}>
                     <Tab />
                 </ErrorBoundary>

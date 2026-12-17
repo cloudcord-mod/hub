@@ -1,3 +1,4 @@
+import { CLOUDCORD_FAVICON } from "@utils/cloudCordAssets";
 /*
  * CloudCord, a Discord client mod
  * Copyright (c) 2026 xohus and CloudCord contributors
@@ -84,6 +85,7 @@ export function ToolsTab({ bot, sync, testing, diagnostics }: { bot: boolean; sy
         </nav>
         <div id="cloudcord-tools-panel" key={section} role="tabpanel"
             aria-labelledby={`cloudcord-tool-${section}`} className="cpx-root cpx-page cc-addons-page">
+            <header className="cc-settings-banner"><h2>{tools.find(tool => tool.id === section)?.label}</h2><img src={CLOUDCORD_FAVICON} alt="" width={44} height={44} /></header>
             {content}
         </div>
     </>;

@@ -9,6 +9,7 @@ export interface Settings {
     developerSettings: boolean;
     enableDiscordDeveloperSettings: boolean;
     cloudcordMembershipPreviewOpenedAt?: number;
+    cloudcordServerMembershipToken?: string;
     cloudcordDiagnosticsEnabled?: boolean;
     cloudcordDiagnosticsCapture?: boolean;
     cloudcordHiddenTabs?: string[];
