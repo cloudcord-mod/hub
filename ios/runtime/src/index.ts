@@ -67,8 +67,10 @@ export default async () => {
         runStartupTask("account switcher", () => initBotCordSwitcher()),
         runStartupTask("compatibility fixes", () => initFixes()),
         runStartupTask("crash screen", () => patchErrorBoundary()),
-        runStartupTask("plugin updates", () => updatePlugins()),
-        runStartupTask("core plugins", () => initPlugins()),
+        runStartupTask("plugin updates", updatePlugins).then(async cleanup => {
+            await runStartupTask("core plugins", initPlugins);
+            return cleanup;
+        }),
         runStartupTask("installed plugins", () => VdPluginManager.initPlugins()),
     ]).then(
         u => u.forEach(f => f && lib.unload.push(f))

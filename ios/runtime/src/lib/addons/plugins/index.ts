@@ -401,12 +401,10 @@ export async function updatePlugins() {
  * @internal
  */
 export async function initPlugins() {
-    await awaitStorage(pluginRepositories, pluginSettings);
+    await awaitStorage(pluginRepositories, pluginSettings, settings);
+    if (settings.safeMode?.enabled) return;
 
-    // Now, start all enabled plugins...
-    Promise.allSettled([...registeredPlugins.keys()].map(async id => {
-        if (isPluginEnabled(id)) {
-            startPlugin(id);
-        }
+    void Promise.allSettled([...registeredPlugins.keys()].map(async id => {
+        if (isPluginEnabled(id)) await startPlugin(id);
     }));
 }
