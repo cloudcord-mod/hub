@@ -24,7 +24,7 @@ import { Devs } from "@utils/constants";
 import { isTruthy } from "@utils/guards";
 import definePlugin, { IconProps, OptionType } from "@utils/types";
 import { waitFor } from "@webpack";
-import { React } from "@webpack/common";
+import { ConfirmModal, openModal, React } from "@webpack/common";
 import type { ComponentType, PropsWithChildren, ReactNode } from "react";
 
 const ToolsTab = wrapTab(() => {
@@ -150,6 +150,26 @@ export default definePlugin({
     required: true,
 
     settings,
+
+    flux: {
+        CONNECTION_OPEN() {
+            const key = "cloudcord.membershipPreviewOpenedAt";
+            if (localStorage.getItem(key)) return;
+            localStorage.setItem(key, String(Date.now()));
+            openModal(props => (
+                <ConfirmModal
+                    {...props}
+                    title="Join the CloudCord server"
+                    confirmText="Join now"
+                    cancelText="Later"
+                    variant="primary"
+                    onConfirm={() => VencordNative.native.openExternal("https://discord.gg/EBEZJ84zBT")}
+                >
+                    In 15 hours, you’ll need to be a member of the CloudCord Discord server to use CloudCord. Want to join now?
+                </ConfirmModal>
+            ));
+        }
+    },
 
     patches: [
         {
