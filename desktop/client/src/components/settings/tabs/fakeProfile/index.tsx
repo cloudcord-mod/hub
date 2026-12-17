@@ -6,7 +6,6 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { CLOUDCORD_FAVICON } from "@utils/cloudCordAssets";
 import { Button } from "@components/Button";
 import { Card } from "@components/Card";
 import { Divider } from "@components/Divider";
@@ -20,7 +19,6 @@ import { React } from "@webpack/common";
 function FakeProfileTabComponent() {
     return (
         <SettingsTab>
-            <header className="cc-settings-banner"><h2>Profile</h2><img src={CLOUDCORD_FAVICON} alt="" width={44} height={44} /></header>
             <Paragraph className={Margins.bottom16}>
                 Edit your profile, badges and avatar decorations.
             </Paragraph>

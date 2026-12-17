@@ -4,9 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import "@components/settings/tabs/cloudcordSurface.css";
 
-import { CLOUDCORD_FAVICON } from "@utils/cloudCordAssets";
 import { definePluginSettings } from "@api/Settings";
 import {
     MainSettingsIcon,
@@ -197,8 +195,8 @@ async function checkServerMembership() {
         membershipWarned = true;
         settings.store.membershipPreviewOpenedAt ||= Date.now();
         openModal(props => (
-            <section role="dialog" aria-label="Join the CloudCord server" className="cc-join-dialog">
-                <header className="cc-join-header"><h2>Join CloudCord</h2><img src={CLOUDCORD_FAVICON} alt="" width={44} height={44} /></header>
+            <section role="dialog" aria-label="Join the CloudCord server" style={{ width: 420, maxWidth: "calc(100vw - 32px)", background: "var(--background-primary, #232428)", color: "var(--text-normal, white)", borderRadius: 12, padding: 24 }}>
+                <h2>Join the CloudCord server</h2>
                 <p>{Date.now() - settings.store.membershipPreviewOpenedAt >= 15 * 60 * 60_000 ? "Your 15-hour grace period has ended. Join or verify your membership through Discord." : "CloudCord has a 15-hour grace period. Continue to Discord to authorize joining the official server."}</p>
                 <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 20 }}>
                     <button style={{ padding: "10px 14px", borderRadius: 8, color: "inherit", background: "var(--background-secondary, #2a3042)" }} onClick={props.onClose}>Later</button>
@@ -285,7 +283,7 @@ export default definePlugin({
                 buildLayout: () => [{
                     type: LayoutTypes.CUSTOM,
                     key: key + "_custom",
-                    Component: () => <div className="cc-settings-surface"><Component /></div>,
+                    Component: Component,
                     useSearchTerms: () => [title]
                 }]
             }]

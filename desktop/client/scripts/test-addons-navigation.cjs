@@ -13,7 +13,6 @@ const React = {
 const moduleObject = { exports: {} };
 const mocks = {
     "./styles.css": {},
-    "@utils/cloudCordAssets": { CLOUDCORD_FAVICON: "cloudcord.png" },
     "./FontsPage": { __esModule: true, default: "Fonts" },
     "@webpack/common": { React },
     "@api/Settings": { useSettings: () => ({ plugins: { Settings: visibility } }) },
@@ -35,8 +34,7 @@ const tabs = tree => tree?.props.children[0].props.children[0] ?? [];
 const labels = tree => Array.from(tabs(tree), button => button.props.children[1].props.children[0]);
 assert.deepEqual(labels(Addons()), ["Plugins", "Themes", "Fonts"]);
 assert.equal(imported.length, 0);
-assert.equal(Addons().props.children[1].props.children[0].type, "header");
-assert.equal(Addons().props.children[1].props.children[1].type, "Boundary");
+assert.equal(Addons().props.children[1].props.children[0].type, "Boundary");
 
 const tabButtons = tabs(Addons());
 const focused = [];
