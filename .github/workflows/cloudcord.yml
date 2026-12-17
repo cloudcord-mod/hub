@@ -935,6 +935,7 @@ jobs:
               "1566826744126636097": "Trial Moderator",
               "257020965756731403": "Senior Support",
               "1253436423923699796": "Support",
+              "801526290623627315": "Manager",
           };
 
           function cloudCordStaffBadge(userId: string) {
