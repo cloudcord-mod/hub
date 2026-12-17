@@ -52,11 +52,12 @@ export async function resolveImage(appId: string, image: string, http: any = fin
 
 const setActivity = (activity: any) => FluxDispatcher.dispatch({ type: "LOCAL_ACTIVITY_UPDATE", activity, socketId: "CustomRPC" });
 let timer: ReturnType<typeof setInterval> | undefined;
+let generation = 0;
 
 export default defineCorePlugin({
     manifest: {
         id: "cloudcord.customrpc",
-        version: "1.1.0",
+        version: "1.1.1",
         type: "plugin",
         spec: 3,
         main: "",
@@ -67,21 +68,48 @@ export default defineCorePlugin({
         },
     },
     start() {
+        clearInterval(timer);
+        const currentGeneration = ++generation;
         const startedAt = Date.now();
         let last = "";
-        // Settings can change while running; re-send only when they do.
-        const update = async () => {
-            const store: Store = Object.fromEntries(["name", "details", "state", "type", "appId", "imageBig", "imageBigTooltip", "imageSmall", "imageSmallTooltip"].map(key => [key, (settings.get as any)(key)]));
-            const appId = String(store.appId || "").trim();
-            const assets = { large: await resolveImage(appId, store.imageBig || ""), small: await resolveImage(appId, store.imageSmall || "") };
-            const activity = buildActivity(store, startedAt, assets);
-            const key = JSON.stringify(activity && { ...activity, timestamps: null });
-            if (key !== last) { last = key; setActivity(activity); }
+        let lastSettings = "";
+        let updateRevision = 0;
+        const publish = (activity: ReturnType<typeof buildActivity>) => {
+            const key = JSON.stringify(activity);
+            if (key === last) return;
+            last = key;
+            setActivity(activity);
         };
-        void settings.ready.then(update);
-        timer = setInterval(() => void update(), 5000);
+        const update = async () => {
+            if (currentGeneration !== generation) return;
+            const store: Store = Object.fromEntries(["name", "details", "state", "type", "appId", "imageBig", "imageBigTooltip", "imageSmall", "imageSmallTooltip"].map(key => [key, (settings.get as any)(key)]));
+            const settingsKey = JSON.stringify(store);
+            if (settingsKey === lastSettings) return;
+            lastSettings = settingsKey;
+            const revision = ++updateRevision;
+            const activity = buildActivity(store, startedAt);
+            publish(activity);
+            if (!activity || (!store.imageBig && !store.imageSmall)) return;
+            const [large, small] = await Promise.all([
+                resolveImage(activity.application_id, store.imageBig || ""),
+                resolveImage(activity.application_id, store.imageSmall || ""),
+            ]);
+            if (currentGeneration === generation && revision === updateRevision) {
+                publish(buildActivity(store, startedAt, { large, small }));
+            }
+        };
+        void settings.ready.then(() => {
+            if (currentGeneration !== generation) return;
+            void update();
+            timer = setInterval(() => void update(), 5000);
+        });
     },
-    stop() { clearInterval(timer); timer = undefined; setActivity(null); },
+    stop() {
+        generation++;
+        clearInterval(timer);
+        timer = undefined;
+        setActivity(null);
+    },
     SettingsComponent: () => SettingsPage({
         store: settings.store,
         intro: "Fill in a name to show the activity. Activity types: 0 Playing, 1 Streaming, 2 Listening, 3 Watching, 5 Competing. Pictures need an Application ID: make an application at discord.com/developers and paste its ID.",
