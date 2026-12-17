@@ -28947,11 +28947,21 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function nativeNameStyleOptions(field) {
-    var enumKey = field === "fontId" ? "DisplayNameFont" : "DisplayNameEffect";
-    var enumValues = findByProps(enumKey)?.[enumKey];
-    var key = field === "fontId" ? "DISPLAY_NAME_STYLES_FONT_NAMES" : "DISPLAY_NAME_STYLES_EFFECT_NAMES";
+    var isFont = field === "fontId";
+    var enumKey = isFont ? "DisplayNameFont" : "DisplayNameEffect";
+    var enumValues = findByProps(enumKey)?.[enumKey] ?? (isFont ? findByProps("BANGERS", "DEFAULT") : findByProps("SOLID", "GRADIENT", "NEON"));
+    var key = isFont ? "DISPLAY_NAME_STYLES_FONT_NAMES" : "DISPLAY_NAME_STYLES_EFFECT_NAMES";
     var labels = findByProps(key)?.[key];
-    return appearanceOptions(enumValues).map((option) => ({
+    var options = appearanceOptions(enumValues);
+    if (!options.length && labels) {
+      return Object.entries(labels).flatMap(([id, label2]) => /^\d+$/.test(id) && Number(id) > 0 && typeof label2 === "string" ? [
+        {
+          value: Number(id),
+          label: label2
+        }
+      ] : []);
+    }
+    return options.filter((option) => option.value > 0 && !/^test/i.test(option.label)).map((option) => ({
       ...option,
       label: typeof labels?.[option.value] === "string" ? labels[option.value] : option.label
     }));
@@ -76205,7 +76215,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   init_asyncIteratorSymbol();
   init_promiseAllSettled();
   init_async_to_generator();
-  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "1d4a7e4966e50f5b4df7801bc5284b9d805d9b3c";
+  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "d5c8a317976adaf5a11c52804b2025ecc864b5d0";
   var root = globalThis;
   var rain = root.__RAIN_LOADER__;
   var existingLoader = root.__CLOUDCORD_LOADER__;
