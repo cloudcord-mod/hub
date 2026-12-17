@@ -40,7 +40,8 @@ type App struct {
 	discords     []any
 	busy         bool
 	status       string
-	releaseReady bool
+	releaseReady       bool
+	setupReportMarker string
 }
 
 var app = &App{}
@@ -222,6 +223,14 @@ func (a *App) run(index int, customDir, action string, update bool) string {
 		return "" // CheckScuffedInstall already showed the notice
 	}
 	work := *choice
+	a.setupReportMarker = ""
+	marker := ""
+	if freshSetupCandidate(runtime.GOOS, buildinfo.InstallerTag == "cloudcord" && !IsDevInstall, IsTestBuild,
+		action == "install", update, work.isPatched, CloudCordDirectory) {
+		if path, err := setupReportMarker(); err == nil && setupReportAvailable(path) {
+			marker = path
+		}
+	}
 	a.busy = true
 	if action == "install" {
 		a.status = "Downloading the latest CloudCord build…"
@@ -240,6 +249,11 @@ func (a *App) run(index int, customDir, action string, update bool) string {
 		}
 		a.mu.Lock()
 		*choice = work
+		if err == nil && work.isPatched {
+			a.setupReportMarker = marker
+		} else {
+			marker = ""
+		}
 		a.busy = false
 		a.status = ""
 		a.mu.Unlock()
@@ -267,9 +281,18 @@ func (a *App) run(index int, customDir, action string, update bool) string {
 				}
 			}
 		}
-		wr.EventsEmit(a.ctx, "done", map[string]any{"ok": ok, "title": title, "message": msg})
+		wr.EventsEmit(a.ctx, "done", map[string]any{"ok": ok, "title": title, "message": msg, "setupReportEligible": marker != ""})
 	}()
 	return ""
+}
+
+// ReportSetup is called only by the optional button after a fresh setup.
+func (a *App) ReportSetup() bool {
+	a.mu.Lock()
+	marker := a.setupReportMarker
+	a.setupReportMarker = ""
+	a.mu.Unlock()
+	return marker != "" && reportWindowsSetup(context.Background(), marker)
 }
 
 func InstallLatestBuilds() (err error) {

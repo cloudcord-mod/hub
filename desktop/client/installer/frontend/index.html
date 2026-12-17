@@ -148,6 +148,11 @@
       <div class="mark" id="mark"></div>
       <h2 id="title"></h2>
       <p id="msg"></p>
+      <div id="setup-report" hidden style="margin-bottom: 16px">
+        <p>Optional: send CloudCord one report that Windows setup succeeded. No Discord account or device ID is sent. The server may temporarily process your IP address. <button class="ghost" id="report-privacy" type="button">Privacy policy</button></p>
+        <button class="ghost" id="report-setup" type="button">Send one setup report</button>
+        <p id="report-result" role="status"></p>
+      </div>
       <button class="primary" id="close">Done</button>
     </div>
   </div>
@@ -219,17 +224,28 @@
     refresh();
   }
 
-  function show(ok, title, msg) {
+  function show(ok, title, msg, setupReportEligible = false) {
     $("mark").style.color = ok ? "var(--ok)" : "var(--bad)";
     $("mark").innerHTML = ok
       ? `<svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2"/></svg>`
       : `<svg viewBox="0 0 20 20"><path d="M10 4v8M10 15v1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
     $("title").textContent = title;
     $("msg").textContent = msg;
+    $("setup-report").hidden = !(ok && setupReportEligible);
+    $("report-setup").disabled = false;
+    $("report-result").textContent = "";
     $("sheet").classList.add("show");
   }
 
   $("close").onclick = () => $("sheet").classList.remove("show");
+  $("report-privacy").onclick = () => go("OpenURL", "https://getcloudcord.com/privacy");
+  $("report-setup").onclick = async () => {
+    $("report-setup").disabled = true;
+    $("report-result").textContent = "Sending…";
+    let sent = false;
+    try { sent = await go("ReportSetup"); } catch {}
+    $("report-result").textContent = sent ? "Report sent. Thank you!" : "Report not confirmed. Your setup is unaffected.";
+  };
   $("rescan").onclick = async () => { state = await go("Rescan"); pick = Math.min(pick, state.installs.length); render(); };
   $("install").onclick = () => {
     const sel = selected();
@@ -242,7 +258,7 @@
 
   window.addEventListener("load", () => {
     window.runtime.EventsOn("state", refresh);
-    window.runtime.EventsOn("done", (r) => show(r.ok, r.title, r.message));
+    window.runtime.EventsOn("done", (r) => show(r.ok, r.title, r.message, r.setupReportEligible));
     refresh();
   });
 </script>
