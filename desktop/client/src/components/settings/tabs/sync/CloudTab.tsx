@@ -41,7 +41,7 @@ const TrashIcon = findComponentByCodeLazy("2.81h8.36a3");
 const providerOptions = [
     {
         label: "StoreCloud",
-        value: "https://cloudcord.xohus.lol/",
+        value: "https://getcloudcord.com/",
         icon: CLOUDCORD_FAVICON,
         default: true
     },

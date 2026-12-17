@@ -148,7 +148,7 @@ const DefaultSettings: Settings = {
 
     cloud: {
         authenticated: false,
-        url: "https://cloudcord.xohus.lol/",
+        url: "https://getcloudcord.com/",
         settingsSync: false,
         settingsSyncVersion: 0,
         providerMigrated: true
@@ -162,9 +162,9 @@ const DefaultSettings: Settings = {
 const settings = !IS_REPORTER ? VencordNative.settings.get() : {} as Settings;
 const migrateDefaultProvider = settings.cloud?.providerMigrated !== true;
 mergeDefaults(settings, DefaultSettings);
-const migratedLegacyCloud = migrateDefaultProvider || !settings.cloud.url || settings.cloud.url === "https://cloud.sincord.org/";
+const migratedLegacyCloud = migrateDefaultProvider || !settings.cloud.url || ["https://cloud.sincord.org/", "https://cloudcord.xohus.lol/", "https://cloudcord.xohus.lol"].includes(settings.cloud.url);
 if (migratedLegacyCloud) {
-    settings.cloud.url = "https://cloudcord.xohus.lol/";
+    settings.cloud.url = "https://getcloudcord.com/";
     settings.cloud.authenticated = false;
     settings.cloud.providerMigrated = true;
 }
