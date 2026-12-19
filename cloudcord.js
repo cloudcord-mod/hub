@@ -8373,6 +8373,17 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     }
     return null;
   }
+  function getReactDevToolsVersion() {
+    if (!isReactDevToolsPreloaded())
+      return null;
+    if (isPyonLoader()) {
+      return globalThis.__REACT_DEVTOOLS__.version || null;
+    }
+    if (isVendettaLoader()) {
+      return vendettaLoaderIdentity.features.devtools.version;
+    }
+    return null;
+  }
   function isSysColorsSupported() {
     return true;
   }
@@ -12694,6 +12705,616 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     }
   });
 
+  // src/core/ui/hooks/useFS.ts
+  function useFileExists(path, prefix2) {
+    var [state2, setState] = (0, import_react4.useState)(2);
+    var check = () => fileExists(path, {
+      prefix: prefix2
+    }).then((exists) => setState(exists ? 1 : 0)).catch(() => setState(3));
+    var customFS = (0, import_react4.useMemo)(() => new Proxy(fs_exports, {
+      get(target, p, receiver) {
+        var val = Reflect.get(target, p, receiver);
+        if (typeof val !== "function")
+          return;
+        return (...args) => {
+          var promise = (check(), val(...args));
+          if (promise?.constructor?.name === "Promise") {
+            setState(2);
+            promise.finally(check);
+          }
+          return promise;
+        };
+      }
+    }), []);
+    (0, import_react4.useEffect)(() => void check(), []);
+    return [
+      state2,
+      customFS
+    ];
+  }
+  var import_react4, CheckState;
+  var init_useFS = __esm({
+    "src/core/ui/hooks/useFS.ts"() {
+      "use strict";
+      init_asyncIteratorSymbol();
+      init_promiseAllSettled();
+      init_fs();
+      import_react4 = __toESM(require_react());
+      CheckState = /* @__PURE__ */ function(CheckState2) {
+        CheckState2[CheckState2["FALSE"] = 0] = "FALSE";
+        CheckState2[CheckState2["TRUE"] = 1] = "TRUE";
+        CheckState2[CheckState2["LOADING"] = 2] = "LOADING";
+        CheckState2[CheckState2["ERROR"] = 3] = "ERROR";
+        return CheckState2;
+      }({});
+    }
+  });
+
+  // src/core/ui/settings/pages/Developer/AssetDisplay.tsx
+  function AssetDisplay({ asset }) {
+    return /* @__PURE__ */ jsx(TableRow, {
+      variant: displayable.has(asset.type) ? "default" : "danger",
+      label: asset.name,
+      subLabel: `Index: ${asset.id} Type: ${asset.type}`,
+      icon: displayable.has(asset.type) ? /* @__PURE__ */ jsx(import_react_native21.Image, {
+        source: asset.id,
+        style: {
+          width: 32,
+          height: 32
+        }
+      }) : /* @__PURE__ */ jsx(TableRow.Icon, {
+        variant: "danger",
+        source: findAssetId(asset.type in iconMap ? iconMap[asset.type] : iconMap.default)
+      }),
+      onPress: () => openAlert2("revenge-asset-display-details", /* @__PURE__ */ jsx(AlertModal3, {
+        title: asset.name,
+        content: `Index: ${asset.id}
+Module ID: ${asset.moduleId}
+Type: ${asset.type}`,
+        extraContent: displayable.has(asset.type) ? /* @__PURE__ */ jsx(import_react_native21.Image, {
+          resizeMode: "contain",
+          source: asset.id,
+          style: {
+            flex: 1,
+            width: "auto",
+            height: 192
+          }
+        }) : /* @__PURE__ */ jsxs(Text, {
+          variant: "text-sm/medium",
+          color: "text-danger",
+          style: {
+            width: "100%",
+            textAlign: "center"
+          },
+          children: [
+            "Asset type ",
+            asset.type.toUpperCase(),
+            " is not supported for preview."
+          ]
+        }),
+        actions: /* @__PURE__ */ jsxs(Stack, {
+          children: [
+            /* @__PURE__ */ jsx(AlertActionButton3, {
+              text: "Copy asset name",
+              variant: "primary",
+              onPress: () => copyToClipboard(asset.name)
+            }),
+            /* @__PURE__ */ jsx(AlertActionButton3, {
+              text: "Copy asset index",
+              variant: "secondary",
+              onPress: () => copyToClipboard(asset.id.toString())
+            })
+          ]
+        })
+      }))
+    });
+  }
+  var import_react_native21, openAlert2, AlertModal3, AlertActionButton3, displayable, iconMap, copyToClipboard;
+  var init_AssetDisplay = __esm({
+    "src/core/ui/settings/pages/Developer/AssetDisplay.tsx"() {
+      "use strict";
+      init_asyncIteratorSymbol();
+      init_promiseAllSettled();
+      init_jsxRuntime();
+      init_assets();
+      init_lazy();
+      init_metro();
+      init_common();
+      init_components();
+      init_toasts();
+      import_react_native21 = __toESM(require_react_native());
+      ({ openAlert: openAlert2 } = lazyDestructure(() => findByProps("openAlert", "dismissAlert")));
+      ({ AlertModal: AlertModal3, AlertActionButton: AlertActionButton3 } = lazyDestructure(() => findByProps("AlertModal", "AlertActions")));
+      displayable = /* @__PURE__ */ new Set([
+        "png",
+        "jpg",
+        "svg"
+      ]);
+      iconMap = {
+        jsona: "ic_file_text",
+        lottie: "ic_image",
+        webm: "CirclePlayIcon-primary",
+        ttf: "ic_add_text",
+        default: "UnknownGameIcon"
+      };
+      copyToClipboard = (text) => {
+        clipboard.setString(text);
+        showToast.showCopyToClipboard();
+      };
+    }
+  });
+
+  // src/core/ui/settings/pages/Developer/AssetBrowser.tsx
+  function AssetBrowser() {
+    var [search, setSearch] = React.useState("");
+    var [showNonImages, setShowNonImages] = React.useState(false);
+    var all = (0, import_react5.useMemo)(() => Array.from(iterateAssets()), []);
+    var filteredData = (0, import_react5.useMemo)(() => {
+      var result = all.filter((a) => a.name.includes(search) || a.id.toString() === search);
+      if (!showNonImages) {
+        result = result.filter((a) => displayable2.has(a.type));
+      }
+      return result;
+    }, [
+      all,
+      search,
+      showNonImages
+    ]);
+    return /* @__PURE__ */ jsx(ErrorBoundary, {
+      children: /* @__PURE__ */ jsxs(import_react_native22.View, {
+        style: {
+          flex: 1
+        },
+        children: [
+          /* @__PURE__ */ jsxs(import_react_native22.View, {
+            style: {
+              flexDirection: "row",
+              alignItems: "center",
+              margin: 10
+            },
+            children: [
+              /* @__PURE__ */ jsx(import_react_native22.View, {
+                style: {
+                  flex: 1,
+                  marginRight: 10
+                },
+                children: /* @__PURE__ */ jsx(Search_default, {
+                  onChangeText: (v2) => setSearch(v2)
+                })
+              }),
+              /* @__PURE__ */ jsx(import_react_native22.TouchableOpacity, {
+                style: {
+                  padding: 12,
+                  backgroundColor: showNonImages ? "#0f1013" : "#303139",
+                  borderRadius: 8,
+                  justifyContent: "center",
+                  alignItems: "center",
+                  minWidth: 44,
+                  minHeight: 44
+                },
+                onPress: () => setShowNonImages(!showNonImages),
+                children: /* @__PURE__ */ jsx(import_react_native22.Image, {
+                  style: {
+                    width: 20,
+                    height: 20
+                  },
+                  source: findAssetId("ic_image")
+                })
+              })
+            ]
+          }),
+          /* @__PURE__ */ jsx(import_react_native22.ScrollView, {
+            children: /* @__PURE__ */ jsxs(import_react_native22.View, {
+              style: {
+                flex: 1,
+                borderRadius: 16,
+                paddingHorizontal: 12,
+                overflow: "hidden",
+                backgroundColor: "transparent"
+              },
+              children: [
+                showNonImages && /* @__PURE__ */ jsx(Text, {
+                  variant: "text-sm/medium",
+                  color: "text-danger",
+                  style: {
+                    marginBottom: 16
+                  },
+                  children: "Some assets types cannot be displayed and will be marked in red."
+                }),
+                /* @__PURE__ */ jsx(import_react_native22.FlatList, {
+                  data: filteredData,
+                  renderItem: ({ item }) => /* @__PURE__ */ jsx(AssetDisplay, {
+                    asset: item,
+                    showNonImages
+                  }),
+                  contentContainerStyle: {
+                    overflow: "hidden",
+                    backgroundColor: "transparent",
+                    borderRadius: 16
+                  },
+                  scrollEnabled: false,
+                  keyExtractor: (a) => a.id.toString()
+                })
+              ]
+            })
+          })
+        ]
+      })
+    });
+  }
+  var import_react5, import_react_native22, displayable2;
+  var init_AssetBrowser = __esm({
+    "src/core/ui/settings/pages/Developer/AssetBrowser.tsx"() {
+      "use strict";
+      init_asyncIteratorSymbol();
+      init_promiseAllSettled();
+      init_jsxRuntime();
+      init_AssetDisplay();
+      init_assets();
+      init_components();
+      init_components2();
+      import_react5 = __toESM(require_react());
+      import_react_native22 = __toESM(require_react_native());
+      displayable2 = /* @__PURE__ */ new Set([
+        "png",
+        "jpg",
+        "svg"
+      ]);
+    }
+  });
+
+  // src/core/ui/settings/pages/Developer/index.tsx
+  var Developer_exports = {};
+  __export(Developer_exports, {
+    default: () => Developer
+  });
+  function Developer() {
+    var [rdtFileExists, fs] = useFileExists("preloads/reactDevtools.js");
+    var [isDebuggerConnected, setIsDebuggerConnected] = (0, import_react6.useState)(isConnectedToDebugger2());
+    var styles2 = useStyles2();
+    var navigation2 = NavigationNative.useNavigation();
+    useProxy(settings);
+    useProxy(loaderConfig);
+    (0, import_react6.useEffect)(() => {
+      var interval = setInterval(() => {
+        setIsDebuggerConnected(isConnectedToDebugger2());
+      }, 1e3);
+      return () => clearInterval(interval);
+    }, []);
+    var handleDebuggerConnect = () => {
+      if (isDebuggerConnected) {
+        disconnectFromDebugger2();
+        setIsDebuggerConnected(false);
+      } else {
+        connectToDebugger2(settings.debuggerUrl);
+        setTimeout(() => setIsDebuggerConnected(isConnectedToDebugger2()), 100);
+      }
+    };
+    return /* @__PURE__ */ jsx(ErrorBoundary, {
+      children: /* @__PURE__ */ jsx(import_react_native24.ScrollView, {
+        style: {
+          flex: 1
+        },
+        contentContainerStyle: {
+          paddingBottom: 38
+        },
+        children: /* @__PURE__ */ jsxs(Stack, {
+          style: {
+            paddingVertical: 24,
+            paddingHorizontal: 12
+          },
+          spacing: 24,
+          children: [
+            /* @__PURE__ */ jsx(AddonsHero, {
+              title: "Developer"
+            }),
+            /* @__PURE__ */ jsxs(TableRowGroup, {
+              title: Strings.DEBUGGER_URL,
+              children: [
+                /* @__PURE__ */ jsx(TextInput, {
+                  placeholder: "127.0.0.1:9090",
+                  size: "md",
+                  leadingIcon: () => /* @__PURE__ */ jsx(LegacyFormText, {
+                    style: styles2.leadingText,
+                    children: "ws://"
+                  }),
+                  defaultValue: settings.debuggerUrl,
+                  onChange: (v2) => settings.debuggerUrl = v2
+                }),
+                /* @__PURE__ */ jsx(Stack, {
+                  style: {
+                    marginTop: 4,
+                    borderTopLeftRadius: 16,
+                    borderTopRightRadius: 16,
+                    overflow: "hidden"
+                  },
+                  children: /* @__PURE__ */ jsx(TableSwitchRow, {
+                    label: Strings.AUTO_DEBUGGER,
+                    subLabel: isDebuggerConnected ? "Connected" : void 0,
+                    icon: /* @__PURE__ */ jsx(TableRow.Icon, {
+                      source: findAssetId("copy")
+                    }),
+                    value: settings.autoDebugger,
+                    onValueChange: (v2) => {
+                      settings.autoDebugger = v2;
+                    }
+                  })
+                }),
+                /* @__PURE__ */ jsx(TableRow, {
+                  label: isDebuggerConnected ? "Disconnect from Debugger" : Strings.CONNECT_TO_DEBUG_WEBSOCKET,
+                  icon: /* @__PURE__ */ jsx(TableRow.Icon, {
+                    source: findAssetId(isDebuggerConnected ? "ic_message_delete" : "copy")
+                  }),
+                  onPress: handleDebuggerConnect
+                })
+              ]
+            }),
+            isReactDevToolsPreloaded() && /* @__PURE__ */ jsx(Fragment, {
+              children: /* @__PURE__ */ jsxs(TableRowGroup, {
+                title: Strings.DEVTOOLS_URL,
+                children: [
+                  /* @__PURE__ */ jsx(TextInput, {
+                    placeholder: "127.0.0.1:8097",
+                    size: "md",
+                    leadingIcon: () => /* @__PURE__ */ jsx(LegacyFormText, {
+                      style: styles2.leadingText,
+                      children: "ws://"
+                    }),
+                    defaultValue: settings.devToolsUrl,
+                    onChange: (v2) => settings.devToolsUrl = v2
+                  }),
+                  /* @__PURE__ */ jsx(Stack, {
+                    style: {
+                      marginTop: 4,
+                      borderTopLeftRadius: 16,
+                      borderTopRightRadius: 16,
+                      overflow: "hidden"
+                    },
+                    children: /* @__PURE__ */ jsx(TableSwitchRow, {
+                      label: Strings.AUTO_DEVTOOLS,
+                      icon: /* @__PURE__ */ jsx(TableRow.Icon, {
+                        source: findAssetId("ic_badge_staff")
+                      }),
+                      value: settings.autoDevTools,
+                      onValueChange: (v2) => {
+                        settings.autoDevTools = v2;
+                      }
+                    })
+                  }),
+                  /* @__PURE__ */ jsx(TableRow, {
+                    label: Strings.CONNECT_TO_REACT_DEVTOOLS,
+                    icon: /* @__PURE__ */ jsx(TableRow.Icon, {
+                      source: findAssetId("ic_badge_staff")
+                    }),
+                    onPress: () => _async_to_generator(function* () {
+                      if (!settings.devToolsUrl?.trim()) {
+                        showToast("Invalid devTools URL!", findAssetId("Small"));
+                        return;
+                      }
+                      try {
+                        var devTools = globalThis[getReactDevToolsProp() || "__vendetta_rdc"];
+                        if (!devTools?.connectToDevTools) {
+                          showToast("Invalid devTools URL!", findAssetId("Small"));
+                          return;
+                        }
+                        yield devTools.connectToDevTools({
+                          host: settings.devToolsUrl.split(":")?.[0],
+                          resolveRNStyle: import_react_native24.StyleSheet.flatten
+                        });
+                      } catch (error) {
+                        showToast("Invalid devTools URL!", findAssetId("Small"));
+                      }
+                    })()
+                  })
+                ]
+              })
+            }),
+            isLoaderConfigSupported() && /* @__PURE__ */ jsx(Fragment, {
+              children: /* @__PURE__ */ jsxs(TableRowGroup, {
+                title: "Loader config",
+                children: [
+                  /* @__PURE__ */ jsx(TableSwitchRow, {
+                    label: Strings.LOAD_FROM_CUSTOM_URL,
+                    subLabel: Strings.LOAD_FROM_CUSTOM_URL_DEC,
+                    icon: /* @__PURE__ */ jsx(TableRow.Icon, {
+                      source: findAssetId("copy")
+                    }),
+                    value: loaderConfig.customLoadUrl?.enabled ?? false,
+                    onValueChange: (v2) => {
+                      patchRuntimeSource({
+                        enabled: v2
+                      });
+                    }
+                  }),
+                  (loaderConfig.customLoadUrl?.enabled ?? false) && /* @__PURE__ */ jsx(TableRow, {
+                    label: /* @__PURE__ */ jsx(TextInput, {
+                      defaultValue: loaderConfig.customLoadUrl?.url ?? "",
+                      size: "md",
+                      onChange: (v2) => patchRuntimeSource({
+                        url: v2
+                      }),
+                      placeholder: "http://localhost:4040/cloudcord.js",
+                      label: Strings.PUPU_URL
+                    })
+                  }),
+                  isReactDevToolsPreloaded() && isVendettaLoader() && /* @__PURE__ */ jsx(TableSwitchRow, {
+                    label: Strings.LOAD_REACT_DEVTOOLS,
+                    subLabel: `${Strings.VERSION}: ${getReactDevToolsVersion()}`,
+                    icon: /* @__PURE__ */ jsx(TableRow.Icon, {
+                      source: findAssetId("ic_badge_staff")
+                    }),
+                    value: loaderConfig.loadReactDevTools,
+                    onValueChange: (v2) => {
+                      loaderConfig.loadReactDevTools = v2;
+                    }
+                  })
+                ]
+              })
+            }),
+            /* @__PURE__ */ jsxs(TableRowGroup, {
+              title: "Other",
+              children: [
+                /* @__PURE__ */ jsx(TableRow, {
+                  label: Strings.CLEAR_BUNDLE,
+                  icon: /* @__PURE__ */ jsx(TableRow.Icon, {
+                    source: findAssetId("TrashIcon")
+                  }),
+                  onPress: () => {
+                    openAlert3("pupu-clear-bundle-reload-confirmation", /* @__PURE__ */ jsx(AlertModal4, {
+                      title: Strings.MODAL_RELOAD_REQUIRED,
+                      content: Strings.MODAL_RELOAD_REQUIRED_DESC,
+                      actions: /* @__PURE__ */ jsxs(Stack, {
+                        children: [
+                          /* @__PURE__ */ jsx(AlertActionButton4, {
+                            text: Strings.RELOAD,
+                            variant: "destructive",
+                            onPress: () => import_react_native23.NativeModules.BundleUpdaterManager.reload()
+                          }),
+                          /* @__PURE__ */ jsx(AlertActionButton4, {
+                            text: Strings.CANCEL,
+                            variant: "secondary"
+                          })
+                        ]
+                      })
+                    }));
+                  }
+                }),
+                /* @__PURE__ */ jsx(TableRow, {
+                  arrow: true,
+                  label: Strings.ASSET_BROWSER,
+                  icon: /* @__PURE__ */ jsx(TableRow.Icon, {
+                    source: findAssetId("ic_image")
+                  }),
+                  trailing: TableRow.Arrow,
+                  onPress: () => navigation2.push("PUPU_CUSTOM_PAGE", {
+                    title: Strings.ASSET_BROWSER,
+                    render: AssetBrowser
+                  })
+                }),
+                /* @__PURE__ */ jsx(TableRow, {
+                  arrow: true,
+                  label: Strings.ERROR_BOUNDARY_TOOLS_LABEL,
+                  icon: /* @__PURE__ */ jsx(TableRow.Icon, {
+                    source: findAssetId("ic_warning_24px")
+                  }),
+                  onPress: () => showSimpleActionSheet({
+                    key: "ErrorBoundaryTools",
+                    header: {
+                      title: "Which ErrorBoundary do you want to trip?",
+                      icon: /* @__PURE__ */ jsx(TableRow.Icon, {
+                        style: {
+                          marginRight: 8
+                        },
+                        source: findAssetId("ic_warning_24px")
+                      }),
+                      onClose: () => hideActionSheet()
+                    },
+                    options: [
+                      // @ts-expect-error
+                      // Of course, to trigger an error, we need to do something incorrectly. The below will do!
+                      {
+                        label: Strings.PUPU,
+                        onPress: () => navigation2.push("PUPU_CUSTOM_PAGE", {
+                          render: () => /* @__PURE__ */ jsx("undefined", {})
+                        })
+                      },
+                      {
+                        label: "Discord",
+                        isDestructive: true,
+                        onPress: () => navigation2.push("PUPU_CUSTOM_PAGE", {
+                          noErrorBoundary: true
+                        })
+                      }
+                    ]
+                  })
+                }),
+                /* @__PURE__ */ jsx(TableRow, {
+                  label: Strings.INSTALL_REACT_DEVTOOLS,
+                  subLabel: Strings.RESTART_REQUIRED_TO_TAKE_EFFECT,
+                  icon: /* @__PURE__ */ jsx(TableRow.Icon, {
+                    source: findAssetId("DownloadIcon")
+                  }),
+                  trailing: /* @__PURE__ */ jsx(Button, {
+                    size: "sm",
+                    loading: rdtFileExists === CheckState.LOADING,
+                    disabled: rdtFileExists === CheckState.LOADING,
+                    variant: rdtFileExists === CheckState.TRUE ? "secondary" : "primary",
+                    text: rdtFileExists === CheckState.TRUE ? Strings.UNINSTALL : Strings.INSTALL,
+                    onPress: () => _async_to_generator(function* () {
+                      if (rdtFileExists === CheckState.FALSE) {
+                        fs.downloadFile(RDT_EMBED_LINK, "preloads/reactDevtools.js").then(() => showToast("Successfully installed! A reload is required", findAssetId("DownloadIcon")));
+                      } else if (rdtFileExists === CheckState.TRUE) {
+                        fs.removeFile("preloads/reactDevtools.js");
+                      }
+                    })(),
+                    icon: findAssetId(rdtFileExists === CheckState.TRUE ? "TrashIcon" : "DownloadIcon"),
+                    style: {
+                      marginLeft: 8
+                    }
+                  })
+                }),
+                /* @__PURE__ */ jsx(TableSwitchRow, {
+                  label: Strings.ENABLE_EVAL_COMMAND,
+                  subLabel: Strings.ENABLE_EVAL_COMMAND_DESC,
+                  icon: /* @__PURE__ */ jsx(TableRow.Icon, {
+                    source: findAssetId("PencilIcon")
+                  }),
+                  value: !!settings.enableEvalCommand,
+                  onValueChange: (v2) => {
+                    settings.enableEvalCommand = v2;
+                  }
+                })
+              ]
+            })
+          ]
+        })
+      })
+    });
+  }
+  var import_react_native23, import_react_native24, import_react6, hideActionSheet, showSimpleActionSheet, openAlert3, AlertModal4, AlertActionButton4, RDT_EMBED_LINK, useStyles2;
+  var init_Developer = __esm({
+    "src/core/ui/settings/pages/Developer/index.tsx"() {
+      "use strict";
+      init_asyncIteratorSymbol();
+      init_promiseAllSettled();
+      init_async_to_generator();
+      init_jsxRuntime();
+      init_settings();
+      init_AddonsHero();
+      init_i18n();
+      init_useFS();
+      init_AssetBrowser();
+      init_storage();
+      init_assets();
+      init_debug();
+      init_loader();
+      init_settings();
+      init_lazy();
+      init_common();
+      init_components();
+      init_wrappers();
+      init_color();
+      init_components2();
+      init_styles();
+      import_react_native23 = __toESM(require_react_native());
+      import_react_native24 = __toESM(require_react_native());
+      init_toasts();
+      import_react6 = __toESM(require_react());
+      ({ hideActionSheet } = lazyDestructure(() => findByProps("openLazy", "hideActionSheet")));
+      ({ showSimpleActionSheet } = lazyDestructure(() => findByProps("showSimpleActionSheet")));
+      ({ openAlert: openAlert3 } = lazyDestructure(() => findByProps("openAlert", "dismissAlert")));
+      ({ AlertModal: AlertModal4, AlertActionButton: AlertActionButton4 } = lazyDestructure(() => findByProps("AlertModal", "AlertActions")));
+      RDT_EMBED_LINK = "https://codeberg.org/cloudcord/CloudCorddevtools/raw/branch/dev/dist/index.bundle";
+      useStyles2 = createStyles({
+        leadingText: {
+          ...TextStyleSheet["heading-md/semibold"],
+          color: semanticColors.TEXT_MUTED,
+          marginRight: -4
+        }
+      });
+    }
+  });
+
   // src/core/ui/settings/pages/General/index.tsx
   var General_exports = {};
   __export(General_exports, {
@@ -12725,7 +13346,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
   }
   function General() {
     useProxy(settings);
-    (0, import_react4.useEffect)(() => {
+    (0, import_react7.useEffect)(() => {
       if (settings.cloudcordModeChosen || offeredModePicker)
         return;
       offeredModePicker = true;
@@ -12735,8 +13356,8 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     var advanced = settings.customProfileDeveloperMode === true;
     var navigation2 = NavigationNative.useNavigation();
     var canFetchRuntime = typeof BundleUpdaterManager?.checkForUpdates === "function" || typeof BundleUpdaterManager?.download === "function";
-    var updating = (0, import_react4.useRef)(false);
-    var [updateStatus, setUpdateStatus] = (0, import_react4.useState)("");
+    var updating = (0, import_react7.useRef)(false);
+    var [updateStatus, setUpdateStatus] = (0, import_react7.useState)("");
     var updateDescription = canFetchRuntime ? updateStatus || "Check for and download the latest CloudCord update." : "In-app updates require a newer CloudCord loader.";
     var runUpdate = () => _async_to_generator(function* () {
       if (!canFetchRuntime || updating.current)
@@ -12754,7 +13375,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         updating.current = false;
       }
     })();
-    return /* @__PURE__ */ jsx(import_react_native21.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native25.ScrollView, {
       style: {
         flex: 1
       },
@@ -12828,7 +13449,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                 icon: /* @__PURE__ */ jsx(TableRow.Icon, {
                   source: findAssetId("Discord")
                 }),
-                onPress: () => import_react_native21.Linking.openURL("https://discord.gg/EBEZJ84zBT")
+                onPress: () => import_react_native25.Linking.openURL("https://discord.gg/EBEZJ84zBT")
               }),
               /* @__PURE__ */ jsx(TableRow, {
                 arrow: true,
@@ -12836,7 +13457,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                 icon: /* @__PURE__ */ jsx(TableRow.Icon, {
                   source: findAssetId("GlobeIcon") || findAssetId("CircleInformationIcon-primary")
                 }),
-                onPress: () => import_react_native21.Linking.openURL("https://getcloudcord.com")
+                onPress: () => import_react_native25.Linking.openURL("https://getcloudcord.com")
               }),
               /* @__PURE__ */ jsx(TableRow, {
                 arrow: true,
@@ -12844,7 +13465,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                 icon: /* @__PURE__ */ jsx(TableRow.Icon, {
                   source: findAssetId("img_account_sync_github_white")
                 }),
-                onPress: () => import_react_native21.Linking.openURL(GITHUB)
+                onPress: () => import_react_native25.Linking.openURL(GITHUB)
               })
             ]
           }),
@@ -12874,97 +13495,120 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
               })
             ]
           }),
-          /* @__PURE__ */ jsx(TableRowGroup, {
+          /* @__PURE__ */ jsxs(TableRowGroup, {
             title: "Troubleshooting",
-            children: /* @__PURE__ */ jsx(TableSwitchRow, {
-              label: "Safe Mode",
-              subLabel: "Load CloudCord without loading add-ons",
-              icon: /* @__PURE__ */ jsx(TableRow.Icon, {
-                source: findAssetId("ShieldIcon")
+            children: [
+              (settings.cloudcordSectionHidden || !!settings.cloudcordHiddenTabs?.length) && /* @__PURE__ */ jsx(TableRow, {
+                label: "Show hidden tabs",
+                subLabel: "Restore the tabs for your current layout without changing their order.",
+                onPress: () => {
+                  settings.cloudcordSectionHidden = false;
+                  settings.cloudcordHiddenTabs = [];
+                  showToast("CloudCord tabs restored");
+                }
               }),
-              value: isSafeMode(),
-              onValueChange: (to) => {
-                toggleSafeMode({
-                  to,
-                  reload: false
-                });
-                openAlert("bunny-reload-safe-mode", /* @__PURE__ */ jsx(AlertModal, {
-                  title: "Reload now?",
-                  content: !to ? "All add-ons will load normally." : "All add-ons will be temporarily disabled upon reload.",
-                  actions: /* @__PURE__ */ jsxs(AlertActions, {
-                    children: [
-                      /* @__PURE__ */ jsx(AlertActionButton, {
-                        text: "Reload Now",
-                        variant: "destructive",
-                        onPress: requestDiscordReload
-                      }),
-                      /* @__PURE__ */ jsx(AlertActionButton, {
-                        text: "Later",
-                        variant: "secondary"
-                      })
-                    ]
-                  })
-                }));
-              }
-            })
+              /* @__PURE__ */ jsx(TableSwitchRow, {
+                label: "Safe Mode",
+                subLabel: "Load CloudCord without loading add-ons",
+                icon: /* @__PURE__ */ jsx(TableRow.Icon, {
+                  source: findAssetId("ShieldIcon")
+                }),
+                value: isSafeMode(),
+                onValueChange: (to) => {
+                  toggleSafeMode({
+                    to,
+                    reload: false
+                  });
+                  openAlert("bunny-reload-safe-mode", /* @__PURE__ */ jsx(AlertModal, {
+                    title: "Reload now?",
+                    content: !to ? "All add-ons will load normally." : "All add-ons will be temporarily disabled upon reload.",
+                    actions: /* @__PURE__ */ jsxs(AlertActions, {
+                      children: [
+                        /* @__PURE__ */ jsx(AlertActionButton, {
+                          text: "Reload Now",
+                          variant: "destructive",
+                          onPress: requestDiscordReload
+                        }),
+                        /* @__PURE__ */ jsx(AlertActionButton, {
+                          text: "Later",
+                          variant: "secondary"
+                        })
+                      ]
+                    })
+                  }));
+                }
+              })
+            ]
           }),
-          /* @__PURE__ */ jsx(TableRowGroup, {
+          advanced && /* @__PURE__ */ jsxs(TableRowGroup, {
             title: "Advanced",
-            children: advanced && /* @__PURE__ */ jsxs(Fragment, {
-              children: [
-                /* @__PURE__ */ jsx(TableRow, {
-                  label: "Runtime build",
-                  subLabel: String(globalThis.__CLOUDCORD_RUNTIME_REVISION__ ?? debugInfo.bunny.version).slice(0, 12)
+            children: [
+              /* @__PURE__ */ jsx(TableRow, {
+                label: "Developer options",
+                arrow: true,
+                icon: /* @__PURE__ */ jsx(TableRow.Icon, {
+                  source: findAssetId("WrenchIcon")
                 }),
-                settings.cloudcordDiagnosticsEnabled === true && /* @__PURE__ */ jsx(TableRow, {
-                  arrow: true,
-                  label: "Diagnostics",
-                  subLabel: "Runtime status and troubleshooting",
-                  onPress: () => navigation2.push("PUPU_CUSTOM_PAGE", {
-                    title: "Diagnostics",
-                    render: () => {
-                      var Diagnostics2 = (init_Diagnostics(), __toCommonJS(Diagnostics_exports)).default;
-                      return /* @__PURE__ */ jsx(Diagnostics2, {});
-                    }
-                  })
-                }),
-                /* @__PURE__ */ jsx(TableSwitchRow, {
-                  label: "Show diagnostics",
-                  subLabel: "Show troubleshooting tools and capture options",
-                  icon: /* @__PURE__ */ jsx(TableRow.Icon, {
-                    source: findAssetId("WrenchIcon")
-                  }),
-                  value: settings.cloudcordDiagnosticsEnabled === true,
-                  onValueChange: (value) => settings.cloudcordDiagnosticsEnabled = value
-                }),
-                /* @__PURE__ */ jsx(TableSwitchRow, {
-                  label: "Collapse CloudCord in settings",
-                  subLabel: "Keeps the CloudCord tab available so you can restore the other tabs.",
-                  icon: /* @__PURE__ */ jsx(TableRow.Icon, {
-                    source: findAssetId("SettingsIcon") || findAssetId("WrenchIcon")
-                  }),
-                  value: settings.cloudcordSectionHidden ?? false,
-                  onValueChange: (value) => settings.cloudcordSectionHidden = value
-                }),
-                /* @__PURE__ */ jsx(TableSwitchRow, {
-                  label: Strings.SETTINGS_ACTIVATE_DISCORD_EXPERIMENTS,
-                  subLabel: Strings.SETTINGS_ACTIVATE_DISCORD_EXPERIMENTS_DESC,
-                  icon: /* @__PURE__ */ jsx(TableRow.Icon, {
-                    source: findAssetId("WrenchIcon")
-                  }),
-                  value: settings.enableDiscordDeveloperSettings,
-                  onValueChange: (v2) => {
-                    settings.enableDiscordDeveloperSettings = v2;
+                onPress: () => navigation2.push("PUPU_CUSTOM_PAGE", {
+                  title: "Developer options",
+                  render: () => {
+                    var Developer2 = (init_Developer(), __toCommonJS(Developer_exports)).default;
+                    return /* @__PURE__ */ jsx(Developer2, {});
                   }
                 })
-              ]
-            })
+              }),
+              /* @__PURE__ */ jsx(TableRow, {
+                label: "Runtime build",
+                subLabel: String(globalThis.__CLOUDCORD_RUNTIME_REVISION__ ?? debugInfo.bunny.version).slice(0, 12)
+              }),
+              settings.cloudcordDiagnosticsEnabled === true && /* @__PURE__ */ jsx(TableRow, {
+                arrow: true,
+                label: "Diagnostics",
+                subLabel: "Runtime status and troubleshooting",
+                onPress: () => navigation2.push("PUPU_CUSTOM_PAGE", {
+                  title: "Diagnostics",
+                  render: () => {
+                    var Diagnostics2 = (init_Diagnostics(), __toCommonJS(Diagnostics_exports)).default;
+                    return /* @__PURE__ */ jsx(Diagnostics2, {});
+                  }
+                })
+              }),
+              /* @__PURE__ */ jsx(TableSwitchRow, {
+                label: "Show diagnostics",
+                subLabel: "Show troubleshooting tools and capture options",
+                icon: /* @__PURE__ */ jsx(TableRow.Icon, {
+                  source: findAssetId("WrenchIcon")
+                }),
+                value: settings.cloudcordDiagnosticsEnabled === true,
+                onValueChange: (value) => settings.cloudcordDiagnosticsEnabled = value
+              }),
+              /* @__PURE__ */ jsx(TableSwitchRow, {
+                label: "Collapse CloudCord in settings",
+                subLabel: "Keeps the CloudCord tab available so you can restore the other tabs.",
+                icon: /* @__PURE__ */ jsx(TableRow.Icon, {
+                  source: findAssetId("SettingsIcon") || findAssetId("WrenchIcon")
+                }),
+                value: settings.cloudcordSectionHidden ?? false,
+                onValueChange: (value) => settings.cloudcordSectionHidden = value
+              }),
+              /* @__PURE__ */ jsx(TableSwitchRow, {
+                label: Strings.SETTINGS_ACTIVATE_DISCORD_EXPERIMENTS,
+                subLabel: Strings.SETTINGS_ACTIVATE_DISCORD_EXPERIMENTS_DESC,
+                icon: /* @__PURE__ */ jsx(TableRow.Icon, {
+                  source: findAssetId("WrenchIcon")
+                }),
+                value: settings.enableDiscordDeveloperSettings,
+                onValueChange: (v2) => {
+                  settings.enableDiscordDeveloperSettings = v2;
+                }
+              })
+            ]
           })
         ]
       })
     });
   }
-  var import_react4, import_react_native21, offeredModePicker;
+  var import_react7, import_react_native25, offeredModePicker;
   var init_General = __esm({
     "src/core/ui/settings/pages/General/index.tsx"() {
       "use strict";
@@ -12988,8 +13632,8 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       init_toasts();
       init_common();
       init_components();
-      import_react4 = __toESM(require_react());
-      import_react_native21 = __toESM(require_react_native());
+      import_react7 = __toESM(require_react());
+      import_react_native25 = __toESM(require_react_native());
       offeredModePicker = false;
     }
   });
@@ -13010,7 +13654,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         ])
       ];
     };
-    return /* @__PURE__ */ jsx(import_react_native22.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native26.ScrollView, {
       style: {
         flex: 1
       },
@@ -13059,7 +13703,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       })
     });
   }
-  var import_react_native22, tabs;
+  var import_react_native26, tabs;
   var init_Customization = __esm({
     "src/core/ui/settings/pages/Customization/index.tsx"() {
       "use strict";
@@ -13072,7 +13716,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       init_modules();
       init_settings();
       init_components();
-      import_react_native22 = __toESM(require_react_native());
+      import_react_native26 = __toESM(require_react_native());
       tabs = [
         [
           "BUNNY_PLUGINS",
@@ -17356,7 +18000,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       showToast(e.message, findAssetId("Small"));
     });
   }
-  var import_react_native23, showSimpleActionSheet, handleClick, getChannelId, getChannel, url_default;
+  var import_react_native27, showSimpleActionSheet2, handleClick, getChannelId, getChannel, url_default;
   var init_url = __esm({
     "src/core/plugins/quickinstall/url.tsx"() {
       "use strict";
@@ -17377,14 +18021,14 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       init_finders();
       init_wrappers();
       init_toasts();
-      import_react_native23 = __toESM(require_react_native());
-      showSimpleActionSheet = findExports(byMutableProp("showSimpleActionSheet"));
+      import_react_native27 = __toESM(require_react_native());
+      showSimpleActionSheet2 = findExports(byMutableProp("showSimpleActionSheet"));
       handleClick = findByPropsLazy("handleClick");
       ({ getChannelId } = lazyDestructure(() => channels));
       ({ getChannel } = lazyDestructure(() => findByProps("getChannel")));
       url_default = () => {
         var patches3 = new Array();
-        patches3.push(after("showSimpleActionSheet", showSimpleActionSheet, (args) => {
+        patches3.push(after("showSimpleActionSheet", showSimpleActionSheet2, (args) => {
           if (args[0].key !== "LongPressUrl")
             return;
           var { header: { title: url2 }, options } = args[0];
@@ -17413,7 +18057,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
               confirmText: Strings.INSTALL,
               cancelText: Strings.CANCEL,
               secondaryConfirmText: Strings.OPEN_IN_BROWSER,
-              onConfirmSecondary: () => import_react_native23.Linking.openURL(url2)
+              onConfirmSecondary: () => import_react_native27.Linking.openURL(url2)
             });
           }).call(this);
         }));
@@ -18854,7 +19498,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       }
       if (settings.safeMode?.enabled)
         return;
-      if (import_react_native24.Platform.OS !== "android") {
+      if (import_react_native28.Platform.OS !== "android") {
         void updateAllRepository();
         return;
       }
@@ -18877,7 +19521,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       })()));
     })();
   }
-  var import_react_native24, corePluginInstances, registeredPlugins, pluginInstances, apiObjects, pluginRepositories, pluginSettings, _fetch, fetchJS, fetchJSON;
+  var import_react_native28, corePluginInstances, registeredPlugins, pluginInstances, apiObjects, pluginRepositories, pluginSettings, _fetch, fetchJS, fetchJSON;
   var init_plugins4 = __esm({
     "src/lib/addons/plugins/index.ts"() {
       "use strict";
@@ -18891,7 +19535,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       init_utils();
       init_constants();
       init_common();
-      import_react_native24 = __toESM(require_react_native());
+      import_react_native28 = __toESM(require_react_native());
       init_api2();
       corePluginInstances = /* @__PURE__ */ new Map();
       registeredPlugins = /* @__PURE__ */ new Map();
@@ -18961,7 +19605,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       ...tabInfo(tab).icons,
       "SettingsIcon"
     ]);
-    return source ? /* @__PURE__ */ jsx(import_react_native25.Image, {
+    return source ? /* @__PURE__ */ jsx(import_react_native29.Image, {
       source,
       style: {
         width: size,
@@ -18974,7 +19618,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
   function StudioPresence({ status, borderColor, borderWidth = 4, bottom = 4 }) {
     var visibleStatus = status === "offline" ? "invisible" : status && Object.prototype.hasOwnProperty.call(STATUS_COLORS, status) ? status : "online";
     var label2 = visibleStatus === "invisible" ? "offline" : visibleStatus === "dnd" ? "do not disturb" : visibleStatus;
-    return /* @__PURE__ */ jsx(import_react_native25.View, {
+    return /* @__PURE__ */ jsx(import_react_native29.View, {
       accessible: true,
       accessibilityLabel: `Status: ${label2}`,
       style: {
@@ -18991,13 +19635,13 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function StudioAvatar({ uri, fallback, name }) {
-    var [attempt, setAttempt] = (0, import_react5.useState)(0);
+    var [attempt, setAttempt] = (0, import_react8.useState)(0);
     var active = [
       uri || fallback,
       uri && uri !== fallback ? fallback : void 0
     ][attempt];
     if (active) {
-      return /* @__PURE__ */ jsx(import_react_native25.Image, {
+      return /* @__PURE__ */ jsx(import_react_native29.Image, {
         source: {
           uri: active
         },
@@ -19009,7 +19653,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       }, active);
     }
     var initial = Array.from(name.trim())[0]?.toUpperCase() || "?";
-    return /* @__PURE__ */ jsx(import_react_native25.View, {
+    return /* @__PURE__ */ jsx(import_react_native29.View, {
       style: {
         flex: 1,
         alignItems: "center",
@@ -19027,12 +19671,12 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function StudioBanner({ uri, fallback }) {
-    var [attempt, setAttempt] = (0, import_react5.useState)(0);
+    var [attempt, setAttempt] = (0, import_react8.useState)(0);
     var active = [
       uri || fallback,
       uri && uri !== fallback ? fallback : void 0
     ][attempt];
-    return active ? /* @__PURE__ */ jsx(import_react_native25.Image, {
+    return active ? /* @__PURE__ */ jsx(import_react_native29.Image, {
       source: {
         uri: active
       },
@@ -19045,12 +19689,12 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     }, active) : null;
   }
   function StudioDecoration({ uri, fallback, size, inset }) {
-    var [attempt, setAttempt] = (0, import_react5.useState)(0);
+    var [attempt, setAttempt] = (0, import_react8.useState)(0);
     var active = [
       uri || fallback,
       uri && uri !== fallback ? fallback : void 0
     ][attempt];
-    return active ? /* @__PURE__ */ jsx(import_react_native25.Image, {
+    return active ? /* @__PURE__ */ jsx(import_react_native29.Image, {
       source: {
         uri: active
       },
@@ -19068,7 +19712,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
   }
   function StudioHero({ name, username, avatar, fallbackAvatar, banner, fallbackBanner, accent, status, enabled, onToggle, syncLabel, onPreview, quickLook, onQuickLook }) {
     var tint = accent || C3.raised();
-    return /* @__PURE__ */ jsxs(import_react_native25.View, {
+    return /* @__PURE__ */ jsxs(import_react_native29.View, {
       style: {
         borderRadius: R2.lg,
         overflow: "hidden",
@@ -19077,7 +19721,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         borderColor: C3.line()
       },
       children: [
-        /* @__PURE__ */ jsxs(import_react_native25.View, {
+        /* @__PURE__ */ jsxs(import_react_native29.View, {
           style: {
             height: 96,
             backgroundColor: tint
@@ -19090,7 +19734,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
               banner,
               fallbackBanner
             ])),
-            /* @__PURE__ */ jsxs(import_react_native25.View, {
+            /* @__PURE__ */ jsxs(import_react_native29.View, {
               style: {
                 position: "absolute",
                 top: 12,
@@ -19104,7 +19748,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                 backgroundColor: "rgba(0,0,0,0.55)"
               },
               children: [
-                /* @__PURE__ */ jsx(import_react_native25.View, {
+                /* @__PURE__ */ jsx(import_react_native29.View, {
                   style: {
                     width: 8,
                     height: 8,
@@ -19123,14 +19767,14 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             })
           ]
         }),
-        /* @__PURE__ */ jsxs(import_react_native25.View, {
+        /* @__PURE__ */ jsxs(import_react_native29.View, {
           style: {
             paddingHorizontal: GAP.lg,
             paddingBottom: GAP.lg,
             gap: GAP.md
           },
           children: [
-            /* @__PURE__ */ jsxs(import_react_native25.View, {
+            /* @__PURE__ */ jsxs(import_react_native29.View, {
               style: {
                 flexDirection: "row",
                 alignItems: "flex-end",
@@ -19138,13 +19782,13 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                 marginTop: -36
               },
               children: [
-                /* @__PURE__ */ jsxs(import_react_native25.View, {
+                /* @__PURE__ */ jsxs(import_react_native29.View, {
                   style: {
                     width: 80,
                     height: 80
                   },
                   children: [
-                    /* @__PURE__ */ jsx(import_react_native25.View, {
+                    /* @__PURE__ */ jsx(import_react_native29.View, {
                       style: {
                         width: 80,
                         height: 80,
@@ -19170,7 +19814,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                     })
                   ]
                 }),
-                /* @__PURE__ */ jsxs(import_react_native25.View, {
+                /* @__PURE__ */ jsxs(import_react_native29.View, {
                   style: {
                     flex: 1,
                     paddingBottom: 4
@@ -19199,7 +19843,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                 })
               ]
             }),
-            /* @__PURE__ */ jsxs(import_react_native25.Pressable, {
+            /* @__PURE__ */ jsxs(import_react_native29.Pressable, {
               accessibilityRole: "switch",
               accessibilityLabel: "Custom profile",
               accessibilityState: {
@@ -19215,7 +19859,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                 backgroundColor: enabled ? C3.brandSoft : C3.raised()
               },
               children: [
-                /* @__PURE__ */ jsxs(import_react_native25.View, {
+                /* @__PURE__ */ jsxs(import_react_native29.View, {
                   style: {
                     flex: 1,
                     gap: 2
@@ -19242,7 +19886,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                 })
               ]
             }),
-            /* @__PURE__ */ jsxs(import_react_native25.View, {
+            /* @__PURE__ */ jsxs(import_react_native29.View, {
               style: {
                 flexDirection: "row",
                 flexWrap: "wrap",
@@ -19269,7 +19913,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
   }
   function Action({ label: label2, onPress, primary, danger, disabled, grow, selected }) {
     var wrap = grow && selected === void 0;
-    return /* @__PURE__ */ jsx(import_react_native25.Pressable, {
+    return /* @__PURE__ */ jsx(import_react_native29.Pressable, {
       accessibilityRole: selected === void 0 ? "button" : "tab",
       accessibilityState: {
         disabled: !!disabled,
@@ -19302,7 +19946,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function StudioNav({ selected, onSelect }) {
-    return /* @__PURE__ */ jsx(import_react_native25.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native29.ScrollView, {
       horizontal: true,
       showsHorizontalScrollIndicator: false,
       style: {
@@ -19315,7 +19959,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       },
       children: STUDIO_TABS.map((tab) => {
         var on = tab.id === selected;
-        return /* @__PURE__ */ jsxs(import_react_native25.Pressable, {
+        return /* @__PURE__ */ jsxs(import_react_native29.Pressable, {
           accessibilityRole: "tab",
           accessibilityState: {
             selected: on
@@ -19351,7 +19995,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
   }
   function StudioTitle({ tab }) {
     var info = tabInfo(tab);
-    return /* @__PURE__ */ jsxs(import_react_native25.View, {
+    return /* @__PURE__ */ jsxs(import_react_native29.View, {
       style: {
         flexDirection: "row",
         alignItems: "center",
@@ -19361,7 +20005,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         backgroundColor: C3.panel()
       },
       children: [
-        /* @__PURE__ */ jsx(import_react_native25.View, {
+        /* @__PURE__ */ jsx(import_react_native29.View, {
           style: {
             width: 40,
             height: 40,
@@ -19376,7 +20020,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             size: 20
           })
         }),
-        /* @__PURE__ */ jsxs(import_react_native25.View, {
+        /* @__PURE__ */ jsxs(import_react_native29.View, {
           style: {
             flex: 1
           },
@@ -19401,7 +20045,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function Panel({ children, padded = true }) {
-    return /* @__PURE__ */ jsx(import_react_native25.View, {
+    return /* @__PURE__ */ jsx(import_react_native29.View, {
       style: {
         borderRadius: R2.lg,
         backgroundColor: C3.panel(),
@@ -19425,22 +20069,22 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     var tileRows = [];
     for (var i1 = 0; i1 < tiles.length; i1 += 3)
       tileRows.push(tiles.slice(i1, i1 + 3));
-    return /* @__PURE__ */ jsxs(import_react_native25.View, {
+    return /* @__PURE__ */ jsxs(import_react_native29.View, {
       style: {
         gap: GAP.lg
       },
       children: [
-        /* @__PURE__ */ jsx(import_react_native25.View, {
+        /* @__PURE__ */ jsx(import_react_native29.View, {
           style: {
             gap: GAP.sm
           },
-          children: rows.map((row, index) => /* @__PURE__ */ jsxs(import_react_native25.View, {
+          children: rows.map((row, index) => /* @__PURE__ */ jsxs(import_react_native29.View, {
             style: {
               flexDirection: "row",
               gap: GAP.sm
             },
             children: [
-              row.map((stat) => /* @__PURE__ */ jsxs(import_react_native25.View, {
+              row.map((stat) => /* @__PURE__ */ jsxs(import_react_native29.View, {
                 style: {
                   flex: 1,
                   padding: GAP.md,
@@ -19477,7 +20121,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                   })
                 ]
               }, stat.label)),
-              row.length === 1 ? /* @__PURE__ */ jsx(import_react_native25.View, {
+              row.length === 1 ? /* @__PURE__ */ jsx(import_react_native29.View, {
                 style: {
                   flex: 1
                 }
@@ -19487,14 +20131,14 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         }),
         /* @__PURE__ */ jsxs(Panel, {
           children: [
-            /* @__PURE__ */ jsxs(import_react_native25.View, {
+            /* @__PURE__ */ jsxs(import_react_native29.View, {
               style: {
                 flexDirection: "row",
                 alignItems: "center",
                 gap: GAP.md
               },
               children: [
-                /* @__PURE__ */ jsx(import_react_native25.View, {
+                /* @__PURE__ */ jsx(import_react_native29.View, {
                   style: {
                     width: 56,
                     height: 56,
@@ -19515,7 +20159,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                     ]
                   })
                 }),
-                /* @__PURE__ */ jsxs(import_react_native25.View, {
+                /* @__PURE__ */ jsxs(import_react_native29.View, {
                   style: {
                     flex: 1,
                     gap: 2
@@ -19544,11 +20188,11 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                 })
               ]
             }),
-            todo.length ? /* @__PURE__ */ jsx(import_react_native25.View, {
+            todo.length ? /* @__PURE__ */ jsx(import_react_native29.View, {
               style: {
                 gap: GAP.xs
               },
-              children: todo.map((task) => /* @__PURE__ */ jsxs(import_react_native25.Pressable, {
+              children: todo.map((task) => /* @__PURE__ */ jsxs(import_react_native29.Pressable, {
                 accessibilityRole: "button",
                 onPress: () => onSelect(task.tab),
                 style: ({ pressed }) => ({
@@ -19560,7 +20204,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                   backgroundColor: pressed ? C3.raised() : "transparent"
                 }),
                 children: [
-                  /* @__PURE__ */ jsx(import_react_native25.View, {
+                  /* @__PURE__ */ jsx(import_react_native29.View, {
                     style: {
                       width: 20,
                       height: 20,
@@ -19589,17 +20233,17 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             }) : null
           ]
         }),
-        /* @__PURE__ */ jsx(import_react_native25.View, {
+        /* @__PURE__ */ jsx(import_react_native29.View, {
           style: {
             gap: GAP.sm
           },
-          children: tileRows.map((row, index) => /* @__PURE__ */ jsxs(import_react_native25.View, {
+          children: tileRows.map((row, index) => /* @__PURE__ */ jsxs(import_react_native29.View, {
             style: {
               flexDirection: "row",
               gap: GAP.sm
             },
             children: [
-              row.map((tab) => /* @__PURE__ */ jsxs(import_react_native25.Pressable, {
+              row.map((tab) => /* @__PURE__ */ jsxs(import_react_native29.Pressable, {
                 accessibilityRole: "button",
                 onPress: () => onSelect(tab.id),
                 style: ({ pressed }) => ({
@@ -19614,7 +20258,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                   justifyContent: "space-between"
                 }),
                 children: [
-                  /* @__PURE__ */ jsx(import_react_native25.View, {
+                  /* @__PURE__ */ jsx(import_react_native29.View, {
                     style: {
                       width: 32,
                       height: 32,
@@ -19640,7 +20284,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
               }, tab.id)),
               Array.from({
                 length: 3 - row.length
-              }, (_2, i2) => /* @__PURE__ */ jsx(import_react_native25.View, {
+              }, (_2, i2) => /* @__PURE__ */ jsx(import_react_native29.View, {
                 style: {
                   flex: 1
                 }
@@ -19652,7 +20296,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function Switch({ value }) {
-    return /* @__PURE__ */ jsx(import_react_native25.View, {
+    return /* @__PURE__ */ jsx(import_react_native29.View, {
       style: {
         width: 44,
         height: 26,
@@ -19661,7 +20305,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         backgroundColor: value ? C3.green : C3.off,
         alignItems: value ? "flex-end" : "flex-start"
       },
-      children: /* @__PURE__ */ jsx(import_react_native25.View, {
+      children: /* @__PURE__ */ jsx(import_react_native29.View, {
         style: {
           width: 20,
           height: 20,
@@ -19672,7 +20316,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function Toggle({ label: label2, subLabel, value, onPress }) {
-    return /* @__PURE__ */ jsxs(import_react_native25.Pressable, {
+    return /* @__PURE__ */ jsxs(import_react_native29.Pressable, {
       accessibilityRole: "switch",
       accessibilityState: {
         checked: value
@@ -19689,7 +20333,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         backgroundColor: pressed ? C3.raised() : C3.page()
       }),
       children: [
-        /* @__PURE__ */ jsxs(import_react_native25.View, {
+        /* @__PURE__ */ jsxs(import_react_native29.View, {
           style: {
             flex: 1,
             gap: 2
@@ -19718,7 +20362,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function PickRow({ label: label2, subLabel, value, onPress }) {
-    return /* @__PURE__ */ jsxs(import_react_native25.Pressable, {
+    return /* @__PURE__ */ jsxs(import_react_native29.Pressable, {
       accessibilityRole: "button",
       onPress,
       style: ({ pressed }) => ({
@@ -19730,7 +20374,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         backgroundColor: pressed ? C3.raised() : C3.page()
       }),
       children: [
-        /* @__PURE__ */ jsxs(import_react_native25.View, {
+        /* @__PURE__ */ jsxs(import_react_native29.View, {
           style: {
             flex: 1,
             gap: 2
@@ -19772,8 +20416,8 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function Input({ value, defaultValue, onChangeText, style, multiline, ...props }) {
-    var [focused, setFocused] = (0, import_react5.useState)(false);
-    return /* @__PURE__ */ jsx(import_react_native25.TextInput, {
+    var [focused, setFocused] = (0, import_react8.useState)(false);
+    return /* @__PURE__ */ jsx(import_react_native29.TextInput, {
       ...props,
       value,
       defaultValue: value === void 0 ? defaultValue : void 0,
@@ -19806,7 +20450,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function Row({ label: label2, subLabel, icon: icon3, trailing, value, arrow, selected, onPress }) {
-    return /* @__PURE__ */ jsxs(import_react_native25.Pressable, {
+    return /* @__PURE__ */ jsxs(import_react_native29.Pressable, {
       accessibilityRole: "button",
       accessibilityState: {
         selected: !!selected
@@ -19825,7 +20469,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       }),
       children: [
         icon3,
-        /* @__PURE__ */ jsxs(import_react_native25.View, {
+        /* @__PURE__ */ jsxs(import_react_native29.View, {
           style: {
             flex: 1,
             gap: 2
@@ -19875,7 +20519,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function RowIcon({ source }) {
-    return source ? /* @__PURE__ */ jsx(import_react_native25.Image, {
+    return source ? /* @__PURE__ */ jsx(import_react_native29.Image, {
       source,
       style: {
         width: 24,
@@ -19898,19 +20542,19 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function Section({ title, description, children }) {
-    return /* @__PURE__ */ jsxs(import_react_native25.View, {
+    return /* @__PURE__ */ jsxs(import_react_native29.View, {
       style: {
         gap: GAP.md
       },
       children: [
-        /* @__PURE__ */ jsxs(import_react_native25.View, {
+        /* @__PURE__ */ jsxs(import_react_native29.View, {
           style: {
             flexDirection: "row",
             alignItems: "center",
             gap: GAP.sm
           },
           children: [
-            /* @__PURE__ */ jsx(import_react_native25.View, {
+            /* @__PURE__ */ jsx(import_react_native29.View, {
               style: {
                 width: 4,
                 height: 18,
@@ -19935,7 +20579,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           },
           children: description
         }) : null,
-        /* @__PURE__ */ jsx(import_react_native25.View, {
+        /* @__PURE__ */ jsx(import_react_native29.View, {
           style: {
             gap: GAP.md
           },
@@ -19945,7 +20589,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function Divider() {
-    return /* @__PURE__ */ jsx(import_react_native25.View, {
+    return /* @__PURE__ */ jsx(import_react_native29.View, {
       style: {
         height: 1,
         backgroundColor: C3.line()
@@ -19953,7 +20597,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function Field({ label: label2, hint, error, children }) {
-    return /* @__PURE__ */ jsxs(import_react_native25.View, {
+    return /* @__PURE__ */ jsxs(import_react_native29.View, {
       style: {
         gap: 6
       },
@@ -19984,7 +20628,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function Chips({ options, value, onChange }) {
-    return /* @__PURE__ */ jsx(import_react_native25.View, {
+    return /* @__PURE__ */ jsx(import_react_native29.View, {
       accessibilityRole: "radiogroup",
       style: {
         flexDirection: "row",
@@ -19993,7 +20637,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       },
       children: options.map((option) => {
         var on = option.value === value;
-        return /* @__PURE__ */ jsxs(import_react_native25.Pressable, {
+        return /* @__PURE__ */ jsxs(import_react_native29.Pressable, {
           accessibilityRole: "radio",
           accessibilityState: {
             checked: on
@@ -20011,7 +20655,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             borderColor: on ? C3.brand : C3.line()
           },
           children: [
-            option.dot ? /* @__PURE__ */ jsx(import_react_native25.View, {
+            option.dot ? /* @__PURE__ */ jsx(import_react_native29.View, {
               style: {
                 width: 10,
                 height: 10,
@@ -20032,7 +20676,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function Tick() {
-    return /* @__PURE__ */ jsx(import_react_native25.View, {
+    return /* @__PURE__ */ jsx(import_react_native29.View, {
       style: {
         position: "absolute",
         top: 6,
@@ -20054,7 +20698,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function CurrentRow({ label: label2, image, wide, onRemove }) {
-    return /* @__PURE__ */ jsxs(import_react_native25.View, {
+    return /* @__PURE__ */ jsxs(import_react_native29.View, {
       style: {
         flexDirection: "row",
         alignItems: "center",
@@ -20067,7 +20711,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         minHeight: 56
       },
       children: [
-        label2 && image ? /* @__PURE__ */ jsx(import_react_native25.Image, {
+        label2 && image ? /* @__PURE__ */ jsx(import_react_native29.Image, {
           source: {
             uri: image
           },
@@ -20078,7 +20722,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             borderRadius: 8
           }
         }) : null,
-        /* @__PURE__ */ jsxs(import_react_native25.View, {
+        /* @__PURE__ */ jsxs(import_react_native29.View, {
           style: {
             flex: 1,
             gap: 2
@@ -20101,7 +20745,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             })
           ]
         }),
-        label2 ? /* @__PURE__ */ jsx(import_react_native25.Pressable, {
+        label2 ? /* @__PURE__ */ jsx(import_react_native29.Pressable, {
           accessibilityRole: "button",
           onPress: onRemove,
           style: {
@@ -20127,16 +20771,16 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     var _loop2 = function(item2) {
       cells.push(cell(keyOf(item2), labelOf2(item2), imageOf(item2), isSelected(item2), () => onPick(item2)));
     };
-    var [query, setQuery] = (0, import_react5.useState)("");
-    var [limit, setLimit] = (0, import_react5.useState)(18);
+    var [query, setQuery] = (0, import_react8.useState)("");
+    var [limit, setLimit] = (0, import_react8.useState)(18);
     var needle = query.trim().toLowerCase();
-    var filtered = (0, import_react5.useMemo)(() => needle ? items.filter((item2) => labelOf2(item2).toLowerCase().includes(needle)) : items, [
+    var filtered = (0, import_react8.useMemo)(() => needle ? items.filter((item2) => labelOf2(item2).toLowerCase().includes(needle)) : items, [
       items,
       needle
     ]);
     var columns = wide ? 2 : 3;
     var cells = [];
-    var cell = (key, label2, image, selected, onPress, none = false) => /* @__PURE__ */ jsxs(import_react_native25.Pressable, {
+    var cell = (key, label2, image, selected, onPress, none = false) => /* @__PURE__ */ jsxs(import_react_native29.Pressable, {
       accessibilityRole: "button",
       accessibilityState: {
         selected
@@ -20153,7 +20797,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         gap: 6
       },
       children: [
-        /* @__PURE__ */ jsx(import_react_native25.View, {
+        /* @__PURE__ */ jsx(import_react_native29.View, {
           style: {
             width: "100%",
             aspectRatio: wide ? 4 : 1,
@@ -20169,7 +20813,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
               color: C3.muted()
             },
             children: "\u2205"
-          }) : image ? /* @__PURE__ */ jsx(import_react_native25.Image, {
+          }) : image ? /* @__PURE__ */ jsx(import_react_native29.Image, {
             source: {
               uri: image
             },
@@ -20200,7 +20844,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         children: "Loading Discord's catalog\u2026"
       });
     if (status?.error)
-      return /* @__PURE__ */ jsxs(import_react_native25.View, {
+      return /* @__PURE__ */ jsxs(import_react_native29.View, {
         style: {
           gap: GAP.sm
         },
@@ -20225,7 +20869,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     var rows = [];
     for (var i = 0; i < cells.length; i += columns)
       rows.push(cells.slice(i, i + columns));
-    return /* @__PURE__ */ jsxs(import_react_native25.View, {
+    return /* @__PURE__ */ jsxs(import_react_native29.View, {
       style: {
         gap: GAP.md
       },
@@ -20239,11 +20883,11 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             setLimit(18);
           }
         }),
-        /* @__PURE__ */ jsx(import_react_native25.View, {
+        /* @__PURE__ */ jsx(import_react_native29.View, {
           style: {
             gap: GAP.sm
           },
-          children: rows.map((row, index) => /* @__PURE__ */ jsxs(import_react_native25.View, {
+          children: rows.map((row, index) => /* @__PURE__ */ jsxs(import_react_native29.View, {
             style: {
               flexDirection: "row",
               gap: GAP.sm
@@ -20252,7 +20896,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
               row,
               Array.from({
                 length: columns - row.length
-              }, (_2, i2) => /* @__PURE__ */ jsx(import_react_native25.View, {
+              }, (_2, i2) => /* @__PURE__ */ jsx(import_react_native29.View, {
                 style: {
                   flex: 1
                 }
@@ -20282,17 +20926,17 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     var rows = [];
     for (var i = 0; i < items.length; i += 2)
       rows.push(items.slice(i, i + 2));
-    return /* @__PURE__ */ jsx(import_react_native25.View, {
+    return /* @__PURE__ */ jsx(import_react_native29.View, {
       style: {
         gap: GAP.sm
       },
-      children: rows.map((row, index) => /* @__PURE__ */ jsxs(import_react_native25.View, {
+      children: rows.map((row, index) => /* @__PURE__ */ jsxs(import_react_native29.View, {
         style: {
           flexDirection: "row",
           gap: GAP.sm
         },
         children: [
-          row.map((item) => /* @__PURE__ */ jsxs(import_react_native25.Pressable, {
+          row.map((item) => /* @__PURE__ */ jsxs(import_react_native29.Pressable, {
             accessibilityRole: "checkbox",
             accessibilityState: {
               checked: item.active
@@ -20312,7 +20956,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
               backgroundColor: item.active ? C3.brandSoft : C3.page()
             },
             children: [
-              item.icon ? /* @__PURE__ */ jsx(import_react_native25.Image, {
+              item.icon ? /* @__PURE__ */ jsx(import_react_native29.Image, {
                 source: {
                   uri: item.icon
                 },
@@ -20321,7 +20965,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                   height: 24
                 },
                 resizeMode: "contain"
-              }) : /* @__PURE__ */ jsx(import_react_native25.View, {
+              }) : /* @__PURE__ */ jsx(import_react_native29.View, {
                 style: {
                   width: 24,
                   height: 24
@@ -20338,7 +20982,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
               })
             ]
           }, item.key)),
-          row.length === 1 ? /* @__PURE__ */ jsx(import_react_native25.View, {
+          row.length === 1 ? /* @__PURE__ */ jsx(import_react_native29.View, {
             style: {
               flex: 1
             }
@@ -20348,7 +20992,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function PreviewTag({ label: label2, icon: icon3 }) {
-    return /* @__PURE__ */ jsxs(import_react_native25.View, {
+    return /* @__PURE__ */ jsxs(import_react_native29.View, {
       style: {
         flexDirection: "row",
         alignItems: "center",
@@ -20359,7 +21003,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         backgroundColor: C3.line()
       },
       children: [
-        icon3 ? /* @__PURE__ */ jsx(import_react_native25.Image, {
+        icon3 ? /* @__PURE__ */ jsx(import_react_native29.Image, {
           source: {
             uri: icon3
           },
@@ -20381,7 +21025,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function PreviewNameplate({ uri }) {
-    return /* @__PURE__ */ jsx(import_react_native25.Image, {
+    return /* @__PURE__ */ jsx(import_react_native29.Image, {
       source: {
         uri
       },
@@ -20399,7 +21043,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
   function PreviewCosmetics({ frame, effect }) {
     if (!frame && !effect)
       return null;
-    var chip = (label2, value) => /* @__PURE__ */ jsx(import_react_native25.View, {
+    var chip = (label2, value) => /* @__PURE__ */ jsx(import_react_native29.View, {
       style: {
         paddingHorizontal: 8,
         paddingVertical: 3,
@@ -20418,7 +21062,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         ]
       })
     });
-    return /* @__PURE__ */ jsxs(import_react_native25.View, {
+    return /* @__PURE__ */ jsxs(import_react_native29.View, {
       style: {
         flexDirection: "row",
         flexWrap: "wrap",
@@ -20431,10 +21075,10 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function PreviewCard({ name, username, pronouns, avatar, fallbackAvatar, banner, fallbackBanner, primary, accent, bannerColor, decoration, fallbackDecoration, nameplate, tagText, tagIcon, status, customStatus, activity, bio, frame, effect, badges = [], officialBadgeIcon }) {
-    var [layout, setLayout] = (0, import_react5.useState)("Profile");
+    var [layout, setLayout] = (0, import_react8.useState)("Profile");
     var edge = primary || C3.page();
     var card = C3.page();
-    return /* @__PURE__ */ jsxs(import_react_native25.View, {
+    return /* @__PURE__ */ jsxs(import_react_native29.View, {
       style: {
         gap: GAP.sm
       },
@@ -20446,7 +21090,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           },
           children: "Live preview"
         }),
-        /* @__PURE__ */ jsx(import_react_native25.View, {
+        /* @__PURE__ */ jsx(import_react_native29.View, {
           style: {
             flexDirection: "row",
             gap: GAP.sm
@@ -20463,7 +21107,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             onPress: () => setLayout(mode)
           }, mode))
         }),
-        layout === "Chat" ? /* @__PURE__ */ jsxs(import_react_native25.View, {
+        layout === "Chat" ? /* @__PURE__ */ jsxs(import_react_native29.View, {
           style: {
             flexDirection: "row",
             gap: GAP.md,
@@ -20472,13 +21116,13 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             backgroundColor: card
           },
           children: [
-            /* @__PURE__ */ jsxs(import_react_native25.View, {
+            /* @__PURE__ */ jsxs(import_react_native29.View, {
               style: {
                 width: 38,
                 height: 38
               },
               children: [
-                /* @__PURE__ */ jsx(import_react_native25.View, {
+                /* @__PURE__ */ jsx(import_react_native29.View, {
                   style: {
                     width: 38,
                     height: 38,
@@ -20505,13 +21149,13 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                 ]))
               ]
             }),
-            /* @__PURE__ */ jsxs(import_react_native25.View, {
+            /* @__PURE__ */ jsxs(import_react_native29.View, {
               style: {
                 flex: 1,
                 gap: 4
               },
               children: [
-                /* @__PURE__ */ jsxs(import_react_native25.View, {
+                /* @__PURE__ */ jsxs(import_react_native29.View, {
                   style: {
                     flexDirection: "row",
                     alignItems: "center",
@@ -20568,14 +21212,14 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           officialBadgeIcon,
           frame,
           effect
-        }) : /* @__PURE__ */ jsxs(import_react_native25.View, {
+        }) : /* @__PURE__ */ jsxs(import_react_native29.View, {
           style: {
             borderRadius: R2.lg,
             padding: 3,
             backgroundColor: edge
           },
           children: [
-            primary && accent && accent !== primary ? /* @__PURE__ */ jsx(import_react_native25.View, {
+            primary && accent && accent !== primary ? /* @__PURE__ */ jsx(import_react_native29.View, {
               pointerEvents: "none",
               style: {
                 position: "absolute",
@@ -20588,7 +21232,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                 backgroundColor: accent
               }
             }) : null,
-            /* @__PURE__ */ jsx(import_react_native25.View, {
+            /* @__PURE__ */ jsx(import_react_native29.View, {
               style: {
                 height: 88,
                 borderTopLeftRadius: R2.lg - 3,
@@ -20604,7 +21248,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                 fallbackBanner
               ]))
             }),
-            /* @__PURE__ */ jsxs(import_react_native25.View, {
+            /* @__PURE__ */ jsxs(import_react_native29.View, {
               style: {
                 backgroundColor: card,
                 borderBottomLeftRadius: R2.lg - 3,
@@ -20614,7 +21258,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                 gap: 6
               },
               children: [
-                /* @__PURE__ */ jsxs(import_react_native25.View, {
+                /* @__PURE__ */ jsxs(import_react_native29.View, {
                   style: {
                     position: "absolute",
                     top: -42,
@@ -20623,7 +21267,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                     height: 84
                   },
                   children: [
-                    /* @__PURE__ */ jsx(import_react_native25.View, {
+                    /* @__PURE__ */ jsx(import_react_native29.View, {
                       style: {
                         width: 84,
                         height: 84,
@@ -20657,7 +21301,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                     })
                   ]
                 }),
-                /* @__PURE__ */ jsxs(import_react_native25.View, {
+                /* @__PURE__ */ jsxs(import_react_native29.View, {
                   style: {
                     flexDirection: "row",
                     alignItems: "center",
@@ -20698,13 +21342,13 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                     pronouns ? ` \xB7 ${pronouns}` : ""
                   ]
                 }),
-                badges.length ? /* @__PURE__ */ jsx(import_react_native25.View, {
+                badges.length ? /* @__PURE__ */ jsx(import_react_native29.View, {
                   style: {
                     flexDirection: "row",
                     flexWrap: "wrap",
                     gap: 6
                   },
-                  children: badges.map((uri) => /* @__PURE__ */ jsx(import_react_native25.Image, {
+                  children: badges.map((uri) => /* @__PURE__ */ jsx(import_react_native29.Image, {
                     source: {
                       uri
                     },
@@ -20724,7 +21368,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                   },
                   children: customStatus
                 }) : null,
-                activity?.name ? /* @__PURE__ */ jsxs(import_react_native25.View, {
+                activity?.name ? /* @__PURE__ */ jsxs(import_react_native29.View, {
                   style: {
                     padding: GAP.sm,
                     borderRadius: R2.sm,
@@ -20802,14 +21446,14 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     var colors = palette();
     var ring = themed ? colors.panel : colors.page;
     var themedSurface = colors === LIGHT ? "rgba(255,255,255,0.78)" : "rgba(0,0,0,0.55)";
-    var inner = /* @__PURE__ */ jsxs(import_react_native25.View, {
+    var inner = /* @__PURE__ */ jsxs(import_react_native29.View, {
       style: {
         borderRadius: themed ? 6 : 10,
         overflow: "hidden",
         backgroundColor: themed ? themedSurface : colors.page
       },
       children: [
-        /* @__PURE__ */ jsx(import_react_native25.View, {
+        /* @__PURE__ */ jsx(import_react_native29.View, {
           style: {
             height: 96,
             backgroundColor: bannerColor || primary || colors.raised
@@ -20822,7 +21466,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             fallbackBanner
           ]))
         }),
-        /* @__PURE__ */ jsxs(import_react_native25.View, {
+        /* @__PURE__ */ jsxs(import_react_native29.View, {
           style: {
             position: "absolute",
             top: 54,
@@ -20831,7 +21475,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             height: 84
           },
           children: [
-            /* @__PURE__ */ jsx(import_react_native25.View, {
+            /* @__PURE__ */ jsx(import_react_native29.View, {
               style: {
                 width: 84,
                 height: 84,
@@ -20866,13 +21510,13 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             })
           ]
         }),
-        badges.length ? /* @__PURE__ */ jsx(import_react_native25.View, {
+        badges.length ? /* @__PURE__ */ jsx(import_react_native29.View, {
           style: {
             marginTop: 8,
             marginLeft: 110,
             marginRight: 10
           },
-          children: /* @__PURE__ */ jsx(import_react_native25.View, {
+          children: /* @__PURE__ */ jsx(import_react_native29.View, {
             style: {
               alignSelf: "flex-end",
               flexDirection: "row",
@@ -20885,7 +21529,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
               borderRadius: 8,
               backgroundColor: colors.panel
             },
-            children: badges.map((icon3, index) => /* @__PURE__ */ jsx(import_react_native25.Image, {
+            children: badges.map((icon3, index) => /* @__PURE__ */ jsx(import_react_native29.Image, {
               source: {
                 uri: icon3
               },
@@ -20898,7 +21542,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             }, index))
           })
         }) : null,
-        /* @__PURE__ */ jsxs(import_react_native25.View, {
+        /* @__PURE__ */ jsxs(import_react_native29.View, {
           style: {
             paddingHorizontal: 14,
             paddingBottom: 14,
@@ -20906,7 +21550,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             gap: 10
           },
           children: [
-            /* @__PURE__ */ jsxs(import_react_native25.View, {
+            /* @__PURE__ */ jsxs(import_react_native29.View, {
               style: {
                 gap: 2,
                 borderRadius: 8,
@@ -20924,7 +21568,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                   },
                   children: name
                 }),
-                /* @__PURE__ */ jsxs(import_react_native25.View, {
+                /* @__PURE__ */ jsxs(import_react_native29.View, {
                   style: {
                     flexDirection: "row",
                     alignItems: "center",
@@ -20961,7 +21605,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                 })
               ]
             }),
-            customStatus ? /* @__PURE__ */ jsx(import_react_native25.View, {
+            customStatus ? /* @__PURE__ */ jsx(import_react_native29.View, {
               style: {
                 alignSelf: "flex-start",
                 maxWidth: "100%",
@@ -20979,7 +21623,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                 children: customStatus
               })
             }) : null,
-            bio || activity?.name ? /* @__PURE__ */ jsxs(import_react_native25.View, {
+            bio || activity?.name ? /* @__PURE__ */ jsxs(import_react_native29.View, {
               style: {
                 gap: 8,
                 padding: 10,
@@ -20995,7 +21639,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                   },
                   children: bio
                 }) : null,
-                activity?.name ? /* @__PURE__ */ jsxs(import_react_native25.View, {
+                activity?.name ? /* @__PURE__ */ jsxs(import_react_native29.View, {
                   style: {
                     gap: 1
                   },
@@ -21036,14 +21680,14 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       ]
     });
     if (!themed)
-      return /* @__PURE__ */ jsx(import_react_native25.View, {
+      return /* @__PURE__ */ jsx(import_react_native29.View, {
         style: {
           borderRadius: 10,
           overflow: "hidden"
         },
         children: inner
       });
-    return /* @__PURE__ */ jsxs(import_react_native25.View, {
+    return /* @__PURE__ */ jsxs(import_react_native29.View, {
       style: {
         borderRadius: 10,
         overflow: "hidden",
@@ -21051,7 +21695,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         backgroundColor: primary
       },
       children: [
-        /* @__PURE__ */ jsx(import_react_native25.View, {
+        /* @__PURE__ */ jsx(import_react_native29.View, {
           style: {
             position: "absolute",
             left: 0,
@@ -21065,15 +21709,15 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       ]
     });
   }
-  var import_react5, import_react_native25, DARK, LIGHT, palette, C3, R2, GAP, STUDIO_TABS, tabInfo, STATUS_COLORS;
+  var import_react8, import_react_native29, DARK, LIGHT, palette, C3, R2, GAP, STUDIO_TABS, tabInfo, STATUS_COLORS;
   var init_ProfileStudio = __esm({
     "src/core/ui/settings/components/ProfileStudio.tsx"() {
       "use strict";
       init_asyncIteratorSymbol();
       init_promiseAllSettled();
       init_jsxRuntime();
-      import_react5 = __toESM(require_react());
-      import_react_native25 = __toESM(require_react_native());
+      import_react8 = __toESM(require_react());
+      import_react_native29 = __toESM(require_react_native());
       init_components();
       init_assets();
       init_metro();
@@ -21288,10 +21932,10 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
   }
   function LocalProfiles({ badges, refresh, nitroOptions = [], boostOptions = [], giftOptions = [] }) {
     var state2 = settings;
-    var [, redraw] = (0, import_react6.useReducer)((x2) => x2 + 1, 0);
-    var [id, setId] = (0, import_react6.useState)("");
-    var [editing, setEditing] = (0, import_react6.useState)(null);
-    var [draft, setDraft] = (0, import_react6.useState)({});
+    var [, redraw] = (0, import_react9.useReducer)((x2) => x2 + 1, 0);
+    var [id, setId] = (0, import_react9.useState)("");
+    var [editing, setEditing] = (0, import_react9.useState)(null);
+    var [draft, setDraft] = (0, import_react9.useState)({});
     var saved = state2.cloudcordLocalProfiles || {};
     var ids = Object.keys(saved);
     var validId = /^\d{15,22}$/.test(id.trim());
@@ -21315,7 +21959,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         "banner"
       ]) {
         if (draft[field] && !/^https:\/\//i.test(draft[field]))
-          return import_react_native26.Alert.alert("Image link needed", "Use an HTTPS image link for the picture and banner.");
+          return import_react_native30.Alert.alert("Image link needed", "Use an HTTPS image link for the picture and banner.");
       }
       var clean = Object.fromEntries(Object.entries(draft).filter(([, value]) => value !== "" && value !== void 0 && value !== null));
       state2.cloudcordLocalProfiles = {
@@ -21327,9 +21971,9 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       };
       refresh();
       redraw();
-      import_react_native26.Alert.alert("Saved on this device", "Open their profile to see it. Nobody else sees these changes.");
+      import_react_native30.Alert.alert("Saved on this device", "Open their profile to see it. Nobody else sees these changes.");
     };
-    var restore = (target2) => import_react_native26.Alert.alert("Restore this profile?", "Your changes for this person are removed. Their real profile stays as it is.", [
+    var restore = (target2) => import_react_native30.Alert.alert("Restore this profile?", "Your changes for this person are removed. Their real profile stays as it is.", [
       {
         text: "Cancel",
         style: "cancel"
@@ -21379,7 +22023,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       })
     });
     var target = editing ? labelOf(editing, draft) : null;
-    return /* @__PURE__ */ jsxs(import_react_native26.View, {
+    return /* @__PURE__ */ jsxs(import_react_native30.View, {
       style: {
         gap: 24
       },
@@ -21426,7 +22070,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                 data.avatar ? "Picture" : "",
                 data.bio ? "Bio" : ""
               ].filter(Boolean).join(" \xB7 ");
-              return /* @__PURE__ */ jsxs(import_react_native26.Pressable, {
+              return /* @__PURE__ */ jsxs(import_react_native30.Pressable, {
                 accessibilityRole: "button",
                 onPress: () => open(userId),
                 style: {
@@ -21440,7 +22084,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                   backgroundColor: "rgba(0,0,0,0.25)"
                 },
                 children: [
-                  avatar ? /* @__PURE__ */ jsx(import_react_native26.Image, {
+                  avatar ? /* @__PURE__ */ jsx(import_react_native30.Image, {
                     source: {
                       uri: avatar
                     },
@@ -21449,7 +22093,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                       height: 40,
                       borderRadius: 20
                     }
-                  }) : /* @__PURE__ */ jsx(import_react_native26.View, {
+                  }) : /* @__PURE__ */ jsx(import_react_native30.View, {
                     style: {
                       width: 40,
                       height: 40,
@@ -21457,7 +22101,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                       backgroundColor: "#4E5058"
                     }
                   }),
-                  /* @__PURE__ */ jsxs(import_react_native26.View, {
+                  /* @__PURE__ */ jsxs(import_react_native30.View, {
                     style: {
                       flex: 1,
                       gap: 2
@@ -21481,7 +22125,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                       })
                     ]
                   }),
-                  /* @__PURE__ */ jsx(import_react_native26.Pressable, {
+                  /* @__PURE__ */ jsx(import_react_native30.Pressable, {
                     accessibilityRole: "button",
                     accessibilityLabel: "Restore " + label2.name,
                     onPress: () => restore(userId),
@@ -21623,7 +22267,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                 })
               })
             }),
-            /* @__PURE__ */ jsxs(import_react_native26.View, {
+            /* @__PURE__ */ jsxs(import_react_native30.View, {
               style: {
                 gap: 8
               },
@@ -21652,15 +22296,15 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       ]
     });
   }
-  var import_react6, import_react_native26, hexToNumber, numberToHex;
+  var import_react9, import_react_native30, hexToNumber, numberToHex;
   var init_LocalProfiles = __esm({
     "src/core/ui/settings/components/LocalProfiles.tsx"() {
       "use strict";
       init_asyncIteratorSymbol();
       init_promiseAllSettled();
       init_jsxRuntime();
-      import_react6 = __toESM(require_react());
-      import_react_native26 = __toESM(require_react_native());
+      import_react9 = __toESM(require_react());
+      import_react_native30 = __toESM(require_react_native());
       init_components();
       init_metro();
       init_settings();
@@ -21681,12 +22325,12 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
   function CustomBadgeBeta() {
     var open = () => _async_to_generator(function* () {
       try {
-        yield import_react_native27.Linking.openURL("https://getcloudcord.com/upload");
+        yield import_react_native31.Linking.openURL("https://getcloudcord.com/upload");
       } catch (e) {
-        import_react_native27.Alert.alert("Couldn't open uploads", "Open getcloudcord.com/upload in your browser.");
+        import_react_native31.Alert.alert("Couldn't open uploads", "Open getcloudcord.com/upload in your browser.");
       }
     })();
-    return /* @__PURE__ */ jsxs(import_react_native27.View, {
+    return /* @__PURE__ */ jsxs(import_react_native31.View, {
       style: {
         gap: 14
       },
@@ -21708,7 +22352,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       ]
     });
   }
-  var import_react_native27;
+  var import_react_native31;
   var init_CustomBadgeBeta = __esm({
     "src/core/ui/settings/components/CustomBadgeBeta.tsx"() {
       "use strict";
@@ -21716,7 +22360,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       init_promiseAllSettled();
       init_async_to_generator();
       init_jsxRuntime();
-      import_react_native27 = __toESM(require_react_native());
+      import_react_native31 = __toESM(require_react_native());
       init_components();
       init_ProfileStudio();
     }
@@ -21729,11 +22373,11 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     CustomSocialEditor: () => CustomSocialEditor
   });
   function Picture({ uri, banner = false }) {
-    var [failed, setFailed] = (0, import_react7.useState)(false);
-    (0, import_react7.useEffect)(() => setFailed(false), [
+    var [failed, setFailed] = (0, import_react10.useState)(false);
+    (0, import_react10.useEffect)(() => setFailed(false), [
       uri
     ]);
-    return uri && !failed ? /* @__PURE__ */ jsx(import_react_native28.Image, {
+    return uri && !failed ? /* @__PURE__ */ jsx(import_react_native32.Image, {
       source: {
         uri
       },
@@ -21750,11 +22394,11 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
   }
   function CustomSocialDetail({ entry, onRemove }) {
     var connection = "service" in entry;
-    var [linkError, setLinkError] = (0, import_react7.useState)("");
+    var [linkError, setLinkError] = (0, import_react10.useState)("");
     var openLink = (url2) => {
-      void import_react_native28.Linking.openURL(url2).catch(() => setLinkError("Couldn't open this link. Try opening it in your browser."));
+      void import_react_native32.Linking.openURL(url2).catch(() => setLinkError("Couldn't open this link. Try opening it in your browser."));
     };
-    return /* @__PURE__ */ jsxs(import_react_native28.ScrollView, {
+    return /* @__PURE__ */ jsxs(import_react_native32.ScrollView, {
       contentContainerStyle: {
         padding: 16,
         gap: 14
@@ -21764,7 +22408,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           uri: entry.banner,
           banner: true
         }),
-        /* @__PURE__ */ jsxs(import_react_native28.View, {
+        /* @__PURE__ */ jsxs(import_react_native32.View, {
           style: {
             flexDirection: "row",
             alignItems: "center",
@@ -21774,7 +22418,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             /* @__PURE__ */ jsx(Picture, {
               uri: entry.avatar
             }),
-            /* @__PURE__ */ jsxs(import_react_native28.View, {
+            /* @__PURE__ */ jsxs(import_react_native32.View, {
               style: {
                 flex: 1
               },
@@ -21808,7 +22452,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           color: "text-normal",
           children: entry.bio
         }),
-        !connection && /* @__PURE__ */ jsxs(import_react_native28.View, {
+        !connection && /* @__PURE__ */ jsxs(import_react_native32.View, {
           style: {
             gap: 8
           },
@@ -21841,20 +22485,20 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             }) : null
           ]
         }),
-        !connection && /* @__PURE__ */ jsx(import_react_native28.View, {
+        !connection && /* @__PURE__ */ jsx(import_react_native32.View, {
           style: {
             flexDirection: "row",
             gap: 8,
             flexWrap: "wrap"
           },
-          children: entry.badges.map((badge, index) => /* @__PURE__ */ jsxs(import_react_native28.View, {
+          children: entry.badges.map((badge, index) => /* @__PURE__ */ jsxs(import_react_native32.View, {
             style: {
               flexDirection: "row",
               gap: 4,
               alignItems: "center"
             },
             children: [
-              badge.icon ? /* @__PURE__ */ jsx(import_react_native28.Image, {
+              badge.icon ? /* @__PURE__ */ jsx(import_react_native32.Image, {
                 source: {
                   uri: badge.icon
                 },
@@ -21872,7 +22516,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         }),
         connection && /* @__PURE__ */ jsxs(Fragment, {
           children: [
-            entry.details.map((detail, index) => /* @__PURE__ */ jsxs(import_react_native28.View, {
+            entry.details.map((detail, index) => /* @__PURE__ */ jsxs(import_react_native32.View, {
               children: [
                 /* @__PURE__ */ jsx(Text, {
                   color: "text-muted",
@@ -21931,7 +22575,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       });
   }
   function Input2({ label: label2, value, onChange }) {
-    return /* @__PURE__ */ jsxs(import_react_native28.View, {
+    return /* @__PURE__ */ jsxs(import_react_native32.View, {
       style: {
         gap: 4
       },
@@ -21949,20 +22593,20 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function CustomSocialEditor({ data, onChange, resolveUser }) {
-    var [selected, setSelected] = (0, import_react7.useState)(null), [error, setError] = (0, import_react7.useState)(""), [loading, setLoading] = (0, import_react7.useState)(false);
-    var [accountQuery, setAccountQuery] = (0, import_react7.useState)(""), [itemQuery, setItemQuery] = (0, import_react7.useState)("");
-    var [matches, setMatches] = (0, import_react7.useState)([]);
+    var [selected, setSelected] = (0, import_react10.useState)(null), [error, setError] = (0, import_react10.useState)(""), [loading, setLoading] = (0, import_react10.useState)(false);
+    var [accountQuery, setAccountQuery] = (0, import_react10.useState)(""), [itemQuery, setItemQuery] = (0, import_react10.useState)("");
+    var [matches, setMatches] = (0, import_react10.useState)([]);
     var navigation2 = NavigationNative.useNavigation();
     var friends = [], connections = data.customConnections || [];
     var entry = [
       ...friends,
       ...connections
     ].find((item) => item.id === selected);
-    var latest = (0, import_react7.useRef)(data);
+    var latest = (0, import_react10.useRef)(data);
     latest.current = data;
-    var activeSelection = (0, import_react7.useRef)(selected);
+    var activeSelection = (0, import_react10.useRef)(selected);
     activeSelection.current = selected;
-    var alive = (0, import_react7.useRef)(true);
+    var alive = (0, import_react10.useRef)(true);
     var reportLookupError = (before3, message) => {
       var current = [
         ...latest.current.customFriends || [],
@@ -21974,13 +22618,13 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         return;
       setError(message);
     };
-    (0, import_react7.useEffect)(() => {
+    (0, import_react10.useEffect)(() => {
       alive.current = true;
       return () => {
         alive.current = false;
       };
     }, []);
-    (0, import_react7.useEffect)(() => {
+    (0, import_react10.useEffect)(() => {
       setAccountQuery("");
       setItemQuery("");
       setMatches([]);
@@ -22069,7 +22713,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         customFriends: items
       });
     };
-    return /* @__PURE__ */ jsxs(import_react_native28.View, {
+    return /* @__PURE__ */ jsxs(import_react_native32.View, {
       style: {
         padding: 14,
         gap: 12
@@ -22092,7 +22736,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         [
           ...friends,
           ...connections
-        ].map((item) => /* @__PURE__ */ jsxs(import_react_native28.View, {
+        ].map((item) => /* @__PURE__ */ jsxs(import_react_native32.View, {
           style: {
             gap: 8,
             paddingVertical: 12,
@@ -22114,7 +22758,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                 setError("");
               }
             }),
-            /* @__PURE__ */ jsxs(import_react_native28.View, {
+            /* @__PURE__ */ jsxs(import_react_native32.View, {
               style: {
                 flexDirection: "row",
                 flexWrap: "wrap",
@@ -22154,7 +22798,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             })
           ]
         }, item.id)),
-        entry && /* @__PURE__ */ jsxs(import_react_native28.View, {
+        entry && /* @__PURE__ */ jsxs(import_react_native32.View, {
           style: {
             gap: 10
           },
@@ -22208,7 +22852,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                   subLabel: customConnectionServiceName(entry.service),
                   onPress: () => navigation2.push("PUPU_CUSTOM_PAGE", {
                     title: "Connection service",
-                    render: () => /* @__PURE__ */ jsx(import_react_native28.ScrollView, {
+                    render: () => /* @__PURE__ */ jsx(import_react_native32.ScrollView, {
                       children: [
                         "steam",
                         "youtube",
@@ -22326,7 +22970,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             }),
             !("service" in entry) && /* @__PURE__ */ jsxs(Fragment, {
               children: [
-                entry.badges.map((badge, index) => /* @__PURE__ */ jsxs(import_react_native28.View, {
+                entry.badges.map((badge, index) => /* @__PURE__ */ jsxs(import_react_native32.View, {
                   style: {
                     gap: 6
                   },
@@ -22376,7 +23020,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             }),
             "service" in entry && /* @__PURE__ */ jsxs(Fragment, {
               children: [
-                entry.details.map((detail, index) => /* @__PURE__ */ jsxs(import_react_native28.View, {
+                entry.details.map((detail, index) => /* @__PURE__ */ jsxs(import_react_native32.View, {
                   style: {
                     gap: 6
                   },
@@ -22426,7 +23070,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             })
           ]
         }),
-        entry && "service" in entry && /* @__PURE__ */ jsxs(import_react_native28.View, {
+        entry && "service" in entry && /* @__PURE__ */ jsxs(import_react_native32.View, {
           style: {
             gap: 10
           },
@@ -22475,7 +23119,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                   });
               }
             }, item.id)),
-            (entry.items || []).map((item, index) => /* @__PURE__ */ jsxs(import_react_native28.View, {
+            (entry.items || []).map((item, index) => /* @__PURE__ */ jsxs(import_react_native32.View, {
               style: {
                 gap: 6
               },
@@ -22560,7 +23204,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       ]
     });
   }
-  var import_react7, import_react_native28, createId;
+  var import_react10, import_react_native32, createId;
   var init_CustomSocial = __esm({
     "src/core/ui/settings/components/CustomSocial.tsx"() {
       "use strict";
@@ -22573,8 +23217,8 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       init_metro();
       init_components();
       init_ProfileStudio();
-      import_react7 = __toESM(require_react());
-      import_react_native28 = __toESM(require_react_native());
+      import_react10 = __toESM(require_react());
+      import_react_native32 = __toESM(require_react_native());
       createId = () => `custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
     }
   });
@@ -22651,8 +23295,8 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
   function TableRadioGroup2({ title, value, onChange, children }) {
     var list = (Array.isArray(children) ? children.flat() : [
       children
-    ]).filter(import_react8.isValidElement);
-    return /* @__PURE__ */ jsxs(import_react_native29.View, {
+    ]).filter(import_react11.isValidElement);
+    return /* @__PURE__ */ jsxs(import_react_native33.View, {
       style: {
         gap: 8
       },
@@ -22662,7 +23306,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           color: "text-muted",
           children: String(title).toUpperCase()
         }) : null,
-        list.map((child) => /* @__PURE__ */ (0, import_react8.cloneElement)(child, {
+        list.map((child) => /* @__PURE__ */ (0, import_react11.cloneElement)(child, {
           selected: child.props.value === value,
           onPress: () => onChange(child.props.value)
         }))
@@ -22818,7 +23462,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     return _async_to_generator(function* () {
       if (globalThis.__CLOUDCORD_LOADER__?.loaderName !== "RealCord")
         return;
-      var reader = import_react_native29.NativeModules.FileReaderModule ?? import_react_native29.NativeModules.RCTFileReaderModule;
+      var reader = import_react_native33.NativeModules.FileReaderModule ?? import_react_native33.NativeModules.RCTFileReaderModule;
       if (typeof reader?.readAsDataURL !== "function")
         return;
       try {
@@ -23476,7 +24120,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       return;
     sharedRenderTimer = setTimeout(() => {
       sharedRenderTimer = null;
-      if (import_react_native29.AppState.currentState !== "active")
+      if (import_react_native33.AppState.currentState !== "active")
         return;
       for (var refresh of identityRefreshers) {
         try {
@@ -23513,7 +24157,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
   }
   function requestSharedProfile(userId, force = false) {
     var id = String(userId || "");
-    if (import_react_native29.AppState.currentState !== "active" || !/^\d{15,22}$/.test(id) || id === currentUserId)
+    if (import_react_native33.AppState.currentState !== "active" || !/^\d{15,22}$/.test(id) || id === currentUserId)
       return false;
     var now = Date.now();
     var seenAt = sharedProfileSeenAt.get(id);
@@ -23673,7 +24317,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         if (!action || props?.__cloudcordRealProfileMenu)
           return rendered;
         if (Array.isArray(props?.options))
-          return /* @__PURE__ */ (0, import_react8.cloneElement)(rendered, {
+          return /* @__PURE__ */ (0, import_react11.cloneElement)(rendered, {
             __cloudcordRealProfileMenu: true,
             options: [
               ...props.options,
@@ -23682,11 +24326,11 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           });
         if (!props?.children)
           return rendered;
-        return /* @__PURE__ */ (0, import_react8.cloneElement)(rendered, {
+        return /* @__PURE__ */ (0, import_react11.cloneElement)(rendered, {
           __cloudcordRealProfileMenu: true,
           children: [
             props.children,
-            /* @__PURE__ */ (0, import_react8.createElement)(TableRow, {
+            /* @__PURE__ */ (0, import_react11.createElement)(TableRow, {
               key: "cloudcord-profile-view",
               label: action.label,
               onPress: action.onPress
@@ -23745,7 +24389,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     return value;
   }
   function refreshSharedProfiles() {
-    if (import_react_native29.AppState.currentState !== "active")
+    if (import_react_native33.AppState.currentState !== "active")
       return;
     var now = Date.now();
     var budget = 4;
@@ -24598,7 +25242,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
   }
   function refreshPublishedBadges(force = false) {
     return _async_to_generator(function* () {
-      if (import_react_native29.AppState.currentState !== "active" || publishedBadgeRequest || !force && Date.now() - publishedBadgeFetchedAt < 6e4)
+      if (import_react_native33.AppState.currentState !== "active" || publishedBadgeRequest || !force && Date.now() - publishedBadgeFetchedAt < 6e4)
         return;
       publishedBadgeRequest = true;
       publishedBadgeFetchedAt = Date.now();
@@ -25307,7 +25951,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           if (props) {
             if (String(props.id || "").startsWith("cloudcord-official-")) {
               var size = rendered.props.badgeSize ?? 20;
-              var image = /* @__PURE__ */ jsx(import_react_native29.Image, {
+              var image = /* @__PURE__ */ jsx(import_react_native33.Image, {
                 source: props.source,
                 resizeMode: "contain",
                 style: {
@@ -25317,7 +25961,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                 }
               });
               var openLabel = () => openCloudCordBadgeLabel(label2);
-              return /* @__PURE__ */ jsx(import_react_native29.Pressable, {
+              return /* @__PURE__ */ jsx(import_react_native33.Pressable, {
                 accessibilityRole: "button",
                 accessibilityLabel: label2,
                 onPress: openLabel,
@@ -25497,7 +26141,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           var open = () => {
             var link = detail && "service" in detail && typeof detail.url === "string" && /^https:/;
             if (link) {
-              void import_react_native29.Linking.openURL(link).catch(() => showToast("Couldn't open this link."));
+              void import_react_native33.Linking.openURL(link).catch(() => showToast("Couldn't open this link."));
               return;
             }
             if (detail)
@@ -25532,7 +26176,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             onClick: open,
             onOpenProfile: open
           } : current;
-          return /* @__PURE__ */ (0, import_react8.createElement)(Component2, nextProps);
+          return /* @__PURE__ */ (0, import_react11.createElement)(Component2, nextProps);
         });
       socialWrapperTypes.add(socialRenderers.get(Component2));
       return {
@@ -25551,8 +26195,8 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     if (identityRenderers.has(Component2))
       return identityRenderers.get(Component2);
     function CloudCordIdentity(props) {
-      var [, refresh] = (0, import_react8.useReducer)((value) => value + 1, 0);
-      (0, import_react8.useEffect)(() => {
+      var [, refresh] = (0, import_react11.useReducer)((value) => value + 1, 0);
+      (0, import_react11.useEffect)(() => {
         var update = () => refresh();
         identityRefreshers.add(update);
         return () => {
@@ -25595,7 +26239,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           currentProps.name = name;
         }
       }
-      return /* @__PURE__ */ (0, import_react8.createElement)(Component2, currentProps);
+      return /* @__PURE__ */ (0, import_react11.createElement)(Component2, currentProps);
     }
     identityRenderers.set(Component2, CloudCordIdentity);
     return CloudCordIdentity;
@@ -25834,7 +26478,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       return;
     initialized = true;
     try {
-      if (import_react_native29.Platform.OS !== "android")
+      if (import_react_native33.Platform.OS !== "android")
         installMentionAliases(findByProps("queryMentionResults", "queryChannelUsers", "queryGuildUsers"));
     } catch (error) {
       diagnostics.last = error?.message || "Could not connect mention autocomplete";
@@ -25852,8 +26496,8 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     var messagePreviews = findByProps("useFormattedMessagePreview", "formatMessagePreview");
     addPatch("formatMessagePreview", messagePreviews, (args, original) => original(...args.map((value) => presentationIdentity(value))));
     addPatch("useFormattedMessagePreview", messagePreviews, (args, original) => {
-      var [, refresh] = (0, import_react8.useReducer)((value) => value + 1, 0);
-      (0, import_react8.useEffect)(() => {
+      var [, refresh] = (0, import_react11.useReducer)((value) => value + 1, 0);
+      (0, import_react11.useEffect)(() => {
         var update = () => refresh();
         identityRefreshers.add(update);
         return () => {
@@ -25875,8 +26519,8 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       var Wrapper = dmAvatarRenderers.get(renderAvatar);
       if (!Wrapper) {
         Wrapper = function CloudCordDmAvatar(props) {
-          var [, refresh] = (0, import_react8.useReducer)((value) => value + 1, 0);
-          (0, import_react8.useEffect)(() => {
+          var [, refresh] = (0, import_react11.useReducer)((value) => value + 1, 0);
+          (0, import_react11.useEffect)(() => {
             var update = () => refresh();
             identityRefreshers.add(update);
             return () => {
@@ -25884,7 +26528,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             };
           }, []);
           var element = renderAvatar(props);
-          if (props.channel?.type !== 1 || !/* @__PURE__ */ (0, import_react8.isValidElement)(element))
+          if (props.channel?.type !== 1 || !/* @__PURE__ */ (0, import_react11.isValidElement)(element))
             return element;
           var id = String(element.props.user?.id || "");
           if (!id || isRealProfileView(id))
@@ -25892,7 +26536,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           if (!isCurrentUser(id))
             requestSharedProfile(id);
           var uri = isCurrentUser(id) ? preview.enabled ? mediaUri("avatarMedia") : "" : getProfileOverride(id)?.avatar;
-          return uri ? /* @__PURE__ */ (0, import_react8.cloneElement)(element, {
+          return uri ? /* @__PURE__ */ (0, import_react11.cloneElement)(element, {
             source: {
               uri
             }
@@ -25908,8 +26552,8 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     var rowManager = findByName("RowManager");
     var channelNames2 = findByProps("computeChannelName", "useComputedGroupDmName");
     addPatch("default", channelNames2, (args, original) => {
-      var [, refresh] = (0, import_react8.useReducer)((value) => value + 1, 0);
-      (0, import_react8.useEffect)(() => {
+      var [, refresh] = (0, import_react11.useReducer)((value) => value + 1, 0);
+      (0, import_react11.useEffect)(() => {
         var update = () => refresh();
         identityRefreshers.add(update);
         return () => {
@@ -26505,12 +27149,12 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
   function addFakeFriendRequest(input) {
     return _async_to_generator(function* () {
       if (!localRequestActions?.ready) {
-        import_react_native29.Alert.alert("Fake friend request", "Local request previews are unavailable on this build.");
+        import_react_native33.Alert.alert("Fake friend request", "Local request previews are unavailable on this build.");
         return false;
       }
       var id = parseUserId(input);
       if (!id) {
-        import_react_native29.Alert.alert("Fake friend request", "Paste a user ID, mention or profile link.");
+        import_react_native33.Alert.alert("Fake friend request", "Paste a user ID, mention or profile link.");
         return false;
       }
       var user = findByStoreName("UserStore")?.getUser?.(id);
@@ -26523,11 +27167,11 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         }
       }
       if (!user) {
-        import_react_native29.Alert.alert("Fake friend request", "Couldn't find that user.");
+        import_react_native33.Alert.alert("Fake friend request", "Couldn't find that user.");
         return false;
       }
       if ((findByStoreName("RelationshipStore")?.getRelationshipType?.(id) ?? 0) !== 0) {
-        import_react_native29.Alert.alert("Fake friend request", "You already have a request or friendship with this user.");
+        import_react_native33.Alert.alert("Fake friend request", "You already have a request or friendship with this user.");
         return false;
       }
       var item = {
@@ -26598,7 +27242,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     var owned = state2.fakeOrbInventory?.[owner] ?? [];
     if (inventory && !owned.length)
       return null;
-    return /* @__PURE__ */ jsxs(import_react_native29.View, {
+    return /* @__PURE__ */ jsxs(import_react_native33.View, {
       style: {
         padding: 10,
         gap: 8
@@ -26648,7 +27292,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           /* @__PURE__ */ jsx(FakeOrbPanel, {
             inventory: inventory2
           }),
-          /* @__PURE__ */ (0, import_react8.createElement)(element.type || component, {
+          /* @__PURE__ */ (0, import_react11.createElement)(element.type || component, {
             ...element.props,
             key: "native"
           })
@@ -27239,7 +27883,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     var channel = channelId ? findByStoreName("ChannelStore")?.getChannel?.(channelId) : null;
     var me = findByStoreName("UserStore")?.getCurrentUser?.();
     if (!channel?.guild_id || !me) {
-      import_react_native29.Alert.alert("Fake boost", "Open a server text channel first, then come back.");
+      import_react_native33.Alert.alert("Fake boost", "Open a server text channel first, then come back.");
       return;
     }
     var snowflake3 = findByProps("fromTimestamp", "extractTimestamp");
@@ -27279,10 +27923,10 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
   }
   function BoostSection({ refresh, tool }) {
     var K1 = (init_ProfileStudio(), __toCommonJS(ProfileStudio_exports));
-    var [times, setTimes] = (0, import_react8.useState)(1);
-    var [reached, setReached] = (0, import_react8.useState)(0);
-    var [chosenId, setChosenId] = (0, import_react8.useState)(() => String(findByStoreName("SelectedGuildStore")?.getGuildId?.() ?? ""));
-    var [roleQuery, setRoleQuery] = (0, import_react8.useState)("");
+    var [times, setTimes] = (0, import_react11.useState)(1);
+    var [reached, setReached] = (0, import_react11.useState)(0);
+    var [chosenId, setChosenId] = (0, import_react11.useState)(() => String(findByStoreName("SelectedGuildStore")?.getGuildId?.() ?? ""));
+    var [roleQuery, setRoleQuery] = (0, import_react11.useState)("");
     var guildId = /^\d{15,22}$/.test(chosenId.trim()) ? chosenId.trim() : null;
     var guild = guildId ? findByStoreName("GuildStore")?.getGuild?.(guildId) : null;
     var fake = boostFor(guildId) ?? {};
@@ -27500,7 +28144,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                     placeholderTextColor: "#777"
                   })
                 }),
-                /* @__PURE__ */ jsxs(import_react_native29.View, {
+                /* @__PURE__ */ jsxs(import_react_native33.View, {
                   style: {
                     flexDirection: "row",
                     flexWrap: "wrap",
@@ -27509,7 +28153,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                   children: [
                     shownRoles.map((role) => {
                       var on = chosenRoles.has(role.id);
-                      return /* @__PURE__ */ jsxs(import_react_native29.Pressable, {
+                      return /* @__PURE__ */ jsxs(import_react_native33.Pressable, {
                         onPress: () => toggleRole(role.id),
                         style: {
                           flexDirection: "row",
@@ -27523,7 +28167,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                           backgroundColor: on ? "rgba(88,101,242,0.18)" : "rgba(128,128,128,0.16)"
                         },
                         children: [
-                          /* @__PURE__ */ jsx(import_react_native29.View, {
+                          /* @__PURE__ */ jsx(import_react_native33.View, {
                             style: {
                               width: 10,
                               height: 10,
@@ -27568,7 +28212,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
   }
   function VisualRolesEditor({ fake, roles, onChange }) {
     var K1 = (init_ProfileStudio(), __toCommonJS(ProfileStudio_exports));
-    var [draft, setDraft] = (0, import_react8.useState)({
+    var [draft, setDraft] = (0, import_react11.useState)({
       id: "",
       name: "",
       color: "#5865F2",
@@ -27577,8 +28221,8 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       admin: false,
       top: true
     });
-    var [tweakId, setTweakId] = (0, import_react8.useState)("");
-    var [query, setQuery] = (0, import_react8.useState)("");
+    var [tweakId, setTweakId] = (0, import_react11.useState)("");
+    var [query, setQuery] = (0, import_react11.useState)("");
     var custom = fake.customRoles ?? [];
     var tweaks = fake.roleTweaks ?? {};
     var tweak = tweakId ? tweaks[tweakId] ?? {} : {};
@@ -27603,7 +28247,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       });
     };
     var validColor = (text) => /^#?[0-9a-f]{6}$/i.test(text.trim()) ? "#" + text.trim().replace(/^#/, "").toUpperCase() : void 0;
-    return /* @__PURE__ */ jsxs(import_react_native29.View, {
+    return /* @__PURE__ */ jsxs(import_react_native33.View, {
       style: {
         gap: 12
       },
@@ -27619,7 +28263,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                 role.top ? "Top" : "",
                 role.admin ? "Administrator" : ""
               ].filter(Boolean).join(" \xB7 "),
-              icon: /* @__PURE__ */ jsx(import_react_native29.View, {
+              icon: /* @__PURE__ */ jsx(import_react_native33.View, {
                 style: {
                   width: 12,
                   height: 12,
@@ -27627,7 +28271,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                   backgroundColor: role.color
                 }
               }),
-              onPress: () => import_react_native29.Alert.alert("Delete " + role.name + "?", "", [
+              onPress: () => import_react_native33.Alert.alert("Delete " + role.name + "?", "", [
                 {
                   text: "Cancel",
                   style: "cancel"
@@ -27818,7 +28462,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     var me = findByStoreName("UserStore")?.getCurrentUser?.()?.id;
     var guilds = Object.values(findByStoreName("GuildStore")?.getGuilds?.() ?? {}).filter((guild) => guild && guild.ownerId !== me);
     if (!guilds.length) {
-      import_react_native29.Alert.alert("Leave all servers", "No servers to leave. Servers you own are skipped.");
+      import_react_native33.Alert.alert("Leave all servers", "No servers to leave. Servers you own are skipped.");
       return;
     }
     var run = () => _async_to_generator(function* () {
@@ -27860,7 +28504,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       }
       showToast("Left " + left + " of " + guilds.length + " servers.");
     })();
-    import_react_native29.Alert.alert("Leave all servers?", "You will leave " + guilds.length + " servers. Servers you own are skipped. You'll need new invites to rejoin.", [
+    import_react_native33.Alert.alert("Leave all servers?", "You will leave " + guilds.length + " servers. Servers you own are skipped. You'll need new invites to rejoin.", [
       {
         text: "Cancel",
         style: "cancel"
@@ -27868,7 +28512,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       {
         text: "Leave all",
         style: "destructive",
-        onPress: () => import_react_native29.Alert.alert("Are you sure?", "Last chance to cancel.", [
+        onPress: () => import_react_native33.Alert.alert("Are you sure?", "Last chance to cancel.", [
           {
             text: "Cancel",
             style: "cancel"
@@ -27883,7 +28527,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     ]);
   }
   function confirmResetCloudCordProfile(onDone) {
-    import_react_native29.Alert.alert("Reset CloudCord?", "Deletes your custom profile, badges, other-profile edits and Nitro & tools settings on this device, like a fresh install. Your Discord account is not touched.", [
+    import_react_native33.Alert.alert("Reset CloudCord?", "Deletes your custom profile, badges, other-profile edits and Nitro & tools settings on this device, like a fresh install. Your Discord account is not touched.", [
       {
         text: "Cancel",
         style: "cancel"
@@ -27917,14 +28561,14 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
   }
   function FakeConversationsList() {
     var K1 = (init_ProfileStudio(), __toCommonJS(ProfileStudio_exports));
-    var [, force] = (0, import_react8.useReducer)((x2) => x2 + 1, 0);
+    var [, force] = (0, import_react11.useReducer)((x2) => x2 + 1, 0);
     var list = savedConversations();
     if (!list.length)
       return null;
     return /* @__PURE__ */ jsx(K1.Section, {
       title: "All your fake conversations (" + list.length + ")",
       description: "Delete one to remove its messages (and its DM, if it made one) from this device.",
-      children: list.map((item) => /* @__PURE__ */ jsxs(import_react_native29.View, {
+      children: list.map((item) => /* @__PURE__ */ jsxs(import_react_native33.View, {
         style: {
           flexDirection: "row",
           alignItems: "center",
@@ -27958,16 +28602,16 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     var channel = channelId ? findByStoreName("ChannelStore")?.getChannel?.(channelId) : null;
     var users = findByStoreName("UserStore");
     var existing = savedConversations().find((item) => item.channelId === channelId);
-    var [draft, setDraft] = (0, import_react8.useState)(() => existing ? JSON.parse(JSON.stringify(existing)) : channelId ? {
+    var [draft, setDraft] = (0, import_react11.useState)(() => existing ? JSON.parse(JSON.stringify(existing)) : channelId ? {
       id: newKey(),
       name: "Fake conversation",
       channelId,
       people: [],
       lines: []
     } : null);
-    var [personInput, setPersonInput] = (0, import_react8.useState)("");
-    var [showOptions, setShowOptions] = (0, import_react8.useState)(false);
-    var [inputKey, setInputKey] = (0, import_react8.useState)(0);
+    var [personInput, setPersonInput] = (0, import_react11.useState)("");
+    var [showOptions, setShowOptions] = (0, import_react11.useState)(false);
+    var [inputKey, setInputKey] = (0, import_react11.useState)(0);
     if (!draft)
       return /* @__PURE__ */ jsx(K1.Section, {
         title: "Fake conversation",
@@ -28141,7 +28785,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           size: "sm",
           onPress: addFromInput
         }),
-        draft.lines.map((line, index) => /* @__PURE__ */ jsxs(import_react_native29.View, {
+        draft.lines.map((line, index) => /* @__PURE__ */ jsxs(import_react_native33.View, {
           style: {
             gap: 6
           },
@@ -28173,7 +28817,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                 })
               })
             }),
-            /* @__PURE__ */ jsxs(import_react_native29.View, {
+            /* @__PURE__ */ jsxs(import_react_native33.View, {
               style: {
                 flexDirection: "row",
                 gap: 8,
@@ -28211,7 +28855,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             })
           ]
         }, line.key)),
-        /* @__PURE__ */ jsxs(import_react_native29.View, {
+        /* @__PURE__ */ jsxs(import_react_native33.View, {
           style: {
             flexDirection: "row",
             flexWrap: "wrap",
@@ -28273,13 +28917,13 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
   function ServerCloneSection() {
     var K1 = (init_ProfileStudio(), __toCommonJS(ProfileStudio_exports));
     var guilds = Object.values(findByStoreName("GuildStore")?.getGuilds?.() ?? {});
-    var [guildId, setGuildId] = (0, import_react8.useState)("");
-    var [name, setName] = (0, import_react8.useState)("");
-    var [status, setStatus] = (0, import_react8.useState)({
+    var [guildId, setGuildId] = (0, import_react11.useState)("");
+    var [name, setName] = (0, import_react11.useState)("");
+    var [status, setStatus] = (0, import_react11.useState)({
       running: false,
       text: ""
     });
-    var signal = (0, import_react8.useRef)({
+    var signal = (0, import_react11.useRef)({
       cancelled: false
     });
     var start = () => _async_to_generator(function* () {
@@ -28343,7 +28987,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             placeholderTextColor: "#777"
           })
         }),
-        /* @__PURE__ */ jsx(import_react_native29.View, {
+        /* @__PURE__ */ jsx(import_react_native33.View, {
           style: {
             flexDirection: "row",
             flexWrap: "wrap",
@@ -28376,10 +29020,10 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function ExtrasCard({ section, onReset, tool }) {
-    var [, force] = (0, import_react8.useReducer)((x2) => x2 + 1, 0);
+    var [, force] = (0, import_react11.useReducer)((x2) => x2 + 1, 0);
     var K1 = (init_ProfileStudio(), __toCommonJS(ProfileStudio_exports));
-    var [friendId, setFriendId] = (0, import_react8.useState)("");
-    var [inputKey, setInputKey] = (0, import_react8.useState)(0);
+    var [friendId, setFriendId] = (0, import_react11.useState)("");
+    var [inputKey, setInputKey] = (0, import_react11.useState)(0);
     var add = () => _async_to_generator(function* () {
       if (yield addFakeFriendRequest(friendId)) {
         setFriendId("");
@@ -28394,7 +29038,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       applyFakeNitro();
       force();
     };
-    return /* @__PURE__ */ jsx(import_react_native29.View, {
+    return /* @__PURE__ */ jsx(import_react_native33.View, {
       style: {
         padding: 16,
         gap: 24
@@ -28490,7 +29134,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                 selectable: true,
                 children: link
               }) : null,
-              /* @__PURE__ */ jsxs(import_react_native29.View, {
+              /* @__PURE__ */ jsxs(import_react_native33.View, {
                 style: {
                   flexDirection: "row",
                   flexWrap: "wrap",
@@ -28516,7 +29160,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                         findByProps("setString", "getString")?.setString?.(link);
                         showToast("Copied gift link.");
                       } catch (e) {
-                        import_react_native29.Alert.alert("Gift link", link);
+                        import_react_native33.Alert.alert("Gift link", link);
                       }
                     }
                   }) : null,
@@ -28554,7 +29198,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                   placeholderTextColor: "#777"
                 }, inputKey)
               }),
-              /* @__PURE__ */ jsxs(import_react_native29.View, {
+              /* @__PURE__ */ jsxs(import_react_native33.View, {
                 style: {
                   flexDirection: "row",
                   flexWrap: "wrap",
@@ -28610,7 +29254,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           !tool || tool === "serverClone" ? /* @__PURE__ */ jsx(ServerCloneSection, {}) : null,
           tool !== "serverClone" ? /* @__PURE__ */ jsx(K1.Section, {
             title: "Account tools",
-            children: /* @__PURE__ */ jsxs(import_react_native29.View, {
+            children: /* @__PURE__ */ jsxs(import_react_native33.View, {
               style: {
                 flexDirection: "row",
                 flexWrap: "wrap",
@@ -28637,7 +29281,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function ExtrasPage({ section }) {
-    return /* @__PURE__ */ jsxs(import_react_native29.ScrollView, {
+    return /* @__PURE__ */ jsxs(import_react_native33.ScrollView, {
       keyboardShouldPersistTaps: "handled",
       keyboardDismissMode: "on-drag",
       automaticallyAdjustKeyboardInsets: true,
@@ -28671,7 +29315,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
   function ProfilePluginExtras({ tool }) {
     var K1 = (init_ProfileStudio(), __toCommonJS(ProfileStudio_exports));
     var section = tool === "serverClone" || tool === "leaveServers" || tool === "reset" ? "tools" : "previews";
-    return /* @__PURE__ */ jsx(import_react_native29.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native33.ScrollView, {
       style: {
         flex: 1
       },
@@ -28911,20 +29555,20 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         connectRealProfileMenu();
         yield pullOwnSharedProfile();
         void refreshPublishedBadges(true);
-        import_react_native29.AppState.addEventListener("change", (state2) => {
+        import_react_native33.AppState.addEventListener("change", (state2) => {
           if (state2 !== "active")
             return;
           void refreshPublishedBadges(true);
         });
         if (!sharedSyncTimer)
           sharedSyncTimer = setInterval(() => {
-            if (import_react_native29.AppState.currentState !== "active")
+            if (import_react_native33.AppState.currentState !== "active")
               return;
             void pullOwnSharedProfile().catch((error) => {
               diagnostics.last = error?.message || "Could not refresh Fake Profile";
             });
             refreshSharedProfiles();
-            if (import_react_native29.AppState.currentState === "active")
+            if (import_react_native33.AppState.currentState === "active")
               void refreshPublishedBadges();
           }, 15e3);
         if (preview.enabled) {
@@ -28946,7 +29590,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           height: Number(asset.height)
         };
       return yield withTimeout(new Promise((resolve, reject) => {
-        import_react_native29.Image.getSize(uri, (width, height) => resolve({
+        import_react_native33.Image.getSize(uri, (width, height) => resolve({
           width,
           height
         }), reject);
@@ -29132,10 +29776,10 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     })();
   }
   function ServerTagPicker({ onSelect }) {
-    var [url2, setUrl] = (0, import_react8.useState)("");
-    var [error, setError] = (0, import_react8.useState)("");
+    var [url2, setUrl] = (0, import_react11.useState)("");
+    var [error, setError] = (0, import_react11.useState)("");
     var tags = availableServerTags(safeStore("UserStore")?.getUsers?.());
-    return /* @__PURE__ */ jsxs(import_react_native29.ScrollView, {
+    return /* @__PURE__ */ jsxs(import_react_native33.ScrollView, {
       contentContainerStyle: {
         padding: 16,
         gap: 16
@@ -29211,7 +29855,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
   function NameStylePreview({ styles: styles2 = preview.displayNameStyles || null }) {
     var NativeName = findByProps("AVERAGE_FONT_WIDTH_RATIO")?.default;
     var name = preview.displayName || preview.username || realCurrentUser?.globalName || realCurrentUser?.username || "Your name";
-    return /* @__PURE__ */ jsxs(import_react_native29.View, {
+    return /* @__PURE__ */ jsxs(import_react_native33.View, {
       style: {
         padding: 16,
         borderRadius: 12,
@@ -29250,18 +29894,18 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function NameStylePicker({ field, onSelect }) {
-    var [selected, setSelected] = (0, import_react8.useState)(preview.displayNameStyles || {
+    var [selected, setSelected] = (0, import_react11.useState)(preview.displayNameStyles || {
       fontId: 11,
       effectId: 1,
       colors: [
         16777215
       ]
     });
-    var [query, setQuery] = (0, import_react8.useState)("");
+    var [query, setQuery] = (0, import_react11.useState)("");
     var options = nativeNameStyleOptions(field).filter((option) => option.label.toLowerCase().includes(query.trim().toLowerCase()));
     var NativeName = findByProps("AVERAGE_FONT_WIDTH_RATIO")?.default;
     var name = preview.displayName || preview.username || realCurrentUser?.globalName || realCurrentUser?.username || "Your name";
-    return /* @__PURE__ */ jsxs(import_react_native29.ScrollView, {
+    return /* @__PURE__ */ jsxs(import_react_native33.ScrollView, {
       contentContainerStyle: {
         padding: 16,
         gap: 12
@@ -29289,7 +29933,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             ...selected,
             [field]: option.value
           };
-          return /* @__PURE__ */ jsx(import_react_native29.View, {
+          return /* @__PURE__ */ jsx(import_react_native33.View, {
             style: {
               borderRadius: 12,
               borderWidth: selected[field] === option.value ? 2 : 0,
@@ -29339,8 +29983,8 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
   }
   function DateInput({ label: label2, value, onSave }) {
     var K1 = (init_ProfileStudio(), __toCommonJS(ProfileStudio_exports));
-    var [draft, setDraft] = (0, import_react8.useState)(value || "");
-    var [error, setError] = (0, import_react8.useState)("");
+    var [draft, setDraft] = (0, import_react11.useState)(value || "");
+    var [error, setError] = (0, import_react11.useState)("");
     var commit = (text) => {
       setDraft(text);
       if (!text.trim()) {
@@ -29459,26 +30103,26 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function ProfileTemplates({ ownerId, current, onUse, onPreview }) {
-    var [previewing, setPreviewing] = (0, import_react8.useState)(() => resumeMobileTemplate(ownerId));
-    (0, import_react8.useEffect)(() => {
+    var [previewing, setPreviewing] = (0, import_react11.useState)(() => resumeMobileTemplate(ownerId));
+    (0, import_react11.useEffect)(() => {
       setPreviewing(resumeMobileTemplate(ownerId));
     }, [
       ownerId
     ]);
     var S2 = (init_ProfileStudio(), __toCommonJS(ProfileStudio_exports));
-    var [query, setQuery] = (0, import_react8.useState)("");
-    var [category, setCategory] = (0, import_react8.useState)("");
-    var [sort, setSort] = (0, import_react8.useState)("popular");
-    var [items, setItems] = (0, import_react8.useState)(null);
-    var [busy, setBusy] = (0, import_react8.useState)(false);
-    var [code, setCode] = (0, import_react8.useState)("");
-    var [pubName, setPubName] = (0, import_react8.useState)("");
-    var [pubDescription, setPubDescription] = (0, import_react8.useState)("");
-    var [pubCategory, setPubCategory] = (0, import_react8.useState)("Aesthetic");
-    var [pubVisibility, setPubVisibility] = (0, import_react8.useState)("public");
-    var [publishedId, setPublishedId] = (0, import_react8.useState)(null);
+    var [query, setQuery] = (0, import_react11.useState)("");
+    var [category, setCategory] = (0, import_react11.useState)("");
+    var [sort, setSort] = (0, import_react11.useState)("popular");
+    var [items, setItems] = (0, import_react11.useState)(null);
+    var [busy, setBusy] = (0, import_react11.useState)(false);
+    var [code, setCode] = (0, import_react11.useState)("");
+    var [pubName, setPubName] = (0, import_react11.useState)("");
+    var [pubDescription, setPubDescription] = (0, import_react11.useState)("");
+    var [pubCategory, setPubCategory] = (0, import_react11.useState)("Aesthetic");
+    var [pubVisibility, setPubVisibility] = (0, import_react11.useState)("public");
+    var [publishedId, setPublishedId] = (0, import_react11.useState)(null);
     var saved = () => readSavedProfiles(ownerId);
-    (0, import_react8.useEffect)(() => {
+    (0, import_react11.useEffect)(() => {
       var cancelled = false;
       var timer = setTimeout(() => _async_to_generator(function* () {
         var params = "?limit=40&sort=" + sort + (query.trim() ? "&q=" + encodeURIComponent(query.trim()) : "") + (category ? "&category=" + encodeURIComponent(category) : "");
@@ -29508,7 +30152,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         yield task();
       } catch (error) {
         if (ownerId === currentUserId)
-          import_react_native29.Alert.alert("Templates", /not found/i.test(String(error?.message)) ? "That template doesn't exist or is private." : error?.message || "Something went wrong.");
+          import_react_native33.Alert.alert("Templates", /not found/i.test(String(error?.message)) ? "That template doesn't exist or is private." : error?.message || "Something went wrong.");
       } finally {
         setBusy(false);
       }
@@ -29591,7 +30235,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       showToast(pubVisibility === "public" ? "Published to templates" : "Template link created");
     })());
     var codeId = shareCodeFrom(code);
-    var pill = (label2, on, onPress) => /* @__PURE__ */ jsx(import_react_native29.Pressable, {
+    var pill = (label2, on, onPress) => /* @__PURE__ */ jsx(import_react_native33.Pressable, {
       onPress,
       style: {
         paddingHorizontal: 12,
@@ -29608,7 +30252,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         children: label2
       })
     }, label2);
-    return /* @__PURE__ */ jsxs(import_react_native29.View, {
+    return /* @__PURE__ */ jsxs(import_react_native33.View, {
       style: {
         gap: 20
       },
@@ -29617,7 +30261,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           children: /* @__PURE__ */ jsx(S2.Section, {
             title: "Previewing \u201C" + previewing.name + "\u201D",
             description: "Your profile shows this template right now, only for you. Nothing is saved or synced until you choose Use.",
-            children: /* @__PURE__ */ jsxs(import_react_native29.View, {
+            children: /* @__PURE__ */ jsxs(import_react_native33.View, {
               style: {
                 flexDirection: "row",
                 gap: 8
@@ -29656,7 +30300,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                   onChangeText: setQuery
                 })
               }),
-              /* @__PURE__ */ jsxs(import_react_native29.View, {
+              /* @__PURE__ */ jsxs(import_react_native33.View, {
                 style: {
                   flexDirection: "row",
                   flexWrap: "wrap",
@@ -29667,7 +30311,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                   pill("New", sort === "new", () => setSort("new"))
                 ]
               }),
-              /* @__PURE__ */ jsx(import_react_native29.View, {
+              /* @__PURE__ */ jsx(import_react_native33.View, {
                 style: {
                   flexDirection: "row",
                   flexWrap: "wrap",
@@ -29692,7 +30336,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         }) : null,
         (items || []).map((template) => {
           var p = template.preview || {};
-          return /* @__PURE__ */ jsxs(import_react_native29.View, {
+          return /* @__PURE__ */ jsxs(import_react_native33.View, {
             style: {
               gap: 8
             },
@@ -29707,14 +30351,14 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                 bio: template.description || p.bio || void 0,
                 badges: []
               }),
-              /* @__PURE__ */ jsxs(import_react_native29.View, {
+              /* @__PURE__ */ jsxs(import_react_native33.View, {
                 style: {
                   flexDirection: "row",
                   alignItems: "center",
                   gap: 8
                 },
                 children: [
-                  /* @__PURE__ */ jsxs(import_react_native29.View, {
+                  /* @__PURE__ */ jsxs(import_react_native33.View, {
                     style: {
                       flex: 1
                     },
@@ -29768,7 +30412,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                   onChangeText: setCode
                 })
               }),
-              /* @__PURE__ */ jsxs(import_react_native29.View, {
+              /* @__PURE__ */ jsxs(import_react_native33.View, {
                 style: {
                   flexDirection: "row",
                   gap: 8
@@ -29815,7 +30459,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                   onChangeText: setPubDescription
                 })
               }),
-              /* @__PURE__ */ jsx(import_react_native29.View, {
+              /* @__PURE__ */ jsx(import_react_native33.View, {
                 style: {
                   flexDirection: "row",
                   flexWrap: "wrap",
@@ -29823,7 +30467,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                 },
                 children: TEMPLATE_CATEGORIES.map((name) => pill(name, pubCategory === name, () => setPubCategory(name)))
               }),
-              /* @__PURE__ */ jsx(import_react_native29.View, {
+              /* @__PURE__ */ jsx(import_react_native33.View, {
                 style: {
                   flexDirection: "row",
                   flexWrap: "wrap",
@@ -29893,14 +30537,14 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
   }
   function SavedProfiles({ ownerId, current, realUser, catalog, onUse }) {
     var S2 = (init_ProfileStudio(), __toCommonJS(ProfileStudio_exports));
-    var [, redraw] = (0, import_react8.useReducer)((x2) => x2 + 1, 0);
-    var [name, setName] = (0, import_react8.useState)("");
-    var [renaming, setRenaming] = (0, import_react8.useState)(null);
-    var [query, setQuery] = (0, import_react8.useState)("");
-    var [sort, setSort] = (0, import_react8.useState)("newest");
-    var [limit, setLimit] = (0, import_react8.useState)(SAVED_LOOK_PAGE_SIZE);
+    var [, redraw] = (0, import_react11.useReducer)((x2) => x2 + 1, 0);
+    var [name, setName] = (0, import_react11.useState)("");
+    var [renaming, setRenaming] = (0, import_react11.useState)(null);
+    var [query, setQuery] = (0, import_react11.useState)("");
+    var [sort, setSort] = (0, import_react11.useState)("newest");
+    var [limit, setLimit] = (0, import_react11.useState)(SAVED_LOOK_PAGE_SIZE);
     var items = readSavedProfiles(ownerId);
-    var [favoritesOnly, setFavoritesOnly] = (0, import_react8.useState)(false);
+    var [favoritesOnly, setFavoritesOnly] = (0, import_react11.useState)(false);
     var visible = selectSavedLooks(items, query, sort, limit, favoritesOnly);
     var commit = (next) => {
       if (!ownerId || ownerId !== currentUserId)
@@ -29926,10 +30570,10 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       setName("");
       showToast("Saved \u201C" + label2 + "\u201D");
     };
-    var [code, setCode] = (0, import_react8.useState)("");
-    var [busy, setBusy] = (0, import_react8.useState)(false);
-    var [sharing, setSharing] = (0, import_react8.useState)(null);
-    var [expanded2, setExpanded] = (0, import_react8.useState)(null);
+    var [code, setCode] = (0, import_react11.useState)("");
+    var [busy, setBusy] = (0, import_react11.useState)(false);
+    var [sharing, setSharing] = (0, import_react11.useState)(null);
+    var [expanded2, setExpanded] = (0, import_react11.useState)(null);
     var run = (task, title = "Sharing") => _async_to_generator(function* () {
       if (busy || !ownerId || ownerId !== currentUserId)
         return;
@@ -29938,7 +30582,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         yield task();
       } catch (error) {
         if (ownerId === currentUserId)
-          import_react_native29.Alert.alert(title, error?.message || "Something went wrong.");
+          import_react_native33.Alert.alert(title, error?.message || "Something went wrong.");
       } finally {
         setBusy(false);
       }
@@ -30033,7 +30677,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       } catch (e) {
       }
     };
-    var remove = (item) => import_react_native29.Alert.alert("Delete \u201C" + item.name + "\u201D?", "This saved copy is removed. Your current profile stays as it is.", [
+    var remove = (item) => import_react_native33.Alert.alert("Delete \u201C" + item.name + "\u201D?", "This saved copy is removed. Your current profile stays as it is.", [
       {
         text: "Cancel",
         style: "cancel"
@@ -30076,7 +30720,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       } : item));
       setRenaming(null);
     };
-    return /* @__PURE__ */ jsxs(import_react_native29.View, {
+    return /* @__PURE__ */ jsxs(import_react_native33.View, {
       style: {
         gap: 20
       },
@@ -30179,7 +30823,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           var active = JSON.stringify(savedSnapshot(data)) === currentJson;
           var appearance = studioPreviewAppearance(data, realUser);
           var badges = studioBadgeIcons(data, ownerId ?? "");
-          return /* @__PURE__ */ jsxs(import_react_native29.View, {
+          return /* @__PURE__ */ jsxs(import_react_native33.View, {
             style: {
               gap: 10
             },
@@ -30198,7 +30842,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                   details: data.customActivity.details
                 } : null
               }),
-              /* @__PURE__ */ jsxs(import_react_native29.View, {
+              /* @__PURE__ */ jsxs(import_react_native33.View, {
                 style: {
                   flexDirection: "row",
                   alignItems: "center",
@@ -30206,7 +30850,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                   paddingHorizontal: 2
                 },
                 children: [
-                  /* @__PURE__ */ jsxs(import_react_native29.View, {
+                  /* @__PURE__ */ jsxs(import_react_native33.View, {
                     style: {
                       flex: 1,
                       gap: 2
@@ -30261,7 +30905,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                   }) : null
                 ]
               }),
-              /* @__PURE__ */ jsxs(import_react_native29.View, {
+              /* @__PURE__ */ jsxs(import_react_native33.View, {
                 style: {
                   flexDirection: "row",
                   gap: 8
@@ -30292,7 +30936,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
               }),
               expanded2 === item.id ? /* @__PURE__ */ jsxs(Fragment, {
                 children: [
-                  /* @__PURE__ */ jsxs(import_react_native29.View, {
+                  /* @__PURE__ */ jsxs(import_react_native33.View, {
                     style: {
                       flexDirection: "row",
                       flexWrap: "wrap",
@@ -30324,7 +30968,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                       })
                     ]
                   }),
-                  /* @__PURE__ */ jsxs(import_react_native29.View, {
+                  /* @__PURE__ */ jsxs(import_react_native33.View, {
                     style: {
                       flexDirection: "row",
                       flexWrap: "wrap",
@@ -30347,7 +30991,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                       })
                     ]
                   }),
-                  sharing === item.id ? /* @__PURE__ */ jsxs(import_react_native29.View, {
+                  sharing === item.id ? /* @__PURE__ */ jsxs(import_react_native33.View, {
                     style: {
                       gap: 8
                     },
@@ -30371,7 +31015,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                           item.share.id
                         ]
                       }) : null,
-                      /* @__PURE__ */ jsxs(import_react_native29.View, {
+                      /* @__PURE__ */ jsxs(import_react_native33.View, {
                         style: {
                           flexDirection: "row",
                           gap: 8
@@ -30657,8 +31301,8 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function CustomColorPicker({ title, initialColor, onApply }) {
-    var [color, setColor] = (0, import_react8.useState)(initialColor);
-    return /* @__PURE__ */ jsxs(import_react_native29.ScrollView, {
+    var [color, setColor] = (0, import_react11.useState)(initialColor);
+    return /* @__PURE__ */ jsxs(import_react_native33.ScrollView, {
       contentContainerStyle: {
         padding: 12,
         paddingBottom: 48,
@@ -30667,7 +31311,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       keyboardShouldPersistTaps: "handled",
       children: [
         /* @__PURE__ */ jsx(Card2, {
-          children: /* @__PURE__ */ jsxs(import_react_native29.View, {
+          children: /* @__PURE__ */ jsxs(import_react_native33.View, {
             style: {
               padding: 16,
               gap: 12
@@ -30712,14 +31356,14 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function FakeProfile({ initialTab = "profile" } = {}) {
-    var editorOwner = (0, import_react8.useRef)(currentUserId);
-    var [activeTab, setActiveTab] = (0, import_react8.useState)(initialTab);
+    var editorOwner = (0, import_react11.useRef)(currentUserId);
+    var [activeTab, setActiveTab] = (0, import_react11.useState)(initialTab);
     var developerMode = rootSettings.customProfileDeveloperMode === true;
-    var [showDetails, setShowDetails] = (0, import_react8.useState)(false);
+    var [showDetails, setShowDetails] = (0, import_react11.useState)(false);
     useProxy(settings);
-    var [, redraw] = (0, import_react8.useReducer)((value) => value + 1, 0);
+    var [, redraw] = (0, import_react11.useReducer)((value) => value + 1, 0);
     var navigation2 = NavigationNative.useNavigation();
-    (0, import_react8.useEffect)(() => {
+    (0, import_react11.useEffect)(() => {
       fakeProfileEditorOpen = true;
       profileSyncListeners.add(redraw);
       var active = true;
@@ -30774,7 +31418,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       } catch (error) {
         diagnostics.last = error?.message || "Could not open the picker.";
         redraw();
-        import_react_native29.Alert.alert("FakeProfile", diagnostics.last);
+        import_react_native33.Alert.alert("FakeProfile", diagnostics.last);
       }
     })();
     var clearMedia = (field) => {
@@ -30870,7 +31514,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           ]
         });
       } catch (error) {
-        import_react_native29.Alert.alert("Couldn't open badges", error?.message || "Try opening the editor again.");
+        import_react_native33.Alert.alert("Couldn't open badges", error?.message || "Try opening the editor again.");
       }
     };
     var chooseGiftBadge = () => {
@@ -30906,7 +31550,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     };
     var MediaEditor = ({ label: label2, field, banner = false }) => {
       var value = preview[field];
-      return /* @__PURE__ */ jsxs(import_react_native29.View, {
+      return /* @__PURE__ */ jsxs(import_react_native33.View, {
         style: {
           width: "100%",
           gap: 9,
@@ -30923,7 +31567,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             color: "text-muted",
             children: "Choose your file, then refresh here to load it."
           }),
-          /* @__PURE__ */ jsxs(import_react_native29.View, {
+          /* @__PURE__ */ jsxs(import_react_native33.View, {
             style: {
               width: "100%",
               gap: 8
@@ -30932,7 +31576,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
               /* @__PURE__ */ jsx(ActionButton, {
                 label: "Upload",
                 onPress: () => {
-                  void require_react_native().Linking.openURL("https://getcloudcord.com/upload").catch(() => import_react_native29.Alert.alert("Couldn't open uploads", "Open getcloudcord.com/upload in your browser."));
+                  void require_react_native().Linking.openURL("https://getcloudcord.com/upload").catch(() => import_react_native33.Alert.alert("Couldn't open uploads", "Open getcloudcord.com/upload in your browser."));
                 }
               }),
               /* @__PURE__ */ jsx(ActionButton, {
@@ -30947,13 +31591,13 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                     refreshPreview();
                     redraw();
                   } catch (error) {
-                    import_react_native29.Alert.alert("Couldn't refresh", error?.message || "Try again later.");
+                    import_react_native33.Alert.alert("Couldn't refresh", error?.message || "Try again later.");
                   }
                 })())()
               })
             ]
           }),
-          value?.uri && /* @__PURE__ */ jsxs(import_react_native29.View, {
+          value?.uri && /* @__PURE__ */ jsxs(import_react_native33.View, {
             style: {
               width: "100%",
               borderRadius: 12,
@@ -30961,7 +31605,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
               backgroundColor: "#1e1f22"
             },
             children: [
-              /* @__PURE__ */ jsx(import_react_native29.View, {
+              /* @__PURE__ */ jsx(import_react_native33.View, {
                 style: banner ? {
                   width: "100%",
                   aspectRatio: 2.5,
@@ -30974,7 +31618,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                   alignSelf: "center",
                   marginVertical: 12
                 },
-                children: /* @__PURE__ */ jsx(import_react_native29.Image, {
+                children: /* @__PURE__ */ jsx(import_react_native33.Image, {
                   source: {
                     uri: value.uri
                   },
@@ -30985,7 +31629,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                   }
                 })
               }),
-              /* @__PURE__ */ jsxs(import_react_native29.View, {
+              /* @__PURE__ */ jsxs(import_react_native33.View, {
                 style: {
                   flexDirection: "row",
                   alignItems: "center",
@@ -31036,16 +31680,16 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       }
     })();
     var K1 = (init_ProfileStudio(), __toCommonJS(ProfileStudio_exports));
-    var [showPreview, setShowPreview] = (0, import_react8.useState)(false);
-    var [copyId, setCopyId] = (0, import_react8.useState)("");
-    var [copying, setCopying] = (0, import_react8.useState)(false);
-    var [catalog, setCatalog] = (0, import_react8.useState)(collectiblesCatalog);
-    var [catalogStatus, setCatalogStatus] = (0, import_react8.useState)({
+    var [showPreview, setShowPreview] = (0, import_react11.useState)(false);
+    var [copyId, setCopyId] = (0, import_react11.useState)("");
+    var [copying, setCopying] = (0, import_react11.useState)(false);
+    var [catalog, setCatalog] = (0, import_react11.useState)(collectiblesCatalog);
+    var [catalogStatus, setCatalogStatus] = (0, import_react11.useState)({
       loading: !collectiblesCatalog
     });
-    var catalogMounted = (0, import_react8.useRef)(false);
-    var catalogRevision = (0, import_react8.useRef)(0);
-    (0, import_react8.useEffect)(() => {
+    var catalogMounted = (0, import_react11.useRef)(false);
+    var catalogRevision = (0, import_react11.useRef)(0);
+    (0, import_react11.useEffect)(() => {
       catalogMounted.current = true;
       return () => {
         catalogMounted.current = false;
@@ -31071,9 +31715,9 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           });
       });
     };
-    var [decorations, setDecorations] = (0, import_react8.useState)([]);
-    var [decorationsLoading, setDecorationsLoading] = (0, import_react8.useState)(true);
-    (0, import_react8.useEffect)(() => {
+    var [decorations, setDecorations] = (0, import_react11.useState)([]);
+    var [decorationsLoading, setDecorationsLoading] = (0, import_react11.useState)(true);
+    (0, import_react11.useEffect)(() => {
       if (activeTab !== "cosmetics")
         return;
       if (!catalog)
@@ -31104,7 +31748,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     var appearance = studioPreviewAppearance(preview, realCurrentUser);
     var syncLabel = profileSyncLabel();
     var canSync = Boolean(currentUserId && preview.enabled && !Reflect.get(rootSettings, "fakeProfilePreviewBackup") && syncLabel !== "Syncing\u2026" && syncLabel !== "Retry scheduled");
-    return /* @__PURE__ */ jsx(import_react_native29.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native33.ScrollView, {
       style: {
         flex: 1,
         width: "100%"
@@ -31118,7 +31762,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         paddingBottom: 48
       },
       keyboardShouldPersistTaps: "handled",
-      children: /* @__PURE__ */ jsxs(import_react_native29.View, {
+      children: /* @__PURE__ */ jsxs(import_react_native33.View, {
         style: {
           width: "100%",
           gap: 24
@@ -31139,7 +31783,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             value: preview.enabled,
             onPress: () => update("enabled", !preview.enabled, true)
           }) : null,
-          /* @__PURE__ */ jsxs(import_react_native29.View, {
+          /* @__PURE__ */ jsxs(import_react_native33.View, {
             style: {
               flexDirection: "row",
               gap: 8
@@ -31158,7 +31802,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             ]
           }),
           showPreview ? /* @__PURE__ */ jsx(Card2, {
-            children: /* @__PURE__ */ jsx(import_react_native29.View, {
+            children: /* @__PURE__ */ jsx(import_react_native33.View, {
               style: {
                 padding: 16
               },
@@ -31427,7 +32071,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           }) : null,
           activeTab === "custom" ? /* @__PURE__ */ jsx(Card2, {
             border: "strong",
-            children: /* @__PURE__ */ jsx(import_react_native29.View, {
+            children: /* @__PURE__ */ jsx(import_react_native33.View, {
               style: {
                 padding: 16
               },
@@ -31436,7 +32080,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           }) : null,
           activeTab === "profile" ? /* @__PURE__ */ jsx(Card2, {
             border: "strong",
-            children: /* @__PURE__ */ jsxs(import_react_native29.View, {
+            children: /* @__PURE__ */ jsxs(import_react_native33.View, {
               style: {
                 padding: 16,
                 gap: 24
@@ -31494,7 +32138,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                           }
                         }
                         if (!uri) {
-                          import_react_native29.Alert.alert("No profile picture", "Set a profile picture first.");
+                          import_react_native33.Alert.alert("No profile picture", "Set a profile picture first.");
                           return;
                         }
                         update("bannerMedia", {
@@ -31627,7 +32271,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                       onPress: () => _async_to_generator(function* () {
                         var target = resolveCopyTarget(copyId);
                         if (!target) {
-                          import_react_native29.Alert.alert("Couldn't find that person", "Use their user ID (long-press them \u2192 Copy User ID), or the username of someone you share a server with.");
+                          import_react_native33.Alert.alert("Couldn't find that person", "Use their user ID (long-press them \u2192 Copy User ID), or the username of someone you share a server with.");
                           return;
                         }
                         setCopying(true);
@@ -31647,7 +32291,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                           redraw();
                           showToast("Copied " + (copied.displayName || copied.username || "their profile"));
                         } catch (error) {
-                          import_react_native29.Alert.alert("Couldn't copy", error?.message || "Try again.");
+                          import_react_native33.Alert.alert("Couldn't copy", error?.message || "Try again.");
                         } finally {
                           setCopying(false);
                         }
@@ -31719,7 +32363,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           }) : null,
           activeTab === "cosmetics" ? /* @__PURE__ */ jsx(Card2, {
             border: "strong",
-            children: /* @__PURE__ */ jsxs(import_react_native29.View, {
+            children: /* @__PURE__ */ jsxs(import_react_native33.View, {
               style: {
                 padding: 16,
                 gap: 24
@@ -31854,7 +32498,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           }) : null,
           activeTab === "name" ? /* @__PURE__ */ jsx(Card2, {
             border: "strong",
-            children: /* @__PURE__ */ jsxs(import_react_native29.View, {
+            children: /* @__PURE__ */ jsxs(import_react_native33.View, {
               style: {
                 padding: 16,
                 gap: 24
@@ -31865,7 +32509,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                   description: "Font, effect and colors for your display name.",
                   children: [
                     /* @__PURE__ */ jsx(NameStylePreview, {}),
-                    /* @__PURE__ */ jsxs(import_react_native29.View, {
+                    /* @__PURE__ */ jsxs(import_react_native33.View, {
                       style: {
                         borderRadius: 16,
                         overflow: "hidden"
@@ -31979,7 +32623,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                             placeholderTextColor: "#777"
                           })
                         }),
-                        /* @__PURE__ */ jsx(import_react_native29.View, {
+                        /* @__PURE__ */ jsx(import_react_native33.View, {
                           style: {
                             borderRadius: 16,
                             overflow: "hidden"
@@ -32024,7 +32668,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           }) : null,
           activeTab === "status" ? /* @__PURE__ */ jsx(Card2, {
             border: "strong",
-            children: /* @__PURE__ */ jsxs(import_react_native29.View, {
+            children: /* @__PURE__ */ jsxs(import_react_native33.View, {
               style: {
                 padding: 16,
                 gap: 24
@@ -32171,7 +32815,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           }) : null,
           activeTab === "dates" ? /* @__PURE__ */ jsx(Card2, {
             border: "strong",
-            children: /* @__PURE__ */ jsx(import_react_native29.View, {
+            children: /* @__PURE__ */ jsx(import_react_native33.View, {
               style: {
                 padding: 16,
                 gap: 24
@@ -32196,7 +32840,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           }) : null,
           activeTab === "badges" ? /* @__PURE__ */ jsx(Card2, {
             border: "strong",
-            children: /* @__PURE__ */ jsxs(import_react_native29.View, {
+            children: /* @__PURE__ */ jsxs(import_react_native33.View, {
               style: {
                 padding: 16,
                 gap: 24
@@ -32230,7 +32874,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                         }, true)
                       }))
                     }),
-                    preview.selectedBadges?.oldname ? /* @__PURE__ */ jsxs(import_react_native29.View, {
+                    preview.selectedBadges?.oldname ? /* @__PURE__ */ jsxs(import_react_native33.View, {
                       style: {
                         gap: 8,
                         marginTop: 4
@@ -32283,7 +32927,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                         }))
                       ]
                     }),
-                    preview.nitroEnabled ? /* @__PURE__ */ jsxs(import_react_native29.View, {
+                    preview.nitroEnabled ? /* @__PURE__ */ jsxs(import_react_native33.View, {
                       style: {
                         gap: 8
                       },
@@ -32364,7 +33008,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                     var badge = ACTIVITY_BADGES.find((item) => item.key === group.id);
                     var tierIndex = picked && badge ? badge.tiers.findIndex(([name]) => name === picked.name) : -1;
                     var unit = group.id === "account_age" ? "Years" : group.id === "game_variety" ? "Games played" : "Hours";
-                    return /* @__PURE__ */ jsxs(import_react_native29.View, {
+                    return /* @__PURE__ */ jsxs(import_react_native33.View, {
                       style: {
                         gap: 8
                       },
@@ -32402,7 +33046,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                   title: "Badge order",
                   description: "Top to bottom is the order on your profile.",
                   children: [
-                    editableBadgeRows().map((badge, index, rows) => /* @__PURE__ */ jsxs(import_react_native29.View, {
+                    editableBadgeRows().map((badge, index, rows) => /* @__PURE__ */ jsxs(import_react_native33.View, {
                       style: {
                         flexDirection: "row",
                         alignItems: "center",
@@ -32410,7 +33054,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                         paddingVertical: 6
                       },
                       children: [
-                        /* @__PURE__ */ jsx(import_react_native29.Image, {
+                        /* @__PURE__ */ jsx(import_react_native33.Image, {
                           source: badge.source || {
                             uri: badge.iconSrc || (/^[a-f0-9]{32}$/i.test(badge.icon || "") ? `https://cdn.discordapp.com/badge-icons/${badge.icon}.png` : badge.icon)
                           },
@@ -32424,7 +33068,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                           },
                           resizeMode: "contain"
                         }),
-                        /* @__PURE__ */ jsx(import_react_native29.View, {
+                        /* @__PURE__ */ jsx(import_react_native33.View, {
                           style: {
                             flex: 1
                           },
@@ -32434,7 +33078,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                             children: badge.description || badge.id
                           })
                         }),
-                        /* @__PURE__ */ jsx(import_react_native29.Pressable, {
+                        /* @__PURE__ */ jsx(import_react_native33.Pressable, {
                           accessibilityRole: "button",
                           accessibilityLabel: preview.hiddenBadgeIds.includes(badge.id) ? "Show badge" : "Hide badge",
                           onPress: () => update("hiddenBadgeIds", preview.hiddenBadgeIds.includes(badge.id) ? preview.hiddenBadgeIds.filter((id) => id !== badge.id) : [
@@ -32453,7 +33097,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                         [
                           -1,
                           1
-                        ].map((direction) => /* @__PURE__ */ jsx(import_react_native29.Pressable, {
+                        ].map((direction) => /* @__PURE__ */ jsx(import_react_native33.Pressable, {
                           accessibilityRole: "button",
                           accessibilityLabel: direction === -1 ? "Move badge up" : "Move badge down",
                           disabled: direction === -1 ? index === 0 : index === rows.length - 1,
@@ -32492,7 +33136,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             "dates"
           ].includes(activeTab) ? /* @__PURE__ */ jsx(Card2, {
             border: "strong",
-            children: /* @__PURE__ */ jsxs(import_react_native29.View, {
+            children: /* @__PURE__ */ jsxs(import_react_native33.View, {
               style: {
                 padding: 16,
                 gap: 12
@@ -32551,12 +33195,12 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                     try {
                       var confirmed = yield publishSharedProfile();
                       if (confirmed && currentUserId === ownerId && profileSyncLabel() === "Synced")
-                        import_react_native29.Alert.alert("Profile synced", "CloudCord accepted the current profile for sharing.");
+                        import_react_native33.Alert.alert("Profile synced", "CloudCord accepted the current profile for sharing.");
                     } catch (error) {
                       if (currentUserId !== ownerId || rootSettings.fakeProfileLocalOnly)
                         return;
                       diagnostics.last = error?.message || "Could not sync this profile";
-                      import_react_native29.Alert.alert("FakeProfile", diagnostics.last);
+                      import_react_native33.Alert.alert("FakeProfile", diagnostics.last);
                     }
                     redraw();
                   })())()
@@ -32571,7 +33215,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           }),
           showDetails ? /* @__PURE__ */ jsx(Card2, {
             border: "strong",
-            children: /* @__PURE__ */ jsxs(import_react_native29.View, {
+            children: /* @__PURE__ */ jsxs(import_react_native33.View, {
               style: {
                 padding: 14,
                 gap: 5
@@ -32661,7 +33305,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       })
     });
   }
-  var import_react8, import_react_native29, EXPERIMENTAL_BADGE_GROUPS, EVENT_BADGES, EXTRA_BADGES, BADGES, GIFT_LEVELS, CLOUDCORD_BADGE_ICON, CLOUDCORD_STAFF_ROLES, useBadgesModule2, useUserProfileModule, useDisplayProfileModule, badgeRenderProps, simpleSheets, LinearGradient, NITRO_DURATIONS, BOOST_DURATIONS, NITRO_ICONS, NITRO_LABELS, BOOST_ICONS, BOOST_ICON_BY_MONTHS, rootSettings, defaultPreview, preview, configReady, initPromise, realCordSyncTimer, realCordManagedPlugins, realCordConfigFingerprint, REALCORD_NITRO_MONTHS, diagnostics, initialized, currentUserId, realCurrentUser, readNativeProfile, readNativePresence, userCache, profileCache, SHARED_PROFILE_API, sharedProfiles, sharedProfileFetchedAt, sharedRequests, publishTimer, sharedSyncTimer, fakeProfileEditorOpen, suppressOwnPullUntil, mediaSelections, REPLACE_BADGES_SYNC_ID, activeMobileTemplate, profileSyncFeedback, profileSyncRetry, profileSyncListeners, sharedProfileSeenAt, SHARED_RECENT_PROFILE_LIMIT, SHARED_PROFILE_CACHE_LIMIT, sharedRenderTimer, realProfileMenuConnected, checkingPrivacy, mergedOverrides, sharedUserPresentation, sharedDecorations, collectiblesCatalog, collectiblesRequest, collectiblesGeneration, decorationRequest, publishedBadges, publishedBadgeRequest, publishedBadgeFetchedAt, nativeBadgeRows, NATIVE_BADGE_IDS, DIRECTORY_BADGE_IDS, BOOST_MONTHS, DIRECTORY_ONLY_BADGES, shortDate, ACTIVITY_BADGES, ACTIVITY_ICON_HASHES, originalProfileBadges, restoredProfileBadges, KNOWN_BADGE_INFO, nativeBadgeDirectories, badgeDirectoryReplays, queuedBadgeDirectoryReplays, nativeBadgeHooksInstalled, identityRefreshers, identityRenderers, socialRenderers, socialWrapperTypes, EXTRAS_KEY, NITRO_APP_ID, NITRO_SKU, NITRO_BASIC_SKU, GIFT_PLANS, GIFT_STYLES, fakeRequestIds, localRequestActions, ownedNitroOverride, shopPaused, shopResumeTimer, resumeAfterShop, pauseForShop, rememberTheme, themeTimer, restoreKeptTheme, fakeNitroActive, currentUserNitroHooked, giftHookInstalled, activeGiftCode, rawUser, guildOverlays, overlaySet, featureCache, boostHooksInstalled, orbHooked, fakeOrbCount, orbPreviews, orbSearches, switcherHooked, switcherSearches, fakeMemberCache, listCache, ownerRowCache, countCache, hexNumber, visualRoleCache, visualRoleLists, roleHooksInstalled, leavingServers, fakeMessages, NamePreviewBoundary, SHARE_VISIBILITIES, shareLink, shareCodeFrom, TEMPLATE_CATEGORIES, countTemplateUse, DISCORD_BADGE_FLAGS, PROFILE_COLORS;
+  var import_react11, import_react_native33, EXPERIMENTAL_BADGE_GROUPS, EVENT_BADGES, EXTRA_BADGES, BADGES, GIFT_LEVELS, CLOUDCORD_BADGE_ICON, CLOUDCORD_STAFF_ROLES, useBadgesModule2, useUserProfileModule, useDisplayProfileModule, badgeRenderProps, simpleSheets, LinearGradient, NITRO_DURATIONS, BOOST_DURATIONS, NITRO_ICONS, NITRO_LABELS, BOOST_ICONS, BOOST_ICON_BY_MONTHS, rootSettings, defaultPreview, preview, configReady, initPromise, realCordSyncTimer, realCordManagedPlugins, realCordConfigFingerprint, REALCORD_NITRO_MONTHS, diagnostics, initialized, currentUserId, realCurrentUser, readNativeProfile, readNativePresence, userCache, profileCache, SHARED_PROFILE_API, sharedProfiles, sharedProfileFetchedAt, sharedRequests, publishTimer, sharedSyncTimer, fakeProfileEditorOpen, suppressOwnPullUntil, mediaSelections, REPLACE_BADGES_SYNC_ID, activeMobileTemplate, profileSyncFeedback, profileSyncRetry, profileSyncListeners, sharedProfileSeenAt, SHARED_RECENT_PROFILE_LIMIT, SHARED_PROFILE_CACHE_LIMIT, sharedRenderTimer, realProfileMenuConnected, checkingPrivacy, mergedOverrides, sharedUserPresentation, sharedDecorations, collectiblesCatalog, collectiblesRequest, collectiblesGeneration, decorationRequest, publishedBadges, publishedBadgeRequest, publishedBadgeFetchedAt, nativeBadgeRows, NATIVE_BADGE_IDS, DIRECTORY_BADGE_IDS, BOOST_MONTHS, DIRECTORY_ONLY_BADGES, shortDate, ACTIVITY_BADGES, ACTIVITY_ICON_HASHES, originalProfileBadges, restoredProfileBadges, KNOWN_BADGE_INFO, nativeBadgeDirectories, badgeDirectoryReplays, queuedBadgeDirectoryReplays, nativeBadgeHooksInstalled, identityRefreshers, identityRenderers, socialRenderers, socialWrapperTypes, EXTRAS_KEY, NITRO_APP_ID, NITRO_SKU, NITRO_BASIC_SKU, GIFT_PLANS, GIFT_STYLES, fakeRequestIds, localRequestActions, ownedNitroOverride, shopPaused, shopResumeTimer, resumeAfterShop, pauseForShop, rememberTheme, themeTimer, restoreKeptTheme, fakeNitroActive, currentUserNitroHooked, giftHookInstalled, activeGiftCode, rawUser, guildOverlays, overlaySet, featureCache, boostHooksInstalled, orbHooked, fakeOrbCount, orbPreviews, orbSearches, switcherHooked, switcherSearches, fakeMemberCache, listCache, ownerRowCache, countCache, hexNumber, visualRoleCache, visualRoleLists, roleHooksInstalled, leavingServers, fakeMessages, NamePreviewBoundary, SHARE_VISIBILITIES, shareLink, shareCodeFrom, TEMPLATE_CATEGORIES, countTemplateUse, DISCORD_BADGE_FLAGS, PROFILE_COLORS;
   var init_FakeProfile = __esm({
     "src/core/ui/settings/pages/FakeProfile/index.tsx"() {
       "use strict";
@@ -32696,8 +33340,8 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       init_modules2();
       init_common();
       init_components();
-      import_react8 = __toESM(require_react());
-      import_react_native29 = __toESM(require_react_native());
+      import_react11 = __toESM(require_react());
+      import_react_native33 = __toESM(require_react_native());
       TableRow3.Icon = function TableRowIcon2(props) {
         var S2 = (init_ProfileStudio(), __toCommonJS(ProfileStudio_exports));
         return /* @__PURE__ */ jsx(S2.RowIcon, {
@@ -33918,7 +34562,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           {
             key: "render",
             value: function render() {
-              return this.state.failed ? /* @__PURE__ */ jsxs(import_react_native29.View, {
+              return this.state.failed ? /* @__PURE__ */ jsxs(import_react_native33.View, {
                 children: [
                   /* @__PURE__ */ jsx(Text, {
                     variant: "heading-lg/bold",
@@ -33945,7 +34589,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           }
         ]);
         return NamePreviewBoundary2;
-      }(import_react8.Component);
+      }(import_react11.Component);
       SHARE_VISIBILITIES = [
         {
           value: "unlisted",
@@ -34849,9 +35493,9 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
 
   // src/core/ui/components/AddonPage.tsx
   function InputAlert2(props) {
-    var [value, setValue] = (0, import_react9.useState)("");
-    var [error, setError] = (0, import_react9.useState)("");
-    var [isFetching, setIsFetching] = (0, import_react9.useState)(false);
+    var [value, setValue] = (0, import_react12.useState)("");
+    var [error, setError] = (0, import_react12.useState)("");
+    var [isFetching, setIsFetching] = (0, import_react12.useState)(false);
     function onConfirmWrapper() {
       setIsFetching(true);
       props.fetchFn(value).then(() => dismissAlert("AddonInputAlert")).catch((e) => e instanceof Error ? setError(e.message) : String(e)).finally(() => setIsFetching(false));
@@ -34878,7 +35522,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             state: error ? "error" : void 0,
             errorMessage: error || void 0
           }),
-          /* @__PURE__ */ jsx(import_react_native30.ScrollView, {
+          /* @__PURE__ */ jsx(import_react_native34.ScrollView, {
             horizontal: true,
             showsHorizontalScrollIndicator: false,
             style: {
@@ -34913,10 +35557,10 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     });
   }
   function AddonPage({ CardComponent, ...props }) {
-    var [search, setSearch] = (0, import_react9.useState)("");
-    var searchTimer = (0, import_react9.useRef)(void 0);
-    (0, import_react9.useEffect)(() => () => clearTimeout(searchTimer.current), []);
-    var updateSearch = (0, import_react9.useCallback)((value) => {
+    var [search, setSearch] = (0, import_react12.useState)("");
+    var searchTimer = (0, import_react12.useRef)(void 0);
+    (0, import_react12.useEffect)(() => () => clearTimeout(searchTimer.current), []);
+    var updateSearch = (0, import_react12.useCallback)((value) => {
       clearTimeout(searchTimer.current);
       var next = value.trim();
       if (next)
@@ -34925,17 +35569,17 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         setSearch("");
     }, []);
     var query = search.trim();
-    var [status, setStatus] = (0, import_react9.useState)("All");
-    var [sort, setSort] = (0, import_react9.useState)();
+    var [status, setStatus] = (0, import_react12.useState)("All");
+    var [sort, setSort] = (0, import_react12.useState)();
     var sortFn = props.sortOptions?.[sort ?? (!query ? props.defaultSort ?? "" : "")];
     var defaultSortLabel = query ? "Relevance" : props.defaultSort ?? "Default order";
     var activeSortLabel = sort ?? defaultSortLabel;
-    var [filter, setFilter] = (0, import_react9.useState)("");
+    var [filter, setFilter] = (0, import_react12.useState)("");
     var { bottom: bottomInset } = useSafeAreaInsets();
     var navigation2 = NavigationNative.useNavigation();
     var commandSearch = query.startsWith("/") && props.searchCommands;
     var matchesFilter = props.filterOptions?.[filter] ?? (commandSearch ? void 0 : props.defaultFilter);
-    (0, import_react9.useEffect)(() => {
+    (0, import_react12.useEffect)(() => {
       if (props.OptionsActionSheetComponent) {
         navigation2.setOptions({
           headerRight: () => /* @__PURE__ */ jsx(IconButton, {
@@ -34949,7 +35593,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     }, [
       navigation2
     ]);
-    var catalog = (0, import_react9.useMemo)(() => {
+    var catalog = (0, import_react12.useMemo)(() => {
       var values = props.resolveItem ? props.items.map(props.resolveItem) : props.items;
       return values.filter((item) => isNotNil(item) && typeof item === "object");
     }, [
@@ -34957,7 +35601,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       props.resolveItem
     ]);
     var isEnabled = props.isEnabled;
-    var { items, enabledCount } = (0, import_react9.useMemo)(() => {
+    var { items, enabledCount } = (0, import_react12.useMemo)(() => {
       var enabledCount2 = 0;
       var items2 = catalog.filter((item) => {
         var enabled = isEnabled?.(item);
@@ -34975,7 +35619,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       matchesFilter,
       status
     ]);
-    var results = (0, import_react9.useMemo)(() => {
+    var results = (0, import_react12.useMemo)(() => {
       var matches = commandSearch ? commandSearch(items, query).map((obj) => ({
         obj
       })) : query ? import_fuzzysort.default.go(query, items, {
@@ -34992,16 +35636,16 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       commandSearch
     ]);
     var getItemKey = props.getItemKey;
-    var keyExtractor = (0, import_react9.useCallback)(({ obj }, index) => getItemKey?.(obj) ?? String(index), [
+    var keyExtractor = (0, import_react12.useCallback)(({ obj }, index) => getItemKey?.(obj) ?? String(index), [
       getItemKey
     ]);
-    var renderItem = (0, import_react9.useCallback)(({ item }) => /* @__PURE__ */ jsx(CardComponent, {
+    var renderItem = (0, import_react12.useCallback)(({ item }) => /* @__PURE__ */ jsx(CardComponent, {
       item: item.obj,
       result: item
     }), [
       CardComponent
     ]);
-    var onInstallPress = (0, import_react9.useCallback)(() => {
+    var onInstallPress = (0, import_react12.useCallback)(() => {
       if (!props.installAction)
         return () => {
         };
@@ -35016,7 +35660,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       }
     }, []);
     if (results.length === 0 && !query && status === "All" && !filter && !props.showHero && !props.ListHeaderComponent && !props.items.length) {
-      return /* @__PURE__ */ jsxs(import_react_native30.View, {
+      return /* @__PURE__ */ jsxs(import_react_native34.View, {
         style: {
           gap: 32,
           flexGrow: 1,
@@ -35024,13 +35668,13 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           alignItems: "center"
         },
         children: [
-          /* @__PURE__ */ jsxs(import_react_native30.View, {
+          /* @__PURE__ */ jsxs(import_react_native34.View, {
             style: {
               gap: 8,
               alignItems: "center"
             },
             children: [
-              /* @__PURE__ */ jsx(import_react_native30.Image, {
+              /* @__PURE__ */ jsx(import_react_native34.Image, {
                 source: findAssetId("empty_quick_switcher")
               }),
               /* @__PURE__ */ jsxs(Text, {
@@ -35053,14 +35697,14 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         ]
       });
     }
-    var headerElement = /* @__PURE__ */ jsxs(import_react_native30.View, {
+    var headerElement = /* @__PURE__ */ jsxs(import_react_native34.View, {
       style: {
         paddingTop: 24,
         paddingBottom: 10,
         gap: 10
       },
       children: [
-        props.showHero && /* @__PURE__ */ jsx(import_react_native30.View, {
+        props.showHero && /* @__PURE__ */ jsx(import_react_native34.View, {
           style: {
             marginBottom: 14
           },
@@ -35068,7 +35712,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             title: props.title
           })
         }),
-        /* @__PURE__ */ jsxs(import_react_native30.View, {
+        /* @__PURE__ */ jsxs(import_react_native34.View, {
           style: {
             flexDirection: "row",
             gap: 8
@@ -35086,11 +35730,11 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
               icon: findAssetId("ArrowsUpDownIcon"),
               variant: "tertiary",
               accessibilityLabel: `Sort add-ons, current order: ${activeSortLabel}`,
-              onPress: () => showSimpleActionSheet2({
+              onPress: () => showSimpleActionSheet3({
                 key: "AddonListSortOptions",
                 header: {
                   title: `Sort add-ons \xB7 ${activeSortLabel}`,
-                  onClose: () => hideActionSheet("AddonListSortOptions")
+                  onClose: () => hideActionSheet2("AddonListSortOptions")
                 },
                 options: [
                   {
@@ -35106,7 +35750,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             })
           ]
         }),
-        props.showPluginSummary && props.isEnabled && /* @__PURE__ */ jsx(import_react_native30.View, {
+        props.showPluginSummary && props.isEnabled && /* @__PURE__ */ jsx(import_react_native34.View, {
           style: {
             flexDirection: "row",
             flexWrap: "wrap",
@@ -35123,7 +35767,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
               enabledCount,
               "Enabled"
             ]
-          ].map(([label2, count, next]) => /* @__PURE__ */ jsxs(import_react_native30.Pressable, {
+          ].map(([label2, count, next]) => /* @__PURE__ */ jsxs(import_react_native34.Pressable, {
             accessibilityRole: "button",
             accessibilityLabel: count + " " + label2.toLowerCase(),
             onPress: () => {
@@ -35167,7 +35811,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           selected: filter || "All",
           onChange: (name) => setFilter(name === "All" ? "" : name)
         }),
-        !props.wideFilters && props.filterOptions && /* @__PURE__ */ jsx(import_react_native30.ScrollView, {
+        !props.wideFilters && props.filterOptions && /* @__PURE__ */ jsx(import_react_native34.ScrollView, {
           horizontal: true,
           showsHorizontalScrollIndicator: false,
           keyboardShouldPersistTaps: "handled",
@@ -35196,7 +35840,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       ]
     });
     return /* @__PURE__ */ jsx(ErrorBoundary, {
-      children: /* @__PURE__ */ jsxs(import_react_native30.View, {
+      children: /* @__PURE__ */ jsxs(import_react_native34.View, {
         style: {
           flex: 1,
           alignSelf: "center",
@@ -35222,14 +35866,14 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                 })
               ]
             }),
-            ListEmptyComponent: props.headerHandlesEmpty ? null : () => /* @__PURE__ */ jsxs(import_react_native30.View, {
+            ListEmptyComponent: props.headerHandlesEmpty ? null : () => /* @__PURE__ */ jsxs(import_react_native34.View, {
               style: {
                 gap: 12,
                 padding: 12,
                 alignItems: "center"
               },
               children: [
-                /* @__PURE__ */ jsx(import_react_native30.Image, {
+                /* @__PURE__ */ jsx(import_react_native34.Image, {
                   source: findAssetId("devices_not_found")
                 }),
                 /* @__PURE__ */ jsx(Text, {
@@ -35252,7 +35896,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
               paddingHorizontal: 12,
               paddingBottom: bottomInset + (props.installAction ? 84 : 16)
             },
-            ItemSeparatorComponent: () => /* @__PURE__ */ jsx(import_react_native30.View, {
+            ItemSeparatorComponent: () => /* @__PURE__ */ jsx(import_react_native34.View, {
               style: {
                 height: 10
               }
@@ -35273,7 +35917,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             }) : props.ListFooterComponent,
             renderItem
           }),
-          props.installAction && /* @__PURE__ */ jsx(import_react_native30.View, {
+          props.installAction && /* @__PURE__ */ jsx(import_react_native34.View, {
             style: {
               position: "absolute",
               right: 16,
@@ -35287,11 +35931,11 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
               onPress: () => {
                 if (!props.importFile)
                   return onInstallPress();
-                showSimpleActionSheet2({
+                showSimpleActionSheet3({
                   key: "AddonInstallOptions",
                   header: {
                     title: props.installAction?.label ?? "Install",
-                    onClose: () => hideActionSheet("AddonInstallOptions")
+                    onClose: () => hideActionSheet2("AddonInstallOptions")
                   },
                   options: [
                     {
@@ -35311,7 +35955,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       })
     });
   }
-  var import_fuzzysort, import_react9, import_react_native30, showSimpleActionSheet2, hideActionSheet;
+  var import_fuzzysort, import_react12, import_react_native34, showSimpleActionSheet3, hideActionSheet2;
   var init_AddonPage = __esm({
     "src/core/ui/components/AddonPage.tsx"() {
       "use strict";
@@ -35331,9 +35975,9 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       init_components2();
       init_dist();
       import_fuzzysort = __toESM(require_fuzzysort());
-      import_react9 = __toESM(require_react());
-      import_react_native30 = __toESM(require_react_native());
-      ({ showSimpleActionSheet: showSimpleActionSheet2, hideActionSheet } = lazyDestructure(() => findByProps("showSimpleActionSheet")));
+      import_react12 = __toESM(require_react());
+      import_react_native34 = __toESM(require_react_native());
+      ({ showSimpleActionSheet: showSimpleActionSheet3, hideActionSheet: hideActionSheet2 } = lazyDestructure(() => findByProps("showSimpleActionSheet")));
     }
   });
 
@@ -63448,7 +64092,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     };
   }
   function NavigationButton({ label: label2, text, onPress }) {
-    return /* @__PURE__ */ jsx(import_react_native31.Pressable, {
+    return /* @__PURE__ */ jsx(import_react_native35.Pressable, {
       accessibilityRole: "button",
       accessibilityLabel: label2,
       onPress,
@@ -63458,7 +64102,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         alignItems: "center",
         justifyContent: "center"
       },
-      children: /* @__PURE__ */ jsx(import_react_native31.Text, {
+      children: /* @__PURE__ */ jsx(import_react_native35.Text, {
         style: {
           color: resolveSemanticColor(semanticColors.INTERACTIVE_TEXT_DEFAULT),
           fontSize: text === "\u2191" ? 20 : 10,
@@ -63472,7 +64116,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     var latency = React2.useSyncExternalStore(voicePing.subscribe, () => voicePing.read(channelId));
     if (!latency || settings.safeMode?.enabled)
       return null;
-    return /* @__PURE__ */ jsx(import_react_native31.Text, {
+    return /* @__PURE__ */ jsx(import_react_native35.Text, {
       accessibilityLabel: "Voice latency",
       style: {
         textAlign: "center",
@@ -63489,7 +64133,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     var elapsed = React2.useSyncExternalStore(callClock.subscribe, () => callClock.read(channelId));
     if (!elapsed || settings.safeMode?.enabled)
       return null;
-    return /* @__PURE__ */ jsxs(import_react_native31.Text, {
+    return /* @__PURE__ */ jsxs(import_react_native35.Text, {
       style: {
         textAlign: "center",
         fontSize: 12,
@@ -63509,7 +64153,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       userId
     ]);
     var elapsed = React2.useSyncExternalStore(subscribe, () => voiceMemberClock.read(userId, channelId));
-    return elapsed ? /* @__PURE__ */ jsx(import_react_native31.Text, {
+    return elapsed ? /* @__PURE__ */ jsx(import_react_native35.Text, {
       accessibilityLabel: "Call time " + elapsed,
       style: {
         marginStart: 6,
@@ -63526,20 +64170,20 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     var count = React2.useSyncExternalStore(voiceCounts.subscribe, () => voiceCounts.read(channel));
     if (!count)
       return content;
-    return /* @__PURE__ */ jsxs(import_react_native31.View, {
+    return /* @__PURE__ */ jsxs(import_react_native35.View, {
       style: {
         flex: 1,
         flexDirection: "row",
         alignItems: "center"
       },
       children: [
-        /* @__PURE__ */ jsx(import_react_native31.View, {
+        /* @__PURE__ */ jsx(import_react_native35.View, {
           style: {
             flex: 1
           },
           children: content
         }),
-        /* @__PURE__ */ jsx(import_react_native31.Text, {
+        /* @__PURE__ */ jsx(import_react_native35.Text, {
           accessibilityLabel: "Voice occupancy " + count,
           style: {
             marginStart: 4,
@@ -63858,7 +64502,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             pending = void 0;
         };
         try {
-          import_react_native31.Alert.alert("Confirm message", body, [
+          import_react_native35.Alert.alert("Confirm message", body, [
             {
               text: "Cancel",
               style: "cancel",
@@ -64014,7 +64658,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   label: "Open Sticker Link",
                   onPress: () => {
                     if (enabled())
-                      void import_react_native31.Linking.openURL(value).catch(() => showToast("Couldn't open the sticker link."));
+                      void import_react_native35.Linking.openURL(value).catch(() => showToast("Couldn't open the sticker link."));
                   }
                 })
               ]
@@ -64125,7 +64769,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             label: label2,
             onPress: () => {
               if (enabled())
-                void import_react_native31.Linking.openURL(url2).catch(() => showToast("Couldn't open image search."));
+                void import_react_native35.Linking.openURL(url2).catch(() => showToast("Couldn't open image search."));
             }
           }))
         });
@@ -64144,7 +64788,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       var name = getCxImageTitle(link, full);
       return name ? () => {
         if (enabled())
-          import_react_native31.Alert.alert(label2, name);
+          import_react_native35.Alert.alert(label2, name);
       } : void 0;
     });
     return () => {
@@ -64548,20 +65192,20 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           borderRadius: 3,
           backgroundColor
         };
-        return /* @__PURE__ */ jsxs(import_react_native31.View, {
+        return /* @__PURE__ */ jsxs(import_react_native35.View, {
           style: {
             flexDirection: "row",
             gap: 4
           },
           accessible: false,
           children: [
-            /* @__PURE__ */ jsx(import_react_native31.View, {
+            /* @__PURE__ */ jsx(import_react_native35.View, {
               style: dot
             }),
-            /* @__PURE__ */ jsx(import_react_native31.View, {
+            /* @__PURE__ */ jsx(import_react_native35.View, {
               style: dot
             }),
-            /* @__PURE__ */ jsx(import_react_native31.View, {
+            /* @__PURE__ */ jsx(import_react_native35.View, {
               style: dot
             })
           ]
@@ -64665,7 +65309,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     ], (element) => {
       if (element.key !== "guild-channel-user-list" || element.props.getItemSize != null)
         return element;
-      if (import_react_native31.PixelRatio.getFontScale() > 1 || fontScale?.getState?.()?.fontScale > 1)
+      if (import_react_native35.PixelRatio.getFontScale() > 1 || fontScale?.getState?.()?.fontScale > 1)
         return element;
       return React2.cloneElement(element, {
         getItemSize: 44
@@ -64954,7 +65598,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         return getCxVoiceQueueRoom(channel, voice.getVoiceStatesForChannel(id));
       },
       join: (id) => actions.selectVoiceChannel(id),
-      prompt: (title, body, label2, confirm, cancel) => import_react_native31.Alert.alert(title, body, [
+      prompt: (title, body, label2, confirm, cancel) => import_react_native35.Alert.alert(title, body, [
         {
           text: "Cancel",
           style: "cancel",
@@ -65216,7 +65860,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   if (field.key === "icon")
                     open(value, field.width, field.width);
                   else
-                    import_react_native31.Image.getSize(value, (width, height) => open(value, width, height), () => open(value, 1024, 384));
+                    import_react_native35.Image.getSize(value, (width, height) => open(value, width, height), () => open(value, 1024, 384));
                 } else {
                   void copyMobileMenuInformation(value, available);
                 }
@@ -65924,9 +66568,9 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     var pageSize = 8;
     var search = query.trim().toLowerCase();
     var matches = items.filter((item) => item.name.toLowerCase().includes(search));
-    return /* @__PURE__ */ jsxs(import_react_native31.View, {
+    return /* @__PURE__ */ jsxs(import_react_native35.View, {
       children: [
-        /* @__PURE__ */ jsx(import_react_native31.TextInput, {
+        /* @__PURE__ */ jsx(import_react_native35.TextInput, {
           accessibilityLabel: "Search saved channels",
           placeholder: "Search saved channels",
           value: query,
@@ -65939,7 +66583,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             color: resolveSemanticColor(semanticColors.TEXT_DEFAULT)
           }
         }),
-        /* @__PURE__ */ jsx(import_react_native31.ScrollView, {
+        /* @__PURE__ */ jsx(import_react_native35.ScrollView, {
           style: {
             maxHeight: 270
           },
@@ -65973,8 +66617,8 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     var label2 = tags ? "Local User Tags" : channel ? "Local Channel Note" : "Local User Note";
     if (tags ? findLocalUserTags : clearLocalNotes[kind])
       throw new Error(label2 + " is already enabled");
-    var { AlertModal: AlertModal5, AlertActions: AlertActions3, AlertActionButton: AlertActionButton5 } = findByProps("AlertModal", "AlertActions") ?? {};
-    if (!AlertModal5 || !AlertActions3 || !AlertActionButton5)
+    var { AlertModal: AlertModal7, AlertActions: AlertActions3, AlertActionButton: AlertActionButton7 } = findByProps("AlertModal", "AlertActions") ?? {};
+    if (!AlertModal7 || !AlertActions3 || !AlertActionButton7)
       throw new Error("Discord's note editor is unavailable");
     var getStorage = () => localUserNotesStorage ??= createStorageAsync("plugins/storage/cloudcord.cx-user-notes.json");
     var key = (account) => (tags ? "tags:" : channel ? "channel:" : "") + account;
@@ -65988,9 +66632,9 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     var alertKey = tags ? "cloudcord-cx-user-tags" : channel ? "cloudcord-cx-channel-note" : "cloudcord-cx-user-note";
     var edit = (initial, save) => {
       var draft = initial;
-      openAlert(alertKey, /* @__PURE__ */ jsx(AlertModal5, {
+      openAlert(alertKey, /* @__PURE__ */ jsx(AlertModal7, {
         title: label2,
-        extraContent: /* @__PURE__ */ jsx(import_react_native31.TextInput, {
+        extraContent: /* @__PURE__ */ jsx(import_react_native35.TextInput, {
           accessibilityLabel: tags ? "Private tags" : "Private note",
           defaultValue: initial,
           multiline: true,
@@ -66007,12 +66651,12 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         }),
         actions: /* @__PURE__ */ jsxs(AlertActions3, {
           children: [
-            /* @__PURE__ */ jsx(AlertActionButton5, {
+            /* @__PURE__ */ jsx(AlertActionButton7, {
               text: "Cancel",
               variant: "secondary",
               onPress: () => dismissAlert(alertKey)
             }),
-            /* @__PURE__ */ jsx(AlertActionButton5, {
+            /* @__PURE__ */ jsx(AlertActionButton7, {
               text: "Save",
               variant: "primary",
               onPress: () => {
@@ -66050,7 +66694,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             id,
             name: getCxChannelNoteLabel(id, ChannelStore?.getChannel?.(id), (user) => UserStore?.getUser?.(user)?.username, (guild) => GuildStore?.getGuild?.(guild)?.name)
           })).sort((a, b3) => a.name.localeCompare(b3.name));
-          openAlert(browseKey, /* @__PURE__ */ jsx(AlertModal5, {
+          openAlert(browseKey, /* @__PURE__ */ jsx(AlertModal7, {
             title: "Saved channel notes",
             extraContent: /* @__PURE__ */ jsx(ChannelNotesPicker, {
               items,
@@ -66060,7 +66704,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               }
             }),
             actions: /* @__PURE__ */ jsx(AlertActions3, {
-              children: /* @__PURE__ */ jsx(AlertActionButton5, {
+              children: /* @__PURE__ */ jsx(AlertActionButton7, {
                 text: "Close",
                 variant: "secondary",
                 onPress: () => dismissAlert(browseKey)
@@ -66073,7 +66717,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       findLocalUserTags = notes.search;
     else
       clearLocalNotes[kind] = () => {
-        void notes.clear(() => new Promise((resolve) => import_react_native31.Alert.alert(channel ? "Clear local channel notes?" : "Clear local user notes?", "This removes every " + (channel ? "channel" : "user") + " note for this account on this device.", [
+        void notes.clear(() => new Promise((resolve) => import_react_native35.Alert.alert(channel ? "Clear local channel notes?" : "Clear local user notes?", "This removes every " + (channel ? "channel" : "user") + " note for this account on this device.", [
           {
             text: "Cancel",
             style: "cancel",
@@ -66145,7 +66789,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               if (asset.kind === "Avatar")
                 open(512, 512);
               else
-                import_react_native31.Image.getSize(asset.url, open, () => open(1024, 384));
+                import_react_native35.Image.getSize(asset.url, open, () => open(1024, 384));
             }
           },
           {
@@ -66233,7 +66877,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           },
           openLink: (link, channel, user) => setTimeout(() => {
             if (active && !settings.safeMode?.enabled && context.currentUser() === user && context.selectedChannel() === channel)
-              void import_react_native31.Linking.openURL(link).catch(() => {
+              void import_react_native35.Linking.openURL(link).catch(() => {
               });
           }, 0),
           notify: (body) => setTimeout(() => {
@@ -66456,7 +67100,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 var link = getCxSteamLink(options.href);
                 if (!link?.mobile || blockedDomains.isBlockedDomain(link.https) !== null)
                   return invoke(args);
-                void import_react_native31.Linking.openURL(link.https).catch(() => {
+                void import_react_native35.Linking.openURL(link.https).catch(() => {
                   if (enabled())
                     showToast("Couldn't open the Steam link.");
                 });
@@ -66578,7 +67222,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   label: "Decode Base64",
                   run() {
                     close();
-                    import_react_native31.Alert.alert("Decoded Base64", decoded, [
+                    import_react_native35.Alert.alert("Decoded Base64", decoded, [
                       {
                         text: "Close",
                         style: "cancel"
@@ -67216,7 +67860,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         refreshRememberedAppearance();
       }
     }
-    return /* @__PURE__ */ jsx(import_react_native31.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native35.ScrollView, {
       keyboardShouldPersistTaps: "handled",
       contentContainerStyle: {
         padding: 16
@@ -67234,7 +67878,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           }),
           !kind && showCatalog && /* @__PURE__ */ jsxs(Fragment, {
             children: [
-              /* @__PURE__ */ jsx(import_react_native31.TextInput, {
+              /* @__PURE__ */ jsx(import_react_native35.TextInput, {
                 accessibilityLabel: "Search CX catalog",
                 placeholder: "Search name, feature or /command",
                 placeholderTextColor: "#b5bac1",
@@ -67253,13 +67897,13 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   padding: 12
                 }
               }),
-              /* @__PURE__ */ jsx(import_react_native31.View, {
+              /* @__PURE__ */ jsx(import_react_native35.View, {
                 style: {
                   flexDirection: "row",
                   flexWrap: "wrap",
                   gap: 6
                 },
-                children: CX_CATALOG_CATEGORIES.map((value) => /* @__PURE__ */ jsx(import_react_native31.Pressable, {
+                children: CX_CATALOG_CATEGORIES.map((value) => /* @__PURE__ */ jsx(import_react_native35.Pressable, {
                   accessibilityRole: "button",
                   accessibilityLabel: `Filter by ${value}`,
                   accessibilityState: {
@@ -67281,7 +67925,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                     borderColor: resolveSemanticColor(category === value ? semanticColors.INTERACTIVE_TEXT_DEFAULT : semanticColors.BORDER_SUBTLE),
                     backgroundColor: resolveSemanticColor(semanticColors.CARD_BACKGROUND_DEFAULT)
                   },
-                  children: /* @__PURE__ */ jsx(import_react_native31.Text, {
+                  children: /* @__PURE__ */ jsx(import_react_native35.Text, {
                     style: {
                       color: resolveSemanticColor(semanticColors.TEXT_DEFAULT),
                       fontWeight: category === value ? "700" : "400"
@@ -67360,7 +68004,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             color: "#142B41",
             halo: "#21455F"
           }),
-          !entry && /* @__PURE__ */ jsx(import_react_native31.TextInput, {
+          !entry && /* @__PURE__ */ jsx(import_react_native35.TextInput, {
             accessibilityLabel: "CX source",
             placeholder: "Paste .cx source",
             placeholderTextColor: "#b5bac1",
@@ -67401,7 +68045,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   ...candidate.review.commands ?? []
                 ].join("\n")
               }),
-              candidate && candidate.review.numberOptions.filter((option) => option.effect === "jumbo-emoji-limit" || option.effect === "message-latency").map((option) => /* @__PURE__ */ jsxs(import_react_native31.View, {
+              candidate && candidate.review.numberOptions.filter((option) => option.effect === "jumbo-emoji-limit" || option.effect === "message-latency").map((option) => /* @__PURE__ */ jsxs(import_react_native35.View, {
                 style: {
                   flexDirection: "row",
                   alignItems: "center",
@@ -67410,7 +68054,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   paddingVertical: 6
                 },
                 children: [
-                  /* @__PURE__ */ jsxs(import_react_native31.Text, {
+                  /* @__PURE__ */ jsxs(import_react_native35.Text, {
                     style: {
                       color: "#fff",
                       flex: 1
@@ -67425,7 +68069,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                       ")"
                     ]
                   }),
-                  /* @__PURE__ */ jsx(import_react_native31.TextInput, {
+                  /* @__PURE__ */ jsx(import_react_native35.TextInput, {
                     accessibilityLabel: option.label,
                     keyboardType: "number-pad",
                     selectTextOnFocus: true,
@@ -67570,7 +68214,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               })
             ]
           }),
-          /* @__PURE__ */ jsx(import_react_native31.Text, {
+          /* @__PURE__ */ jsx(import_react_native35.Text, {
             accessibilityLiveRegion: "polite",
             style: {
               color: "#b5bac1"
@@ -67581,7 +68225,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       })
     });
   }
-  var import_react_native31, session, callClock, voiceMemberClock, voiceCounts, voicePing, navigationControls, timestamps, timestampFields, timestampUsers, stopTimestamps, channelNames, stopChannelNames, UserStore, ChannelStore, MessageStore, EmojiStore, RelationshipStore, UserProfileStore, GuildMemberStore, GuildStore, GuildChannelStore, ActiveJoinedThreadsStore, ReadStateStore, SpotifyStore, SelectedChannelStore, PresenceStore, UserGuildSettingsStore, splitSender, getReadStores, acknowledgeServers, appearanceBindings, expressionSheetBinding, blurredMedia, attachmentQualityBinding, memberRowScope, staticTypingDots, hasUploadAnonymiser, renderedTreeOriginals, textAttachmentUrl, maxTextAttachmentBytes, messageGestures, expressionPickerBinding, settingsEntryVisibility, channelDrawerWidths, reducedMotionAppearance, profileMenuActions, stopProfileMenuHooks, clearLocalNotes, browseLocalChannelNotes, findLocalUserTags, localUserNotesStorage, mobileCatalogPlugins, appearanceHost, rememberedCatalog, failedRestores, rememberedAppearanceListeners, rememberedAppearanceUpdates;
+  var import_react_native35, session, callClock, voiceMemberClock, voiceCounts, voicePing, navigationControls, timestamps, timestampFields, timestampUsers, stopTimestamps, channelNames, stopChannelNames, UserStore, ChannelStore, MessageStore, EmojiStore, RelationshipStore, UserProfileStore, GuildMemberStore, GuildStore, GuildChannelStore, ActiveJoinedThreadsStore, ReadStateStore, SpotifyStore, SelectedChannelStore, PresenceStore, UserGuildSettingsStore, splitSender, getReadStores, acknowledgeServers, appearanceBindings, expressionSheetBinding, blurredMedia, attachmentQualityBinding, memberRowScope, staticTypingDots, hasUploadAnonymiser, renderedTreeOriginals, textAttachmentUrl, maxTextAttachmentBytes, messageGestures, expressionPickerBinding, settingsEntryVisibility, channelDrawerWidths, reducedMotionAppearance, profileMenuActions, stopProfileMenuHooks, clearLocalNotes, browseLocalChannelNotes, findLocalUserTags, localUserNotesStorage, mobileCatalogPlugins, appearanceHost, rememberedCatalog, failedRestores, rememberedAppearanceListeners, rememberedAppearanceUpdates;
   var init_CxExtensions = __esm({
     "src/core/ui/settings/pages/CxExtensions/index.tsx"() {
       "use strict";
@@ -67628,7 +68272,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_cx();
       init_common();
       init_components();
-      import_react_native31 = __toESM(require_react_native());
+      import_react_native35 = __toESM(require_react_native());
       session = createCxSession();
       callClock = createCxCallClock();
       voiceMemberClock = createCxVoiceMemberClock();
@@ -67729,12 +68373,12 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             return registerHiddenAppearancePaths(mobile.hideComponentPaths);
           if ("scrollIndicators" in mobile) {
             var scrollViews = /* @__PURE__ */ new Set([
-              import_react_native31.ScrollView,
-              import_react_native31.FlatList,
-              import_react_native31.SectionList,
-              import_react_native31.Animated?.ScrollView,
-              import_react_native31.Animated?.FlatList,
-              import_react_native31.Animated?.SectionList
+              import_react_native35.ScrollView,
+              import_react_native35.FlatList,
+              import_react_native35.SectionList,
+              import_react_native35.Animated?.ScrollView,
+              import_react_native35.Animated?.FlatList,
+              import_react_native35.Animated?.SectionList
             ]);
             var components = [
               ...scrollViews
@@ -67910,7 +68554,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             return registerReducedMotion();
           if ("mentionHighlight" in style) {
             var renderer = findByFilePath("modules/messages/native/renderer/createMessageContent.tsx");
-            var highlightColor = (0, import_react_native31.processColor)(style.mentionHighlight);
+            var highlightColor = (0, import_react_native35.processColor)(style.mentionHighlight);
             if (typeof highlightColor !== "number")
               throw new Error("Discord's message highlight color is unavailable");
             return overrideCxMethods(renderer, {
@@ -67951,7 +68595,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 var input = args[0];
                 if (!presentation || typeof presentation !== "object" || !input?.message?.content || input.isInlineReplyPreview || !("constrainedWidth" in presentation) || typeof presentation.constrainedWidth !== "number")
                   return presentation;
-                var width = style.width * import_react_native31.PixelRatio.getFontScale();
+                var width = style.width * import_react_native35.PixelRatio.getFontScale();
                 return Number.isFinite(width) && width > 0 && presentation.constrainedWidth > width ? {
                   ...presentation,
                   constrainedWidth: width
@@ -67992,7 +68636,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               }
               if (typeof icon3.value === "string" && "size" in icon3 && typeof icon3.animate === "boolean") {
                 return React2.cloneElement(element, {
-                  children: /* @__PURE__ */ jsx(import_react_native31.View, {
+                  children: /* @__PURE__ */ jsx(import_react_native35.View, {
                     style: iconStyle,
                     children
                   })
@@ -68142,7 +68786,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
 
   // src/core/ui/components/AddonCard.tsx
   function AddonSwitch({ value, label: label2, disabled = false, onChange }) {
-    return /* @__PURE__ */ jsx(import_react_native32.Pressable, {
+    return /* @__PURE__ */ jsx(import_react_native36.Pressable, {
       accessibilityRole: "switch",
       accessibilityLabel: label2,
       accessibilityState: {
@@ -68162,7 +68806,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         backgroundColor: value ? "#4389BD" : "#44516A",
         opacity: disabled ? 0.55 : 1
       },
-      children: /* @__PURE__ */ jsx(import_react_native32.View, {
+      children: /* @__PURE__ */ jsx(import_react_native36.View, {
         style: {
           width: 20,
           height: 20,
@@ -68173,7 +68817,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function RecommendedTag() {
-    return /* @__PURE__ */ jsx(import_react_native32.View, {
+    return /* @__PURE__ */ jsx(import_react_native36.View, {
       style: {
         alignSelf: "center",
         backgroundColor: "#173D59",
@@ -68191,22 +68835,22 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function AddonCard(props) {
-    var styles2 = useStyles2();
+    var styles2 = useStyles3();
     return /* @__PURE__ */ jsx(Card, {
       children: /* @__PURE__ */ jsxs(Stack, {
         spacing: 12,
         children: [
-          /* @__PURE__ */ jsxs(import_react_native32.View, {
+          /* @__PURE__ */ jsxs(import_react_native36.View, {
             style: {
               flexDirection: "row",
               alignItems: "center",
               gap: 8
             },
             children: [
-              /* @__PURE__ */ jsxs(import_react_native32.View, {
+              /* @__PURE__ */ jsxs(import_react_native36.View, {
                 style: styles2.headerLeading,
                 children: [
-                  /* @__PURE__ */ jsxs(import_react_native32.View, {
+                  /* @__PURE__ */ jsxs(import_react_native36.View, {
                     style: {
                       flexDirection: "row",
                       alignItems: "center",
@@ -68214,7 +68858,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                       gap: 8
                     },
                     children: [
-                      props.headerIcon && /* @__PURE__ */ jsx(import_react_native32.Image, {
+                      props.headerIcon && /* @__PURE__ */ jsx(import_react_native36.Image, {
                         source: findAssetId(props.headerIcon) || findAssetId("AppsIcon"),
                         style: {
                           width: 18,
@@ -68239,14 +68883,14 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   })
                 ]
               }),
-              /* @__PURE__ */ jsxs(import_react_native32.View, {
+              /* @__PURE__ */ jsxs(import_react_native36.View, {
                 style: styles2.headerTrailing,
                 children: [
-                  /* @__PURE__ */ jsxs(import_react_native32.View, {
+                  /* @__PURE__ */ jsxs(import_react_native36.View, {
                     style: styles2.actions,
                     children: [
                       props.overflowActions && /* @__PURE__ */ jsx(IconButton, {
-                        onPress: () => showSimpleActionSheet3({
+                        onPress: () => showSimpleActionSheet4({
                           key: "CardOverflow",
                           header: {
                             title: props.overflowTitle,
@@ -68256,7 +68900,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                               },
                               source: findAssetId(props.headerIcon)
                             }),
-                            onClose: () => hideActionSheet2()
+                            onClose: () => hideActionSheet3()
                           },
                           options: props.overflowActions?.map((i) => ({
                             ...i,
@@ -68281,7 +68925,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                     value: props.toggleValue?.() ?? false,
                     label: props.headerLabel,
                     onChange: props.onToggleChange
-                  }) : /* @__PURE__ */ jsx(import_react_native32.TouchableOpacity, {
+                  }) : /* @__PURE__ */ jsx(import_react_native36.TouchableOpacity, {
                     accessibilityRole: "radio",
                     accessibilityLabel: props.headerLabel,
                     accessibilityState: {
@@ -68308,7 +68952,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       })
     });
   }
-  var import_react_native32, hideActionSheet2, showSimpleActionSheet3, useStyles2;
+  var import_react_native36, hideActionSheet3, showSimpleActionSheet4, useStyles3;
   var init_AddonCard = __esm({
     "src/core/ui/components/AddonCard.tsx"() {
       "use strict";
@@ -68321,10 +68965,10 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_wrappers();
       init_color();
       init_styles();
-      import_react_native32 = __toESM(require_react_native());
-      ({ hideActionSheet: hideActionSheet2 } = lazyDestructure(() => findByProps("openLazy", "hideActionSheet")));
-      ({ showSimpleActionSheet: showSimpleActionSheet3 } = lazyDestructure(() => findByProps("showSimpleActionSheet")));
-      useStyles2 = createStyles({
+      import_react_native36 = __toESM(require_react_native());
+      ({ hideActionSheet: hideActionSheet3 } = lazyDestructure(() => findByProps("openLazy", "hideActionSheet")));
+      ({ showSimpleActionSheet: showSimpleActionSheet4 } = lazyDestructure(() => findByProps("showSimpleActionSheet")));
+      useStyles3 = createStyles({
         headerLeading: {
           flex: 1,
           minWidth: 0,
@@ -68455,14 +69099,14 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       children: /* @__PURE__ */ jsxs(Stack, {
         spacing: 12,
         children: [
-          /* @__PURE__ */ jsxs(import_react_native33.View, {
+          /* @__PURE__ */ jsxs(import_react_native37.View, {
             style: {
               flexDirection: "row",
               alignItems: "center",
               gap: 8
             },
             children: [
-              /* @__PURE__ */ jsx(import_react_native33.Image, {
+              /* @__PURE__ */ jsx(import_react_native37.Image, {
                 source: findAssetId("PuzzlePieceIcon") || findAssetId("AppsIcon"),
                 style: {
                   width: 18,
@@ -68536,7 +69180,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               })
             ]
           }),
-          (popular || recommended2) && /* @__PURE__ */ jsx(import_react_native33.View, {
+          (popular || recommended2) && /* @__PURE__ */ jsx(import_react_native37.View, {
             style: {
               alignSelf: "flex-start",
               backgroundColor: "#173D59",
@@ -68570,7 +69214,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             color: "text-muted",
             children: addon.warningMessage
           }),
-          /* @__PURE__ */ jsx(import_react_native33.View, {
+          /* @__PURE__ */ jsx(import_react_native37.View, {
             style: {
               alignItems: "flex-end"
             },
@@ -68711,7 +69355,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     function shareEnabled() {
       return _async_to_generator(function* () {
         try {
-          yield import_react_native33.Share.share({
+          yield import_react_native37.Share.share({
             message: "CloudCord Community Plugins I use\n" + enabled.map((addon) => addon.name + " \u2014 " + addon.installUrl).join("\n")
           });
         } catch (e) {
@@ -68719,14 +69363,14 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         }
       })();
     }
-    var header = /* @__PURE__ */ jsxs(import_react_native33.View, {
+    var header = /* @__PURE__ */ jsxs(import_react_native37.View, {
       style: {
         paddingTop: 24,
         paddingBottom: 12,
         gap: 10
       },
       children: [
-        /* @__PURE__ */ jsx(import_react_native33.View, {
+        /* @__PURE__ */ jsx(import_react_native37.View, {
           style: {
             marginBottom: 14
           },
@@ -68748,7 +69392,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           isRound: true,
           onChangeText: setSearch
         }),
-        /* @__PURE__ */ jsx(import_react_native33.View, {
+        /* @__PURE__ */ jsx(import_react_native37.View, {
           style: {
             flexDirection: "row",
             flexWrap: "wrap",
@@ -68766,7 +69410,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             onPress: () => setSection(tab)
           }, tab))
         }),
-        /* @__PURE__ */ jsxs(import_react_native33.View, {
+        /* @__PURE__ */ jsxs(import_react_native37.View, {
           style: {
             flexDirection: "row",
             flexWrap: "wrap",
@@ -68803,7 +69447,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           variant: "tertiary",
           onPress: () => void shareEnabled()
         }),
-        !!error && /* @__PURE__ */ jsxs(import_react_native33.View, {
+        !!error && /* @__PURE__ */ jsxs(import_react_native37.View, {
           style: {
             gap: 6
           },
@@ -68823,7 +69467,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         })
       ]
     });
-    return /* @__PURE__ */ jsx(import_react_native33.View, {
+    return /* @__PURE__ */ jsx(import_react_native37.View, {
       style: {
         flex: 1,
         width: "100%",
@@ -68843,7 +69487,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           paddingHorizontal: 12,
           paddingBottom: 48
         },
-        ItemSeparatorComponent: () => /* @__PURE__ */ jsx(import_react_native33.View, {
+        ItemSeparatorComponent: () => /* @__PURE__ */ jsx(import_react_native37.View, {
           style: {
             height: 8
           }
@@ -68868,7 +69512,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       })
     });
   }
-  var import_react_native33, pluginIndex, priority, statusPriority, utilityWords, rankingsUrl;
+  var import_react_native37, pluginIndex, priority, statusPriority, utilityWords, rankingsUrl;
   var init_PluginBrowser = __esm({
     "src/core/ui/settings/pages/PluginBrowser/index.tsx"() {
       "use strict";
@@ -68889,7 +69533,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_common();
       init_components();
       init_Search();
-      import_react_native33 = __toESM(require_react_native());
+      import_react_native37 = __toESM(require_react_native());
       pluginIndex = "https://raw.githubusercontent.com/Purple-EyeZ/Plugins-List/refs/heads/main/src/plugins-data.json";
       priority = [
         "Clean URLs",
@@ -68978,12 +69622,12 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       preview2.accent,
       preview2.text
     ];
-    return /* @__PURE__ */ jsx(import_react_native34.View, {
+    return /* @__PURE__ */ jsx(import_react_native38.View, {
       style: {
         flexDirection: "row",
         gap: 6
       },
-      children: colors.map((c2, i) => /* @__PURE__ */ jsx(import_react_native34.View, {
+      children: colors.map((c2, i) => /* @__PURE__ */ jsx(import_react_native38.View, {
         style: {
           width: 22,
           height: 22,
@@ -69006,7 +69650,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       children: /* @__PURE__ */ jsxs(Stack, {
         spacing: 8,
         children: [
-          /* @__PURE__ */ jsxs(import_react_native34.View, {
+          /* @__PURE__ */ jsxs(import_react_native38.View, {
             style: {
               flexDirection: "row",
               alignItems: "center",
@@ -69014,7 +69658,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               gap: 12
             },
             children: [
-              /* @__PURE__ */ jsxs(import_react_native34.View, {
+              /* @__PURE__ */ jsxs(import_react_native38.View, {
                 style: {
                   flex: 1
                 },
@@ -69046,13 +69690,13 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             numberOfLines: 2,
             children: theme.description
           }),
-          /* @__PURE__ */ jsxs(import_react_native34.View, {
+          /* @__PURE__ */ jsxs(import_react_native38.View, {
             style: {
               flexDirection: "row",
               gap: 8
             },
             children: [
-              /* @__PURE__ */ jsx(import_react_native34.View, {
+              /* @__PURE__ */ jsx(import_react_native38.View, {
                 style: {
                   flex: 1
                 },
@@ -69064,7 +69708,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   onPress: () => change(theme, active ? "reset" : "use")
                 })
               }),
-              installed && /* @__PURE__ */ jsx(import_react_native34.View, {
+              installed && /* @__PURE__ */ jsx(import_react_native38.View, {
                 style: {
                   flex: 1
                 },
@@ -69149,12 +69793,12 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     ].some((value) => value.toLowerCase().includes(q3))));
     if (alphabetical)
       shown.sort((a, b3) => a.name.localeCompare(b3.name));
-    return /* @__PURE__ */ jsxs(import_react_native34.View, {
+    return /* @__PURE__ */ jsxs(import_react_native38.View, {
       style: {
         flex: 1
       },
       children: [
-        /* @__PURE__ */ jsxs(import_react_native34.View, {
+        /* @__PURE__ */ jsxs(import_react_native38.View, {
           style: {
             paddingHorizontal: 12,
             paddingTop: 12,
@@ -69165,7 +69809,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               placeholder: "Search themes or authors",
               onChangeText: setQuery
             }),
-            !!list && /* @__PURE__ */ jsxs(import_react_native34.View, {
+            !!list && /* @__PURE__ */ jsxs(import_react_native38.View, {
               style: {
                 flexDirection: "row",
                 flexWrap: "wrap",
@@ -69195,7 +69839,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             })
           ]
         }),
-        error ? /* @__PURE__ */ jsxs(import_react_native34.View, {
+        error ? /* @__PURE__ */ jsxs(import_react_native38.View, {
           style: {
             alignItems: "center",
             gap: 8,
@@ -69237,7 +69881,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             padding: 12,
             paddingBottom: 48
           },
-          ItemSeparatorComponent: () => /* @__PURE__ */ jsx(import_react_native34.View, {
+          ItemSeparatorComponent: () => /* @__PURE__ */ jsx(import_react_native38.View, {
             style: {
               height: 10
             }
@@ -69260,7 +69904,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       ]
     });
   }
-  var import_react_native34, CLOUDCORD_INDEX, MARKETPLACE;
+  var import_react_native38, CLOUDCORD_INDEX, MARKETPLACE;
   var init_ThemeStore = __esm({
     "src/core/ui/settings/pages/ThemeStore/index.tsx"() {
       "use strict";
@@ -69275,7 +69919,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_components();
       init_Search();
       init_toasts();
-      import_react_native34 = __toESM(require_react_native());
+      import_react_native38 = __toESM(require_react_native());
       CLOUDCORD_INDEX = "https://raw.githubusercontent.com/cloudcord-mod/hub/main/themes/mobile/index.json";
       MARKETPLACE = "https://raw.githubusercontent.com/kmmiio99o/theme-marketplace/refs/heads/main/themes.json";
     }
@@ -69304,7 +69948,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     var isPlugin = kind === "plugin";
     var discoverLabel = isPlugin ? "Community Plugins" : "Discover themes";
     var discover = wrapOnPress(void 0, navigation2, () => isPlugin ? Promise.resolve().then(() => (init_PluginBrowser(), PluginBrowser_exports)) : Promise.resolve().then(() => (init_ThemeStore(), ThemeStore_exports)), discoverLabel, void 0, "push");
-    return /* @__PURE__ */ jsx(import_react_native35.View, {
+    return /* @__PURE__ */ jsx(import_react_native39.View, {
       style: {
         gap: 8,
         paddingVertical: 8
@@ -69347,7 +69991,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       recommended: recommended2,
       headerLabel: entry.name,
       descriptionLabel: entry.description,
-      preview: palette2.length > 0 ? /* @__PURE__ */ jsx(import_react_native35.View, {
+      preview: palette2.length > 0 ? /* @__PURE__ */ jsx(import_react_native39.View, {
         accessible: true,
         accessibilityLabel: `Theme colors: ${palette2.join(", ")}`,
         style: {
@@ -69356,7 +70000,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           overflow: "hidden",
           borderRadius: 5
         },
-        children: palette2.map((color) => /* @__PURE__ */ jsx(import_react_native35.View, {
+        children: palette2.map((color) => /* @__PURE__ */ jsx(import_react_native39.View, {
           style: {
             flex: 1,
             backgroundColor: color
@@ -69398,7 +70042,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       }
     });
   }
-  var import_react_native35;
+  var import_react_native39;
   var init_AddonCard2 = __esm({
     "src/core/ui/settings/pages/CxExtensions/AddonCard.tsx"() {
       "use strict";
@@ -69413,7 +70057,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_toasts();
       init_common();
       init_components();
-      import_react_native35 = __toESM(require_react_native());
+      import_react_native39 = __toESM(require_react_native());
       init_CxExtensions();
     }
   });
@@ -69421,11 +70065,11 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   // src/core/ui/settings/components/ScaledPluginSettings.tsx
   function ScaledPluginSettings({ component: Component2 }) {
     if (typeof Component2 !== "function") {
-      return /* @__PURE__ */ jsx(import_react_native36.View, {
+      return /* @__PURE__ */ jsx(import_react_native40.View, {
         style: {
           padding: 16
         },
-        children: /* @__PURE__ */ jsx(import_react_native36.Text, {
+        children: /* @__PURE__ */ jsx(import_react_native40.Text, {
           style: {
             color: "#ffffff"
           },
@@ -69433,7 +70077,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         })
       });
     }
-    return /* @__PURE__ */ jsx(import_react_native36.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native40.ScrollView, {
       style: {
         flex: 1
       },
@@ -69442,7 +70086,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         paddingHorizontal: 12
       },
       showsVerticalScrollIndicator: true,
-      children: /* @__PURE__ */ jsx(import_react_native36.View, {
+      children: /* @__PURE__ */ jsx(import_react_native40.View, {
         style: {
           width: "100%",
           paddingRight: 24,
@@ -69452,14 +70096,14 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       })
     });
   }
-  var import_react_native36;
+  var import_react_native40;
   var init_ScaledPluginSettings = __esm({
     "src/core/ui/settings/components/ScaledPluginSettings.tsx"() {
       "use strict";
       init_asyncIteratorSymbol();
       init_promiseAllSettled();
       init_jsxRuntime();
-      import_react_native36 = __toESM(require_react_native());
+      import_react_native40 = __toESM(require_react_native());
     }
   });
 
@@ -69513,14 +70157,14 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       variant: "heading-lg/semibold",
       children: highlightedNode?.length ? highlightedNode : plugin2.name
     });
-    return /* @__PURE__ */ jsxs(import_react_native37.View, {
+    return /* @__PURE__ */ jsxs(import_react_native41.View, {
       style: {
         flexDirection: "row",
         alignItems: "center",
         gap: 6
       },
       children: [
-        icon3 && /* @__PURE__ */ jsx(import_react_native37.Image, {
+        icon3 && /* @__PURE__ */ jsx(import_react_native41.Image, {
           style: styles2.smallIcon,
           source: icon3
         }),
@@ -69541,7 +70185,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     }, i));
     var badges = plugin2.getBadges();
     var authorText = highlightedNode?.length ? highlightedNode : plugin2.authors.map((a) => a.name).join(", ");
-    return /* @__PURE__ */ jsxs(import_react_native37.View, {
+    return /* @__PURE__ */ jsxs(import_react_native41.View, {
       style: {
         flexDirection: "row",
         flexWrap: "wrap",
@@ -69557,9 +70201,9 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             authorText
           ]
         }),
-        badges.length > 0 && /* @__PURE__ */ jsx(import_react_native37.View, {
+        badges.length > 0 && /* @__PURE__ */ jsx(import_react_native41.View, {
           style: styles2.badgesContainer,
-          children: badges.map((b3, i) => /* @__PURE__ */ jsx(import_react_native37.Image, {
+          children: badges.map((b3, i) => /* @__PURE__ */ jsx(import_react_native41.Image, {
             source: b3.source,
             style: styles2.badgeIcon
           }, i))
@@ -69586,7 +70230,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       children: /* @__PURE__ */ jsxs(Stack, {
         spacing: 12,
         children: [
-          /* @__PURE__ */ jsxs(import_react_native37.View, {
+          /* @__PURE__ */ jsxs(import_react_native41.View, {
             style: {
               flexDirection: "row",
               justifyContent: "space-between",
@@ -69594,14 +70238,14 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               gap: 12
             },
             children: [
-              /* @__PURE__ */ jsx(import_react_native37.View, {
+              /* @__PURE__ */ jsx(import_react_native41.View, {
                 style: {
                   flex: 1,
                   minWidth: 0
                 },
                 children: heading
               }),
-              /* @__PURE__ */ jsxs(import_react_native37.View, {
+              /* @__PURE__ */ jsxs(import_react_native41.View, {
                 style: {
                   flexDirection: "row",
                   flexShrink: 0,
@@ -69626,7 +70270,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     return /* @__PURE__ */ jsx(PluginCardFrame, {
       heading: /* @__PURE__ */ jsxs(Fragment, {
         children: [
-          /* @__PURE__ */ jsxs(import_react_native37.View, {
+          /* @__PURE__ */ jsxs(import_react_native41.View, {
             style: {
               flexDirection: "row",
               flexWrap: "wrap",
@@ -69634,7 +70278,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               gap: 8
             },
             children: [
-              image ? /* @__PURE__ */ jsx(import_react_native37.Image, {
+              image ? /* @__PURE__ */ jsx(import_react_native41.Image, {
                 source: image,
                 style: styles2.smallIcon
               }) : null,
@@ -69664,7 +70308,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         variant: "text-md/medium",
         children: description
       }),
-      actions: /* @__PURE__ */ jsxs(import_react_native37.View, {
+      actions: /* @__PURE__ */ jsxs(import_react_native41.View, {
         style: {
           flexDirection: "row",
           gap: 6
@@ -69696,8 +70340,8 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   }
   function PluginCard2({ result, item: plugin2, recommended: recommended2 }) {
     plugin2.usePluginState();
-    var [toggling, setToggling] = (0, import_react10.useState)(false);
-    var cardContextValue = (0, import_react10.useMemo)(() => ({
+    var [toggling, setToggling] = (0, import_react13.useState)(false);
+    var cardContextValue = (0, import_react13.useMemo)(() => ({
       plugin: plugin2,
       result
     }), [
@@ -69710,7 +70354,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       children: /* @__PURE__ */ jsx(PluginCardFrame, {
         heading: /* @__PURE__ */ jsxs(Fragment, {
           children: [
-            /* @__PURE__ */ jsxs(import_react_native37.View, {
+            /* @__PURE__ */ jsxs(import_react_native41.View, {
               style: {
                 flexDirection: "row",
                 flexWrap: "wrap",
@@ -69747,7 +70391,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       })
     });
   }
-  var import_chroma_js4, import_react10, import_react_native37, CardContext, useCardContext, Actions;
+  var import_chroma_js4, import_react13, import_react_native41, CardContext, useCardContext, Actions;
   var init_PluginCard = __esm({
     "src/core/ui/settings/pages/Plugins/components/PluginCard.tsx"() {
       "use strict";
@@ -69765,15 +70409,15 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_components();
       init_sheets();
       import_chroma_js4 = __toESM(require_chroma());
-      import_react10 = __toESM(require_react());
-      import_react_native37 = __toESM(require_react_native());
+      import_react13 = __toESM(require_react());
+      import_react_native41 = __toESM(require_react_native());
       init_plugins4();
-      CardContext = /* @__PURE__ */ (0, import_react10.createContext)(null);
-      useCardContext = () => (0, import_react10.useContext)(CardContext);
+      CardContext = /* @__PURE__ */ (0, import_react13.createContext)(null);
+      useCardContext = () => (0, import_react13.useContext)(CardContext);
       Actions = () => {
         var { plugin: plugin2 } = useCardContext();
         var navigation2 = NavigationNative.useNavigation();
-        return /* @__PURE__ */ jsxs(import_react_native37.View, {
+        return /* @__PURE__ */ jsxs(import_react_native41.View, {
           style: {
             flexDirection: "row",
             gap: 6
@@ -70820,13 +71464,13 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
 
   // src/lib/api/pluginTesting.ts
   function currentTestingAssignment() {
-    return getTestingAssignment(testingUserId(UserStore2), import_react_native38.Platform.OS);
+    return getTestingAssignment(testingUserId(UserStore2), import_react_native42.Platform.OS);
   }
   function useMobileTestingAssignment() {
     var userId = useTestingUserId(React2, UserStore2);
-    return getTestingAssignment(userId, import_react_native38.Platform.OS);
+    return getTestingAssignment(userId, import_react_native42.Platform.OS);
   }
-  var import_react_native38, UserStore2;
+  var import_react_native42, UserStore2;
   var init_pluginTesting = __esm({
     "src/lib/api/pluginTesting.ts"() {
       "use strict";
@@ -70835,7 +71479,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_cxTesting();
       init_common();
       init_wrappers();
-      import_react_native38 = __toESM(require_react_native());
+      import_react_native42 = __toESM(require_react_native());
       UserStore2 = findByStoreNameLazy("UserStore");
     }
   });
@@ -70877,23 +71521,23 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         _loop2(author);
       authorTextNode.pop();
     }
-    return /* @__PURE__ */ jsxs(import_react_native39.View, {
+    return /* @__PURE__ */ jsxs(import_react_native43.View, {
       style: {
         gap: 4
       },
       children: [
-        /* @__PURE__ */ jsx(import_react_native39.View, {
+        /* @__PURE__ */ jsx(import_react_native43.View, {
           children: /* @__PURE__ */ jsx(Text, {
             variant: "heading-xl/semibold",
             children: plugin2.name
           })
         }),
-        /* @__PURE__ */ jsx(import_react_native39.View, {
+        /* @__PURE__ */ jsx(import_react_native43.View, {
           style: {
             flexDirection: "row",
             flexShrink: 1
           },
-          children: authors?.length && /* @__PURE__ */ jsxs(import_react_native39.View, {
+          children: authors?.length && /* @__PURE__ */ jsxs(import_react_native43.View, {
             style: {
               flexDirection: "row",
               gap: 8,
@@ -70923,7 +71567,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       ]
     });
   }
-  var import_react_native39, showUserProfileActionSheet, maybeFetchUser;
+  var import_react_native43, showUserProfileActionSheet, maybeFetchUser;
   var init_TitleComponent = __esm({
     "src/core/ui/settings/pages/Plugins/sheets/TitleComponent.tsx"() {
       "use strict";
@@ -70935,7 +71579,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_common();
       init_components();
       init_stores();
-      import_react_native39 = __toESM(require_react_native());
+      import_react_native43 = __toESM(require_react_native());
       showUserProfileActionSheet = findByNameLazy("showUserProfileActionSheet");
       ({ getUser: maybeFetchUser } = lazyDestructure(() => findByProps("getUser", "fetchProfile")));
     }
@@ -70958,7 +71602,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   }
   function PluginInfoActionSheet({ plugin: plugin2 }) {
     plugin2.usePluginState();
-    var [loading, setLoading] = (0, import_react11.useState)(false);
+    var [loading, setLoading] = (0, import_react14.useState)(false);
     var isVendettaPlugin = plugin2.id.includes("/");
     var isCorePlugin2 = plugin2.id.startsWith("bunny.") || plugin2.id.startsWith("vendetta.");
     var copyPluginUrl = () => {
@@ -71054,13 +71698,13 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       });
     };
     return /* @__PURE__ */ jsx(ActionSheet, {
-      children: /* @__PURE__ */ jsxs(import_react_native40.ScrollView, {
+      children: /* @__PURE__ */ jsxs(import_react_native44.ScrollView, {
         contentContainerStyle: {
           gap: 12,
           marginBottom: 12
         },
         children: [
-          /* @__PURE__ */ jsx(import_react_native40.View, {
+          /* @__PURE__ */ jsx(import_react_native44.View, {
             style: {
               flexDirection: "row",
               alignItems: "center",
@@ -71073,7 +71717,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               plugin: plugin2
             })
           }),
-          /* @__PURE__ */ jsxs(import_react_native40.View, {
+          /* @__PURE__ */ jsxs(import_react_native44.View, {
             style: {
               flexDirection: "row",
               justifyContent: "center",
@@ -71131,7 +71775,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       })
     });
   }
-  var import_react11, import_react_native40;
+  var import_react14, import_react_native44;
   var init_PluginInfoActionSheet = __esm({
     "src/core/ui/settings/pages/Plugins/sheets/PluginInfoActionSheet.tsx"() {
       "use strict";
@@ -71148,8 +71792,8 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_storage();
       init_storage2();
       init_assets();
-      import_react11 = __toESM(require_react());
-      import_react_native40 = __toESM(require_react_native());
+      import_react14 = __toESM(require_react());
+      import_react_native44 = __toESM(require_react_native());
       init_TitleComponent();
     }
   });
@@ -71257,8 +71901,8 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   });
   function StoreCloud() {
     useProxy(VdPluginManager.plugins);
-    var [busy, setBusy] = (0, import_react12.useState)(false);
-    var [refresh, setRefresh] = (0, import_react12.useState)(0);
+    var [busy, setBusy] = (0, import_react15.useState)(false);
+    var [refresh, setRefresh] = (0, import_react15.useState)(0);
     var plugin2 = VdPluginManager.plugins[PLUGIN_URL];
     var SettingsComponent = plugin2?.enabled ? VdPluginManager.getSettings(PLUGIN_URL) : null;
     function installOrStart() {
@@ -71330,7 +71974,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         component: SettingsComponent
       }, `storecloud-settings-${refresh}`);
     }
-    return /* @__PURE__ */ jsx(import_react_native41.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native45.ScrollView, {
       style: {
         flex: 1
       },
@@ -71347,7 +71991,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           /* @__PURE__ */ jsxs(TableRowGroup, {
             title: "Sync and backups",
             children: [
-              /* @__PURE__ */ jsx(import_react_native41.View, {
+              /* @__PURE__ */ jsx(import_react_native45.View, {
                 style: {
                   paddingHorizontal: 12,
                   paddingBottom: 12
@@ -71391,7 +72035,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           }),
           /* @__PURE__ */ jsx(Card, {
             border: "strong",
-            children: /* @__PURE__ */ jsx(import_react_native41.View, {
+            children: /* @__PURE__ */ jsx(import_react_native45.View, {
               style: {
                 padding: 12
               },
@@ -71406,7 +72050,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       })
     });
   }
-  var import_react12, import_react_native41, PLUGIN_URL, STORECLOUD_ICON;
+  var import_react15, import_react_native45, PLUGIN_URL, STORECLOUD_ICON;
   var init_StoreCloud = __esm({
     "src/core/ui/settings/pages/StoreCloud/index.tsx"() {
       "use strict";
@@ -71420,8 +72064,8 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_assets();
       init_toasts();
       init_components();
-      import_react12 = __toESM(require_react());
-      import_react_native41 = __toESM(require_react_native());
+      import_react15 = __toESM(require_react());
+      import_react_native45 = __toESM(require_react_native());
       PLUGIN_URL = "https://revenge.nexpid.xyz/cloud-sync/";
       STORECLOUD_ICON = "https://raw.githubusercontent.com/cloudcord-mod/release-hub/main/cloudcord-favicon.png";
     }
@@ -71589,8 +72233,8 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     })();
   }
   function useBotCordState() {
-    var [value, setValue] = import_react13.default.useState(() => snapshot());
-    import_react13.default.useEffect(() => {
+    var [value, setValue] = import_react16.default.useState(() => snapshot());
+    import_react16.default.useEffect(() => {
       var active = true;
       var update = () => active && setValue(snapshot());
       listeners.add(update);
@@ -71806,7 +72450,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       return response.json();
     })();
   }
-  var import_react13, FILE_PATH, SECRET_PREFIX, MAX_FILE_BYTES, MAX_ACCOUNTS, DEFAULT_STATE, state, loadPromise, listeners, keychainAvailable, keychainGet, keychainSet, keychainDelete;
+  var import_react16, FILE_PATH, SECRET_PREFIX, MAX_FILE_BYTES, MAX_ACCOUNTS, DEFAULT_STATE, state, loadPromise, listeners, keychainAvailable, keychainGet, keychainSet, keychainDelete;
   var init_botcord = __esm({
     "src/lib/api/botcord.ts"() {
       "use strict";
@@ -71815,7 +72459,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_async_to_generator();
       init_type_of();
       init_modules();
-      import_react13 = __toESM(require_react());
+      import_react16 = __toESM(require_react());
       FILE_PATH = "botcord/accounts.json";
       SECRET_PREFIX = "bot-token:";
       MAX_FILE_BYTES = 256 * 1024;
@@ -71865,7 +72509,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     var uri = avatarUrl(user, 128);
     var colors = getNativeColors();
     if (uri)
-      return /* @__PURE__ */ jsx(import_react_native42.Image, {
+      return /* @__PURE__ */ jsx(import_react_native46.Image, {
         source: {
           uri
         },
@@ -71876,7 +72520,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         }
       });
     var label2 = displayName(user).trim().slice(0, 2).toUpperCase() || "?";
-    return /* @__PURE__ */ jsx(import_react_native42.View, {
+    return /* @__PURE__ */ jsx(import_react_native46.View, {
       style: {
         width: size,
         height: size,
@@ -71892,24 +72536,24 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function MessageRow({ message }) {
-    var styles2 = useStyles3();
+    var styles2 = useStyles4();
     var author = message.author || {};
     var time = message.timestamp ? new Date(message.timestamp).toLocaleTimeString([], {
       hour: "2-digit",
       minute: "2-digit"
     }) : "";
     var reactionCount = message.reactions?.reduce((sum, reaction) => sum + (reaction.count || 0), 0) || 0;
-    return /* @__PURE__ */ jsxs(import_react_native42.View, {
+    return /* @__PURE__ */ jsxs(import_react_native46.View, {
       style: styles2.row,
       children: [
         /* @__PURE__ */ jsx(ApiAvatar, {
           user: author,
           size: 40
         }),
-        /* @__PURE__ */ jsxs(import_react_native42.View, {
+        /* @__PURE__ */ jsxs(import_react_native46.View, {
           style: styles2.messageBody,
           children: [
-            /* @__PURE__ */ jsxs(import_react_native42.View, {
+            /* @__PURE__ */ jsxs(import_react_native46.View, {
               style: styles2.nameLine,
               children: [
                 /* @__PURE__ */ jsx(Text, {
@@ -71933,7 +72577,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               variant: "text-md/normal",
               children: message.content
             }),
-            !!message.attachments?.length && /* @__PURE__ */ jsx(import_react_native42.View, {
+            !!message.attachments?.length && /* @__PURE__ */ jsx(import_react_native46.View, {
               style: {
                 marginTop: 6,
                 gap: 6
@@ -71942,7 +72586,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 var uri = attachment.url || attachment.proxy_url;
                 var type = String(attachment.content_type || "");
                 var isImage = type.startsWith("image/") || /\.(png|jpe?g|gif|webp)(?:$|\?)/i.test(String(uri || attachment.filename || ""));
-                return isImage && uri ? /* @__PURE__ */ jsx(import_react_native42.Image, {
+                return isImage && uri ? /* @__PURE__ */ jsx(import_react_native46.Image, {
                   source: {
                     uri
                   },
@@ -71985,7 +72629,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   }
   function AccountSheet({ accounts, active, onMain }) {
     return /* @__PURE__ */ jsx(ActionSheet, {
-      children: /* @__PURE__ */ jsxs(import_react_native42.View, {
+      children: /* @__PURE__ */ jsxs(import_react_native46.View, {
         style: {
           paddingHorizontal: 12,
           paddingBottom: 20
@@ -72035,26 +72679,26 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function BotClient({ accounts, activeId, onExit }) {
-    var styles2 = useStyles3();
+    var styles2 = useStyles4();
     var nativeColors2 = getNativeColors();
     var navigation2 = NavigationNative.useNavigation();
     var state2 = useBotCordState();
     var active = accounts.find((a) => a.id === activeId) ?? accounts[0] ?? null;
-    var [guilds, setGuilds] = (0, import_react14.useState)([]);
-    var [channels2, setChannels] = (0, import_react14.useState)([]);
-    var [guild, setGuild] = (0, import_react14.useState)(null);
-    var [channel, setChannel] = (0, import_react14.useState)(null);
-    var [messages, setMessages] = (0, import_react14.useState)([]);
-    var [composer, setComposer] = (0, import_react14.useState)("");
-    var [selectedImage, setSelectedImage] = (0, import_react14.useState)(null);
-    var [loading, setLoading] = (0, import_react14.useState)(false);
-    var [error, setError] = (0, import_react14.useState)(null);
-    var [screen, setScreen] = (0, import_react14.useState)("messages");
-    var [members, setMembers] = (0, import_react14.useState)([]);
-    var [memberSearch, setMemberSearch] = (0, import_react14.useState)("");
-    var [memberStatus, setMemberStatus] = (0, import_react14.useState)("");
-    var listRef = (0, import_react14.useRef)(null);
-    (0, import_react14.useEffect)(() => {
+    var [guilds, setGuilds] = (0, import_react17.useState)([]);
+    var [channels2, setChannels] = (0, import_react17.useState)([]);
+    var [guild, setGuild] = (0, import_react17.useState)(null);
+    var [channel, setChannel] = (0, import_react17.useState)(null);
+    var [messages, setMessages] = (0, import_react17.useState)([]);
+    var [composer, setComposer] = (0, import_react17.useState)("");
+    var [selectedImage, setSelectedImage] = (0, import_react17.useState)(null);
+    var [loading, setLoading] = (0, import_react17.useState)(false);
+    var [error, setError] = (0, import_react17.useState)(null);
+    var [screen, setScreen] = (0, import_react17.useState)("messages");
+    var [members, setMembers] = (0, import_react17.useState)([]);
+    var [memberSearch, setMemberSearch] = (0, import_react17.useState)("");
+    var [memberStatus, setMemberStatus] = (0, import_react17.useState)("");
+    var listRef = (0, import_react17.useRef)(null);
+    (0, import_react17.useEffect)(() => {
       if (!active)
         return;
       setLoading(true);
@@ -72071,7 +72715,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     }, [
       active?.id
     ]);
-    (0, import_react14.useEffect)(() => {
+    (0, import_react17.useEffect)(() => {
       if (!active || !channel?.id)
         return;
       var disposed = false;
@@ -72343,15 +72987,15 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     };
     if (channel) {
       var dmUser = channel.recipients?.[0];
-      return /* @__PURE__ */ jsxs(import_react_native42.KeyboardAvoidingView, {
+      return /* @__PURE__ */ jsxs(import_react_native46.KeyboardAvoidingView, {
         style: styles2.root,
-        behavior: import_react_native42.Platform.OS === "ios" ? "padding" : void 0,
+        behavior: import_react_native46.Platform.OS === "ios" ? "padding" : void 0,
         keyboardVerticalOffset: 0,
         children: [
-          /* @__PURE__ */ jsxs(import_react_native42.View, {
+          /* @__PURE__ */ jsxs(import_react_native46.View, {
             style: styles2.header,
             children: [
-              /* @__PURE__ */ jsx(import_react_native42.Pressable, {
+              /* @__PURE__ */ jsx(import_react_native46.Pressable, {
                 accessibilityRole: "button",
                 accessibilityLabel: "Back",
                 onPress: returnFromChat,
@@ -72367,7 +73011,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   opacity: pressed ? 0.7 : 1,
                   zIndex: 20
                 }),
-                children: /* @__PURE__ */ jsx(import_react_native42.Text, {
+                children: /* @__PURE__ */ jsx(import_react_native46.Text, {
                   style: {
                     color: nativeColors2.text,
                     fontSize: 15,
@@ -72380,7 +73024,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 user: dmUser,
                 size: 32
               }) : null,
-              /* @__PURE__ */ jsxs(import_react_native42.View, {
+              /* @__PURE__ */ jsxs(import_react_native46.View, {
                 style: {
                   flex: 1
                 },
@@ -72407,7 +73051,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               })
             ]
           }),
-          error ? /* @__PURE__ */ jsx(import_react_native42.View, {
+          error ? /* @__PURE__ */ jsx(import_react_native46.View, {
             style: {
               paddingHorizontal: 12,
               paddingVertical: 8
@@ -72427,7 +73071,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             },
             children: "Loading"
           }) : null,
-          /* @__PURE__ */ jsx(import_react_native42.FlatList, {
+          /* @__PURE__ */ jsx(import_react_native46.FlatList, {
             ref: listRef,
             style: {
               flex: 1
@@ -72440,13 +73084,13 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             contentContainerStyle: {
               paddingVertical: 6
             },
-            keyboardDismissMode: import_react_native42.Platform.OS === "ios" ? "interactive" : "on-drag",
+            keyboardDismissMode: import_react_native46.Platform.OS === "ios" ? "interactive" : "on-drag",
             keyboardShouldPersistTaps: "handled",
             onContentSizeChange: () => listRef.current?.scrollToEnd?.({
               animated: false
             })
           }),
-          selectedImage ? /* @__PURE__ */ jsxs(import_react_native42.View, {
+          selectedImage ? /* @__PURE__ */ jsxs(import_react_native46.View, {
             style: {
               height: 72,
               paddingHorizontal: 10,
@@ -72457,7 +73101,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               backgroundColor: tokens.colors.BACKGROUND_PRIMARY
             },
             children: [
-              /* @__PURE__ */ jsx(import_react_native42.Image, {
+              /* @__PURE__ */ jsx(import_react_native46.Image, {
                 source: {
                   uri: selectedImage.uri
                 },
@@ -72468,7 +73112,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   backgroundColor: tokens.colors.BACKGROUND_SECONDARY
                 }
               }),
-              /* @__PURE__ */ jsx(import_react_native42.Text, {
+              /* @__PURE__ */ jsx(import_react_native46.Text, {
                 numberOfLines: 1,
                 style: {
                   flex: 1,
@@ -72477,7 +73121,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 },
                 children: selectedImage.name
               }),
-              /* @__PURE__ */ jsx(import_react_native42.Pressable, {
+              /* @__PURE__ */ jsx(import_react_native46.Pressable, {
                 onPress: () => setSelectedImage(null),
                 hitSlop: 8,
                 style: ({ pressed }) => ({
@@ -72489,7 +73133,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   backgroundColor: nativeColors2.selected,
                   opacity: pressed ? 0.7 : 1
                 }),
-                children: /* @__PURE__ */ jsx(import_react_native42.Text, {
+                children: /* @__PURE__ */ jsx(import_react_native46.Text, {
                   style: {
                     color: nativeColors2.text,
                     fontSize: 13,
@@ -72500,10 +73144,10 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               })
             ]
           }) : null,
-          /* @__PURE__ */ jsxs(import_react_native42.View, {
+          /* @__PURE__ */ jsxs(import_react_native46.View, {
             style: styles2.composer,
             children: [
-              /* @__PURE__ */ jsx(import_react_native42.Pressable, {
+              /* @__PURE__ */ jsx(import_react_native46.Pressable, {
                 accessibilityRole: "button",
                 accessibilityLabel: "Add photo",
                 onPress: pickImage,
@@ -72518,7 +73162,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   backgroundColor: nativeColors2.selected,
                   opacity: pressed ? 0.7 : 1
                 }),
-                children: /* @__PURE__ */ jsx(import_react_native42.Text, {
+                children: /* @__PURE__ */ jsx(import_react_native46.Text, {
                   style: {
                     color: nativeColors2.text,
                     fontSize: 13,
@@ -72527,7 +73171,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   children: "Photo"
                 })
               }),
-              /* @__PURE__ */ jsx(import_react_native42.TextInput, {
+              /* @__PURE__ */ jsx(import_react_native46.TextInput, {
                 value: composer,
                 placeholder: channel.botcordDM ? `Message ${displayName(dmUser)}` : `Message #${channel.name}`,
                 placeholderTextColor: nativeColors2.muted,
@@ -72552,7 +73196,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   fontSize: 16
                 }
               }),
-              /* @__PURE__ */ jsx(import_react_native42.Pressable, {
+              /* @__PURE__ */ jsx(import_react_native46.Pressable, {
                 accessibilityRole: "button",
                 accessibilityLabel: "Send message",
                 disabled: !composer.trim() && !selectedImage,
@@ -72568,7 +73212,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   opacity: !composer.trim() && !selectedImage ? 0.45 : pressed ? 0.72 : 1,
                   backgroundColor: nativeColors2.brand
                 }),
-                children: /* @__PURE__ */ jsx(import_react_native42.Text, {
+                children: /* @__PURE__ */ jsx(import_react_native46.Text, {
                   style: {
                     color: nativeColors2.inverse,
                     fontSize: 13,
@@ -72582,13 +73226,13 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         ]
       });
     }
-    return /* @__PURE__ */ jsxs(import_react_native42.View, {
+    return /* @__PURE__ */ jsxs(import_react_native46.View, {
       style: styles2.root,
       children: [
-        /* @__PURE__ */ jsxs(import_react_native42.View, {
+        /* @__PURE__ */ jsxs(import_react_native46.View, {
           style: styles2.header,
           children: [
-            /* @__PURE__ */ jsxs(import_react_native42.View, {
+            /* @__PURE__ */ jsxs(import_react_native46.View, {
               style: {
                 flex: 1
               },
@@ -72606,7 +73250,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 })
               ]
             }),
-            screen === "members" ? /* @__PURE__ */ jsx(import_react_native42.Pressable, {
+            screen === "members" ? /* @__PURE__ */ jsx(import_react_native46.Pressable, {
               accessibilityRole: "button",
               accessibilityLabel: "Back",
               onPress: openMessages,
@@ -72617,7 +73261,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 justifyContent: "center",
                 opacity: pressed ? 0.65 : 1
               }),
-              children: /* @__PURE__ */ jsx(import_react_native42.Text, {
+              children: /* @__PURE__ */ jsx(import_react_native46.Text, {
                 style: {
                   color: nativeColors2.text,
                   fontSize: 16,
@@ -72640,7 +73284,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             })
           ]
         }),
-        error ? /* @__PURE__ */ jsx(import_react_native42.View, {
+        error ? /* @__PURE__ */ jsx(import_react_native46.View, {
           style: {
             paddingHorizontal: 12,
             paddingVertical: 8
@@ -72660,10 +73304,10 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           },
           children: "Loading"
         }) : null,
-        /* @__PURE__ */ jsxs(import_react_native42.View, {
+        /* @__PURE__ */ jsxs(import_react_native46.View, {
           style: styles2.navigator,
           children: [
-            /* @__PURE__ */ jsxs(import_react_native42.View, {
+            /* @__PURE__ */ jsxs(import_react_native46.View, {
               style: styles2.guildRail,
               children: [
                 /* @__PURE__ */ jsx(PressableScale, {
@@ -72676,7 +73320,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                     onPress: openMessages
                   })
                 }),
-                /* @__PURE__ */ jsx(import_react_native42.FlatList, {
+                /* @__PURE__ */ jsx(import_react_native46.FlatList, {
                   data: guilds,
                   keyExtractor: (g2) => g2.id,
                   showsVerticalScrollIndicator: false,
@@ -72685,12 +73329,12 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                     return /* @__PURE__ */ jsx(PressableScale, {
                       onPress: () => openGuild(item),
                       style: styles2.guildButton,
-                      children: uri ? /* @__PURE__ */ jsx(import_react_native42.Image, {
+                      children: uri ? /* @__PURE__ */ jsx(import_react_native46.Image, {
                         source: {
                           uri
                         },
                         style: styles2.guildImage
-                      }) : /* @__PURE__ */ jsx(import_react_native42.View, {
+                      }) : /* @__PURE__ */ jsx(import_react_native46.View, {
                         style: styles2.guildImage,
                         children: /* @__PURE__ */ jsx(Text, {
                           variant: "text-sm/semibold",
@@ -72702,11 +73346,11 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 })
               ]
             }),
-            /* @__PURE__ */ jsx(import_react_native42.View, {
+            /* @__PURE__ */ jsx(import_react_native46.View, {
               style: styles2.sidebar,
               children: screen === "messages" ? /* @__PURE__ */ jsxs(Fragment, {
                 children: [
-                  /* @__PURE__ */ jsxs(import_react_native42.View, {
+                  /* @__PURE__ */ jsxs(import_react_native46.View, {
                     style: styles2.sidebarHeader,
                     children: [
                       /* @__PURE__ */ jsx(Text, {
@@ -72724,7 +73368,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                       })
                     ]
                   }),
-                  /* @__PURE__ */ jsx(import_react_native42.FlatList, {
+                  /* @__PURE__ */ jsx(import_react_native46.FlatList, {
                     data: recentDMs,
                     keyExtractor: (dm) => dm.channelId,
                     renderItem: ({ item }) => /* @__PURE__ */ jsxs(PressableScale, {
@@ -72735,7 +73379,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                           user: item.recipient,
                           size: 36
                         }),
-                        /* @__PURE__ */ jsxs(import_react_native42.View, {
+                        /* @__PURE__ */ jsxs(import_react_native46.View, {
                           style: {
                             flex: 1
                           },
@@ -72754,7 +73398,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                         })
                       ]
                     }),
-                    ListEmptyComponent: /* @__PURE__ */ jsx(import_react_native42.View, {
+                    ListEmptyComponent: /* @__PURE__ */ jsx(import_react_native46.View, {
                       style: styles2.listEmpty,
                       children: /* @__PURE__ */ jsx(Text, {
                         variant: "text-md/normal",
@@ -72766,7 +73410,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 ]
               }) : screen === "members" ? /* @__PURE__ */ jsxs(Fragment, {
                 children: [
-                  /* @__PURE__ */ jsxs(import_react_native42.View, {
+                  /* @__PURE__ */ jsxs(import_react_native46.View, {
                     style: styles2.sidebarHeader,
                     children: [
                       /* @__PURE__ */ jsx(Button, {
@@ -72775,7 +73419,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                         text: "Back",
                         onPress: openMessages
                       }),
-                      /* @__PURE__ */ jsxs(import_react_native42.View, {
+                      /* @__PURE__ */ jsxs(import_react_native46.View, {
                         style: {
                           flex: 1
                         },
@@ -72793,7 +73437,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                       })
                     ]
                   }),
-                  /* @__PURE__ */ jsx(import_react_native42.View, {
+                  /* @__PURE__ */ jsx(import_react_native46.View, {
                     style: styles2.search,
                     children: /* @__PURE__ */ jsx(TextInput, {
                       size: "md",
@@ -72802,7 +73446,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                       onChange: (value) => setMemberSearch(typeof value === "string" ? value : value?.nativeEvent?.text ?? "")
                     })
                   }),
-                  /* @__PURE__ */ jsx(import_react_native42.FlatList, {
+                  /* @__PURE__ */ jsx(import_react_native46.FlatList, {
                     data: filteredMembers,
                     keyExtractor: (member, i) => member.user?.id || String(i),
                     keyboardShouldPersistTaps: "handled",
@@ -72818,7 +73462,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                           user: item.user,
                           size: 36
                         }),
-                        /* @__PURE__ */ jsxs(import_react_native42.View, {
+                        /* @__PURE__ */ jsxs(import_react_native46.View, {
                           style: {
                             flex: 1
                           },
@@ -72842,7 +73486,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                         })
                       ]
                     }),
-                    ListEmptyComponent: /* @__PURE__ */ jsx(import_react_native42.View, {
+                    ListEmptyComponent: /* @__PURE__ */ jsx(import_react_native46.View, {
                       style: styles2.listEmpty,
                       children: /* @__PURE__ */ jsx(Text, {
                         variant: "text-md/normal",
@@ -72854,7 +73498,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 ]
               }) : /* @__PURE__ */ jsxs(Fragment, {
                 children: [
-                  /* @__PURE__ */ jsx(import_react_native42.View, {
+                  /* @__PURE__ */ jsx(import_react_native46.View, {
                     style: styles2.sidebarHeader,
                     children: /* @__PURE__ */ jsx(Text, {
                       variant: "heading-md/semibold",
@@ -72862,7 +73506,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                       children: guild?.name
                     })
                   }),
-                  /* @__PURE__ */ jsx(import_react_native42.FlatList, {
+                  /* @__PURE__ */ jsx(import_react_native46.FlatList, {
                     data: [
                       ...textChannels(null),
                       ...categories.flatMap((cat) => [
@@ -72888,7 +73532,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                         children: item.name
                       })
                     }),
-                    ListEmptyComponent: /* @__PURE__ */ jsx(import_react_native42.View, {
+                    ListEmptyComponent: /* @__PURE__ */ jsx(import_react_native46.View, {
                       style: styles2.listEmpty,
                       children: /* @__PURE__ */ jsx(Text, {
                         variant: "text-md/normal",
@@ -72907,12 +73551,12 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   }
   function BotCord() {
     var state2 = useBotCordState();
-    var [token, setToken] = (0, import_react14.useState)("");
-    var [adding, setAdding] = (0, import_react14.useState)(false);
-    var [error, setError] = (0, import_react14.useState)(null);
-    var [opened, setOpened] = (0, import_react14.useState)(false);
+    var [token, setToken] = (0, import_react17.useState)("");
+    var [adding, setAdding] = (0, import_react17.useState)(false);
+    var [error, setError] = (0, import_react17.useState)(null);
+    var [opened, setOpened] = (0, import_react17.useState)(false);
     var accounts = state2.accounts;
-    var active = (0, import_react14.useMemo)(() => accounts.find((a) => a.id === state2.activeAccountId) ?? accounts[0] ?? null, [
+    var active = (0, import_react17.useMemo)(() => accounts.find((a) => a.id === state2.activeAccountId) ?? accounts[0] ?? null, [
       accounts,
       state2.activeAccountId
     ]);
@@ -72922,7 +73566,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         activeId: active.id,
         onExit: () => setOpened(false)
       });
-    return /* @__PURE__ */ jsx(import_react_native42.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native46.ScrollView, {
       style: {
         flex: 1
       },
@@ -72944,7 +73588,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             },
             children: "BotCord"
           }),
-          /* @__PURE__ */ jsx(import_react_native42.View, {
+          /* @__PURE__ */ jsx(import_react_native46.View, {
             children: /* @__PURE__ */ jsx(Text, {
               variant: "text-sm/normal",
               color: "text-muted",
@@ -73025,7 +73669,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       })
     });
   }
-  var import_react14, import_react_native42, useStyles3, avatarUrl, guildIconUrl, displayName, getNativeColors;
+  var import_react17, import_react_native46, useStyles4, avatarUrl, guildIconUrl, displayName, getNativeColors;
   var init_BotCord = __esm({
     "src/core/ui/settings/pages/BotCord/index.tsx"() {
       "use strict";
@@ -73042,9 +73686,9 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_metro();
       init_common();
       init_components();
-      import_react14 = __toESM(require_react());
-      import_react_native42 = __toESM(require_react_native());
-      useStyles3 = createStyles({
+      import_react17 = __toESM(require_react());
+      import_react_native46 = __toESM(require_react_native());
+      useStyles4 = createStyles({
         root: {
           flex: 1,
           backgroundColor: tokens.colors.BACKGROUND_PRIMARY
@@ -73216,7 +73860,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         })
       ]
     });
-    return /* @__PURE__ */ jsx(import_react_native43.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native47.ScrollView, {
       keyboardShouldPersistTaps: "handled",
       contentContainerStyle: {
         padding: 16,
@@ -73265,7 +73909,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 ]
               }),
               field("Exact error or blocker", review.error, review.setError, 3e3),
-              /* @__PURE__ */ jsxs(import_react_native43.View, {
+              /* @__PURE__ */ jsxs(import_react_native47.View, {
                 style: {
                   flexDirection: "row",
                   flexWrap: "wrap",
@@ -73295,7 +73939,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   })
                 ]
               }),
-              /* @__PURE__ */ jsxs(import_react_native43.View, {
+              /* @__PURE__ */ jsxs(import_react_native47.View, {
                 style: {
                   flexDirection: "row",
                   gap: 8
@@ -73347,7 +73991,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       assignment
     }, assignment.userId) : null;
   }
-  var import_react_native43;
+  var import_react_native47;
   var init_TestingPlugins = __esm({
     "src/core/ui/settings/pages/TestingPlugins/index.tsx"() {
       "use strict";
@@ -73362,13 +74006,13 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_pluginTesting();
       init_common();
       init_components();
-      import_react_native43 = __toESM(require_react_native());
+      import_react_native47 = __toESM(require_react_native());
     }
   });
 
   // src/core/ui/settings/components/FakeProfileGlass.tsx
   function GlassCard({ children }) {
-    return /* @__PURE__ */ jsx(import_react_native44.View, {
+    return /* @__PURE__ */ jsx(import_react_native48.View, {
       style: {
         borderRadius: 16,
         overflow: "hidden",
@@ -73387,15 +74031,15 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       variant: "secondary"
     });
   }
-  var import_react15, import_react_native44;
+  var import_react18, import_react_native48;
   var init_FakeProfileGlass = __esm({
     "src/core/ui/settings/components/FakeProfileGlass.tsx"() {
       "use strict";
       init_asyncIteratorSymbol();
       init_promiseAllSettled();
       init_jsxRuntime();
-      import_react15 = __toESM(require_react());
-      import_react_native44 = __toESM(require_react_native());
+      import_react18 = __toESM(require_react());
+      import_react_native48 = __toESM(require_react_native());
       init_components();
       init_assets();
       init_common();
@@ -73409,8 +74053,8 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     default: () => Recovery
   });
   function Recovery({ embedded = false }) {
-    var [status, setStatus] = (0, import_react16.useState)("Your account and shared profiles are never deleted here.");
-    var [busy, setBusy] = (0, import_react16.useState)(false);
+    var [status, setStatus] = (0, import_react19.useState)("Your account and shared profiles are never deleted here.");
+    var [busy, setBusy] = (0, import_react19.useState)(false);
     var run = (task) => _async_to_generator(function* () {
       if (busy)
         return;
@@ -73425,7 +74069,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       }
     })();
     var controls = /* @__PURE__ */ jsx(GlassCard, {
-      children: /* @__PURE__ */ jsxs(import_react_native45.View, {
+      children: /* @__PURE__ */ jsxs(import_react_native49.View, {
         style: {
           padding: 16,
           gap: 14
@@ -73467,7 +74111,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           /* @__PURE__ */ jsx(GlassButton3, {
             muted: true,
             label: "Reset tab layout",
-            onPress: () => import_react_native45.Alert.alert("Reset tab layout?", "Show the normal CloudCord tabs again.", [
+            onPress: () => import_react_native49.Alert.alert("Reset tab layout?", "Show the normal CloudCord tabs again.", [
               {
                 text: "Cancel",
                 style: "cancel"
@@ -73486,7 +74130,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           /* @__PURE__ */ jsx(GlassButton3, {
             muted: true,
             label: "Clear local profile edits",
-            onPress: () => import_react_native45.Alert.alert("Clear local edits?", "Restores other users' profiles on this device. Your own profile and shared data stay untouched.", [
+            onPress: () => import_react_native49.Alert.alert("Clear local edits?", "Restores other users' profiles on this device. Your own profile and shared data stay untouched.", [
               {
                 text: "Cancel",
                 style: "cancel"
@@ -73504,7 +74148,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         ]
       })
     });
-    return embedded ? controls : /* @__PURE__ */ jsx(import_react_native45.ScrollView, {
+    return embedded ? controls : /* @__PURE__ */ jsx(import_react_native49.ScrollView, {
       contentContainerStyle: {
         padding: 16,
         paddingBottom: 48
@@ -73512,7 +74156,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       children: controls
     });
   }
-  var import_react16, import_react_native45;
+  var import_react19, import_react_native49;
   var init_Recovery = __esm({
     "src/core/ui/settings/pages/Recovery/index.tsx"() {
       "use strict";
@@ -73520,8 +74164,8 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_promiseAllSettled();
       init_async_to_generator();
       init_jsxRuntime();
-      import_react16 = __toESM(require_react());
-      import_react_native45 = __toESM(require_react_native());
+      import_react19 = __toESM(require_react());
+      import_react_native49 = __toESM(require_react_native());
       init_components();
       init_settings();
       init_modules();
@@ -73635,9 +74279,9 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     }) : null;
   }
   function PluginSetup({ items, ...view }) {
-    var [expanded2, setExpanded] = (0, import_react17.useState)(false);
-    var [code, setCode] = (0, import_react17.useState)("");
-    var [busy, setBusy] = (0, import_react17.useState)(false);
+    var [expanded2, setExpanded] = (0, import_react20.useState)(false);
+    var [code, setCode] = (0, import_react20.useState)("");
+    var [busy, setBusy] = (0, import_react20.useState)(false);
     var configurable = items.filter((item) => !("source" in item) && !isCorePlugin(item.id));
     return /* @__PURE__ */ jsxs(Stack, {
       spacing: 8,
@@ -73811,7 +74455,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         label: "Install a plugin",
         fetchFn: (url2) => _async_to_generator(function* () {
           if (!url2.startsWith(VD_PROXY_PREFIX) && !url2.startsWith(BUNNY_PROXY_PREFIX) && !settings.developerSettings) {
-            openAlert2("bunny-plugin-unproxied-confirmation", /* @__PURE__ */ jsx(AlertModal3, {
+            openAlert4("bunny-plugin-unproxied-confirmation", /* @__PURE__ */ jsx(AlertModal5, {
               title: "Install from an external source?",
               content: "This plugin runs code in CloudCord. Continue only if you trust its source.",
               extraContent: /* @__PURE__ */ jsx(Card, {
@@ -73822,11 +74466,11 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               }),
               actions: /* @__PURE__ */ jsxs(AlertActions2, {
                 children: [
-                  /* @__PURE__ */ jsx(AlertActionButton3, {
+                  /* @__PURE__ */ jsx(AlertActionButton5, {
                     text: "Continue",
                     variant: "primary",
                     onPress: () => {
-                      VdPluginManager.installPlugin(url2).then(() => showToast(Strings.TOASTS_INSTALLED_PLUGIN, findAssetId("Check"))).catch((e) => openAlert2("bunny-plugin-install-failed", /* @__PURE__ */ jsx(AlertModal3, {
+                      VdPluginManager.installPlugin(url2).then(() => showToast(Strings.TOASTS_INSTALLED_PLUGIN, findAssetId("Check"))).catch((e) => openAlert4("bunny-plugin-install-failed", /* @__PURE__ */ jsx(AlertModal5, {
                         title: "Install Failed",
                         content: `Unable to install plugin from '${url2}':`,
                         extraContent: /* @__PURE__ */ jsx(Card, {
@@ -73835,14 +74479,14 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                             children: e instanceof Error ? e.message : String(e)
                           })
                         }),
-                        actions: /* @__PURE__ */ jsx(AlertActionButton3, {
+                        actions: /* @__PURE__ */ jsx(AlertActionButton5, {
                           text: "Okay",
                           variant: "primary"
                         })
                       })));
                     }
                   }),
-                  /* @__PURE__ */ jsx(AlertActionButton3, {
+                  /* @__PURE__ */ jsx(AlertActionButton5, {
                     text: "Cancel",
                     variant: "secondary"
                   })
@@ -73856,7 +74500,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       }
     });
   }
-  var import_react17, openAlert2, AlertModal3, AlertActions2, AlertActionButton3, isPluginRowEnabled, showDefaultRow, getPluginRowKey, searchPluginCommands, pluginFilters, recommended, normalizePluginName, recommendedNames, utilityWords2, CLOUD_SYNC_PLUGIN, cloudCordTools;
+  var import_react20, openAlert4, AlertModal5, AlertActions2, AlertActionButton5, isPluginRowEnabled, showDefaultRow, getPluginRowKey, searchPluginCommands, pluginFilters, recommended, normalizePluginName, recommendedNames, utilityWords2, CLOUD_SYNC_PLUGIN, cloudCordTools;
   var init_Plugins = __esm({
     "src/core/ui/settings/pages/Plugins/index.tsx"() {
       "use strict";
@@ -73867,7 +74511,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_alerts2();
       init_common();
       init_components();
-      import_react17 = __toESM(require_react());
+      import_react20 = __toESM(require_react());
       init_i18n();
       init_AddonPage();
       init_CxExtensions();
@@ -73888,8 +74532,8 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_components();
       init_bunny();
       init_vendetta();
-      ({ openAlert: openAlert2 } = lazyDestructure(() => findByProps("openAlert", "dismissAlert")));
-      ({ AlertModal: AlertModal3, AlertActions: AlertActions2, AlertActionButton: AlertActionButton3 } = lazyDestructure(() => findByProps("AlertModal", "AlertActions")));
+      ({ openAlert: openAlert4 } = lazyDestructure(() => findByProps("openAlert", "dismissAlert")));
+      ({ AlertModal: AlertModal5, AlertActions: AlertActions2, AlertActionButton: AlertActionButton5 } = lazyDestructure(() => findByProps("AlertModal", "AlertActions")));
       isPluginRowEnabled = (item) => "source" in item ? item.active : item.isEnabled();
       showDefaultRow = (item) => !("source" in item && item.alternate);
       getPluginRowKey = (item) => ("source" in item ? "cx:" : "native:") + item.id;
@@ -74063,23 +74707,23 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   }
   function TitleComponent2({ theme }) {
     var { authors } = theme.data;
-    return /* @__PURE__ */ jsxs(import_react_native46.View, {
+    return /* @__PURE__ */ jsxs(import_react_native50.View, {
       style: {
         gap: 4
       },
       children: [
-        /* @__PURE__ */ jsx(import_react_native46.View, {
+        /* @__PURE__ */ jsx(import_react_native50.View, {
           children: /* @__PURE__ */ jsx(Text, {
             variant: "heading-xl/semibold",
             children: theme.data.name
           })
         }),
-        /* @__PURE__ */ jsx(import_react_native46.View, {
+        /* @__PURE__ */ jsx(import_react_native50.View, {
           style: {
             flexDirection: "row",
             flexShrink: 1
           },
-          children: authors && authors.length > 0 && /* @__PURE__ */ jsx(import_react_native46.TouchableOpacity, {
+          children: authors && authors.length > 0 && /* @__PURE__ */ jsx(import_react_native50.TouchableOpacity, {
             style: {
               flexDirection: "row",
               gap: 8,
@@ -74103,11 +74747,11 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function ThemeInfoActionSheet({ theme, navigation: navigation2 }) {
-    var [themeState, setThemeState] = (0, import_react18.useState)({
+    var [themeState, setThemeState] = (0, import_react21.useState)({
       ...theme
     });
-    var [loading, setLoading] = (0, import_react18.useState)(false);
-    (0, import_react18.useEffect)(() => {
+    var [loading, setLoading] = (0, import_react21.useState)(false);
+    (0, import_react21.useEffect)(() => {
       var interval = setInterval(() => {
         setThemeState({
           ...theme
@@ -74171,13 +74815,13 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       }
     };
     return /* @__PURE__ */ jsx(ActionSheet, {
-      children: /* @__PURE__ */ jsxs(import_react_native46.ScrollView, {
+      children: /* @__PURE__ */ jsxs(import_react_native50.ScrollView, {
         contentContainerStyle: {
           gap: 12,
           marginBottom: 12
         },
         children: [
-          /* @__PURE__ */ jsx(import_react_native46.View, {
+          /* @__PURE__ */ jsx(import_react_native50.View, {
             style: {
               flexDirection: "row",
               alignItems: "center",
@@ -74190,7 +74834,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               theme: themeState
             })
           }),
-          /* @__PURE__ */ jsxs(import_react_native46.View, {
+          /* @__PURE__ */ jsxs(import_react_native50.View, {
             style: {
               flexDirection: "row",
               justifyContent: "center",
@@ -74241,7 +74885,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       })
     });
   }
-  var import_react18, import_react_native46;
+  var import_react21, import_react_native50;
   var init_ThemeInfoActionSheet = __esm({
     "src/core/ui/settings/pages/Themes/sheets/ThemeInfoActionSheet.tsx"() {
       "use strict";
@@ -74253,8 +74897,8 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_sheets();
       init_components();
       init_common();
-      import_react18 = __toESM(require_react());
-      import_react_native46 = __toESM(require_react_native());
+      import_react21 = __toESM(require_react());
+      import_react_native50 = __toESM(require_react_native());
       init_toasts();
       init_alerts2();
       init_themes();
@@ -74282,13 +74926,13 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       headerLabel: theme.data.name,
       headerSublabel: authors ? `by ${authors.map((i) => i.name).join(", ")}` : "",
       descriptionLabel: theme.data.description ?? "No description.",
-      preview: swatches.length ? /* @__PURE__ */ jsx(import_react_native47.View, {
+      preview: swatches.length ? /* @__PURE__ */ jsx(import_react_native51.View, {
         accessibilityLabel: "Theme palette",
         style: {
           flexDirection: "row",
           gap: 4
         },
-        children: swatches.map((color, index) => /* @__PURE__ */ jsx(import_react_native47.View, {
+        children: swatches.map((color, index) => /* @__PURE__ */ jsx(import_react_native51.View, {
           style: {
             flex: 1,
             height: 20,
@@ -74325,7 +74969,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       ]
     });
   }
-  var import_react_native47;
+  var import_react_native51;
   var init_ThemeCard = __esm({
     "src/core/ui/settings/pages/Themes/ThemeCard.tsx"() {
       "use strict";
@@ -74340,7 +74984,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_toasts();
       init_sheets();
       init_common();
-      import_react_native47 = __toESM(require_react_native());
+      import_react_native51 = __toESM(require_react_native());
     }
   });
 
@@ -74416,7 +75060,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             /* @__PURE__ */ jsx(BottomSheetTitleHeader, {
               title: "Options"
             }),
-            /* @__PURE__ */ jsxs(import_react_native48.View, {
+            /* @__PURE__ */ jsxs(import_react_native52.View, {
               style: {
                 paddingVertical: 20,
                 gap: 12
@@ -74502,7 +75146,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       }
     });
   }
-  var import_react_native48;
+  var import_react_native52;
   var init_Themes = __esm({
     "src/core/ui/settings/pages/Themes/index.tsx"() {
       "use strict";
@@ -74522,7 +75166,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_settings();
       init_storage2();
       init_components();
-      import_react_native48 = __toESM(require_react_native());
+      import_react_native52 = __toESM(require_react_native());
     }
   });
 
@@ -74677,12 +75321,12 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   // src/core/ui/settings/pages/Fonts/FontEditor.tsx
   function promptDetachConfirmationForThen(fontName, cb) {
     if (fontName && fonts[fontName].source)
-      openAlert3("revenge-fonts-detach-source-confirmation", /* @__PURE__ */ jsx(AlertModal4, {
+      openAlert5("revenge-fonts-detach-source-confirmation", /* @__PURE__ */ jsx(AlertModal6, {
         title: "Detach font pack URL?",
         content: "You need to detach the font pack URL from this font pack before you can manually edit its font entries. Do you want to detach the font pack URL?",
         actions: /* @__PURE__ */ jsxs(Stack, {
           children: [
-            /* @__PURE__ */ jsx(AlertActionButton4, {
+            /* @__PURE__ */ jsx(AlertActionButton6, {
               text: "Detach",
               variant: "destructive",
               onPress: () => {
@@ -74690,7 +75334,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 cb();
               }
             }),
-            /* @__PURE__ */ jsx(AlertActionButton4, {
+            /* @__PURE__ */ jsx(AlertActionButton6, {
               text: Strings.CANCEL,
               variant: "secondary"
             })
@@ -74714,9 +75358,9 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   function RevengeFontsExtractor({ fonts: fonts2, setName }) {
     var currentTheme = getCurrentTheme().data;
     var themeFonts = currentTheme.fonts;
-    var [fontName, setFontName] = (0, import_react19.useState)(guessFontName(Object.values(themeFonts)));
-    var [error, setError] = (0, import_react19.useState)(void 0);
-    return /* @__PURE__ */ jsxs(import_react_native49.View, {
+    var [fontName, setFontName] = (0, import_react22.useState)(guessFontName(Object.values(themeFonts)));
+    var [error, setError] = (0, import_react22.useState)(void 0);
+    return /* @__PURE__ */ jsxs(import_react_native53.View, {
       style: {
         padding: 8,
         paddingBottom: 16,
@@ -74766,10 +75410,10 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function JsonFontImporter({ fonts: fonts2, setName, setSource }) {
-    var [fontLink, setFontLink] = (0, import_react19.useState)("");
-    var [saving, setSaving] = (0, import_react19.useState)(false);
-    var [error, setError] = (0, import_react19.useState)(void 0);
-    return /* @__PURE__ */ jsxs(import_react_native49.View, {
+    var [fontLink, setFontLink] = (0, import_react22.useState)("");
+    var [saving, setSaving] = (0, import_react22.useState)(false);
+    var [error, setError] = (0, import_react22.useState)(void 0);
+    return /* @__PURE__ */ jsxs(import_react_native53.View, {
       style: {
         padding: 8,
         paddingBottom: 16,
@@ -74810,9 +75454,9 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function EntryEditorActionSheet(props) {
-    var [familyName, setFamilyName] = (0, import_react19.useState)(props.name);
-    var [fontUrl, setFontUrl] = (0, import_react19.useState)(props.fontEntries[props.name]);
-    return /* @__PURE__ */ jsxs(import_react_native49.View, {
+    var [familyName, setFamilyName] = (0, import_react22.useState)(props.name);
+    var [fontUrl, setFontUrl] = (0, import_react22.useState)(props.fontEntries[props.name]);
+    return /* @__PURE__ */ jsxs(import_react_native53.View, {
       style: {
         padding: 8,
         paddingBottom: 16,
@@ -74866,18 +75510,18 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     }), "FontEditorActionSheet");
   }
   function NewEntryRow({ fontName, fontEntry }) {
-    var nameRef = (0, import_react19.useRef)();
-    var urlRef = (0, import_react19.useRef)();
-    var [nameSet, setNameSet] = (0, import_react19.useState)(false);
-    var [error, setError] = (0, import_react19.useState)();
-    return /* @__PURE__ */ jsxs(import_react_native49.View, {
+    var nameRef = (0, import_react22.useRef)();
+    var urlRef = (0, import_react22.useRef)();
+    var [nameSet, setNameSet] = (0, import_react22.useState)(false);
+    var [error, setError] = (0, import_react22.useState)();
+    return /* @__PURE__ */ jsxs(import_react_native53.View, {
       style: {
         flexDirection: "row",
         gap: 8,
         justifyContent: "flex-start"
       },
       children: [
-        /* @__PURE__ */ jsx(import_react_native49.View, {
+        /* @__PURE__ */ jsx(import_react_native53.View, {
           style: {
             flex: 1
           },
@@ -74931,11 +75575,11 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function FontEditor(props) {
-    var [name, setName] = (0, import_react19.useState)(props.name);
-    var [source, setSource] = (0, import_react19.useState)(props.name && fonts[props.name].source);
-    var [importing, setIsImporting] = (0, import_react19.useState)(false);
-    var [errors, setErrors] = (0, import_react19.useState)();
-    var memoEntry = (0, import_react19.useMemo)(() => {
+    var [name, setName] = (0, import_react22.useState)(props.name);
+    var [source, setSource] = (0, import_react22.useState)(props.name && fonts[props.name].source);
+    var [importing, setIsImporting] = (0, import_react22.useState)(false);
+    var [errors, setErrors] = (0, import_react22.useState)();
+    var memoEntry = (0, import_react22.useMemo)(() => {
       return createProxy(props.name ? {
         ...fonts[props.name].main
       } : {}).proxy;
@@ -74945,7 +75589,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     var fontEntries = useProxy(memoEntry);
     var navigation2 = NavigationNative.useNavigation();
     var [, forceUpdate] = React.useReducer(() => ({}), 0);
-    return /* @__PURE__ */ jsx(import_react_native49.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native53.ScrollView, {
       style: {
         flex: 1
       },
@@ -75076,7 +75720,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             color: "text-feedback-critical",
             children: "Some font entries cannot be imported. Please modify the entries and try again."
           }),
-          /* @__PURE__ */ jsx(import_react_native49.View, {
+          /* @__PURE__ */ jsx(import_react_native53.View, {
             style: {
               flexDirection: "row",
               justifyContent: "flex-end",
@@ -75119,7 +75763,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       })
     });
   }
-  var import_react19, import_react_native49, actionSheet2, openAlert3, AlertModal4, AlertActionButton4;
+  var import_react22, import_react_native53, actionSheet2, openAlert5, AlertModal6, AlertActionButton6;
   var init_FontEditor = __esm({
     "src/core/ui/settings/pages/Fonts/FontEditor.tsx"() {
       "use strict";
@@ -75138,11 +75782,11 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_components();
       init_wrappers();
       init_components2();
-      import_react19 = __toESM(require_react());
-      import_react_native49 = __toESM(require_react_native());
+      import_react22 = __toESM(require_react());
+      import_react_native53 = __toESM(require_react_native());
       actionSheet2 = findByPropsLazy("hideActionSheet");
-      ({ openAlert: openAlert3 } = lazyDestructure(() => findByProps("openAlert", "dismissAlert")));
-      ({ AlertModal: AlertModal4, AlertActionButton: AlertActionButton4 } = lazyDestructure(() => findByProps("AlertModal", "AlertActions")));
+      ({ openAlert: openAlert5 } = lazyDestructure(() => findByProps("openAlert", "dismissAlert")));
+      ({ AlertModal: AlertModal6, AlertActionButton: AlertActionButton6 } = lazyDestructure(() => findByProps("AlertModal", "AlertActions")));
     }
   });
 
@@ -75647,7 +76291,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   function FontCard({ item: font }) {
     useProxy(fonts);
     var navigation2 = NavigationNative.useNavigation();
-    var [busy, setBusy] = (0, import_react20.useState)(false);
+    var [busy, setBusy] = (0, import_react23.useState)(false);
     var canApply = isFontSupported();
     var installed = Boolean(fonts[font.name]);
     var selected = fonts.__selected === font.name;
@@ -75655,19 +76299,19 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     return /* @__PURE__ */ jsx(Card, {
       children: /* @__PURE__ */ jsx(Stack, {
         spacing: 16,
-        children: /* @__PURE__ */ jsxs(import_react_native50.View, {
+        children: /* @__PURE__ */ jsxs(import_react_native54.View, {
           style: {
             gap: 12
           },
           children: [
-            /* @__PURE__ */ jsxs(import_react_native50.View, {
+            /* @__PURE__ */ jsxs(import_react_native54.View, {
               style: {
                 flexGrow: 1,
                 flexShrink: 1,
                 minWidth: 120
               },
               children: [
-                preview2 ? /* @__PURE__ */ jsx(import_react_native50.Image, {
+                preview2 ? /* @__PURE__ */ jsx(import_react_native54.Image, {
                   accessible: true,
                   accessibilityLabel: font.name,
                   source: {
@@ -75691,7 +76335,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 }) : null
               ]
             }),
-            /* @__PURE__ */ jsxs(import_react_native50.View, {
+            /* @__PURE__ */ jsxs(import_react_native54.View, {
               style: {
                 flexDirection: "row",
                 alignItems: "center",
@@ -75712,7 +76356,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   disabled: !canApply || !installed || selected || busy,
                   icon: findAssetId("WrenchIcon")
                 }),
-                /* @__PURE__ */ jsx(import_react_native50.View, {
+                /* @__PURE__ */ jsx(import_react_native54.View, {
                   style: {
                     flex: 1
                   },
@@ -75757,7 +76401,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       })
     });
   }
-  var import_react20, import_react_native50, previews;
+  var import_react23, import_react_native54, previews;
   var init_FontCard = __esm({
     "src/core/ui/settings/pages/Fonts/FontCard.tsx"() {
       "use strict";
@@ -75774,8 +76418,8 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_modules();
       init_common();
       init_components();
-      import_react20 = __toESM(require_react());
-      import_react_native50 = __toESM(require_react_native());
+      import_react23 = __toESM(require_react());
+      import_react_native54 = __toESM(require_react_native());
       init_FontEditor();
       init_fontPreviews();
       init_color();
@@ -75895,7 +76539,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       navigation2
     ]);
     var hasThemes = isThemeSupported();
-    return /* @__PURE__ */ jsx(import_react_native51.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native55.ScrollView, {
       contentContainerStyle: {
         paddingBottom: 38
       },
@@ -75938,7 +76582,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       })
     });
   }
-  var import_react_native51;
+  var import_react_native55;
   var init_Addons = __esm({
     "src/core/ui/settings/pages/Addons/index.tsx"() {
       "use strict";
@@ -75947,7 +76591,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_async_to_generator();
       init_jsxRuntime();
       init_AddonsHero();
-      import_react_native51 = __toESM(require_react_native());
+      import_react_native55 = __toESM(require_react_native());
       init_common();
       init_components();
       init_loader();
@@ -76035,7 +76679,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       index
     ]));
     var visible = tools.filter((item) => item.visible !== false && !hidden.includes(item.key)).sort((a, b3) => (order.get(a.key) ?? Infinity) - (order.get(b3.key) ?? Infinity));
-    return /* @__PURE__ */ jsx(import_react_native52.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native56.ScrollView, {
       contentContainerStyle: {
         paddingBottom: 38
       },
@@ -76067,7 +76711,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       })
     });
   }
-  var import_react_native52;
+  var import_react_native56;
   var init_Tools = __esm({
     "src/core/ui/settings/pages/Tools/index.tsx"() {
       "use strict";
@@ -76083,7 +76727,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_shared();
       init_common();
       init_components();
-      import_react_native52 = __toESM(require_react_native());
+      import_react_native56 = __toESM(require_react_native());
     }
   });
 
@@ -76271,14 +76915,14 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
 
   // src/core/ui/reporter/components/ErrorBoundaryScreen.tsx
   function ErrorBoundaryScreen(props) {
-    var styles2 = useStyles4();
+    var styles2 = useStyles5();
     var debugInfo = getDebugInfo();
     return /* @__PURE__ */ jsx(ErrorBoundary, {
       children: /* @__PURE__ */ jsx(SafeAreaProvider, {
         children: /* @__PURE__ */ jsxs(SafeAreaView, {
           style: styles2.container,
           children: [
-            /* @__PURE__ */ jsxs(import_react_native53.View, {
+            /* @__PURE__ */ jsxs(import_react_native57.View, {
               style: {
                 gap: 4
               },
@@ -76306,7 +76950,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 })
               ]
             }),
-            /* @__PURE__ */ jsxs(import_react_native53.ScrollView, {
+            /* @__PURE__ */ jsxs(import_react_native57.ScrollView, {
               fadingEdgeLength: 64,
               contentContainerStyle: {
                 gap: 12
@@ -76349,7 +76993,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       })
     });
   }
-  var import_react_native53, useStyles4;
+  var import_react_native57, useStyles5;
   var init_ErrorBoundaryScreen = __esm({
     "src/core/ui/reporter/components/ErrorBoundaryScreen.tsx"() {
       "use strict";
@@ -76364,10 +77008,10 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_styles();
       init_common();
       init_components();
-      import_react_native53 = __toESM(require_react_native());
+      import_react_native57 = __toESM(require_react_native());
       init_ErrorComponentStackCard();
       init_ErrorStackCard();
-      useStyles4 = createStyles({
+      useStyles5 = createStyles({
         container: {
           flex: 1,
           backgroundColor: tokens.colors.BG_BASE_SECONDARY,
@@ -76453,7 +77097,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   });
 
   // src/core/vendetta/api.tsx
-  var import_react21, import_react_native54, makeIcon, CompatRow, CompatSwitchRow, CompatSection, PatchedFormRow, PatchedFormSwitchRow, PatchedFormSection, PatchedForms, initVendettaObject;
+  var import_react24, import_react_native58, makeIcon, CompatRow, CompatSwitchRow, CompatSection, PatchedFormRow, PatchedFormSwitchRow, PatchedFormSection, PatchedForms, initVendettaObject;
   var init_api3 = __esm({
     "src/core/vendetta/api.tsx"() {
       "use strict";
@@ -76483,14 +77127,14 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_styles();
       init_toasts();
       init_dist();
-      import_react21 = __toESM(require_react());
-      import_react_native54 = __toESM(require_react_native());
+      import_react24 = __toESM(require_react());
+      import_react_native58 = __toESM(require_react_native());
       init_plugins();
       makeIcon = (leading) => leading;
       CompatRow = TableRow ?? Forms.FormRow ?? ReactNative.View;
       CompatSwitchRow = TableSwitchRow ?? Forms.FormSwitchRow ?? CompatRow;
       CompatSection = TableRowGroup ?? Forms.FormSection ?? ReactNative.View;
-      PatchedFormRow = (props) => /* @__PURE__ */ (0, import_react21.createElement)(CompatRow, {
+      PatchedFormRow = (props) => /* @__PURE__ */ (0, import_react24.createElement)(CompatRow, {
         label: props.label,
         subLabel: props.subLabel,
         icon: makeIcon(props.leading),
@@ -76501,7 +77145,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       });
       PatchedFormRow.Icon = Forms.FormRow?.Icon ?? TableRow?.Icon ?? (() => null);
       PatchedFormRow.Arrow = Forms.FormRow?.Arrow ?? TableRow?.Arrow ?? (() => null);
-      PatchedFormSwitchRow = (props) => /* @__PURE__ */ (0, import_react21.createElement)(CompatSwitchRow, {
+      PatchedFormSwitchRow = (props) => /* @__PURE__ */ (0, import_react24.createElement)(CompatSwitchRow, {
         label: props.label,
         subLabel: props.subLabel,
         icon: makeIcon(props.leading),
@@ -76509,7 +77153,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         onValueChange: props.onValueChange,
         disabled: props.disabled
       });
-      PatchedFormSection = (props) => /* @__PURE__ */ (0, import_react21.createElement)(CompatSection, {
+      PatchedFormSection = (props) => /* @__PURE__ */ (0, import_react24.createElement)(CompatSection, {
         title: props.title,
         ...props
       }, props.children);
@@ -76548,8 +77192,8 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                     ...module,
                     ActionSheetTitleHeader: module.BottomSheetTitleHeader,
                     ActionSheetContentContainer: ({ children }) => {
-                      (0, import_react21.useEffect)(() => console.warn("Discord has removed 'ActionSheetContentContainer', please move into something else. This has been temporarily replaced with View"), []);
-                      return /* @__PURE__ */ (0, import_react21.createElement)(import_react_native54.View, null, children);
+                      (0, import_react24.useEffect)(() => console.warn("Discord has removed 'ActionSheetContentContainer', please move into something else. This has been temporarily replaced with View"), []);
+                      return /* @__PURE__ */ (0, import_react24.createElement)(import_react_native58.View, null, children);
                     }
                   };
                 }
@@ -76736,7 +77380,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   // src/lib/api/native/legacyRuntimeRefresh.ts
   function invokeLegacyReload() {
     return _async_to_generator(function* () {
-      var reader = import_react_native55.NativeModules.FileReaderModule ?? import_react_native55.NativeModules.RCTFileReaderModule;
+      var reader = import_react_native59.NativeModules.FileReaderModule ?? import_react_native59.NativeModules.RCTFileReaderModule;
       if (typeof reader?.readAsDataURL !== "function")
         return false;
       yield reader.readAsDataURL({
@@ -76773,7 +77417,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       }
     })();
   }
-  var import_react_native55, CURRENT_RUNTIME_URL;
+  var import_react_native59, CURRENT_RUNTIME_URL;
   var init_legacyRuntimeRefresh = __esm({
     "src/lib/api/native/legacyRuntimeRefresh.ts"() {
       "use strict";
@@ -76782,7 +77426,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_async_to_generator();
       init_storage();
       init_settings();
-      import_react_native55 = __toESM(require_react_native());
+      import_react_native59 = __toESM(require_react_native());
       CURRENT_RUNTIME_URL = "https://getcloudcord.com/api/proxy/raw/dist/cc.js";
     }
   });
@@ -77039,7 +77683,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   init_asyncIteratorSymbol();
   init_promiseAllSettled();
   init_async_to_generator();
-  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "03d020e97d249f03c9212b8ce5cb5fad4b360522";
+  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "1eed44dc123fdde0451827bef3d5c45523cbc6bf";
   var root = globalThis;
   var rain = root.__RAIN_LOADER__;
   var existingLoader = root.__CLOUDCORD_LOADER__;
