@@ -12736,19 +12736,19 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     var navigation2 = NavigationNative.useNavigation();
     var canFetchRuntime = typeof BundleUpdaterManager?.checkForUpdates === "function" || typeof BundleUpdaterManager?.download === "function";
     var updating = (0, import_react4.useRef)(false);
-    var updateStatus = settings.cloudcordUpdateStatus;
+    var [updateStatus, setUpdateStatus] = (0, import_react4.useState)("");
     var updateDescription = canFetchRuntime ? updateStatus || "Check for and download the latest CloudCord update." : "In-app updates require a newer CloudCord loader.";
     var runUpdate = () => _async_to_generator(function* () {
       if (!canFetchRuntime || updating.current)
         return;
       updating.current = true;
-      settings.cloudcordUpdateStatus = "Checking for updates\u2026";
+      setUpdateStatus("Checking for updates\u2026");
       try {
         var updated = yield fetchRuntimeUpdate(BundleUpdaterManager);
-        settings.cloudcordUpdateStatus = updated === false ? "CloudCord is up to date." : "Update downloaded. Restart Discord to apply it.";
+        setUpdateStatus(updated === false ? "CloudCord is up to date." : "Update downloaded. Restart Discord to apply it.");
       } catch (error) {
         var detail = error instanceof Error ? error.message : "Please try again.";
-        settings.cloudcordUpdateStatus = "Update failed. " + detail;
+        setUpdateStatus("Update failed. " + detail);
         showToast("CloudCord update failed");
       } finally {
         updating.current = false;
@@ -12779,6 +12779,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             children: [
               /* @__PURE__ */ jsx(TableRow, {
                 label: "Layout mode",
+                subLabel: advanced ? "Switch to Simple to manage tools from Plugins." : "Switch to Developer for advanced tabs and tools.",
                 arrow: true,
                 onPress: openModePicker,
                 trailing: /* @__PURE__ */ jsx(TableRow.TrailingText, {
@@ -29082,18 +29083,19 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
   function pickFile(key) {
     return _async_to_generator(function* () {
       var token = beginMediaSelection(key);
-      var picker = findByProps("pickSingle", "isCancel");
-      if (!picker?.pickSingle)
-        throw new Error("The system file picker is unavailable.");
+      var picker = findByProps("pickSingle", "isCancel") || findByProps("pickSingle") || findByProps("pick", "types");
+      if (!picker?.pickSingle && !picker?.pick)
+        throw new Error("The system file picker is unavailable. Try Photos instead.");
       try {
-        var asset = yield picker.pickSingle({
+        var selection = yield (picker.pickSingle || picker.pick).call(picker, {
           type: picker.types?.images || "image/*",
           mode: "import",
           copyTo: "documentDirectory"
         });
+        var asset = Array.isArray(selection) ? selection[0] : selection;
         return asset ? yield saveMedia(key, asset, token) : false;
       } catch (error) {
-        if (picker.isCancel?.(error))
+        if (picker.isCancel?.(error) || error?.code === "DOCUMENT_PICKER_CANCELED")
           return false;
         throw error;
       }
@@ -29123,8 +29125,10 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
         return false;
       if (result?.errorCode)
         throw new Error(result.errorMessage || "The photo picker failed.");
-      var asset = result?.assets?.[0];
-      return asset ? yield saveMedia(key, asset, token) : false;
+      var asset = result?.assets?.[0] ?? (Array.isArray(result) ? result[0] : result);
+      if (!asset?.uri && !asset?.fileCopyUri)
+        throw new Error("No photo was returned. Try selecting it from Files.");
+      return yield saveMedia(key, asset, token);
     })();
   }
   function ServerTagPicker({ onSelect }) {
@@ -35210,11 +35214,15 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
               children: [
                 headerElement,
                 props.ListHeaderComponent && /* @__PURE__ */ jsx(props.ListHeaderComponent, {
-                  ...props.listHeaderProps
+                  ...props.listHeaderProps,
+                  query,
+                  status,
+                  filter,
+                  hasResults: results.length > 0
                 })
               ]
             }),
-            ListEmptyComponent: () => /* @__PURE__ */ jsxs(import_react_native30.View, {
+            ListEmptyComponent: props.headerHandlesEmpty ? null : () => /* @__PURE__ */ jsxs(import_react_native30.View, {
               style: {
                 gap: 12,
                 padding: 12,
@@ -73544,68 +73552,89 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       recommended: recommended2
     });
   }
-  function CloudCordPlugins() {
+  function CloudCordPlugins({ query, status, filter, hasResults }) {
     var navigation2 = NavigationNative.useNavigation();
     var preferences = useProxy(settings);
     var assignment = useMobileTestingAssignment();
     var syncPlugin = useProxy(VdPluginManager.plugins)[CLOUD_SYNC_PLUGIN];
     var visible = cloudCordTools.filter((entry) => !("gate" in entry) || (entry.gate === "testing" ? !!assignment : entry.gate === "diagnostics" ? preferences.cloudcordDiagnosticsEnabled === true || preferences.customProfileDeveloperMode === true : preferences.customProfileDeveloperMode === true));
-    return /* @__PURE__ */ jsx(Stack, {
+    var words = query.toLowerCase().split(/ +/).filter(Boolean);
+    var cards = visible.map((entry) => {
+      if (filter || query.startsWith("/"))
+        return null;
+      var aliases = entry.name === "FakeProfile" ? "custom profile pfp avatar banner badges bio display name" : "";
+      var haystack = [
+        entry.name,
+        entry.description,
+        aliases,
+        "author" in entry ? entry.author : "CloudCord"
+      ].join(" ").toLowerCase();
+      if (!words.every((word) => haystack.includes(word)))
+        return null;
+      var feature = "toggle" in entry ? entry.toggle : null;
+      var runtime = feature && feature !== "diagnostics" && feature !== "sync" ? (init_FakeProfile(), __toCommonJS(FakeProfile_exports)) : null;
+      var enabled = feature === "diagnostics" ? preferences.cloudcordDiagnosticsCapture === true : feature === "sync" ? syncPlugin?.enabled === true : feature ? runtime.isBuiltInEnabled(feature) : void 0;
+      if (status !== "All" && enabled !== (status === "Enabled"))
+        return null;
+      return /* @__PURE__ */ jsx(BuiltInPluginCard, {
+        name: entry.name,
+        icon: entry.icon,
+        description: entry.description,
+        author: "author" in entry ? entry.author : void 0,
+        recommended: cloudCordTools.indexOf(entry) < 3,
+        value: enabled,
+        onChange: feature ? (value) => _async_to_generator(function* () {
+          try {
+            if (feature === "diagnostics") {
+              if (value)
+                (init_Diagnostics(), __toCommonJS(Diagnostics_exports)).initializeDiagnosticsCapture();
+              settings.cloudcordDiagnosticsCapture = value;
+            } else if (feature === "sync") {
+              if (!value)
+                yield VdPluginManager.stopPlugin(CLOUD_SYNC_PLUGIN);
+              else if (VdPluginManager.plugins[CLOUD_SYNC_PLUGIN])
+                yield VdPluginManager.startPlugin(CLOUD_SYNC_PLUGIN);
+              else
+                yield VdPluginManager.installPlugin(CLOUD_SYNC_PLUGIN, true);
+            } else
+              runtime.setBuiltInEnabled(feature, value);
+          } catch (error) {
+            showToast(error instanceof Error ? error.message : String(error));
+          }
+        })() : void 0,
+        onConfigure: () => {
+          navigation2.push("PUPU_CUSTOM_PAGE", {
+            title: entry.name === "FakeProfile" ? "Custom Profile" : entry.name,
+            render: () => {
+              if ("load" in entry) {
+                var Page = entry.load();
+                return /* @__PURE__ */ jsx(Page, {});
+              }
+              var { default: Profile, ProfilePluginExtras: ProfilePluginExtras2 } = (init_FakeProfile(), __toCommonJS(FakeProfile_exports));
+              return "tool" in entry ? /* @__PURE__ */ jsx(ProfilePluginExtras2, {
+                tool: entry.tool
+              }) : /* @__PURE__ */ jsx(Profile, {
+                initialTab: entry.tab
+              });
+            }
+          });
+        }
+      }, entry.name);
+    }).filter(Boolean);
+    if (!cards.length && !hasResults)
+      return /* @__PURE__ */ jsx(Text, {
+        variant: "text-md/normal",
+        children: "No plugins found. Try another name or clear the filters."
+      });
+    return cards.length ? /* @__PURE__ */ jsx(Stack, {
       spacing: 10,
       style: {
         paddingBottom: 10
       },
-      children: visible.map((entry, index) => {
-        var feature = "toggle" in entry ? entry.toggle : null;
-        var runtime = feature && feature !== "diagnostics" && feature !== "sync" ? (init_FakeProfile(), __toCommonJS(FakeProfile_exports)) : null;
-        return /* @__PURE__ */ jsx(BuiltInPluginCard, {
-          name: entry.name,
-          icon: entry.icon,
-          description: entry.description,
-          author: "author" in entry ? entry.author : void 0,
-          recommended: index < 3,
-          value: feature === "diagnostics" ? preferences.cloudcordDiagnosticsCapture === true : feature === "sync" ? syncPlugin?.enabled === true : feature ? runtime.isBuiltInEnabled(feature) : void 0,
-          onChange: feature ? (value) => _async_to_generator(function* () {
-            try {
-              if (feature === "diagnostics") {
-                if (value)
-                  (init_Diagnostics(), __toCommonJS(Diagnostics_exports)).initializeDiagnosticsCapture();
-                settings.cloudcordDiagnosticsCapture = value;
-              } else if (feature === "sync") {
-                if (!value)
-                  yield VdPluginManager.stopPlugin(CLOUD_SYNC_PLUGIN);
-                else if (VdPluginManager.plugins[CLOUD_SYNC_PLUGIN])
-                  yield VdPluginManager.startPlugin(CLOUD_SYNC_PLUGIN);
-                else
-                  yield VdPluginManager.installPlugin(CLOUD_SYNC_PLUGIN, true);
-              } else
-                runtime.setBuiltInEnabled(feature, value);
-            } catch (error) {
-              showToast(error instanceof Error ? error.message : String(error));
-            }
-          })() : void 0,
-          onConfigure: () => {
-            navigation2.push("PUPU_CUSTOM_PAGE", {
-              title: entry.name === "FakeProfile" ? "Custom Profile" : entry.name,
-              render: () => {
-                if ("load" in entry) {
-                  var Page = entry.load();
-                  return /* @__PURE__ */ jsx(Page, {});
-                }
-                var { default: Profile, ProfilePluginExtras: ProfilePluginExtras2 } = (init_FakeProfile(), __toCommonJS(FakeProfile_exports));
-                return "tool" in entry ? /* @__PURE__ */ jsx(ProfilePluginExtras2, {
-                  tool: entry.tool
-                }) : /* @__PURE__ */ jsx(Profile, {
-                  initialTab: entry.tab
-                });
-              }
-            });
-          }
-        }, entry.name);
-      })
-    });
+      children: cards
+    }) : null;
   }
-  function PluginSetup({ items }) {
+  function PluginSetup({ items, ...view }) {
     var [expanded2, setExpanded] = (0, import_react17.useState)(false);
     var [code, setCode] = (0, import_react17.useState)("");
     var [busy, setBusy] = (0, import_react17.useState)(false);
@@ -73701,7 +73730,9 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             })
           ]
         }),
-        /* @__PURE__ */ jsx(CloudCordPlugins, {})
+        /* @__PURE__ */ jsx(CloudCordPlugins, {
+          ...view
+        })
       ]
     });
   }
@@ -73713,6 +73744,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       isEnabled: isPluginRowEnabled,
       importFile,
       defaultSort: "Recommended",
+      headerHandlesEmpty: true,
       ListHeaderComponent: PluginSetup,
       listHeaderProps: {
         items
@@ -77007,7 +77039,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   init_asyncIteratorSymbol();
   init_promiseAllSettled();
   init_async_to_generator();
-  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "9243bc8b84697a5c9d40bd44db52f29e9c866e3d";
+  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "03d020e97d249f03c9212b8ce5cb5fad4b360522";
   var root = globalThis;
   var rain = root.__RAIN_LOADER__;
   var existingLoader = root.__CLOUDCORD_LOADER__;
