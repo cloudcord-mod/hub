@@ -111,7 +111,6 @@ const root = Object.freeze(jsx('Fragment', Object.freeze({children: Object.freez
 let renderUpdates = 0;
 const unsubscribe = updater.subscribeThemeColors(() => renderUpdates++);
 const wallpaper = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aPZ0AAAAASUVORK5CYII=';
-const render = element => element.type(element.props).props.children;
 
 const rendererRoutes = ['legacy', 'default-export', 'display-name', 'missing-file', 'jsx', 'android-display-name',
   'ios-renderer', 'ios-late-renderer', 'exact-android', 'exact-ios', 'late-exact'];
@@ -134,7 +133,16 @@ for (const route of rendererRoutes) {
   let resolveRenderer;
   let cancelledRenderer = false;
   const hooks = new Map();
-  let memo, memoDeps, refState, state, layoutDeps, cleanupLayout;
+  let memoIndex = 0;
+  let insideWallpaper = false;
+  const memos = [];
+  const render = element => {
+    memoIndex = 0;
+    const provider = element.type(element.props);
+    const surface = provider.props.children;
+    return surface.type(surface.props).props.children;
+  };
+  let refState, state, layoutDeps, cleanupLayout;
   const sameDeps = (next, previous) => previous && next.every((value, index) => Object.is(value, previous[index]));
   const patch = load('patches/background.tsx', {
     'react/jsx-runtime': {jsx, jsxs: jsx},
@@ -156,13 +164,16 @@ for (const route of rendererRoutes) {
     '@metro': {findByFilePathLazy: name => name.endsWith('/MessagesRenderer.tsx') ? rendererModule : exported,
       findByDisplayName: () => ['display-name', 'missing-file'].includes(route) ? component : undefined},
     '@metro/common': {React: {
+      createContext: () => ({Provider: 'WallpaperProvider'}),
+      useContext: () => insideWallpaper,
       isValidElement: value => Boolean(value?.type),
       cloneElement: (element, props) => jsx(element.type, {...element.props, ...props}),
       Fragment: 'Fragment',
       useSyncExternalStore: (_, snapshot) => snapshot(),
       useMemo(factory, deps) {
-        if (!sameDeps(deps, memoDeps)) { memo = factory(); memoDeps = deps; }
-        return memo;
+        const index = memoIndex++;
+        if (!sameDeps(deps, memos[index]?.deps)) memos[index] = {value: factory(), deps};
+        return memos[index].value;
       },
       useRef: initial => refState ??= {current: initial},
       useState: initial => [state === undefined ? initial : state, next => { state = next; }],
@@ -199,6 +210,9 @@ for (const route of rendererRoutes) {
   const wrap = () => hooks.get(exactRoute ? exactTarget : route === 'jsx' ? 'MessagesRenderer' : 'Messages')(null, original);
   if (lateRoute) renderNative = wrap;
   const wrapped = jsxRoute && !lateRoute ? wrap() : component.render();
+  insideWallpaper = true;
+  assert.equal(wrapped.type(wrapped.props), wrapped.props.children, 'nested chat renders without a second wallpaper');
+  insideWallpaper = false;
   if (exactRoute) assert.equal(hooks.get(exactTarget)(null, wrapped), wrapped);
   renderNative = () => root;
   if (iosRoute || exactRoute) {

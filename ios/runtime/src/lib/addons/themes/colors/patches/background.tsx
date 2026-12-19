@@ -15,7 +15,7 @@ import type { StyleProp, ViewStyle } from "react-native";
 
 const Messages = findByFilePathLazy("modules/messages/native/Messages.tsx", true);
 const MessagesRenderer = findByFilePathLazy("modules/messages/native/MessagesRenderer.tsx", true);
-const ChatBackgroundContext = React.createContext(false);
+let chatBackgroundContext: React.Context<boolean> | undefined;
 const styles = StyleSheet.create({
     container: { flex: 1 },
     imageLayer: StyleSheet.absoluteFillObject,
@@ -43,10 +43,11 @@ function tintMessageSurface(node: React.ReactNode, opacity: number, fallback: st
 }
 
 function ThemeBackground({ children, direct }: { children: React.ReactNode; direct?: boolean; }) {
-    const nested = React.useContext(ChatBackgroundContext);
-    return nested ? children : <ChatBackgroundContext.Provider value={true}>
+    const context = chatBackgroundContext ??= React.createContext(false);
+    const nested = React.useContext(context);
+    return nested ? children : <context.Provider value={true}>
         <ChatBackgroundSurface direct={direct}>{children}</ChatBackgroundSurface>
-    </ChatBackgroundContext.Provider>;
+    </context.Provider>;
 }
 
 function ChatBackgroundSurface({ children, direct }: { children: React.ReactNode; direct?: boolean; }) {
