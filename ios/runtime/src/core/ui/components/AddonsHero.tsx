@@ -257,6 +257,9 @@ export default function AddonsHero({ title, color = "#12253A", halo = "#1C3B56",
                     })}
                 </View>
                 <Image accessibilityLabel={title === "CloudCord" ? "CloudCord logo" : "Nim, the CloudCord fox"} source={{ uri: title === "CloudCord" ? cloudcordLogo : nim }}
-                    style={{ width: compact ? 70 : 126, height: compact ? 46 : 106 }} resizeMode="contain" />
+                    style={{
+                        width: compact ? 70 : title === "CloudCord" ? 140 : 126,
+                        height: compact ? 46 : title === "CloudCord" ? 112 : 106,
+                    }} resizeMode="contain" />
             </Animated.View>;
 }
