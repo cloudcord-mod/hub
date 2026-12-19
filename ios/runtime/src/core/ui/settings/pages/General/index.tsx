@@ -134,6 +134,15 @@ export default function General() {
                     />
                 </TableRowGroup>
                 <TableRowGroup title="Troubleshooting">
+                    {(settings.cloudcordSectionHidden || !!settings.cloudcordHiddenTabs?.length) && <TableRow
+                        label="Show hidden tabs"
+                        subLabel="Restore the tabs for your current layout without changing their order."
+                        onPress={() => {
+                            settings.cloudcordSectionHidden = false;
+                            settings.cloudcordHiddenTabs = [];
+                            showToast("CloudCord tabs restored");
+                        }}
+                    />}
                     <TableSwitchRow
                         label={"Safe Mode"}
                         subLabel={"Load CloudCord without loading add-ons"}
@@ -159,8 +168,13 @@ export default function General() {
                         }}
                     />
                 </TableRowGroup>
-                <TableRowGroup title="Advanced">
-                    {advanced && <>
+                {advanced && <TableRowGroup title="Advanced">
+                    <TableRow label="Developer options" arrow
+                        icon={<TableRow.Icon source={findAssetId("WrenchIcon")!} />}
+                        onPress={() => navigation.push("PUPU_CUSTOM_PAGE", { title: "Developer options", render: () => {
+                            const Developer = require("@core/ui/settings/pages/Developer").default;
+                            return <Developer />;
+                        } })} />
                     <TableRow label="Runtime build" subLabel={String((globalThis as any).__CLOUDCORD_RUNTIME_REVISION__ ?? debugInfo.bunny.version).slice(0, 12)} />
                     {settings.cloudcordDiagnosticsEnabled === true && <TableRow arrow label="Diagnostics" subLabel="Runtime status and troubleshooting"
                         onPress={() => navigation.push("PUPU_CUSTOM_PAGE", { title: "Diagnostics", render: () => {
@@ -191,8 +205,7 @@ export default function General() {
                             settings.enableDiscordDeveloperSettings = v;
                         }}
                     />
-                    </>}
-                </TableRowGroup>
+                </TableRowGroup>}
             </Stack>
         </ScrollView>
     );
