@@ -11344,8 +11344,8 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             uri: title === "CloudCord" ? cloudcord_tab_color_default : cloudcord_nim_default
           },
           style: {
-            width: compact ? 70 : 126,
-            height: compact ? 46 : 106
+            width: compact ? 70 : title === "CloudCord" ? 140 : 126,
+            height: compact ? 46 : title === "CloudCord" ? 112 : 106
           },
           resizeMode: "contain"
         })
@@ -77007,7 +77007,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   init_asyncIteratorSymbol();
   init_promiseAllSettled();
   init_async_to_generator();
-  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "e6fe9feb839c66c0a9d0f4356417330984219482";
+  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "6b758dd52ef0046b13a99c5bf361b8bd90c19a85";
   var root = globalThis;
   var rain = root.__RAIN_LOADER__;
   var existingLoader = root.__CLOUDCORD_LOADER__;
