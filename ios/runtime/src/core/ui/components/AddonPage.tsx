@@ -51,6 +51,7 @@ interface AddonPageProps<T extends object, I = any> {
     CardComponent: ComponentType<CardWrapper<T>>;
     ListHeaderComponent?: ComponentType<any>;
     ListFooterComponent?: ComponentType<any>;
+    headerHandlesEmpty?: boolean;
     listHeaderProps?: Record<string, unknown>;
 }
 
@@ -277,8 +278,8 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
                 keyExtractor={getItemKey ? keyExtractor : undefined}
                 keyboardShouldPersistTaps="handled"
                 estimatedItemSize={136}
-                ListHeaderComponent={<>{headerElement}{props.ListHeaderComponent && <props.ListHeaderComponent {...props.listHeaderProps} />}</>}
-                ListEmptyComponent={() => <View style={{ gap: 12, padding: 12, alignItems: "center" }}>
+                ListHeaderComponent={<>{headerElement}{props.ListHeaderComponent && <props.ListHeaderComponent {...props.listHeaderProps} query={query} status={status} filter={filter} hasResults={results.length > 0} />}</>}
+                ListEmptyComponent={props.headerHandlesEmpty ? null : () => <View style={{ gap: 12, padding: 12, alignItems: "center" }}>
                     <Image source={findAssetId("devices_not_found")!} />
                     <Text variant="text-lg/semibold" color="text-default">
                         {filter ? "No plugins match these filters." : "No add-ons match this view."}

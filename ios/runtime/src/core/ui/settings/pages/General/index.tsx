@@ -14,7 +14,7 @@ import { GITHUB } from "@lib/utils/constants";
 import { showToast } from "@lib/ui/toasts";
 import { NavigationNative } from "@metro/common";
 import { AlertActionButton, AlertActions, AlertModal, Stack, TableRow, TableRowGroup, TableSwitchRow } from "@metro/common/components";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Linking, ScrollView } from "react-native";
 
 let offeredModePicker = false;
@@ -50,7 +50,7 @@ export default function General() {
     const canFetchRuntime = typeof BundleUpdaterManager?.checkForUpdates === "function"
         || typeof BundleUpdaterManager?.download === "function";
     const updating = useRef(false);
-    const updateStatus = (settings as any).cloudcordUpdateStatus;
+    const [updateStatus, setUpdateStatus] = useState("");
     const updateDescription = canFetchRuntime
         ? updateStatus || "Check for and download the latest CloudCord update."
         : "In-app updates require a newer CloudCord loader.";
@@ -58,15 +58,15 @@ export default function General() {
     const runUpdate = async () => {
         if (!canFetchRuntime || updating.current) return;
         updating.current = true;
-        (settings as any).cloudcordUpdateStatus = "Checking for updates…";
+        setUpdateStatus("Checking for updates…");
         try {
             const updated = await fetchRuntimeUpdate(BundleUpdaterManager);
-            (settings as any).cloudcordUpdateStatus = updated === false
+            setUpdateStatus(updated === false
                 ? "CloudCord is up to date."
-                : "Update downloaded. Restart Discord to apply it.";
+                : "Update downloaded. Restart Discord to apply it.");
         } catch (error) {
             const detail = error instanceof Error ? error.message : "Please try again.";
-            (settings as any).cloudcordUpdateStatus = "Update failed. " + detail;
+            setUpdateStatus("Update failed. " + detail);
             showToast("CloudCord update failed");
         } finally {
             updating.current = false;
@@ -78,7 +78,7 @@ export default function General() {
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
                 <AddonsHero title="CloudCord" />
                 <TableRowGroup title="Basic">
-                    <TableRow label="Layout mode" arrow onPress={openModePicker}
+                    <TableRow label="Layout mode" subLabel={advanced ? "Switch to Simple to manage tools from Plugins." : "Switch to Developer for advanced tabs and tools."} arrow onPress={openModePicker}
                         trailing={<TableRow.TrailingText text={advanced ? "Developer" : "Simple"} />} />
                     <TableRow label="CloudCord version" icon={<TableRow.Icon source={{ uri: PupuIcon }} />}
                         trailing={<TableRow.TrailingText text="1.5" />} />

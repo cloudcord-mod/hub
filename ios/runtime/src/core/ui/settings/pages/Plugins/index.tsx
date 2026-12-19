@@ -95,19 +95,27 @@ const cloudCordTools = [
   { name: "ResetCloudCord", description: "Review the CloudCord reset confirmation.", icon: "TrashIcon", gate: "developer", tool: "reset" },
 ] as const;
 
-function CloudCordPlugins() {
+type ToolView = { query: string; status: "All" | "Enabled" | "Disabled"; filter: string; hasResults: boolean };
+
+function CloudCordPlugins({ query, status, filter, hasResults }: ToolView) {
   const navigation = NavigationNative.useNavigation();
   const preferences = useProxy(settings);
   const assignment = useMobileTestingAssignment();
   const syncPlugin = useProxy(VdPluginManager.plugins)[CLOUD_SYNC_PLUGIN];
   const visible = cloudCordTools.filter(entry => !("gate" in entry) || (entry.gate === "testing" ? !!assignment : entry.gate === "diagnostics" ? (preferences.cloudcordDiagnosticsEnabled === true || preferences.customProfileDeveloperMode === true) : preferences.customProfileDeveloperMode === true));
-  return <Stack spacing={10} style={{ paddingBottom: 10 }}>
-    {visible.map((entry, index) => {
+  const words = query.toLowerCase().split(/ +/).filter(Boolean);
+  const cards = visible.map(entry => {
+      if (filter || query.startsWith("/")) return null;
+      const aliases = entry.name === "FakeProfile" ? "custom profile pfp avatar banner badges bio display name" : "";
+      const haystack = [entry.name, entry.description, aliases, "author" in entry ? entry.author : "CloudCord"].join(" ").toLowerCase();
+      if (!words.every(word => haystack.includes(word))) return null;
       const feature = "toggle" in entry ? entry.toggle : null;
       const runtime = feature && feature !== "diagnostics" && feature !== "sync" ? require("@core/ui/settings/pages/FakeProfile") : null;
+      const enabled = feature === "diagnostics" ? preferences.cloudcordDiagnosticsCapture === true : feature === "sync" ? syncPlugin?.enabled === true : feature ? runtime.isBuiltInEnabled(feature) : undefined;
+      if (status !== "All" && enabled !== (status === "Enabled")) return null;
       return <BuiltInPluginCard key={entry.name} name={entry.name} icon={entry.icon}
-        description={entry.description} author={"author" in entry ? entry.author : undefined} recommended={index < 3}
-        value={feature === "diagnostics" ? preferences.cloudcordDiagnosticsCapture === true : feature === "sync" ? syncPlugin?.enabled === true : feature ? runtime.isBuiltInEnabled(feature) : undefined}
+        description={entry.description} author={"author" in entry ? entry.author : undefined} recommended={cloudCordTools.indexOf(entry) < 3}
+        value={enabled}
         onChange={feature ? async value => {
           try {
             if (feature === "diagnostics") {
@@ -128,11 +136,12 @@ function CloudCordPlugins() {
             return "tool" in entry ? <ProfilePluginExtras tool={entry.tool} /> : <Profile initialTab={entry.tab} />;
           } });
         }} />;
-    })}
-  </Stack>;
+    }).filter(Boolean);
+  if (!cards.length && !hasResults) return <Text variant="text-md/normal">No plugins found. Try another name or clear the filters.</Text>;
+  return cards.length ? <Stack spacing={10} style={{ paddingBottom: 10 }}>{cards}</Stack> : null;
 }
 
-function PluginSetup({ items }: { items: PluginRow[] }) {
+function PluginSetup({ items, ...view }: ToolView & { items: PluginRow[] }) {
   const [expanded, setExpanded] = useState(false);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -177,7 +186,7 @@ function PluginSetup({ items }: { items: PluginRow[] }) {
         } });
     }} />
     </>}
-    <CloudCordPlugins />
+    <CloudCordPlugins {...view} />
   </Stack>;
 }
 
@@ -191,6 +200,7 @@ function PluginPage(props: PluginPageProps) {
       isEnabled={isPluginRowEnabled}
       importFile={importFile}
       defaultSort="Recommended"
+      headerHandlesEmpty
       ListHeaderComponent={PluginSetup}
       listHeaderProps={{ items }}
       showPluginSummary

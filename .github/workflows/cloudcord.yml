@@ -4633,17 +4633,18 @@ jobs:
 
           async function pickFile(key: "avatarMedia" | "bannerMedia") {
               const token = beginMediaSelection(key);
-              const picker = findByProps("pickSingle", "isCancel") as any;
-              if (!picker?.pickSingle) throw new Error("The system file picker is unavailable.");
+              const picker = (findByProps("pickSingle", "isCancel") || findByProps("pickSingle") || findByProps("pick", "types")) as any;
+              if (!picker?.pickSingle && !picker?.pick) throw new Error("The system file picker is unavailable. Try Photos instead.");
               try {
-                  const asset = await picker.pickSingle({
+                  const selection = await (picker.pickSingle || picker.pick).call(picker, {
                       type: picker.types?.images || "image/*",
                       mode: "import",
                       copyTo: "documentDirectory"
                   });
+                  const asset = Array.isArray(selection) ? selection[0] : selection;
                   return asset ? await saveMedia(key, asset, token) : false;
               } catch (error) {
-                  if (picker.isCancel?.(error)) return false;
+                  if (picker.isCancel?.(error) || (error as any)?.code === "DOCUMENT_PICKER_CANCELED") return false;
                   throw error;
               }
           }
@@ -4665,8 +4666,9 @@ jobs:
               });
               if (result?.didCancel) return false;
               if (result?.errorCode) throw new Error(result.errorMessage || "The photo picker failed.");
-              const asset = result?.assets?.[0];
-              return asset ? await saveMedia(key, asset, token) : false;
+              const asset = result?.assets?.[0] ?? (Array.isArray(result) ? result[0] : result);
+              if (!asset?.uri && !asset?.fileCopyUri) throw new Error("No photo was returned. Try selecting it from Files.");
+              return await saveMedia(key, asset, token);
           }
 
           class NamePreviewBoundary extends Component<any, { failed: boolean }> {
