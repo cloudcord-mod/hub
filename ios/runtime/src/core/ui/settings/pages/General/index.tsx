@@ -14,29 +14,74 @@ import { GITHUB } from "@lib/utils/constants";
 import { showToast } from "@lib/ui/toasts";
 import { NavigationNative } from "@metro/common";
 import { AlertActionButton, AlertActions, AlertModal, Stack, TableRow, TableRowGroup, TableSwitchRow } from "@metro/common/components";
-import { Linking, Platform, ScrollView } from "react-native";
+import { useEffect, useRef } from "react";
+import { Linking, ScrollView } from "react-native";
+
+let offeredModePicker = false;
+
+function openModePicker() {
+    const chooseMode = (developer: boolean) => {
+        settings.customProfileDeveloperMode = developer;
+        settings.cloudcordModeChosen = true;
+    };
+
+    openAlert("cloudcord-layout-mode", <AlertModal
+        title="Which mode do you want?"
+        content={"Simple keeps CloudCord, Plugins, Themes and Fonts easy to find. Configure tools from their plugin cards.\n\nDeveloper keeps the existing layout with advanced tabs and tools. You can switch anytime from the CloudCord tab."}
+        actions={<AlertActions>
+            <AlertActionButton text="Simple" variant="primary" onPress={() => chooseMode(false)} />
+            <AlertActionButton text="Developer" variant="secondary" onPress={() => chooseMode(true)} />
+        </AlertActions>}
+    />);
+}
 
 export default function General() {
     useProxy(settings);
 
+    useEffect(() => {
+        if (settings.cloudcordModeChosen || offeredModePicker) return;
+        offeredModePicker = true;
+        openModePicker();
+    }, []);
+
     const debugInfo = getDebugInfo();
+    const advanced = settings.customProfileDeveloperMode === true;
     const navigation = NavigationNative.useNavigation();
     const canFetchRuntime = typeof BundleUpdaterManager?.checkForUpdates === "function"
         || typeof BundleUpdaterManager?.download === "function";
-    const recoveryInstructions = Platform.OS === "android"
-        ? "Hold Volume Up in Discord, then choose Use stable runtime. This is available on current CloudCord Manager installs."
-        : "Shake the device in Discord, then choose Refetch Bundle in the recovery menu.";
+    const updating = useRef(false);
+    const updateStatus = (settings as any).cloudcordUpdateStatus;
+    const updateDescription = canFetchRuntime
+        ? updateStatus || "Check for and download the latest CloudCord update."
+        : "In-app updates require a newer CloudCord loader.";
+
+    const runUpdate = async () => {
+        if (!canFetchRuntime || updating.current) return;
+        updating.current = true;
+        (settings as any).cloudcordUpdateStatus = "Checking for updates…";
+        try {
+            const updated = await fetchRuntimeUpdate(BundleUpdaterManager);
+            (settings as any).cloudcordUpdateStatus = updated === false
+                ? "CloudCord is up to date."
+                : "Update downloaded. Restart Discord to apply it.";
+        } catch (error) {
+            const detail = error instanceof Error ? error.message : "Please try again.";
+            (settings as any).cloudcordUpdateStatus = "Update failed. " + detail;
+            showToast("CloudCord update failed");
+        } finally {
+            updating.current = false;
+        }
+    };
 
     return (
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 38 }}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ width: "100%", maxWidth: 960, alignSelf: "center", paddingBottom: 40 }}>
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-                <AddonsHero title="Overview" />
-                <TableRowGroup title={Strings.INFO}>
-                    <TableRow
-                        label={Strings.PUPU}
-                        icon={<TableRow.Icon source={{ uri: PupuIcon }} />}
-                        trailing={<TableRow.TrailingText text={debugInfo.bunny.version} />}
-                    />
+                <AddonsHero title="CloudCord" />
+                <TableRowGroup title="Basic">
+                    <TableRow label="Layout mode" arrow onPress={openModePicker}
+                        trailing={<TableRow.TrailingText text={advanced ? "Developer" : "Simple"} />} />
+                    <TableRow label="CloudCord version" icon={<TableRow.Icon source={{ uri: PupuIcon }} />}
+                        trailing={<TableRow.TrailingText text="1.5" />} />
                     <TableRow
                         label={"Discord"}
                         icon={<TableRow.Icon source={findAssetId("Discord")!} />}
@@ -72,45 +117,23 @@ export default function General() {
                         onPress={() => Linking.openURL(GITHUB)}
                     />
                 </TableRowGroup>
-                <TableRowGroup title={Strings.ACTIONS}>
+                <TableRowGroup title="Updates">
                     {canFetchRuntime && (globalThis as any).__CLOUDCORD_ORIGINAL_RAIN__ && <TableSwitchRow
                         label="Auto-update"
                         subLabel="Check every five minutes. Saved updates apply after Discord restarts."
                         value={(settings as any).cloudcordAutoUpdate !== false}
                         onValueChange={(value: boolean) => (settings as any).cloudcordAutoUpdate = value}
                     />}
-                    {canFetchRuntime && <TableRow label="Update status" subLabel={(settings as any).cloudcordUpdateStatus || "No update check yet"} />}
-                    <TableRow label="Loaded runtime" subLabel={String((globalThis as any).__CLOUDCORD_RUNTIME_REVISION__ ?? "Unknown").slice(0, 12)} />
-                    {canFetchRuntime ? <TableRow label="Fetch Runtime" subLabel="Download the latest runtime. Reopen Discord to apply it." onPress={async () => {
-                        (settings as any).cloudcordUpdateStatus = "Checking for updates…";
-                        try {
-                            const updated = await fetchRuntimeUpdate(BundleUpdaterManager);
-                            (settings as any).cloudcordUpdateStatus = updated === false
-                                ? "CloudCord is up to date."
-                                : "Latest runtime saved. Reopen Discord to apply it.";
-                        } catch (error) {
-                            const message = error instanceof Error ? error.message : "Runtime download failed";
-                            (settings as any).cloudcordUpdateStatus = message;
-                            showToast(message);
-                        }
-                    }} /> : <TableRow label="Update through recovery" subLabel={recoveryInstructions} />}
-                    {settings.cloudcordDiagnosticsEnabled === true && <TableRow arrow label="Diagnostics" subLabel="Runtime status and troubleshooting"
-                        onPress={() => navigation.push("PUPU_CUSTOM_PAGE", { title: "Diagnostics", render: () => {
-                            const Diagnostics = require("@core/ui/settings/pages/Diagnostics").default;
-                            return <Diagnostics />;
-                        } })} />}
-                    <TableSwitchRow
-                        label="Capture diagnostic events"
-                        subLabel="Keep troubleshooting details while you use CloudCord"
-                        icon={<TableRow.Icon source={findAssetId("WrenchIcon")!} />}
-                        value={settings.cloudcordDiagnosticsEnabled === true}
-                        onValueChange={(value: boolean) => settings.cloudcordDiagnosticsEnabled = value}
-                    />
+                    <TableRow label="Update" subLabel={updateDescription}
+                        icon={<TableRow.Icon source={findAssetId("RetryIcon")!} />}
+                        onPress={canFetchRuntime ? runUpdate : undefined} />
                     <TableRow
                         label={(globalThis as any).__CLOUDCORD_ORIGINAL_RAIN__ ? "Update runtime & restart" : Strings.RELOAD_DISCORD}
                         icon={<TableRow.Icon source={findAssetId("RetryIcon")!} />}
                         onPress={requestDiscordReload}
                     />
+                </TableRowGroup>
+                <TableRowGroup title="Troubleshooting">
                     <TableSwitchRow
                         label={"Safe Mode"}
                         subLabel={"Load CloudCord without loading add-ons"}
@@ -136,10 +159,25 @@ export default function General() {
                         }}
                     />
                 </TableRowGroup>
-                <TableRowGroup title={Strings.MISCELLANEOUS}>
+                <TableRowGroup title="Advanced">
+                    {advanced && <>
+                    <TableRow label="Runtime build" subLabel={String((globalThis as any).__CLOUDCORD_RUNTIME_REVISION__ ?? debugInfo.bunny.version).slice(0, 12)} />
+                    {settings.cloudcordDiagnosticsEnabled === true && <TableRow arrow label="Diagnostics" subLabel="Runtime status and troubleshooting"
+                        onPress={() => navigation.push("PUPU_CUSTOM_PAGE", { title: "Diagnostics", render: () => {
+                            const Diagnostics = require("@core/ui/settings/pages/Diagnostics").default;
+                            return <Diagnostics />;
+                        } })} />}
+                    <TableSwitchRow
+                        label="Show diagnostics"
+                        subLabel="Show troubleshooting tools and capture options"
+                        icon={<TableRow.Icon source={findAssetId("WrenchIcon")!} />}
+                        value={settings.cloudcordDiagnosticsEnabled === true}
+                        onValueChange={(value: boolean) => settings.cloudcordDiagnosticsEnabled = value}
+                    />
+
                     <TableSwitchRow
                         label="Collapse CloudCord in settings"
-                        subLabel="Keeps Overview available so you can restore the other tabs."
+                        subLabel="Keeps the CloudCord tab available so you can restore the other tabs."
                         icon={<TableRow.Icon source={findAssetId("SettingsIcon") || findAssetId("WrenchIcon")} />}
                         value={settings.cloudcordSectionHidden ?? false}
                         onValueChange={(value: boolean) => settings.cloudcordSectionHidden = value}
@@ -153,6 +191,7 @@ export default function General() {
                             settings.enableDiscordDeveloperSettings = v;
                         }}
                     />
+                    </>}
                 </TableRowGroup>
             </Stack>
         </ScrollView>

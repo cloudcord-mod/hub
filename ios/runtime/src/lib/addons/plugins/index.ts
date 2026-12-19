@@ -5,6 +5,7 @@ import { awaitStorage, createStorage, getPreloadedStorage, preloadStorageIfExist
 import { safeFetch } from "@lib/utils";
 import { OFFICIAL_PLUGINS_REPO_URL } from "@lib/utils/constants";
 import { semver } from "@metro/common";
+import { Platform } from "react-native";
 
 import { createBunnyPluginApi } from "./api";
 import * as t from "./types";
@@ -394,7 +395,19 @@ export async function updatePlugins() {
         corePluginInstances.set(id, instance);
     }
 
-    if (!settings.safeMode?.enabled) void updateAllRepository();
+    if (settings.safeMode?.enabled) return;
+
+    // The installed catalog is already in storage. Give Android's first
+    // screen time to settle before refreshing remote manifests.
+    if (Platform.OS !== "android") {
+        void updateAllRepository();
+        return;
+    }
+
+    const refreshTimer = setTimeout(() => {
+        if (!settings.safeMode?.enabled) void updateAllRepository();
+    }, 2500);
+    return () => clearTimeout(refreshTimer);
 }
 
 /**

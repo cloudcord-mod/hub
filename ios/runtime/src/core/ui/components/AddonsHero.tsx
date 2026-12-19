@@ -1,3 +1,4 @@
+import cloudcordLogo from "@assets/icons/cloudcord-tab-color.png";
 import nim from "@assets/icons/cloudcord-nim.png";
 import { React } from "@metro/common";
 import { AccessibilityInfo, Animated, Image, Pressable, Text, View } from "react-native";
@@ -255,7 +256,7 @@ export default function AddonsHero({ title, color = "#12253A", halo = "#1C3B56",
                             : <Text key={index} style={{ color: "#DCEFFF", fontSize: 26, fontWeight: "700" }}>{word}</Text>;
                     })}
                 </View>
-                <Image accessibilityLabel="Nim, the CloudCord fox" source={{ uri: nim }}
+                <Image accessibilityLabel={title === "CloudCord" ? "CloudCord logo" : "Nim, the CloudCord fox"} source={{ uri: title === "CloudCord" ? cloudcordLogo : nim }}
                     style={{ width: compact ? 70 : 126, height: compact ? 46 : 106 }} resizeMode="contain" />
             </Animated.View>;
 }

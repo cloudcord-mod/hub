@@ -1,3 +1,4 @@
+import { patchRuntimeSource } from "@lib/api/settings";
 import AddonsHero from "@core/ui/components/AddonsHero";
 import { PupuIcon } from "@core/ui/settings";
 import { useProxy } from "@core/vendetta/storage";
@@ -226,7 +227,7 @@ export default function Diagnostics() {
             loader: debug.bunny.loader,
             broadcastCheck,
             diagnosticsCapture: settings.cloudcordDiagnosticsCapture === true,
-            runtimeSource: loaderConfig.customLoadUrl.enabled ? "custom" : "stable",
+            runtimeSource: loaderConfig.customLoadUrl?.enabled ?? false ? "custom" : "stable",
             profileIdentity: (() => {
                 const state = (globalThis as any).__CLOUDCORD_PROFILE_DIAGNOSTICS__;
                 return state ? {
@@ -294,11 +295,11 @@ export default function Diagnostics() {
                     label="Use custom runtime"
                     subLabel="Restart Discord to apply a change to the runtime source"
                     icon={<TableRow.Icon source={{ uri: PupuIcon }} />}
-                    value={loaderConfig.customLoadUrl.enabled}
-                    onValueChange={(value: boolean) => loaderConfig.customLoadUrl.enabled = value}
+                    value={loaderConfig.customLoadUrl?.enabled ?? false}
+                    onValueChange={(value: boolean) => patchRuntimeSource({ enabled: value })}
                 />
-                {loaderConfig.customLoadUrl.enabled && <TableRow label={<View style={{ width: "100%", gap: 10 }}>
-                    <TextInput size="lg" value={loaderConfig.customLoadUrl.url} placeholder="https://…/cc.js" onChange={(value: any) => loaderConfig.customLoadUrl.url = typeof value === "string" ? value : value?.nativeEvent?.text ?? ""} />
+                {(loaderConfig.customLoadUrl?.enabled ?? false) && <TableRow label={<View style={{ width: "100%", gap: 10 }}>
+                    <TextInput size="lg" value={loaderConfig.customLoadUrl?.url ?? ""} placeholder="https://…/cc.js" onChange={(value: any) => patchRuntimeSource({ url: typeof value === "string" ? value : value?.nativeEvent?.text ?? "" })} />
                 </View>} />}
                 <TableRow label="Reload runtime" onPress={async () => {
                     try {

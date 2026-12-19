@@ -1,3 +1,4 @@
+import { patchRuntimeSource } from "@lib/api/settings";
 import AddonsHero from "@core/ui/components/AddonsHero";
 import { Strings } from "@core/i18n";
 import { CheckState, useFileExists } from "@core/ui/hooks/useFS";
@@ -158,15 +159,15 @@ export default function Developer() {
                                 label={Strings.LOAD_FROM_CUSTOM_URL}
                                 subLabel={Strings.LOAD_FROM_CUSTOM_URL_DEC}
                                 icon={<TableRow.Icon source={findAssetId("copy")} />}
-                                value={loaderConfig.customLoadUrl.enabled}
+                                value={loaderConfig.customLoadUrl?.enabled ?? false}
                                 onValueChange={(v: boolean) => {
-                                    loaderConfig.customLoadUrl.enabled = v;
+                                    patchRuntimeSource({ enabled: v });
                                 }}
                             />
-                            {loaderConfig.customLoadUrl.enabled && <TableRow label={<TextInput
-                                defaultValue={loaderConfig.customLoadUrl.url}
+                            {(loaderConfig.customLoadUrl?.enabled ?? false) && <TableRow label={<TextInput
+                                defaultValue={loaderConfig.customLoadUrl?.url ?? ""}
                                 size="md"
-                                onChange={(v: string) => loaderConfig.customLoadUrl.url = v}
+                                onChange={(v: string) => patchRuntimeSource({ url: v })}
                                 placeholder="http://localhost:4040/cloudcord.js"
                                 label={Strings.PUPU_URL}
                             />} />}

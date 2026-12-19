@@ -149,6 +149,8 @@ jobs:
           mkdir -p src/core/ui/settings/pages/Addons
           mkdir -p src/core/ui/settings/pages/Tools
           cp "../ios/runtime/src/core/ui/settings/pages/Tools/index.tsx" "src/core/ui/settings/pages/Tools/index.tsx"
+          cp "../ios/runtime/src/assets/icons/cloudcord-tab.png" "src/assets/icons/cloudcord-tab.png"
+          cp "../ios/runtime/src/assets/icons/cloudcord-tab-color.png" "src/assets/icons/cloudcord-tab-color.png"
           cp "../ios/runtime/src/assets/icons/cloudcord-nim.png" "src/assets/icons/cloudcord-nim.png"
           cp "../ios/runtime/src/core/ui/settings/pages/Addons/index.tsx" "src/core/ui/settings/pages/Addons/index.tsx"
           cp "../ios/runtime/src/core/ui/components/AddonPage.tsx" "src/core/ui/components/AddonPage.tsx"
@@ -287,7 +289,6 @@ jobs:
           TSX
 
           cat > src/core/ui/settings/pages/StoreCloud/index.tsx <<'TSX'
-          import AddonsHero from "@core/ui/components/AddonsHero";
           import { VdPluginManager } from "@core/vendetta/plugins";
           import { useProxy } from "@core/vendetta/storage";
           import ScaledPluginSettings from "@core/ui/settings/components/ScaledPluginSettings";
@@ -383,14 +384,10 @@ jobs:
               }
 
               return (
-                  <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 38 }}>
-                      <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-                          <AddonsHero title="CloudSync" />
-                          <TableRowGroup title="CloudSync">
+                  <ScrollView style={{ flex: 1 }} contentContainerStyle={{ width: "100%", maxWidth: 960, alignSelf: "center", padding: 16, paddingBottom: 48 }}>
+                      <Stack spacing={16}>
+                          <TableRowGroup title="Sync and backups">
                               <View style={{ paddingHorizontal: 12, paddingBottom: 12 }}>
-                                  <Text variant="heading-md/semibold" color="text-normal">
-                                      CloudSync
-                                  </Text>
                                   <Text variant="text-sm/medium" color="text-muted">
                                       Connect StoreCloud to sync supported settings and manage cloud backups on this device.
                                   </Text>
@@ -3524,11 +3521,46 @@ jobs:
               { value: 5, label: "Cake" }, { value: 6, label: "Chest" }, { value: 7, label: "Coffee" }, { value: 8, label: "Seasonal box" },
               { value: 9, label: "Seasonal cake" }, { value: 10, label: "Seasonal chest" }, { value: 11, label: "Seasonal coffee" }, { value: 12, label: "Nitroween" }
           ];
-          type ExtrasState = { fakeNitro?: boolean; giftCode?: string; giftPlan?: string; giftStyle?: number; boosts?: Record<string, any>; fakeOrbs?: number; fakeOrbInventory?: Record<string, string[]> };
+          type ExtrasState = { fakeNitro?: boolean; giftCode?: string; giftPlan?: string; giftStyle?: number; boosts?: Record<string, any>; fakeOrbs?: number; orbsPaused?: boolean; giftPaused?: boolean; fakeOrbInventory?: Record<string, string[]> };
           const fakeRequestIds = new Set<string>();
           let localRequestActions: ReturnType<typeof installLocalRelationshipActions> | undefined;
           function extrasState(): ExtrasState { const value = (settings as any)[EXTRAS_KEY]; return value && typeof value === "object" ? value : {}; }
           function setExtras(next: ExtrasState) { (settings as any)[EXTRAS_KEY] = next; }
+
+          export type BuiltInToggle = "profile" | "orbs" | "gift" | "nitro";
+
+          export function isBuiltInEnabled(tool: BuiltInToggle): boolean {
+              const state = extrasState();
+              if (tool === "profile") return rootSettings.fakeProfile?.enabled === true;
+              if (tool === "nitro") return state.fakeNitro === true;
+              if (tool === "orbs") return fakeOrbCount() !== null;
+              return Boolean(state.giftCode && !state.giftPaused);
+          }
+
+          export function setBuiltInEnabled(tool: BuiltInToggle, enabled: boolean) {
+              const state = extrasState();
+              if (tool === "profile") {
+                  bindSavedPreview();
+                  rootSettings.fakeProfile = { ...preview, enabled, syncRevision: Date.now() };
+                  preview = rootSettings.fakeProfile as PreviewSettings;
+                  suppressOwnPullUntil = Date.now() + 15000;
+                  queueSharedPublish();
+                  clearCache();
+                  refreshPreview();
+                  if (currentUserId) reapplyBadgeDirectory(currentUserId);
+                  applyFakeNitro();
+              } else if (tool === "nitro") {
+                  setExtras({ ...state, fakeNitro: enabled });
+                  applyFakeNitro();
+              } else if (tool === "orbs") {
+                  setExtras({ ...state, fakeOrbs: enabled ? state.fakeOrbs ?? 0 : state.fakeOrbs, orbsPaused: !enabled });
+                  if (enabled) installOrbHooks();
+                  refreshOrbs();
+              } else {
+                  setExtras({ ...state, giftPaused: !enabled, giftCode: enabled ? state.giftCode || newGiftCode() : state.giftCode });
+              }
+          }
+
           function extrasHttp() { for (const candidate of [findByProps("getAPIBaseURL", "get"), (findByProps("HTTP") as any)?.HTTP, findByProps("get", "post", "put", "del")]) if (typeof (candidate as any)?.get === "function") return candidate as any; return null; }
           let ownedNitroOverride: { state: any; ownerId: string; previous: any } | null = null;
           function restoreFakeNitroOverride(accountChanged = false) {
@@ -3633,6 +3665,8 @@ jobs:
           }
           let giftHookInstalled = false;
           // Only the link made on this device resolves as a gift, and only here.
+          const activeGiftCode = () => { const state = extrasState(); return state.giftPaused ? undefined : state.giftCode; };
+
           function installGiftHook() {
               if (giftHookInstalled) return;
               giftHookInstalled = true;
@@ -3640,7 +3674,7 @@ jobs:
               // our code 404s. Answer that failure with the fake gift right after it,
               // without wrapping the dispatcher itself (Flux forbids nested dispatches).
               FluxDispatcher.subscribe("GIFT_CODE_RESOLVE_FAILURE", (action: any) => {
-                  const code = extrasState().giftCode;
+                  const code = activeGiftCode();
                   if (!code || action?.code !== code) return;
                   setTimeout(() => { try { FluxDispatcher.dispatch({ type: "GIFT_CODE_RESOLVE_SUCCESS", giftCode: fakeGiftBody(code) }); } catch {} }, 0);
               });
@@ -3648,13 +3682,13 @@ jobs:
               const match = (req: any) => typeof req?.url === "string" ? req.url.match(/\/entitlements\/gift-codes\/([A-Za-z0-9-]+)(\/redeem)?/) : null;
               instead("get", http, (args: any[], original: any) => {
                   // Any error in this check sends the request to Discord unchanged.
-                  let m: any = null, code: any = null; try { m = match(args[0]); code = extrasState().giftCode; } catch {}
+                  let m: any = null, code: any = null; try { m = match(args[0]); code = activeGiftCode(); } catch {}
                   if (m && !m[2] && code && m[1] === code) return Promise.resolve({ ok: true, status: 200, body: fakeGiftBody(code), headers: {} });
                   return original(...args);
               });
               instead("post", http, (args: any[], original: any) => {
                   // Any error in this check sends the request to Discord unchanged.
-                  let m: any = null, code: any = null; try { m = match(args[0]); code = extrasState().giftCode; } catch {}
+                  let m: any = null, code: any = null; try { m = match(args[0]); code = activeGiftCode(); } catch {}
                   if (m?.[2] && code && m[1] === code) { showToast("This is your fake gift. It only looks real on your device."); return Promise.reject({ ok: false, status: 400, body: { code: 50050, message: "This gift is only a preview on this device." } }); }
                   return original(...args);
               });
@@ -3722,7 +3756,7 @@ jobs:
           let boostHooksInstalled = false;
           // Fake orbs: the wallet shows our number instead of the real balance, only on this device.
           const orbHooked: { currency?: any; wallet?: any } = {};
-          const fakeOrbCount = () => { const value = extrasState().fakeOrbs; return typeof value === "number" && value >= 0 ? value : null; };
+          const fakeOrbCount = () => { const state = extrasState(); if (state.orbsPaused) return null; const value = state.fakeOrbs; return typeof value === "number" && value >= 0 ? value : null; };
           const orbPreviews = [
               { id: "cloud-frame", name: "Cloud Frame", cost: 250 },
               { id: "blue-comet", name: "Blue Comet", cost: 500 },
@@ -3745,7 +3779,7 @@ jobs:
                           onPress={() => {
                               if (owner !== currentUserId) return;
                               const latest = extrasState();
-                              const balance = latest.fakeOrbs;
+                              const balance = fakeOrbCount();
                               const items = latest.fakeOrbInventory?.[owner] ?? [];
                               if (!Number.isSafeInteger(balance) || balance! < item.cost || items.includes(item.id)) return;
                               setExtras({ ...latest, fakeOrbs: balance! - item.cost, fakeOrbInventory: { ...latest.fakeOrbInventory, [owner]: [...items, item.id] } });
@@ -4071,7 +4105,7 @@ jobs:
                   attachments: [], embeds: [], mentions: [], mention_roles: [], mention_everyone: false, pinned: false, tts: false, components: [] } });
               showToast("Fake boost message added to the channel.");
           }
-          function BoostSection({ refresh }: { refresh: () => void }) {
+          function BoostSection({ refresh, tool }: { refresh: () => void; tool?: "boosts" | "server" | "roles" }) {
               const K = require("@core/ui/settings/components/ProfileStudio") as typeof import("@core/ui/settings/components/ProfileStudio");
               const [times, setTimes] = useState(1);
               const [reached, setReached] = useState(0);
@@ -4092,21 +4126,23 @@ jobs:
               const query = roleQuery.trim().toLowerCase();
               const shownRoles = roles.filter((role: any) => !role.managed && (!query || String(role.name).toLowerCase().includes(query))).slice(0, 40);
               const toggleRole = (id: string) => { const next = new Set(chosenRoles); if (next.has(id)) next.delete(id); else next.add(id); set({ roles: [...next] }); };
-              return <K.Section title="Fake server" description={guild ? "For " + guild.name + ". Only on this device." : guildId ? "You're not in a server with that ID." : "Enter a server ID, or open a server first."}>
-                  <K.Field label="Server ID" hint="Long-press a server → Copy Server ID"><TextInput value={chosenId} placeholder="123456789012345678" keyboardType="number-pad" onChangeText={(text: string) => setChosenId(text.replace(/\D/g, ""))} placeholderTextColor="#777" /></K.Field>
+              return <K.Section title={tool === "roles" ? "Fake Roles" : tool === "boosts" ? "Fake Boosts" : "Fake Server"} description={guild ? "For " + guild.name + ". Only on this device." : guildId ? "You're not in a server with that ID." : "Enter a server ID, or open a server first."}>
+                  <K.Field label="Server ID" hint="Long-press a server → Copy Server ID"><K.Input value={chosenId} placeholder="123456789012345678" keyboardType="number-pad" onChangeText={(text: string) => setChosenId(text.replace(/\D/g, ""))} placeholderTextColor="#777" /></K.Field>
                   {guild ? <>
-                      <K.Field label="Boosts"><K.Chips options={[1, 2, 3, 5, 10].map(value => ({ value, label: value + "x" }))} value={times} onChange={(value: number) => setTimes(value)} /></K.Field>
+                      {!tool || tool === "boosts" ? <><K.Field label="Boosts"><K.Chips options={[1, 2, 3, 5, 10].map(value => ({ value, label: value + "x" }))} value={times} onChange={(value: number) => setTimes(value)} /></K.Field>
                       <K.Field label="Message"><K.Chips options={[{ value: 0, label: "Just boosted" }, { value: 1, label: "Level 1" }, { value: 2, label: "Level 2" }, { value: 3, label: "Level 3" }]} value={reached} onChange={(value: number) => setReached(value)} /></K.Field>
                       <Button text="Send fake boost message" variant="primary" size="sm" onPress={() => sendFakeBoostMessage(times, reached)} />
                       <K.Field label="Server boosts" hint={(fake.boostCount != null ? "Level " + tierForBoosts(fake.boostCount) + " completed. " : "") + "2 boosts = level 1, 7 = level 2, 14 = level 3. Only on your screen. Empty for the real count"}><TextInput defaultValue={fake.boostCount == null ? "" : String(fake.boostCount)} placeholder="14" keyboardType="number-pad" onChangeText={(text: string) => { const clean = text.replace(/\D/g, "").slice(0, 6); set({ boostCount: clean ? Number(clean) : undefined }); }} placeholderTextColor="#777" /></K.Field>
                       {fake.boostCount == null && <ToggleRow label="Show this server as Level 3" subLabel="Perks look unlocked here. Real limits don't change" value={fake.level === true} onPress={() => set({ level: !fake.level })} />}
-                      <ToggleRow label="Show as a Partner server" subLabel="Partner badge next to the server name" value={fake.partner === true} onPress={() => set({ partner: !fake.partner })} />
+                      </> : null}
+                      {!tool || tool === "server" ? <><ToggleRow label="Show as a Partner server" subLabel="Partner badge next to the server name" value={fake.partner === true} onPress={() => set({ partner: !fake.partner })} />
                       <ToggleRow label="Show as a Verified server" subLabel="Verified check next to the server name" value={fake.verified === true} onPress={() => set({ verified: !fake.verified })} />
                       <K.Field label="Members" hint="Leave empty for the real count"><TextInput defaultValue={fake.members == null ? "" : String(fake.members)} placeholder="25000" keyboardType="number-pad" onChangeText={(text: string) => { const clean = text.replace(/\D/g, ""); set({ members: clean ? Number(clean) : undefined }); }} placeholderTextColor="#777" /></K.Field>
                       <K.Field label="Online" hint="Leave empty for the real count"><TextInput defaultValue={fake.online == null ? "" : String(fake.online)} placeholder="4000" keyboardType="number-pad" onChangeText={(text: string) => { const clean = text.replace(/\D/g, ""); set({ online: clean ? Number(clean) : undefined }); }} placeholderTextColor="#777" /></K.Field>
                       <ToggleRow label="Show me as the server owner" subLabel="Crown next to your name. Owner actions still fail" value={fake.owner === true} onPress={() => set({ owner: !fake.owner })} />
                       <ToggleRow label="Show me as a booster here" subLabel="Boosting icon by your name in this server" value={fake.booster === true} onPress={() => set({ booster: !fake.booster })} />
-                      <K.Field label={"Fake roles" + (chosenRoles.size ? " (" + chosenRoles.size + ")" : "")} hint="Name colour, role icon and member list group follow your highest role. Only on this device.">
+                      </> : null}
+                      {!tool || tool === "roles" ? <><K.Field label={"Fake roles" + (chosenRoles.size ? " (" + chosenRoles.size + ")" : "")} hint="Name colour, role icon and member list group follow your highest role. Only on this device.">
                           <TextInput value={roleQuery} placeholder="Search roles" autoCapitalize="none" autoCorrect={false} onChangeText={setRoleQuery} placeholderTextColor="#777" />
                       </K.Field>
                       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
@@ -4120,7 +4156,7 @@ jobs:
                           {!shownRoles.length ? <Text variant="text-sm/medium" color="text-muted">No roles found.</Text> : null}
                       </View>
                       {chosenRoles.size ? <Button text="Remove all fake roles" variant="secondary" size="sm" onPress={() => set({ roles: [] })} /> : null}
-                      <VisualRolesEditor fake={fake} roles={roles} onChange={set} />
+                      <VisualRolesEditor fake={fake} roles={roles} onChange={set} /></> : null}
                   </> : null}
               </K.Section>;
           }
@@ -4239,6 +4275,7 @@ jobs:
               const existing = savedConversations().find(item => item.channelId === channelId);
               const [draft, setDraft] = useState<FakeConversation | null>(() => existing ? JSON.parse(JSON.stringify(existing)) : channelId ? { id: newKey(), name: "Fake conversation", channelId, people: [], lines: [] } : null);
               const [personInput, setPersonInput] = useState("");
+              const [showOptions, setShowOptions] = useState(false);
               const [inputKey, setInputKey] = useState(0);
               if (!draft) return <K.Section title="Fake conversation" description="Open a chat first, then come back here."><Text variant="text-sm/medium" color="text-muted">No chat is open.</Text></K.Section>;
               const name = (person: FakePerson) => { const user = person.userId ? users?.getUser?.(person.userId) : null; return person.name || user?.globalName || user?.username || person.userId || "Person"; };
@@ -4272,25 +4309,29 @@ jobs:
                   const real = person.userId ? (findByStoreName("ChannelStore") as any)?.getDMFromUserId?.(person.userId) : undefined;
                   update({ dm: { person: person.key, local: !real }, channelId: real || newLocalChannelId() });
               };
-              return <K.Section title={"Fake conversation in " + (channel?.name ? "#" + channel.name : "this chat")} description="Only you see these messages. Nothing is sent.">
+              return <K.Section title="Fake Messages" description="Messages stay on this device. Nothing is sent.">
+                  <Text variant="text-sm/medium" color="text-muted">{channel?.name ? "#" + channel.name : "Current chat"}</Text>
+                  <K.Button label={showOptions ? "Hide options" : "More options"} onPress={() => setShowOptions(value => !value)} />
+                  {showOptions ? <>
                   <K.Field label="Show it in">
                       <K.Chips options={[{ value: "chat", label: "This chat" }, ...draft.people.filter(person => person.userId !== me?.id).map(person => ({ value: person.key, label: "DM with " + name(person) }))]} value={draft.dm?.person ?? "chat"} onChange={setWhere} />
                   </K.Field>
                   {draft.dm ? <Text variant="text-xs/medium" color="text-muted">{draft.dm.local ? "Adds a DM to your DM list that only exists on this device. What you type there stays on this device too." : "Uses your real DM with them; the fake messages only show for you."}</Text> : null}
+                  </> : null}
                   <K.Field label={"People (" + draft.people.length + "/" + MAX_FAKE_PEOPLE + ")"}>
                       <K.Chips options={draft.people.map(person => ({ value: person.key, label: name(person) + " ×" }))} value={""} onChange={(key: string) => update({ people: draft.people.filter(item => item.key !== key), lines: draft.lines.filter(line => line.person !== key) })} />
                   </K.Field>
-                  <K.Field label="Add a friend">
+                  {showOptions ? <K.Field label="Add a friend">
                       <K.Chips options={[...(me ? [{ value: me.id, label: "You" }] : []), ...friendIds.map(id => ({ value: id, label: users?.getUser?.(id)?.globalName || users?.getUser?.(id)?.username || id }))]} value={""} onChange={(id: string) => addPerson({ userId: id })} />
-                  </K.Field>
-                  <K.Field label="Or a user ID, or a made-up name"><TextInput key={inputKey} defaultValue={personInput} placeholder="User ID or name" autoCapitalize="none" autoCorrect={false} onChangeText={setPersonInput} onSubmitEditing={addFromInput} placeholderTextColor="#777" /></K.Field>
+                  </K.Field> : null}
+                  <K.Field label="Person"><TextInput key={inputKey} defaultValue={personInput} placeholder="User ID or name" autoCapitalize="none" autoCorrect={false} onChangeText={setPersonInput} onSubmitEditing={addFromInput} placeholderTextColor="#777" /></K.Field>
                   <Button text="Add person" variant="secondary" size="sm" onPress={addFromInput} />
                   {draft.lines.map((line, index) => <View key={line.key} style={{ gap: 6 }}>
                       <K.Chips options={draft.people.map(person => ({ value: person.key, label: name(person) }))} value={line.person} onChange={(key: string) => update({ lines: draft.lines.map(item => item.key === line.key ? { ...item, person: key } : item) })} />
-                      <TextInput defaultValue={line.text} placeholder={"Message " + (index + 1)} multiline onChangeText={(text: string) => { line.text = text; }} placeholderTextColor="#777" />
+                      <K.Field label={"Message " + (index + 1)}><K.Input defaultValue={line.text} placeholder="Write a message" multiline onChangeText={(text: string) => update({ lines: draft.lines.map(item => item.key === line.key ? { ...item, text } : item) })} /></K.Field>
                       <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
-                          <TextInput defaultValue={String(line.minutesAgo)} keyboardType="number-pad" style={{ width: 70 }} onChangeText={(text: string) => { line.minutesAgo = Math.max(0, Number(text.replace(/\D/g, "")) || 0); }} />
-                          <Text variant="text-xs/medium" color="text-muted">minutes ago</Text>
+                          {showOptions ? <><TextInput defaultValue={String(line.minutesAgo)} keyboardType="number-pad" style={{ width: 70 }} onChangeText={(text: string) => { line.minutesAgo = Math.max(0, Number(text.replace(/\D/g, "")) || 0); }} />
+                          <Text variant="text-xs/medium" color="text-muted">minutes ago</Text></> : null}
                           <Button text="Remove" variant="secondary" size="sm" onPress={() => update({ lines: draft.lines.filter(item => item.key !== line.key) })} />
                       </View>
                   </View>)}
@@ -4301,7 +4342,7 @@ jobs:
                           const next = draft.people[(draft.people.findIndex(person => person.key === last?.person) + 1) % draft.people.length];
                           update({ lines: [...draft.lines.map(line => ({ ...line, minutesAgo: line.minutesAgo + 1 })), { key: newKey(), person: next.key, text: "", minutesAgo: 0 }] });
                       }} />
-                      <Button text="Show in this chat" variant="primary" size="sm" onPress={show} />
+                      <Button text="Show messages" variant="primary" size="sm" onPress={show} />
                       {existing ? <Button text="Delete" variant="destructive" size="sm" onPress={() => { fakeMessages?.hide(draft.id); saveConversations(savedConversations().filter(item => item.id !== draft.id)); setDraft({ id: newKey(), name: "Fake conversation", channelId: draft.channelId, people: [], lines: [] }); }} /> : null}
                   </View>
               </K.Section>;
@@ -4339,7 +4380,9 @@ jobs:
               </K.Section>;
           }
 
-          function ExtrasCard({ section, onReset }: { section: "previews" | "tools"; onReset: () => void }) {
+          type ProfileExtrasTool = "nitro" | "orbs" | "gift" | "boosts" | "server" | "roles" | "requests" | "messages" | "conversations" | "serverClone" | "leaveServers" | "reset";
+
+          function ExtrasCard({ section, onReset, tool }: { section: "previews" | "tools"; onReset: () => void; tool?: ProfileExtrasTool }) {
               const [, force] = useReducer((x: number) => x + 1, 0);
               const K = require("@core/ui/settings/components/ProfileStudio") as typeof import("@core/ui/settings/components/ProfileStudio");
               const [friendId, setFriendId] = useState("");
@@ -4350,28 +4393,28 @@ jobs:
               const save = (next: ExtrasState) => { setExtras(next); applyFakeNitro(); force(); };
               return <View style={{ padding: 16, gap: 24 }}>
                   {section === "previews" ? <>
-                  <K.Section title="Fake Nitro" description="Only on this device. Nothing changes for other people.">
+                  {!tool || tool === "nitro" ? <K.Section title="Fake Nitro" description="Only on this device. Nothing changes for other people.">
                       <ToggleRow label="Act like I have Nitro" subLabel="Removes Nitro previews and upsells. Real Nitro features still need Nitro" value={state.fakeNitro === true} onPress={() => save({ ...state, fakeNitro: !state.fakeNitro })} />
-                  </K.Section>
-                  <K.Section title="Fake orbs" description="Set a local preview balance and try simulated purchases.">
-                      <K.Field label="Orbs" hint="Leave empty for your real balance"><TextInput defaultValue={state.fakeOrbs == null ? "" : String(state.fakeOrbs)} placeholder="1000" keyboardType="number-pad" onChangeText={(text: string) => { const clean = text.replace(/\D/g, ""); try { installOrbHooks(); } catch {} save({ ...extrasState(), fakeOrbs: clean ? Math.min(Number(clean), 999999999) : undefined }); refreshOrbs(); }} placeholderTextColor="#777" /></K.Field>
+                  </K.Section> : null}
+                  {!tool || tool === "orbs" ? <K.Section title="Fake orbs" description="Set a local preview balance and try simulated purchases.">
+                      <K.Field label="Orbs" hint="Leave empty for your real balance"><K.Input defaultValue={state.fakeOrbs == null ? "" : String(state.fakeOrbs)} placeholder="1000" keyboardType="number-pad" onChangeText={(text: string) => { const clean = text.replace(/\D/g, ""); try { installOrbHooks(); } catch {} save({ ...extrasState(), fakeOrbs: clean ? Math.min(Number(clean), 999999999) : undefined, orbsPaused: false }); refreshOrbs(); }} placeholderTextColor="#777" /></K.Field>
                       <FakeOrbPanel inventory={false} />
                       <FakeOrbPanel inventory={true} />
-                  </K.Section>
-                  <K.Section title="Fake Nitro gift" description="Shows as a Nitro gift only on your device. Everyone else sees an invalid link, and it can't be redeemed.">
+                  </K.Section> : null}
+                  {!tool || tool === "gift" ? <K.Section title="Fake Nitro gift" description="Shows as a Nitro gift only on your device. Everyone else sees an invalid link, and it can't be redeemed.">
                       <K.Field label="Gift"><K.Chips options={GIFT_PLANS.map(item => ({ value: item.id, label: item.label }))} value={state.giftPlan ?? GIFT_PLANS[0].id} onChange={(value: string) => save({ ...state, giftPlan: value, giftCode: state.giftCode && newGiftCode() })} /></K.Field>
                       <K.Field label="Design"><K.Chips options={GIFT_STYLES} value={state.giftStyle ?? 4} onChange={(value: number) => save({ ...state, giftStyle: value, giftCode: state.giftCode && newGiftCode() })} /></K.Field>
                       {link ? <Text variant="text-xs/medium" color="text-muted">Changing the gift or design makes a new link, because Discord remembers each link once it's shown.</Text> : null}
                       {link ? <Text variant="text-sm/semibold" selectable>{link}</Text> : null}
                       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-                          <Button text={link ? "Refresh link" : "Make link"} variant="primary" size="sm" onPress={() => save({ ...state, giftCode: newGiftCode() })} />
+                          <Button text={link ? "Refresh link" : "Make link"} variant="primary" size="sm" onPress={() => save({ ...state, giftCode: newGiftCode(), giftPaused: false })} />
                           {link ? <Button text="Copy" variant="secondary" size="sm" onPress={() => { try { (findByProps("setString", "getString") as any)?.setString?.(link); showToast("Copied gift link."); } catch { Alert.alert("Gift link", link); } }} /> : null}
                           {link ? <Button text="Remove" variant="secondary" size="sm" onPress={() => save({ ...state, giftCode: undefined })} /> : null}
                       </View>
-                  </K.Section>
-                  <BoostSection refresh={force} />
-                  <K.Section title="Fake friend request" description="Device-only preview. Accept is blocked; Ignore removes it without contacting Discord.">
-                      <K.Field label="User ID, mention or profile link"><TextInput key={inputKey} defaultValue={friendId} placeholder="Paste here" autoCapitalize="none" autoCorrect={false} returnKeyType="done" onChangeText={setFriendId} onSubmitEditing={() => void add()} placeholderTextColor="#777" /></K.Field>
+                  </K.Section> : null}
+                  {!tool || tool === "boosts" || tool === "server" || tool === "roles" ? <BoostSection refresh={force} tool={tool} /> : null}
+                  {!tool || tool === "requests" ? <K.Section title="Fake friend request" description="Device-only preview. Accept is blocked; Ignore removes it without contacting Discord.">
+                      <K.Field label="User ID, mention or profile link"><K.Input key={inputKey} defaultValue={friendId} placeholder="Paste here" autoCapitalize="none" autoCorrect={false} returnKeyType="done" onChangeText={setFriendId} onSubmitEditing={() => void add()} placeholderTextColor="#777" /></K.Field>
                       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
                           <Button text="Paste" variant="secondary" size="sm" onPress={async () => {
                               try { const text = await (findByProps("setString", "getString") as any)?.getString?.(); if (text) { setFriendId(String(text)); setInputKey(key => key + 1); } else showToast("Clipboard is empty."); } catch { showToast("Couldn't read the clipboard."); }
@@ -4380,17 +4423,17 @@ jobs:
                           {savedFakeRequests().length ? <Button text={"Remove all (" + savedFakeRequests().length + ")"} variant="secondary" size="sm" onPress={() => { clearFakeFriendRequests(); force(); }} /> : null}
                       </View>
                       {parseUserId(friendId) ? <Text variant="text-xs/medium" color="text-muted">{"User ID: " + parseUserId(friendId)}</Text> : null}
-                  </K.Section>
-                  <FakeMessagesSection />
-                  <FakeConversationsList />
+                  </K.Section> : null}
+                  {!tool || tool === "messages" ? <FakeMessagesSection /> : null}
+                  {!tool || tool === "conversations" ? <FakeConversationsList /> : null}
                   </> : <>
-                  <ServerCloneSection />
-                  <K.Section title="Account tools">
+                  {!tool || tool === "serverClone" ? <ServerCloneSection /> : null}
+                  {tool !== "serverClone" ? <K.Section title="Account tools">
                       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-                          <Button text="Leave all servers" variant="destructive" size="sm" onPress={confirmLeaveAllServers} />
-                          <Button text="Reset CloudCord" variant="destructive" size="sm" onPress={() => confirmResetCloudCordProfile(onReset)} />
+                          {!tool || tool === "leaveServers" ? <Button text="Leave all servers" variant="destructive" size="sm" onPress={confirmLeaveAllServers} /> : null}
+                          {!tool || tool === "reset" ? <Button text="Reset CloudCord" variant="destructive" size="sm" onPress={() => confirmResetCloudCordProfile(onReset)} /> : null}
                       </View>
-                  </K.Section>
+                  </K.Section> : null}
                   </>}
               </View>;
           }
@@ -4400,6 +4443,17 @@ jobs:
               return <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets contentContainerStyle={{ padding: 12, paddingTop: 24, paddingBottom: 320, gap: 24 }}>
                   <AddonsHero title={section === "previews" ? "Previews" : "Account Tools"} />
                   <Card border="strong"><ExtrasCard section={section} onReset={() => { try { bindSavedPreview(); clearCache(); refreshPreview(); } catch {} }} /></Card>
+              </ScrollView>;
+          }
+
+          export function ProfilePluginExtras({ tool }: { tool: ProfileExtrasTool }) {
+              const K = require("@core/ui/settings/components/ProfileStudio") as typeof import("@core/ui/settings/components/ProfileStudio");
+              const section = tool === "serverClone" || tool === "leaveServers" || tool === "reset" ? "tools" : "previews";
+              return <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
+                  contentContainerStyle={{ width: "100%", maxWidth: 960, alignSelf: "center", padding: 16, paddingBottom: 48, gap: 16 }}>
+                  <K.Panel padded={false}>
+                      <ExtrasCard section={section} tool={tool} onReset={() => { bindSavedPreview(); clearCache(); refreshPreview(); }} />
+                  </K.Panel>
               </ScrollView>;
           }
 
@@ -4665,11 +4719,17 @@ jobs:
 
           function NameStylePicker({ field, onSelect }: { field: "fontId" | "effectId"; onSelect: (style: NonNullable<PreviewSettings["displayNameStyles"]>) => void }) {
               const [selected, setSelected] = useState(preview.displayNameStyles || { fontId: 11, effectId: 1, colors: [0xffffff] });
+              const [query, setQuery] = useState("");
+              const options = nativeNameStyleOptions(field).filter(option => option.label.toLowerCase().includes(query.trim().toLowerCase()));
               const NativeName = (findByProps("AVERAGE_FONT_WIDTH_RATIO") as any)?.default;
               const name = preview.displayName || preview.username || realCurrentUser?.globalName || realCurrentUser?.username || "Your name";
               return <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
                   <NameStylePreview styles={selected} />
-                  {nativeNameStyleOptions(field).map(option => {
+                  <K.Field label={field === "fontId" ? "Search fonts" : "Search effects"}>
+                      <TextInput value={query} onChangeText={setQuery} autoCorrect={false} autoCapitalize="none" />
+                  </K.Field>
+                  {!options.length ? <Text variant="text-sm/normal" color="text-muted">No matching styles.</Text> : null}
+                  {options.map(option => {
                       const style = { ...selected, [field]: option.value };
                       return <View key={option.value} style={{ borderRadius: 12, borderWidth: selected[field] === option.value ? 2 : 0, borderColor: "#5865f2", overflow: "hidden" }}>
                           <TableRow label={option.label} onPress={() => { setSelected(style); onSelect(style); }} trailing={NativeName ? <NamePreviewBoundary name={name} key={JSON.stringify(style)}><NativeName username={name} text={name} displayNameStyles={style} fontId={style.fontId} effectId={style.effectId} colors={style.colors} /></NamePreviewBoundary> : undefined} />
@@ -5298,9 +5358,10 @@ jobs:
                   </View>} />;
           }
 
-          export default function FakeProfile() {
+          export default function FakeProfile({ initialTab = "profile" }: { initialTab?: ProfileTab } = {}) {
               const editorOwner = useRef(currentUserId);
-              const [activeTab, setActiveTab] = useState<ProfileTab>("overview");
+              const [activeTab, setActiveTab] = useState<ProfileTab>(initialTab);
+              const developerMode = rootSettings.customProfileDeveloperMode === true;
               const [showDetails, setShowDetails] = useState(false);
               useProxy(settings);
               const [, redraw] = useReducer(value => value + 1, 0);
@@ -5512,14 +5573,14 @@ jobs:
               const canSync = Boolean(currentUserId && preview.enabled && !Reflect.get(rootSettings, "fakeProfilePreviewBackup")
                   && syncLabel !== "Syncing…" && syncLabel !== "Retry scheduled");
               return (
-                  <ScrollView style={{ flex: 1, width: "100%" }} contentContainerStyle={{ width: "100%", maxWidth: 640, alignSelf: "center", paddingHorizontal: 12, paddingTop: 24, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+                  <ScrollView style={{ flex: 1, width: "100%" }} contentContainerStyle={{ width: "100%", maxWidth: 960, alignSelf: "center", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
                       <View style={{ width: "100%", gap: 24 }}>
-                          <AddonsHero title="Fake Profile" />
-                          <K.StudioHero {...appearance} accent={appearance.bannerColor}
+                          {activeTab === "overview" ? <K.StudioHero {...appearance} accent={appearance.bannerColor}
                               enabled={preview.enabled} onToggle={() => update("enabled", !preview.enabled, true)} syncLabel={syncLabel}
-                              onPreview={openPreview} quickLook={showPreview} onQuickLook={() => setShowPreview(!showPreview)} />
+                              onPreview={openPreview} quickLook={showPreview} onQuickLook={() => setShowPreview(!showPreview)} /> : null}
+                          {!developerMode && activeTab === "profile" ? <K.Toggle label="Custom profile" value={preview.enabled} onPress={() => update("enabled", !preview.enabled, true)} /> : null}
                           <View style={{ flexDirection: "row", gap: 8 }}>
-                              <K.Button label="Badges" grow onPress={() => setActiveTab("badges")} />
+                              <K.Button label="Preview profile" grow onPress={openPreview} />
                               <K.Button label="Saved looks" grow onPress={() => setActiveTab("saved")} />
                           </View>
                           {showPreview ? <Card><View style={{ padding: 16 }}>
@@ -5530,8 +5591,9 @@ jobs:
                                   frame={preview.profileFrame ? catalog?.frames.find(item => item.skuId === preview.profileFrame?.skuId)?.label || "Selected" : undefined}
                                   effect={preview.profileEffect ? catalog?.effects.find(item => item.skuId === preview.profileEffect?.skuId)?.title || "Selected" : undefined} />
                           </View></Card> : null}
-                          <K.StudioNav selected={activeTab} onSelect={setActiveTab} />
-                          {activeTab !== "overview" ? <K.StudioTitle tab={activeTab} /> : null}
+                          {developerMode ? <K.StudioNav selected={activeTab} onSelect={setActiveTab} /> : null}
+                          {!developerMode && activeTab !== "profile" ? <K.Button label="Back to profile" onPress={() => setActiveTab("profile")} /> : null}
+                          {developerMode && activeTab !== "overview" ? <K.StudioTitle tab={activeTab} /> : null}
                           {activeTab === "overview" ? (() => {
                               // Dashboard home: profile stats, a completion checklist and quick actions.
                               const badgeCount = Object.values(preview.selectedBadges || {}).filter(Boolean).length + (preview.nitroEnabled ? 1 : 0) + (preview.boostMonths > 0 ? 1 : 0) + (preview.giftLevel >= 0 ? 1 : 0);
@@ -5617,21 +5679,6 @@ jobs:
                           {activeTab === "custom" ? <Card border="strong"><View style={{ padding: 16 }}><CustomBadgeBeta /></View></Card> : null}
                           {activeTab === "profile" ? <Card border="strong">
                               <View style={{ padding: 16, gap: 24 }}>
-                                  <K.Section title="Copy someone's profile" description="Use another person's names, pictures, colours, name style, badges, Nitro, decoration and more.">
-                                      <K.Field label="Who to copy" hint="User ID, @username or profile link"><TextInput value={copyId} placeholder="@username or user ID" autoCapitalize="none" autoCorrect={false} onChangeText={(text: string) => setCopyId(text)} /></K.Field>
-                                      {(() => { const target = resolveCopyTarget(copyId); const both = !!target && hasCloudCordProfile(target); return [["discord", both ? "Copy Discord profile" : "Copy profile"], ...(both ? [["cloudcord", "Copy CloudCord profile"]] : [])]; })().map(([source, label]) => <K.Button key={source} label={copying ? "Copying…" : label} primary={source === "discord"} disabled={copying || !copyId.trim()} onPress={async () => {
-                                          const target = resolveCopyTarget(copyId);
-                                          if (!target) { Alert.alert("Couldn't find that person", "Use their user ID (long-press them → Copy User ID), or the username of someone you share a server with."); return; }
-                                          setCopying(true);
-                                          try {
-                                              const copied = await buildCopiedPreview(target, source as "discord" | "cloudcord");
-                                              rootSettings.fakeProfile = { ...preview, ...copied, enabled: true, syncRevision: Date.now() };
-                                              preview = rootSettings.fakeProfile as PreviewSettings; queueSharedPublish(); clearCache(); suppressOwnPullUntil = Date.now() + 15000; refreshPreview(); redraw();
-                                              showToast("Copied " + (copied.displayName || copied.username || "their profile"));
-                                          } catch (error: any) { Alert.alert("Couldn't copy", error?.message || "Try again."); }
-                                          finally { setCopying(false); }
-                                      }} />)}
-                                  </K.Section>
                                   <K.Section title="Names">
                                       <K.Field label="Display name"><TextInput defaultValue={preview.displayName} placeholder={realCurrentUser?.globalName || "Display name"} maxLength={32} onChangeText={value => update("displayName", value)} placeholderTextColor="#777" /></K.Field>
                                       <K.Field label="Username"><TextInput defaultValue={preview.username} placeholder={realCurrentUser?.username || "username"} maxLength={32} autoCapitalize="none" autoCorrect={false} onChangeText={value => update("username", value)} placeholderTextColor="#777" /></K.Field>
@@ -5660,6 +5707,38 @@ jobs:
                                           <ColorPickerRow label="Accent profile color" value={preview.accentColor} onSelect={value => update("accentColor", value, true)} onOpen={() => navigation.push("PUPU_CUSTOM_PAGE", { title: "Accent Color", render: () => <CustomColorPicker title="Accent profile color" initialColor={preview.accentColor} onApply={color => { update("accentColor", color, true); navigation.goBack(); }} /> })} />
                                       </> : null}
                                   </K.Section>
+                                  <K.Section title="Copy someone's profile" description="Use another person's names, pictures, colours, name style, badges, Nitro, decoration and more.">
+                                      <K.Field label="Who to copy" hint="User ID, @username or profile link"><TextInput value={copyId} placeholder="@username or user ID" autoCapitalize="none" autoCorrect={false} onChangeText={(text: string) => setCopyId(text)} /></K.Field>
+                                      {(() => { const target = resolveCopyTarget(copyId); const both = !!target && hasCloudCordProfile(target); return [["discord", both ? "Copy Discord profile" : "Copy profile"], ...(both ? [["cloudcord", "Copy CloudCord profile"]] : [])]; })().map(([source, label]) => <K.Button key={source} label={copying ? "Copying…" : label} primary={source === "discord"} disabled={copying || !copyId.trim()} onPress={async () => {
+                                          const target = resolveCopyTarget(copyId);
+                                          if (!target) { Alert.alert("Couldn't find that person", "Use their user ID (long-press them → Copy User ID), or the username of someone you share a server with."); return; }
+                                          setCopying(true);
+                                          try {
+                                              const copied = await buildCopiedPreview(target, source as "discord" | "cloudcord");
+                                              rootSettings.fakeProfile = { ...preview, ...copied, enabled: true, syncRevision: Date.now() };
+                                              preview = rootSettings.fakeProfile as PreviewSettings; queueSharedPublish(); clearCache(); suppressOwnPullUntil = Date.now() + 15000; refreshPreview(); redraw();
+                                              showToast("Copied " + (copied.displayName || copied.username || "their profile"));
+                                          } catch (error: any) { Alert.alert("Couldn't copy", error?.message || "Try again."); }
+                                          finally { setCopying(false); }
+                                      }} />)}
+                                  </K.Section>
+                                  {!developerMode ? <>
+                                      <K.Section title="Appearance">
+                                          <K.PickRow label="Name style and server tag" subLabel="Fonts, effects, colors, and your tag" onPress={() => setActiveTab("name")} />
+                                          <K.PickRow label="Decorations and effects" subLabel="Avatar decorations, frames, and nameplates" onPress={() => setActiveTab("cosmetics")} />
+                                          <K.PickRow label="Badges" subLabel="Choose which badges to show" onPress={() => setActiveTab("badges")} />
+                                          <K.PickRow label="Custom badges" onPress={() => setActiveTab("custom")} />
+                                      </K.Section>
+                                      <K.Section title="About you">
+                                          <K.PickRow label="Status and activity" onPress={() => setActiveTab("status")} />
+                                          <K.PickRow label="Connections" onPress={() => setActiveTab("social")} />
+                                          <K.PickRow label="Profile dates" onPress={() => setActiveTab("dates")} />
+                                      </K.Section>
+                                      <K.Section title="Profiles">
+                                          <K.PickRow label="Templates" subLabel="Browse ready-made profile looks" onPress={() => setActiveTab("templates")} />
+                                          <K.PickRow label="Other profiles" onPress={() => setActiveTab("others")} />
+                                      </K.Section>
+                                  </> : null}
                               </View>
                           </Card> : null}
                           {activeTab === "cosmetics" ? <Card border="strong">
@@ -6017,27 +6096,6 @@ jobs:
                   text
               )
 
-              fake_profile_item = f'''            {{
-                  key: "FAKE_PROFILE",
-                  title: () => "Profile",
-                  icon: safeAsset("UserIcon", "SettingsIcon"),
-                  render: () => import("@core/ui/settings/pages/FakeProfile")
-              }},'''
-
-              plugin_row_pattern = r'(\n\s*\{\s*key:\s*"BUNNY_PLUGINS",)'
-
-              items = []
-              if 'key: "FAKE_PROFILE"' not in text:
-                  items.append(fake_profile_item)
-
-              if items:
-                  text = re.sub(
-                      plugin_row_pattern,
-                      lambda match: "\n" + "\n".join(items) + match.group(1),
-                      text,
-                      count=1
-                  )
-
               settings_index.write_text(text, encoding="utf-8")
 
           settings_ui = Path("src/lib/ui/settings/index.tsx")
@@ -6063,7 +6121,7 @@ jobs:
           import { useState } from "react";
           import { AppState, Linking, Pressable, Text, View } from "react-native";
 
-          const CONFIG_URL = "https://getcloudcord.com/api/cloudcord/onboarding/config";
+          const CONFIG_URL = "https://cloudcord.xohus.lol/api/cloudcord/onboarding/config";
           let started = false;
           let requiredGuildId: string | undefined;
           let checkMembership: (() => Promise<void>) | undefined;
@@ -6090,7 +6148,7 @@ jobs:
           }
 
           async function beginDiscordAuthorization() {
-              const response = await fetch("https://getcloudcord.com/api/cloudcord/onboarding/start", {
+              const response = await fetch("https://cloudcord.xohus.lol/api/cloudcord/onboarding/start", {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({ accepted: true, termsVersion: "2026-08-27" })
@@ -6169,7 +6227,7 @@ jobs:
                           return;
                       }
                       if (oauthState) {
-                          const statusResponse = await fetch(`https://getcloudcord.com/api/cloudcord/onboarding/status/${encodeURIComponent(oauthState)}`);
+                          const statusResponse = await fetch(`https://cloudcord.xohus.lol/api/cloudcord/onboarding/status/${encodeURIComponent(oauthState)}`);
                           const status = statusResponse.ok ? await statusResponse.json() : { status: "expired" };
                           if (status.status === "blacklisted") {
                               (settings as any).cloudcordBlacklisted = true;
@@ -6446,22 +6504,6 @@ jobs:
             legacy-settings-panel legacy-screen-route; do
             grep -q "$fallback" ../dist/cc.js
           done
-      - name: Write preview runtime manifest
-        if: github.ref != 'refs/heads/main'
-        run: |
-          python3 - <<'PY'
-          import hashlib, json, os
-          from pathlib import Path
-          bundle = Path("dist/cc.js").read_bytes()
-          manifest = {
-              "schema": 1,
-              "version": os.environ["GITHUB_SHA"],
-              "sha256": hashlib.sha256(bundle).hexdigest(),
-              "size": len(bundle),
-          }
-          Path("dist/runtime-manifest.json").write_text(json.dumps(manifest) + "\n", encoding="utf-8")
-          PY
-
       - name: Publish runtime to main
         if: github.ref == 'refs/heads/main'
         run: |

@@ -1,3 +1,4 @@
+import { showConfirmationAlert } from "@core/vendetta/alerts";
 import { AddonSwitch, CardWrapper, RecommendedTag } from "@core/ui/components/AddonCard";
 import { UnifiedPluginModel } from "@core/ui/settings/pages/Plugins/models";
 import { usePluginCardStyles } from "@core/ui/settings/pages/Plugins/usePluginCardStyles";
@@ -12,7 +13,7 @@ import {
 } from "@metro/common/components";
 import { showSheet } from "@ui/sheets";
 import chroma from "chroma-js";
-import { createContext, useContext, useMemo, useState } from "react";
+import { type ReactNode, createContext, useContext, useMemo, useState } from "react";
 import { Image, View } from "react-native";
 import { isCorePlugin } from "@lib/addons/plugins";
 
@@ -98,7 +99,7 @@ function Description() {
   ));
 
   return (
-    <Text variant="text-md/medium">
+    <Text variant="text-sm/medium" color="text-muted">
       {highlightedNode?.length ? highlightedNode : plugin.description}
     </Text>
   );
@@ -140,6 +141,60 @@ const Actions = () => {
   );
 };
 
+export function PluginCardFrame({ heading, toggle, description, actions }: {
+    heading: ReactNode;
+    toggle?: ReactNode;
+    description: ReactNode;
+    actions: ReactNode;
+}) {
+    return <Card>
+        <Stack spacing={12}>
+            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
+                <View style={{ flex: 1, minWidth: 0 }}>{heading}</View>
+                <View style={{ flexDirection: "row", flexShrink: 0, alignItems: "center", gap: 8 }}>
+                    {actions}
+                    {toggle}
+                </View>
+            </View>
+            {description}
+        </Stack>
+    </Card>;
+}
+
+export function BuiltInPluginCard({ name, icon, description, author = "CloudCord", recommended, value, onChange, onConfigure }: {
+    name: string;
+    icon: string;
+    description: string;
+    author?: string;
+    recommended?: boolean;
+    value?: boolean;
+    onChange?: (value: boolean) => void;
+    onConfigure: () => void;
+}) {
+    const styles = usePluginCardStyles();
+    const image = findAssetId(icon) || findAssetId("PuzzlePieceIcon") || findAssetId("AppsIcon");
+    return <PluginCardFrame
+        heading={<>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+                {image ? <Image source={image} style={styles.smallIcon} /> : null}
+                <Text variant="heading-lg/semibold">{name}</Text>
+                {recommended ? <RecommendedTag /> : null}
+            </View>
+            <Text variant="text-sm/semibold" color="text-muted">by {author}</Text>
+        </>}
+        toggle={onChange ? <AddonSwitch label={name} value={value === true} onChange={onChange} /> : undefined}
+        description={<Text variant="text-md/medium">{description}</Text>}
+        actions={<View style={{ flexDirection: "row", gap: 6 }}>
+            <IconButton size="sm" variant="secondary" accessibilityLabel={name + " information"}
+                icon={findAssetId("CircleInformationIcon-primary") || findAssetId("InfoIcon")}
+                onPress={() => showConfirmationAlert({ title: name, content: description + "\n\nBy " + author, confirmText: "Configure", cancelText: "Close", onConfirm: onConfigure })} />
+            <IconButton size="sm" variant="secondary" accessibilityLabel={"Configure " + name}
+                icon={findAssetId("WrenchIcon")} onPress={onConfigure} />
+
+        </View>}
+    />;
+}
+
 export default function PluginCard({
   result,
   item: plugin,
@@ -154,42 +209,25 @@ const cardContextValue = useMemo(() => ({ plugin, result }), [plugin, result]);
 
     return (
         <CardContext.Provider value={cardContextValue}>
-            <Card>
-                <Stack spacing={16}>
-                    <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                        <View style={{ flexShrink: 1 }}>
-                            <Title />
-                            {recommended && <RecommendedTag />}
-                            <Authors />
-                        </View>
-                        <View>
-                            <Stack spacing={12} direction="horizontal">
-                                <View style={core ? { opacity: 0.5 } : undefined}>
-                                    <AddonSwitch
-                                        label={plugin.name}
-                                        value={core ? true : plugin.isEnabled()}
-                                        disabled={core || toggling}
-                                        onChange={async (v: boolean) => {
-                                            if (!core) {
-                                                setToggling(true);
-                                                try {
-                                                    await plugin.toggle(v);
-                                                } catch (error) {
-                                                    showToast(error instanceof Error ? error.message : String(error), findAssetId("CircleXIcon-primary"));
-                                                } finally {
-                                                    setToggling(false);
-                                                }
-                                            }
-                                        }}
-                                    />
-                                </View>
-                            </Stack>
-                        </View>
+            <PluginCardFrame
+                heading={<>
+                    <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+                        <Title />
+                        {recommended ? <RecommendedTag /> : null}
                     </View>
-                    <Description />
-                    <View style={{ alignItems: "flex-end" }}><Actions /></View>
-                </Stack>
-            </Card>
+                    <Authors />
+                </>}
+                toggle={<AddonSwitch label={plugin.name} value={core || plugin.isEnabled()} disabled={core || toggling}
+                    onChange={async value => {
+                        if (core) return;
+                        setToggling(true);
+                        try { await plugin.toggle(value); }
+                        catch (error) { showToast(error instanceof Error ? error.message : String(error), findAssetId("CircleXIcon-primary")); }
+                        finally { setToggling(false); }
+                    }} />}
+                description={<Description />}
+                actions={<Actions />}
+            />
         </CardContext.Provider>
     );
 }

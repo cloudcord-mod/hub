@@ -1,3 +1,4 @@
+import cloudcordTabIcon from "@assets/icons/cloudcord-tab.png";
 import PupuIcon from "@assets/icons/cloudcord.png";
 import { useProxy } from "@core/vendetta/storage";
 import { findAssetId } from "@lib/api/assets";
@@ -28,8 +29,8 @@ export default function initSettings() {
         void import("@core/ui/settings/pages/Diagnostics").then(module => module.initializeDiagnosticsCapture()).catch(() => {});
     const coreItem: RowConfig = {
                 key: "CLOUDCORD",
-                title: () => "Overview",
-                icon: safeAsset("CircleInformationIcon-primary", "CircleInformationIcon", "InfoIcon"),
+                title: () => "CloudCord",
+                icon: { uri: cloudcordTabIcon },
                 render: () => import("@core/ui/settings/pages/General"),
                 useTrailing: () => `(${version})`
             };
@@ -47,20 +48,38 @@ export default function initSettings() {
     const baseItems: RowConfig[] = [
             coreItem,
             {
-                key: "BUNNY_PLUGINS",
-                title: () => "Add-ons",
-                icon: safeAsset("AppsIcon"),
-                render: () => import("@core/ui/settings/pages/Addons")
+                key: "FAKE_PROFILE",
+                title: () => "Profile",
+                icon: safeAsset("UserIcon", "SettingsIcon"),
+                usePredicate: () => useProxy(settings).customProfileDeveloperMode === true,
+                render: () => import("@core/ui/settings/pages/FakeProfile"),
             },
             {
+                key: "CLOUDCORD_ADDONS",
+                title: () => "Add-ons",
+                icon: safeAsset("AppsIcon"),
+                usePredicate: () => useProxy(settings).customProfileDeveloperMode === true,
+                render: () => import("@core/ui/settings/pages/Addons"),
+            },
+            {
+                key: "BUNNY_PLUGINS",
+                title: () => "Plugins",
+                icon: safeAsset("AppsIcon"),
+                usePredicate: () => useProxy(settings).customProfileDeveloperMode !== true,
+                render: () => import("@core/ui/settings/pages/Plugins")
+            },
+            { key: "CLOUDCORD_THEMES", title: () => "Themes", icon: safeAsset("PaintPaletteIcon"), usePredicate: () => useProxy(settings).customProfileDeveloperMode !== true, render: () => import("@core/ui/settings/pages/Themes") },
+            { key: "CLOUDCORD_FONTS", title: () => "Fonts", icon: safeAsset("LettersIcon"), usePredicate: () => useProxy(settings).customProfileDeveloperMode !== true, render: () => import("@core/ui/settings/pages/Fonts") },
+            {
                 key: "CLOUDCORD_TOOLS",
+                usePredicate: () => useProxy(settings).customProfileDeveloperMode === true,
                 title: () => "Tools",
                 icon: safeAsset("WrenchIcon", "SettingsIcon"),
                 render: () => import("@core/ui/settings/pages/Tools"),
             }
         ];
 
-    const defaultOrder = ["CLOUDCORD", "FAKE_PROFILE", "CLOUDCORD_TOOLS", "BUNNY_PLUGINS"];
+    const defaultOrder = ["CLOUDCORD", "FAKE_PROFILE", "CLOUDCORD_TOOLS", "CLOUDCORD_ADDONS", "BUNNY_PLUGINS", "CLOUDCORD_THEMES", "CLOUDCORD_FONTS"];
     const configurableKeys = new Set(defaultOrder.filter(key => key !== "CLOUDCORD"));
     const savedOrder = settings.cloudcordTabOrder;
     const configuredOrder = Array.isArray(savedOrder) ? savedOrder : [];

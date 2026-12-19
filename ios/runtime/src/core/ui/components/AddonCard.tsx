@@ -61,7 +61,7 @@ interface CardProps {
     recommended?: boolean;
     headerIcon?: string;
     toggleType?: "switch" | "radio";
-    toggleValue: () => boolean;
+    toggleValue?: () => boolean;
     onToggleChange?: (v: boolean) => void;
     descriptionLabel?: string;
     preview?: ReactNode;
@@ -87,8 +87,8 @@ export function AddonSwitch({ value, label, disabled = false, onChange }: {
 }
 
 export function RecommendedTag() {
-    return <View style={{ alignSelf: "flex-start", backgroundColor: "#173D59",
-        borderRadius: 8, paddingHorizontal: 9, paddingVertical: 4 }}>
+    return <View style={{ alignSelf: "center", backgroundColor: "#173D59",
+        borderRadius: 6, paddingHorizontal: 7, paddingVertical: 3 }}>
         <Text variant="text-xs/bold" style={{ color: "#BDE6FF" }}>Recommended</Text>
     </View>;
 }
@@ -101,12 +101,13 @@ export default function AddonCard(props: CardProps) {
             <Stack spacing={12}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                     <View style={styles.headerLeading}>
-                        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                        <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
                             {props.headerIcon && <Image source={findAssetId(props.headerIcon) || findAssetId("AppsIcon")}
                                 style={{ width: 18, height: 18 }} />}
                             <Text style={[styles.headerLabel, { flexShrink: 1 }]}>{props.headerLabel}</Text>
+                            {props.recommended && <RecommendedTag />}
                         </View>
-                        {props.recommended && <RecommendedTag />}
+
                         {props.headerSublabel && (
                             <Text style={styles.headerSubtitle}>{props.headerSublabel}</Text>
                         )}
@@ -145,16 +146,16 @@ export default function AddonCard(props: CardProps) {
                         </View>
                         {props.toggleType && (props.toggleType === "switch" ?
                             <AddonSwitch
-                                value={props.toggleValue()}
+                                value={(props.toggleValue?.() ?? false)}
                                 label={props.headerLabel}
                                 onChange={props.onToggleChange}
                             />
                             :
                             <TouchableOpacity accessibilityRole="radio" accessibilityLabel={props.headerLabel}
-                                accessibilityState={{ checked: props.toggleValue() }} onPress={() => {
-                                props.onToggleChange?.(!props.toggleValue());
+                                accessibilityState={{ checked: (props.toggleValue?.() ?? false) }} onPress={() => {
+                                props.onToggleChange?.(!(props.toggleValue?.() ?? false));
                             }}>
-                                <FormRadio selected={props.toggleValue()} />
+                                <FormRadio selected={(props.toggleValue?.() ?? false)} />
                             </TouchableOpacity>
                         )}
                     </View>

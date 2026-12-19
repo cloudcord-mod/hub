@@ -24,14 +24,17 @@ export default defineCorePlugin({
     },
     start() {
         stop = intercept(payload => {
-            const message = payload.type === "MESSAGE_CREATE" ? payload.message : null;
+            if (payload.type !== "MESSAGE_CREATE") return undefined;
+            const message = payload.message;
+            const repliedTo = message?.referenced_message?.author;
+            if (!repliedTo?.id) return undefined;
             const me = findByStoreName("UserStore")?.getCurrentUser?.()?.id;
-            if (!message || !me || message.referenced_message?.author?.id !== me || message.author?.id === me) return undefined;
+            if (!me || repliedTo.id !== me || message.author?.id === me) return undefined;
             const author = String(message.author?.id);
             const mentions: any[] = message.mentions ?? [];
             const pinged = mentions.some(m => (m?.id ?? m) === me);
             const always = settings.get("alwaysPing") ? !new Set(String(settings.get("blacklist") || "").split(/[\s,]+/).filter(Boolean)).has(author) : new Set(String(settings.get("whitelist") || "").split(/[\s,]+/).filter(Boolean)).has(author);
-            if (always && !pinged) return { message: { ...message, mentions: [...mentions, message.referenced_message.author] } };
+            if (always && !pinged) return { message: { ...message, mentions: [...mentions, repliedTo] } };
             if (!always && pinged) return { message: { ...message, mentions: mentions.filter(m => (m?.id ?? m) !== me) } };
             return undefined;
         });

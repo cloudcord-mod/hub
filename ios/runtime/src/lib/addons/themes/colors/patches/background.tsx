@@ -15,6 +15,7 @@ import type { StyleProp, ViewStyle } from "react-native";
 
 const Messages = findByFilePathLazy("modules/messages/native/Messages.tsx", true);
 const MessagesRenderer = findByFilePathLazy("modules/messages/native/MessagesRenderer.tsx", true);
+const ChatBackgroundContext = React.createContext(false);
 const styles = StyleSheet.create({
     container: { flex: 1 },
     imageLayer: StyleSheet.absoluteFillObject,
@@ -42,6 +43,13 @@ function tintMessageSurface(node: React.ReactNode, opacity: number, fallback: st
 }
 
 function ThemeBackground({ children, direct }: { children: React.ReactNode; direct?: boolean; }) {
+    const nested = React.useContext(ChatBackgroundContext);
+    return nested ? children : <ChatBackgroundContext.Provider value={true}>
+        <ChatBackgroundSurface direct={direct}>{children}</ChatBackgroundSurface>
+    </ChatBackgroundContext.Provider>;
+}
+
+function ChatBackgroundSurface({ children, direct }: { children: React.ReactNode; direct?: boolean; }) {
     useObservable([colorsPref]);
     const { safeMode } = useProxy(settings);
     const theme = React.useSyncExternalStore(subscribeThemeColors, getThemeColors);
@@ -59,8 +67,11 @@ function ThemeBackground({ children, direct }: { children: React.ReactNode; dire
         return () => { current.current = null; };
     }, [request]);
     const color = theme?.semantic?.BACKGROUND_PRIMARY?.value;
-    const tint = typeof color === "string" && chroma.valid(color) ? color : "black";
-    const content = url && loaded === request ? tintMessageSurface(children, opacity, tint, direct) : children;
+    const tint = React.useMemo(() => typeof color === "string" && chroma.valid(color) ? color : "black", [color]);
+    const showWallpaper = !!url && loaded === request;
+    const content = React.useMemo(() => showWallpaper
+        ? tintMessageSurface(children, opacity, tint, direct)
+        : children, [showWallpaper, children, opacity, tint, direct]);
 
     return <View style={styles.container}>
         {request.source && <View pointerEvents="none" style={[styles.imageLayer, { backgroundColor: tint }]}>

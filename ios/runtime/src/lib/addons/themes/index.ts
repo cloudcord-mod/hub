@@ -74,7 +74,7 @@ function validateTheme(themeJSON: any): boolean {
         record(themeJSON.semanticColors) || record(themeJSON.rawColors);
 }
 
-export async function fetchTheme(url: string, selected?: boolean, refresh = false) {
+export async function fetchTheme(url: string, selected?: boolean, refresh = false, applyRefresh = true) {
     let themeJSON: any;
 
     try {
@@ -94,9 +94,13 @@ export async function fetchTheme(url: string, selected?: boolean, refresh = fals
         selected: wasSelected,
         data: processData(themeJSON),
     };
+    if (refresh && previous && JSON.stringify(previous.data) === JSON.stringify(theme.data)) return;
     themes[url] = theme;
 
-    if (wasSelected) await selectTheme(theme);
+    if (wasSelected) {
+        if (applyRefresh) await selectTheme(theme);
+        else await writeThemeToNative(theme);
+    }
 }
 
 export async function installTheme(url: string) {
@@ -127,9 +131,9 @@ export async function removeTheme(id: string) {
     return theme.selected;
 }
 
-export async function updateThemes() {
+export async function updateThemes(applyRefresh = true) {
     await awaitStorage(themes);
-    await Promise.allSettled(Object.keys(themes).map(id => fetchTheme(id, undefined, true)));
+    await Promise.allSettled(Object.keys(themes).map(id => fetchTheme(id, undefined, true, applyRefresh)));
 }
 
 export function getCurrentTheme() {
@@ -161,7 +165,10 @@ export async function initThemes() {
         const currentTheme = getCurrentTheme() ?? getThemeFromLoader();
         initColors(currentTheme?.data ?? null);
 
-        updateThemes().catch(e => console.error("Failed to update themes", e));
+        // Android can dismiss the IME during a native theme update. Cache
+        // startup refreshes for the next launch instead of reapplying them
+        // asynchronously while a user may already be typing.
+        updateThemes(Platform.OS !== "android").catch(e => console.error("Failed to update themes", e));
     } catch (e) {
         console.error("Failed to initialize themes", e);
     }

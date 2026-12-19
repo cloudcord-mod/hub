@@ -1,5 +1,5 @@
 import { showConfirmationAlert } from "@core/vendetta/alerts";
-import { clipboard } from "@metro/common";
+import { clipboard, NavigationNative } from "@metro/common";
 import { Button, Stack, TextInput } from "@metro/common/components";
 import { useState } from "react";
 import { Strings } from "@core/i18n";
@@ -7,12 +7,13 @@ import type { CardWrapper } from "@core/ui/components/AddonCard";
 import AddonPage from "@core/ui/components/AddonPage";
 import { type CxAddonRow, useCxAddonRows } from "@core/ui/settings/pages/CxExtensions";
 import { AddonActions, CxAddonCard, useAddonReview } from "@core/ui/settings/pages/CxExtensions/AddonCard";
-import PluginCard from "@core/ui/settings/pages/Plugins/components/PluginCard";
+import PluginCard, { BuiltInPluginCard } from "@core/ui/settings/pages/Plugins/components/PluginCard";
 import { VdPluginManager } from "@core/vendetta/plugins";
 import { useProxy } from "@core/vendetta/storage";
 import { isCorePlugin, isPluginInstalled, pluginSettings, registeredPlugins, corePluginInstances } from "@lib/addons/plugins";
 import { Author } from "@lib/addons/types";
 import { findAssetId } from "@lib/api/assets";
+import { useMobileTestingAssignment } from "@lib/api/pluginTesting";
 import { settings } from "@lib/api/settings";
 import { CX_CATALOG_CATEGORIES, searchCxCatalog } from "@lib/api/cx";
 import { useObservable } from "@lib/api/storage";
@@ -70,6 +71,67 @@ function PluginListCard({ item, result }: CardWrapper<PluginRow>) {
     : <PluginCard item={item} result={result as Fuzzysort.KeysResult<UnifiedPluginModel>} recommended={recommended} />;
 }
 
+const CLOUD_SYNC_PLUGIN = "https://revenge.nexpid.xyz/cloud-sync/";
+
+const cloudCordTools = [
+  { name: "FakeProfile", toggle: "profile", description: "Customize your profile and save looks.", icon: "UserIcon", tab: "profile" },
+  { name: "FakeOrbs", toggle: "orbs", description: "Set an Orbs balance for this device.", icon: "SparklesIcon", tool: "orbs" },
+  { name: "FakeGift", toggle: "gift", description: "Create a device-only gift preview.", icon: "GiftIcon", tool: "gift" },
+  { name: "FakeNitro", toggle: "nitro", description: "Configure local Nitro appearance.", icon: "NitroIcon", tool: "nitro" },
+  { name: "FakeBoosts", description: "Preview server boosts and boost messages.", icon: "GuildBoostIcon", tool: "boosts" },
+  { name: "FakeServer", description: "Preview server badges, counts, and ownership.", icon: "GlobeIcon", tool: "server" },
+  { name: "FakeRoles", description: "Configure local roles and role appearance.", icon: "ShieldIcon", tool: "roles" },
+  { name: "FakeFriendRequests", description: "Manage device-only request previews.", icon: "UserPlusIcon", tool: "requests" },
+  { name: "FakeMessages", description: "Configure local message previews.", icon: "ChatIcon", tool: "messages" },
+  { name: "FakeConversations", description: "Manage local conversation previews.", icon: "DirectMessageIcon", tool: "conversations" },
+  { name: "ServerClone", description: "Copy a server you have permission to clone.", icon: "CopyIcon", tool: "serverClone" },
+  { name: "CloudSync", author: "nexpid", toggle: "sync", description: "Manage CloudCord sync.", icon: "SyncIcon", load: () => require("@core/ui/settings/pages/StoreCloud").default },
+  { name: "BotCord", description: "Configure BotCord.", icon: "RobotIcon", load: () => require("@core/ui/settings/pages/BotCord").default },
+  { name: "TestingPlugins", description: "Review assigned plugin tests.", icon: "PuzzlePieceIcon", gate: "testing", load: () => require("@core/ui/settings/pages/TestingPlugins").default },
+  { name: "SettingsVisibility", description: "Manage which CloudCord tabs appear.", icon: "EyeIcon", gate: "developer", load: () => require("@core/ui/settings/pages/Customization").default },
+  { name: "Recovery", description: "Open runtime recovery controls.", icon: "ResetIcon", gate: "developer", load: () => require("@core/ui/settings/pages/Recovery").default },
+  { name: "Diagnostics", description: "Capture and inspect runtime diagnostics.", toggle: "diagnostics", icon: "WrenchIcon", gate: "diagnostics", load: () => require("@core/ui/settings/pages/Diagnostics").default },
+  { name: "LeaveAllServers", description: "Review the bulk leave confirmation.", icon: "ExitIcon", gate: "developer", tool: "leaveServers" },
+  { name: "ResetCloudCord", description: "Review the CloudCord reset confirmation.", icon: "TrashIcon", gate: "developer", tool: "reset" },
+] as const;
+
+function CloudCordPlugins() {
+  const navigation = NavigationNative.useNavigation();
+  const preferences = useProxy(settings);
+  const assignment = useMobileTestingAssignment();
+  const syncPlugin = useProxy(VdPluginManager.plugins)[CLOUD_SYNC_PLUGIN];
+  const visible = cloudCordTools.filter(entry => !("gate" in entry) || (entry.gate === "testing" ? !!assignment : entry.gate === "diagnostics" ? (preferences.cloudcordDiagnosticsEnabled === true || preferences.customProfileDeveloperMode === true) : preferences.customProfileDeveloperMode === true));
+  return <Stack spacing={10} style={{ paddingBottom: 10 }}>
+    {visible.map((entry, index) => {
+      const feature = "toggle" in entry ? entry.toggle : null;
+      const runtime = feature && feature !== "diagnostics" && feature !== "sync" ? require("@core/ui/settings/pages/FakeProfile") : null;
+      return <BuiltInPluginCard key={entry.name} name={entry.name} icon={entry.icon}
+        description={entry.description} author={"author" in entry ? entry.author : undefined} recommended={index < 3}
+        value={feature === "diagnostics" ? preferences.cloudcordDiagnosticsCapture === true : feature === "sync" ? syncPlugin?.enabled === true : feature ? runtime.isBuiltInEnabled(feature) : undefined}
+        onChange={feature ? async value => {
+          try {
+            if (feature === "diagnostics") {
+              if (value) require("@core/ui/settings/pages/Diagnostics").initializeDiagnosticsCapture();
+              settings.cloudcordDiagnosticsCapture = value;
+            } else if (feature === "sync") {
+              if (!value) await VdPluginManager.stopPlugin(CLOUD_SYNC_PLUGIN);
+              else if (VdPluginManager.plugins[CLOUD_SYNC_PLUGIN]) await VdPluginManager.startPlugin(CLOUD_SYNC_PLUGIN);
+              else await VdPluginManager.installPlugin(CLOUD_SYNC_PLUGIN, true);
+            } else runtime.setBuiltInEnabled(feature, value);
+          }
+          catch (error) { showToast(error instanceof Error ? error.message : String(error)); }
+        } : undefined}
+        onConfigure={() => {
+          navigation.push("PUPU_CUSTOM_PAGE", { title: entry.name === "FakeProfile" ? "Custom Profile" : entry.name, render: () => {
+            if ("load" in entry) { const Page = entry.load(); return <Page />; }
+            const { default: Profile, ProfilePluginExtras } = require("@core/ui/settings/pages/FakeProfile");
+            return "tool" in entry ? <ProfilePluginExtras tool={entry.tool} /> : <Profile initialTab={entry.tab} />;
+          } });
+        }} />;
+    })}
+  </Stack>;
+}
+
 function PluginSetup({ items }: { items: PluginRow[] }) {
   const [expanded, setExpanded] = useState(false);
   const [code, setCode] = useState("");
@@ -77,7 +139,9 @@ function PluginSetup({ items }: { items: PluginRow[] }) {
   const configurable = items.filter((item): item is UnifiedPluginModel => !("source" in item) && !isCorePlugin(item.id));
   return <Stack spacing={8}>
     <AddonActions kind="plugin" />
-    <Button text="Share or apply plugin setup" variant="tertiary" onPress={() => setExpanded(value => !value)} />
+    <Stack style={{ paddingVertical: 8 }}>
+      <Button text="Share or apply plugin setup" variant="tertiary" onPress={() => setExpanded(value => !value)} />
+    </Stack>
     {expanded && <>
     <Button text="Copy enabled plugin setup" variant="secondary" onPress={async () => {
       try {
@@ -113,6 +177,7 @@ function PluginSetup({ items }: { items: PluginRow[] }) {
         } });
     }} />
     </>}
+    <CloudCordPlugins />
   </Stack>;
 }
 

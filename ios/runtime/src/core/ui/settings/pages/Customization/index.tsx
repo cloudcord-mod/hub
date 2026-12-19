@@ -7,12 +7,10 @@ import { Button, Stack, TableRow, TableRowGroup, TableSwitchRow } from "@metro/c
 import { ScrollView } from "react-native";
 
 const tabs = [
-    ["BOTCORD", "Botcord"],
-    ["FAKE_PROFILE", "Profile"],
-    ["BUNNY_PLUGINS", "Add-ons"],
-    ["CLOUDCORD_PREVIEWS", "Previews"],
-    ["CLOUDCORD_ACCOUNT_TOOLS", "Account Tools"],
-    ["STORE_CLOUD", "CloudSync"],
+    ["BUNNY_PLUGINS", "Plugins"],
+    ["CLOUDCORD_THEMES", "Themes"],
+    ["CLOUDCORD_FONTS", "Fonts"],
+    ["CLOUDCORD_TOOLS", "Tools"],
 ] as const;
 
 export default function Customization() {

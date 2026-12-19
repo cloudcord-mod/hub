@@ -1,4 +1,4 @@
-import AddonsHero from "@core/ui/components/AddonsHero";
+import { Panel, Section } from "@core/ui/settings/components/ProfileStudio";
 import { findAssetId } from "@lib/api/assets";
 import {
     addBotAccount,
@@ -511,20 +511,20 @@ export default function BotCord() {
 
     if (opened && active) return <BotClient accounts={accounts} activeId={active.id} onExit={() => setOpened(false)} />;
 
-    return <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 38 }}>
+    return <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ width: "100%", maxWidth: 960, alignSelf: "center", padding: 16, paddingBottom: 48 }}>
 
-        <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
-            <AddonsHero title="BotCord" />
+        <Stack spacing={16}>
+            <Text variant="heading-lg/bold" style={{ textAlign: "center" }}>BotCord</Text>
             <View><Text variant="text-sm/normal" color="text-muted">Bot accounts use Discord's mobile components and stay only on this device.</Text></View>
             <TableRowGroup title="Bot Accounts">
                 {accounts.map(account => <TableRow key={account.id} label={account.username} subLabel={state.activeAccountId === account.id ? "Active bot" : `Bot ID: ${account.id}`} icon={<TableRow.Icon source={findAssetId("RobotIcon") || findAssetId("AppsIcon")} />} onPress={async () => { await setActiveBotAccount(account.id); setOpened(true); }} trailing={<Button size="sm" variant="secondary" text="Remove" onPress={() => removeBotAccount(account.id)} />} />)}
                 {!state.loaded ? <TableRow label="Loading bot accounts" /> : null}
                 {state.loaded && accounts.length === 0 ? <TableRow label="No bot accounts added yet" /> : null}
             </TableRowGroup>
-            <TableRowGroup title="Add Bot Account"><TableRow label={<View style={{ width: "100%", gap: 10 }}>
+            <Panel><Section title="Add a bot" description="The bot token stays on this device.">
                 <TextInput size="lg" value={token} placeholder="Bot token" onChange={setToken} secureTextEntry state={error ? "error" : undefined} errorMessage={error || undefined} />
                 <Button size="md" variant="primary" text="Add Bot Account" loading={adding} disabled={adding || !token.trim()} onPress={async () => { setAdding(true); setError(null); try { await addBotAccount(token); setToken(""); } catch (e) { setError(String(e)); } finally { setAdding(false); } }} />
-            </View>} /></TableRowGroup>
+            </Section></Panel>
             {active ? <Button size="lg" variant="primary" text={`Open as ${active.username}`} onPress={() => setOpened(true)} /> : null}
         </Stack>
     </ScrollView>;

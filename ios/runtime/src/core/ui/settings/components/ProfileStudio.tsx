@@ -159,11 +159,11 @@ export { Action as Button };
 
 /** Section bar: every section as a pill, scrolling sideways, the open one filled. */
 export function StudioNav({ selected, onSelect }: { selected: StudioTab; onSelect: (tab: StudioTab) => void }) {
-    return <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: GAP.sm, paddingVertical: 2 }}>
+    return <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ backgroundColor: C.page(), borderRadius: R.md }} contentContainerStyle={{ gap: GAP.xs, padding: GAP.xs }}>
         {STUDIO_TABS.map(tab => {
             const on = tab.id === selected;
             return <Pressable key={tab.id} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => onSelect(tab.id)}
-                style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, minHeight: 44, paddingVertical: GAP.xs, borderRadius: 999, backgroundColor: on ? C.brand : C.panel(), borderWidth: 1, borderColor: on ? C.brand : C.line() }}>
+                style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, minHeight: 44, paddingVertical: GAP.xs, borderRadius: R.sm, backgroundColor: on ? C.brand : C.panel() }}>
                 <TabIcon tab={tab.id} active={on} size={16} />
                 <Text variant="text-sm/bold" style={{ color: on ? "#FFFFFF" : C.text() }}>{tab.label}</Text>
             </Pressable>;
@@ -174,7 +174,7 @@ export function StudioNav({ selected, onSelect }: { selected: StudioTab; onSelec
 /** Title for the open section. */
 export function StudioTitle({ tab }: { tab: StudioTab }) {
     const info = tabInfo(tab);
-    return <View style={{ flexDirection: "row", alignItems: "center", gap: GAP.md, paddingHorizontal: 2 }}>
+    return <View style={{ flexDirection: "row", alignItems: "center", gap: GAP.md, padding: GAP.md, borderRadius: R.md, backgroundColor: C.panel() }}>
         <View style={{ width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: C.brand }}><TabIcon tab={tab} active size={20} /></View>
         <View style={{ flex: 1 }}>
             <Text variant="heading-lg/bold" style={{ color: C.text() }}>{info.label}</Text>

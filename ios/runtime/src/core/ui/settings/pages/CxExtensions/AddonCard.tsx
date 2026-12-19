@@ -1,7 +1,6 @@
 import { showConfirmationAlert } from "@core/vendetta/alerts";
 import AddonCard from "@core/ui/components/AddonCard";
 import { parseCx } from "@lib/api/cx";
-import { isFontSupported } from "@lib/api/native/loader";
 import { wrapOnPress } from "@lib/ui/settings/patches/shared";
 import { showToast } from "@lib/ui/toasts";
 import { NavigationNative, React } from "@metro/common";
@@ -25,11 +24,9 @@ export function AddonActions({ kind }: { kind: CxAddonKind; }) {
     const discover = wrapOnPress(undefined, navigation, () => isPlugin
         ? import("@core/ui/settings/pages/PluginBrowser")
         : import("@core/ui/settings/pages/ThemeStore"), discoverLabel, undefined, "push");
-    const openFonts = wrapOnPress(undefined, navigation, () => import("@core/ui/settings/pages/Fonts"), "Fonts", undefined, "push");
 
     return <View style={{ gap: 8, paddingVertical: 8 }}>
         <Button text={discoverLabel} variant="primary" size="lg" onPress={discover} />
-        {!isPlugin && isFontSupported() && <Button text="Fonts" variant="secondary" size="small" onPress={openFonts} />}
     </View>;
 }
 

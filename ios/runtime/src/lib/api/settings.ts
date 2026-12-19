@@ -12,6 +12,8 @@ export interface Settings {
     cloudcordDiagnosticsCapture?: boolean;
     cloudcordHiddenTabs?: string[];
     cloudcordTabOrder?: string[];
+    customProfileDeveloperMode?: boolean;
+    cloudcordModeChosen?: boolean;
     cloudcordSectionHidden?: boolean;
     cxRememberedAppearance?: { name: string; revision: string; selected: string[]; numberValues?: Record<string, number>; }[];
     safeMode?: {
@@ -39,3 +41,8 @@ export const loaderConfig = wrapSync(createStorage<LoaderConfig>(
         }
     })
 ));
+
+export function patchRuntimeSource(patch: Partial<LoaderConfig["customLoadUrl"]>) {
+    const current = loaderConfig.customLoadUrl;
+    loaderConfig.customLoadUrl = { enabled: current?.enabled ?? false, url: current?.url ?? "", ...patch };
+}

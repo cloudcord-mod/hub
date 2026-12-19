@@ -13,8 +13,14 @@ export function filterMessages(hide: (message: Message) => boolean) {
             return safeHide(payload.message) ? false : undefined;
         }
         if (payload.type === "LOAD_MESSAGES_SUCCESS" && Array.isArray(payload.messages)) {
-            const kept = payload.messages.filter((message: Message) => !safeHide(message));
-            return kept.length === payload.messages.length ? undefined : { messages: kept };
+            const messages: Message[] = payload.messages;
+            let kept: Message[] | undefined;
+            for (let i = 0; i < messages.length; i++) {
+                const message = messages[i];
+                if (safeHide(message)) kept ??= messages.slice(0, i);
+                else kept?.push(message);
+            }
+            return kept && { messages: kept };
         }
         return undefined;
     });
