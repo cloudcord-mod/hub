@@ -63,6 +63,11 @@ vm.runInNewContext(esbuild.transformSync(fs.readFileSync('ios/runtime/src/core/u
 });
 coreModule.exports.default();
 const toolsRow = coreSections.CloudCord.find(row => row.key === 'CLOUDCORD_TOOLS');
+const pluginsRow = coreSections.CloudCord.find(row => row.key === 'BUNNY_PLUGINS');
+assert.equal(toolsRow.usePredicate(), false);
+assert.equal(pluginsRow.usePredicate(), true);
+coreSettings.customProfileDeveloperMode = true;
+assert.equal(pluginsRow.usePredicate(), false);
 proxyHooks = 0;
 assert.equal(toolsRow.usePredicate(), true);
 const visibleHookCount = proxyHooks;
