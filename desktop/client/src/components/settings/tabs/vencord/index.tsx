@@ -18,24 +18,26 @@ import { FolderIcon, GithubIcon, LogIcon, OpenExternalIcon, PaintbrushIcon, Rest
 import { Notice } from "@components/Notice";
 import { Paragraph } from "@components/Paragraph";
 import { openContributorModal, openPluginModal, SettingsTab, wrapTab } from "@components/settings";
+import { SettingsHero } from "@components/settings/tabs/BaseTab";
 import { QuickAction, QuickActionCard } from "@components/settings/QuickAction";
 import { SpecialCard } from "@components/settings/SpecialCard";
 import BadgeAPI from "@plugins/_api/badges";
-import { gitRemote } from "@shared/vencordUserAgent";
+import { gitHashShort, gitRemote } from "@shared/vencordUserAgent";
 import { DONOR_ROLE_ID, GUILD_ID, IS_WINDOWS, VC_DONOR_ROLE_ID, VC_GUILD_ID } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { CLOUDCORD_FAVICON } from "@utils/cloudCordAssets";
 import { Margins } from "@utils/margins";
 import { isAnyPluginDev } from "@utils/misc";
 import { relaunch } from "@utils/native";
-import { Alerts, GuildMemberStore, React, useMemo, UserStore } from "@webpack/common";
+import { Alerts, GuildMemberStore, Modal, openModal, React, useMemo, UserStore } from "@webpack/common";
 
 import "../addons/styles.css";
 
 import type { ComponentType } from "react";
 
 import { DonateButtonComponent } from "./DonateButton";
-import { OverviewHome } from "./OverviewHome";
+import cloudcordHeader from "./cloudcord-header.webp";
+import { OverviewHome, UpdatePill } from "./OverviewHome";
 import { MacOSVibrancySettings } from "./MacVibrancySettings";
 import { NotificationSection } from "./NotificationSettings";
 import { WindowsMaterialSettings } from "./WindowsMaterialSettings";
@@ -250,11 +252,93 @@ const OVERVIEW_TABS: [string, ComponentType][] = [
     ["Customize", CustomizeSettings],
 ];
 
+let offeredLayout = false;
+
+function openLayoutPicker() {
+    openModal(props => {
+        const choose = (mode: "simple" | "developer") => {
+            cloudCordSettings.store.layoutMode = mode;
+            props.onClose();
+        };
+
+        return <Modal {...props} title="Which mode do you want?" size="sm"
+            actions={[
+                { text: "Simple", variant: "primary", onClick: () => choose("simple") },
+                { text: "Developer", variant: "secondary", onClick: () => choose("developer") },
+            ]}>
+            <Paragraph>Simple gives you four tabs. Find CloudCord tools alongside your other plugins.</Paragraph>
+            <Paragraph className={Margins.top8}>Developer keeps the existing layout with Overview, Profile, Tools and Add-ons.</Paragraph>
+            <Paragraph className={Margins.top8}>Reopen Settings to update the sidebar. You can switch modes anytime.</Paragraph>
+        </Modal>;
+    });
+}
+
+function SimpleOverview({ changeLayout }: { changeLayout: React.ReactNode; }) {
+    return <SettingsTab>
+        <SettingsHero title="CloudCord" artwork={cloudcordHeader}>
+            <span className="cc-simple-build">Build {gitHashShort}</span>
+        </SettingsHero>
+        <div className="cc-simple-overview">
+            <section aria-labelledby="cc-simple-basic">
+                <h3 id="cc-simple-basic">Basic</h3>
+                <div className="cc-simple-group">
+                    <div className="cc-simple-row">
+                        <div>
+                            <strong>Layout mode</strong>
+                            <p>Switch between Simple and Developer.</p>
+                        </div>
+                        {changeLayout}
+                    </div>
+                </div>
+            </section>
+            <section aria-labelledby="cc-simple-updates">
+                <h3 id="cc-simple-updates">Updates</h3>
+                <div className="cc-simple-group">
+                    <div className="cc-simple-row cc-simple-update-row">
+                        <div>
+                            <strong>CloudCord updates</strong>
+                            <p>Check for new versions and install them here.</p>
+                        </div>
+                        <UpdatePill />
+                    </div>
+                </div>
+            </section>
+            <section aria-labelledby="cc-simple-links">
+                <h3 id="cc-simple-links">Links</h3>
+                <div className="cc-simple-group">
+                    <a className="cc-simple-row cc-simple-link" href="https://getcloudcord.com" target="_blank" rel="noreferrer">
+                        <strong>CloudCord website</strong><OpenExternalIcon width={16} height={16} />
+                    </a>
+                    <a className="cc-simple-row cc-simple-link" href="https://discord.gg/EBEZJ84zBT" target="_blank" rel="noreferrer">
+                        <strong>CloudCord community</strong><OpenExternalIcon width={16} height={16} />
+                    </a>
+                </div>
+            </section>
+        </div>
+    </SettingsTab>;
+}
+
 function CloudCordSettings() {
+    const { layoutMode } = cloudCordSettings.use(["layoutMode"]);
     const [current, setCurrent] = React.useState(OVERVIEW_TABS[0][0]);
+    React.useEffect(() => {
+        if (layoutMode !== "unset" || offeredLayout) return;
+        offeredLayout = true;
+        openLayoutPicker();
+    }, [layoutMode]);
+
+    const changeLayout = <Button variant="secondary" onClick={openLayoutPicker}>
+        Layout mode · {layoutMode === "simple" ? "Simple" : "Developer"}
+    </Button>;
+
+    if (layoutMode === "simple") return <SimpleOverview changeLayout={
+        <Button variant="secondary" onClick={openLayoutPicker} aria-label="Change layout mode">Simple</Button>
+    } />;
+
     const Tab = OVERVIEW_TABS.find(t => t[0] === current)![1];
     return (
         <>
+            {changeLayout}
             <nav className="cc-addons-seg" role="tablist">
                 {OVERVIEW_TABS.map(([name]) => (
                     <button

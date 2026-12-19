@@ -78,6 +78,9 @@
     font-weight: 500;
     color: var(--channels-default, var(--text-muted));
     white-space: nowrap;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .vc-addon-note {

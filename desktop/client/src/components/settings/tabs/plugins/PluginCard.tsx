@@ -9,7 +9,6 @@ import { hasAnyVisibleSettings, isPluginEnabled, pluginRequiresRestart, startDep
 import { Settings } from "@api/Settings";
 import { CogWheel, InfoIcon } from "@components/Icons";
 import { AddonCard } from "@components/settings/AddonCard";
-import { CLOUDCORD_FAVICON } from "@utils/cloudCordAssets";
 import { classNameFactory } from "@utils/css";
 import { Logger } from "@utils/Logger";
 import { Plugin } from "@utils/types";
@@ -19,10 +18,19 @@ import { PluginMeta } from "~plugins";
 
 import { openPluginModal } from "./PluginModal";
 
+const recommended = new Set(["fakeprofile", "cleanurls", "platformindicators", "replypingcontrol", "gifcategories", "readall"]);
+
+export function isRecommended(name: string) {
+    return recommended.has(name.toLowerCase().replace(/[^a-z0-9]/g, ""));
+}
+
 const logger = new Logger("PluginCard");
 const cl = classNameFactory("vc-plugins-");
 interface PluginCardProps extends React.HTMLProps<HTMLDivElement> {
     plugin: Plugin;
+    displayName?: string;
+    featureIcon?: React.ReactNode;
+    onConfigure?: () => void;
     disabled?: boolean;
     onRestartNeeded(name: string, key: string): void;
     isNew?: boolean;
@@ -31,16 +39,10 @@ interface PluginCardProps extends React.HTMLProps<HTMLDivElement> {
     onMouseLeave?: React.MouseEventHandler<HTMLDivElement>;
 }
 
-export function PluginCard({ plugin, disabled, onRestartNeeded, onMouseEnter, onMouseLeave, isNew, footer }: PluginCardProps) {
+export function PluginCard({ plugin, displayName = plugin.name, featureIcon, onConfigure, disabled, onRestartNeeded, onMouseEnter, onMouseLeave, isNew, footer }: PluginCardProps) {
     const settings = Settings.plugins[plugin.name];
     const pluginMeta = PluginMeta[plugin.name];
     const isUserPlugin = pluginMeta?.userPlugin ?? false;
-    const isCloudCordPlugin = !isUserPlugin && [
-        "src/plugins/",
-        "src/sincordplugins/",
-        "src/cloudcordplugins/"
-    ].some(prefix => pluginMeta?.folderName?.startsWith(prefix));
-
     const isEnabled = () => isPluginEnabled(plugin.name);
 
     function toggleEnabled() {
@@ -104,24 +106,16 @@ export function PluginCard({ plugin, disabled, onRestartNeeded, onMouseEnter, on
 
     const pluginDetails = pluginInfo.find(p => p.condition);
 
-    const sourceBadge = isCloudCordPlugin ? (
-        <img src={CLOUDCORD_FAVICON} alt="CloudCord" style={{ width: 22, height: 22, display: "block", objectFit: "contain" }} />
-    ) : pluginDetails ? (
-        <img
-            src={pluginDetails.src}
-            alt={pluginDetails.alt}
-            style={{ width: 22, height: 22, display: "block", objectFit: "contain" }}
-        />
-    ) : null;
-
-    const tooltip = isCloudCordPlugin ? "CloudCord Plugin" : pluginDetails?.title || "Unknown Plugin";
+    const sourceBadge = pluginDetails && <img src={pluginDetails.src} alt={pluginDetails.alt} width={18} height={18} />;
+    const configurable = Boolean(onConfigure) || hasAnyVisibleSettings(plugin);
 
     return (
         <AddonCard
-            name={plugin.name}
+            name={displayName}
+            icon={featureIcon}
             sourceBadge={sourceBadge}
             author={plugin.authors?.map(a => a.name).join(", ") || undefined}
-            tooltip={tooltip}
+            tooltip={pluginDetails?.title}
             description={plugin.description}
             isNew={isNew}
             enabled={isEnabled()}
@@ -129,16 +123,17 @@ export function PluginCard({ plugin, disabled, onRestartNeeded, onMouseEnter, on
             disabled={disabled}
             onMouseEnter={onMouseEnter}
             onMouseLeave={onMouseLeave}
-            footer={footer}
+            footer={footer ?? (isRecommended(displayName) && <span className={cl("recommendation")}>Recommended</span>)}
             infoButton={
                 <button
-                    role="switch"
-                    onClick={() => openPluginModal(plugin, onRestartNeeded)}
+                    type="button"
+                    aria-label={configurable ? `Configure ${displayName}` : `About ${displayName}`}
+                    onClick={onConfigure ?? (() => openPluginModal(plugin, onRestartNeeded))}
                     className={cl("info-button")}
                 >
-                    {hasAnyVisibleSettings(plugin)
-                        ? <CogWheel className={cl("info-icon")} />
-                        : <InfoIcon className={cl("info-icon")} />
+                    {configurable
+                        ? <CogWheel width={16} height={16} className={cl("info-icon")} />
+                        : <InfoIcon width={16} height={16} className={cl("info-icon")} />
                     }
                 </button>
             } />

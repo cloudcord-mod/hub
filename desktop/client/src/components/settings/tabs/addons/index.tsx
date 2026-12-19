@@ -8,13 +8,13 @@ import "./styles.css";
 
 import { useSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
-import { PaintbrushIcon, PluginsIcon } from "@components/Icons";
+import { FontIcon, PaintbrushIcon, PluginsIcon } from "@components/Icons";
 import { classNameFactory } from "@utils/css";
 import { IconProps } from "@utils/types";
 import { React } from "@webpack/common";
 import type { ComponentType } from "react";
 
-import { wrapTab } from "../BaseTab";
+import { PixelLabel, wrapTab } from "../BaseTab";
 import { PluginsPage, ThemesPage } from "./AddonPage";
 import FontsPage from "./FontsPage";
 
@@ -25,7 +25,7 @@ interface Page { name: string; Icon: ComponentType<IconProps>; Tab: ComponentTyp
 const PAGES: Page[] = [
     { name: "Plugins", Icon: PluginsIcon, Tab: PluginsPage, show: v => v.showPluginsTab !== false },
     { name: "Themes", Icon: PaintbrushIcon, Tab: ThemesPage, show: v => v.showThemesTab !== false },
-    { name: "Fonts", Icon: PaintbrushIcon, Tab: FontsPage },
+    { name: "Fonts", Icon: FontIcon, Tab: FontsPage },
 ];
 
 // Lets other pages (like Overview) open Add-ons on a specific tab.
@@ -72,7 +72,7 @@ function Addons() {
                         }}
                     >
                         <Icon width={16} height={16} className={cl("seg-icon")} />
-                        <span>{name}</span>
+                        <PixelLabel text={name} />
                     </button>
                 ))}
             </nav>

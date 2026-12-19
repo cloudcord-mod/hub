@@ -89,3 +89,184 @@
 .vc-cloud-button-icon {
     height: 1.25em;
 }
+.cc-settings-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 18px;
+    margin-bottom: 14px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    background: var(--background-base-lower-alt);
+    color: var(--text-default);
+}
+
+.cc-settings-hero h2 {
+    font: 700 clamp(19px, 3vw, 26px) / 1.2 var(--font-primary);
+    margin: 0;
+}
+
+.cc-settings-nim {
+    flex: 0 0 64px;
+    height: 64px;
+    background: url("./plugins/nim.webp") center / contain no-repeat;
+}
+
+.cc-settings-font-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    background: var(--background-base-lower-alt);
+    color: var(--text-default);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .cc-settings-nim {
+        animation: cc-settings-nim-enter 240ms ease-out both;
+    }
+}
+
+@keyframes cc-settings-nim-enter {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.cc-settings-hero {
+    position: relative;
+    isolation: isolate;
+    min-height: 86px;
+    box-sizing: border-box;
+    overflow: hidden;
+    padding: 12px;
+    border: 0;
+    border-radius: 10px;
+    background: #12253a;
+    color: #dcefff;
+}
+
+.cc-settings-hero::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    right: -30px;
+    top: -76px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: #1c3b56;
+}
+
+.cc-settings-hero-content {
+    min-width: 0;
+}
+
+.cc-settings-hero-artwork {
+    flex-shrink: 0;
+    width: clamp(76px, 24%, 144px);
+    height: 84px;
+    object-fit: contain;
+    margin-inline-end: 12px;
+}
+
+.cc-settings-nim {
+    flex-basis: clamp(64px, 20%, 126px);
+    height: 62px;
+}
+
+.cc-settings-pixel-label {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: inherit;
+    gap: 3px;
+    max-width: 100%;
+}
+
+.cc-settings-pixel-label img {
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.cc-tools-content .cc-settings-hero {
+    display: none;
+}
+
+.vc-plugins-catalog-filters button {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    cursor: pointer;
+    min-height: 42px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: #173b60;
+    color: #dcefff;
+}
+
+.vc-plugins-catalog-filters button:first-child {
+    grid-column: 1 / -1;
+}
+
+.vc-plugins-catalog-filters button[aria-pressed="true"] {
+    border-color: #a9dbff;
+    color: #dcefff;
+}
+
+.cc-nimback {
+    display: grid;
+    gap: 10px;
+    color: #dcefff;
+}
+
+.cc-nimback-panel {
+    padding: 14px;
+    border: 1px solid #315675;
+    border-radius: 8px;
+    background: #12253a;
+}
+
+.cc-nimback-panel > * + * {
+    margin-top: 10px;
+}
+
+.cc-nimback-panel summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.cc-nimback-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.cc-nimback-status,
+.cc-nimback-panel .vc-btn-primary,
+.cc-nimback-panel .vc-btn-secondary {
+    border: 1px solid #315675;
+    border-radius: 6px;
+    background: #173b60;
+    color: #dcefff;
+}
+
+.cc-nimback-status {
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+.cc-nimback-hero::before {
+    background: #262248;
+}
+
+.cc-nimback-mark {
+    flex: 0 0 52px;
+    height: 52px;
+}

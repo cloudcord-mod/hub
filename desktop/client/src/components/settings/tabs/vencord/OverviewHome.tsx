@@ -13,9 +13,8 @@ import { isPluginEnabled, plugins, startPlugin, stopPlugin } from "@api/PluginMa
 import { Settings } from "@api/Settings";
 import { CloudIcon, FolderIcon, PluginsIcon, LogIcon, OpenExternalIcon, PaintbrushIcon, RestartIcon, RobotIcon, UserIcon } from "@components/Icons";
 import { Switch } from "@components/Switch";
-import { SettingsTab } from "@components/settings/tabs/BaseTab";
+import { SettingsHero, SettingsTab } from "@components/settings/tabs/BaseTab";
 import { gitHashShort } from "@shared/vencordUserAgent";
-import { CLOUDCORD_FAVICON } from "@utils/cloudCordAssets";
 import { classNameFactory } from "@utils/css";
 import type { IconProps } from "@utils/types";
 import { relaunch } from "@utils/native";
@@ -78,14 +77,15 @@ const FEATURES: { title: string; text: string; key: string; tab?: string; Icon: 
 
 type UpdateState = "checking" | "current" | "available" | "updating" | "done" | "error";
 
-function UpdatePill() {
+export function UpdatePill() {
     const [state, setState] = useState<UpdateState>("checking");
+    const [attempt, setAttempt] = useState(0);
     useEffect(() => {
         checkForUpdates().then(
             () => setState(isOutdated ? "available" : "current"),
             () => setState("error")
         );
-    }, []);
+    }, [attempt]);
 
     const run = async () => {
         setState("updating");
@@ -105,6 +105,10 @@ function UpdatePill() {
         <div className={cl("update", `update-${state}`)}>
             <span className={cl("update-dot")} />
             <span>{label[state]}</span>
+            {state === "error" && <button className={cl("update-btn")} onClick={() => {
+                setState("checking");
+                setAttempt(value => value + 1);
+            }}>Retry</button>}
             {state === "available" && <button className={cl("update-btn")} onClick={run}>Update now</button>}
             {state === "done" && <button className={cl("update-btn")} onClick={relaunch}>Restart</button>}
         </div>
@@ -126,14 +130,12 @@ export function OverviewHome() {
 
     return (
         <SettingsTab>
-            <header className={cl("hero")}>
-                <img className={cl("logo")} src={CLOUDCORD_FAVICON} alt="" width={56} height={56} />
-                <div className={cl("hero-text")}>
-                    <h2 className={cl("title")}>CloudCord</h2>
+            <SettingsHero title="CloudCord">
+                <div className={cl("build-status")}>
                     <span className={cl("version")}>Build {gitHashShort}</span>
+                    <UpdatePill />
                 </div>
-                <UpdatePill />
-            </header>
+            </SettingsHero>
 
             <div className={cl("stats")}>
                 <button className={cl("stat")} onClick={() => open("cloudcord_cloud_sync", "Plugins")}>

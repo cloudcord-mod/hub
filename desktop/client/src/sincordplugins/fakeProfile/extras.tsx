@@ -855,7 +855,9 @@ export function stopExtras() {
     localRequestActions = undefined;
 }
 
-export function ExtrasPanel({ section }: { section: "previews" | "tools"; }) {
+export type ExtrasSection = "previews" | "tools" | "nitro" | "orbs" | "gift" | "boosts" | "requests" | "messages" | "visual";
+
+export function ExtrasPanel({ section }: { section: ExtrasSection; }) {
     const state = useExtras();
     const [friendId, setFriendId] = React.useState("");
     const [dmUserId, setDmUserId] = React.useState("");
@@ -872,14 +874,15 @@ export function ExtrasPanel({ section }: { section: "previews" | "tools"; }) {
             showToast("Couldn’t copy the link. Select it to copy it manually.", Toasts.Type.FAILURE);
         }
     };
-    return section === "previews" ? <>
-        <Section title="Fake Nitro" description="Only on this device. Nothing changes for other people.">
+    const shows = (item: ExtrasSection) => section === "previews" || section === item;
+    return section !== "tools" ? <>
+        {shows("nitro") && <Section title="Fake Nitro" description="Only on this device. Nothing changes for other people.">
             <Switch label="Act like I have Nitro" description="Removes Nitro previews, upsells and Get Nitro prompts. Turns on by itself while Nitro is on in your custom profile. Real Nitro features like big uploads still need real Nitro." checked={state.fakeNitro === true} onChange={value => { writeExtras({ ...extras, fakeNitro: value }); applyFakeNitro(); }} />
-        </Section>
-        <Section title="Fake orbs" description="Shows this many orbs in your wallet, only on this device. You can't spend them.">
+        </Section>}
+        {shows("orbs") && <Section title="Fake orbs" description="Shows this many orbs in your wallet, only on this device. You can't spend them.">
             <input className="cpx-input" type="number" min={0} placeholder="Leave empty for your real balance" value={state.fakeOrbs ?? ""} onChange={event => { const text = event.currentTarget.value; const value = text === "" ? undefined : Math.max(0, Math.floor(Number(text) || 0)); installOrbHooks(); writeExtras({ ...extras, fakeOrbs: value }); refreshOrbs(); }} />
-        </Section>
-        <Section title="Fake Nitro gift" description="A gift link that shows as a Nitro gift only on your device. Everyone else sees an invalid link, and it can't be redeemed.">
+        </Section>}
+        {shows("gift") && <Section title="Fake Nitro gift" description="A gift link that shows as a Nitro gift only on your device. Everyone else sees an invalid link, and it can't be redeemed.">
             <Grid2>
                 <SelectField label="Gift" options={GIFT_PLANS.map(item => ({ value: item.id, label: item.label }))} value={state.giftPlan ?? GIFT_PLANS[0].id} onChange={value => writeExtras({ ...extras, giftPlan: value, giftCode: extras.giftCode && newGiftCode() })} />
                 <SelectField label="Design" options={GIFT_STYLES} value={state.giftStyle ?? 4} onChange={value => writeExtras({ ...extras, giftStyle: Number(value), giftCode: extras.giftCode && newGiftCode() })} />
@@ -892,17 +895,17 @@ export function ExtrasPanel({ section }: { section: "previews" | "tools"; }) {
                 {code && <button type="button" className="cpx-btn cpx-btn-ghost" onClick={copy}>Copy</button>}
                 {code && <button type="button" className="cpx-btn cpx-btn-ghost" onClick={() => writeExtras({ ...extras, giftCode: undefined })}>Remove</button>}
             </div>
-        </Section>
-        <BoostSection />
-        <Section title="Fake friend request" description="Device-only preview. Accept is blocked; Ignore removes the preview without contacting Discord.">
+        </Section>}
+        {shows("boosts") && <BoostSection />}
+        {shows("requests") && <Section title="Fake friend request" description="Device-only preview. Accept is blocked; Ignore removes the preview without contacting Discord.">
             <input className="cpx-input" placeholder="User ID, mention or profile link" inputMode="numeric" value={friendId} onChange={event => setFriendId(event.target.value)} />
             <div className="cpx-inline">
                 <button type="button" className="cpx-btn" onClick={async () => { if (await addFakeRequestById(friendId)) { setFriendId(""); showToast("Fake friend request added. Check Friends, Pending.", Toasts.Type.SUCCESS); } force(); }}>Add request</button>
                 {savedRequests().length > 0 && <button type="button" className="cpx-btn cpx-btn-ghost" onClick={() => { for (const item of savedRequests()) removeFakeRequest(item.id); force(); }}>Remove all ({savedRequests().length})</button>}
             </div>
             <span className="cpx-hint">They stay until you remove them, even after restarting.</span>
-        </Section>
-        <Section title="Fake messages" description="Fake conversations and DMs with friends, any user ID or made-up people (up to 10), only on your device. Nothing is sent.">
+        </Section>}
+        {shows("messages") && <Section title="Fake messages" description="Fake conversations and DMs with friends, any user ID or made-up people (up to 10), only on your device. Nothing is sent.">
             <div className="cpx-inline">
                 <button type="button" className="cpx-btn" onClick={() => openFakeConversation(SelectedChannelStore.getChannelId())}>Fake conversation in this chat</button>
                 {fakeConversationCount() > 0 && <span className="cpx-hint">{fakeConversationCount()} saved. Open it in any chat to edit or delete them.</span>}
@@ -912,8 +915,8 @@ export function ExtrasPanel({ section }: { section: "previews" | "tools"; }) {
                 <button type="button" className="cpx-btn" onClick={() => openFakeDm(dmUserId)}>Fake DM</button>
             </div>
             <span className="cpx-hint">You can also right-click a chat (Fake conversation) or a user (Fake DM).</span>
-        </Section>
-        <FakeToolsSection Section={Section} SelectField={SelectField} />
+        </Section>}
+        {shows("visual") && <FakeToolsSection Section={Section} SelectField={SelectField} />}
     </> : <>
         <Section title="Clone a server" description="Copies roles, channels, permissions, emojis, stickers and settings into a new server you own, using your account. Messages and members are never copied. Only clone servers you have the right to copy.">
             <div className="cpx-inline">

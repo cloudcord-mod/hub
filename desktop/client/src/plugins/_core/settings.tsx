@@ -6,8 +6,10 @@
 
 import { definePluginSettings } from "@api/Settings";
 import {
+    FontIcon,
     MainSettingsIcon,
     InfoIcon,
+    PaintbrushIcon,
     PluginsIcon,
     UserIcon
 } from "@components/Icons";
@@ -19,6 +21,9 @@ import {
 } from "@components/settings";
 import { currentAssignment } from "@components/settings/tabs/addons/testingAccess";
 import { CloudCordDeveloperControls } from "@components/settings/tabs/customization";
+import { PluginsPage, ThemesPage } from "@components/settings/tabs/addons/AddonPage";
+import FontsPage from "@components/settings/tabs/addons/FontsPage";
+import cloudcordMark from "@components/settings/tabs/vencord/cloudcord-mark.webp";
 import { gitHashShort } from "@shared/vencordUserAgent";
 import { Devs } from "@utils/constants";
 import { isTruthy } from "@utils/guards";
@@ -27,6 +32,12 @@ import { waitFor } from "@webpack";
 import { React } from "@webpack/common";
 import type { ComponentType, PropsWithChildren, ReactNode } from "react";
 
+const SimplePlugins = wrapTab(() => <PluginsPage simple />, "Plugins");
+const SimpleThemes = wrapTab(ThemesPage, "Themes");
+const SimpleFonts = wrapTab(FontsPage, "Fonts");
+const CloudCordMark = ({ width, height }: IconProps) => (
+    <img src={cloudcordMark} width={width} height={height} style={{ objectFit: "contain", transform: "scale(1.4)" }} alt="" />
+);
 const ToolsTab = wrapTab(() => {
     const { ToolsTab: Page } = require("@components/settings/tabs/extras");
     const { showBotCordTab, showCloudSyncTab, diagnosticsMode } = settings.use(["showBotCordTab", "showCloudSyncTab", "diagnosticsMode"]);
@@ -79,6 +90,16 @@ interface SettingsLayoutBuilder {
 }
 
 export const settings = definePluginSettings({
+    layoutMode: {
+        type: OptionType.SELECT,
+        description: "CloudCord settings layout",
+        options: [
+            { label: "Choose a mode", value: "unset", default: true },
+            { label: "Simple", value: "simple" },
+            { label: "Developer", value: "developer" },
+        ] as { label: string; value: "unset" | "simple" | "developer"; default?: boolean; }[],
+        hidden: true,
+    },
     settingsLocation: {
         type: OptionType.SELECT,
         description: "Where to put the CloudCord settings section",
@@ -223,29 +244,33 @@ export default definePlugin({
             return layout;
         }
 
+        const simple = settings.store.layoutMode === "simple";
         const cloudcordEntries: SettingsLayoutNode[] = [
             buildEntry({
                 key: "cloudcord_main",
-                title: "Overview",
-                panelTitle: "Overview",
+                title: simple ? "CloudCord" : "Overview",
                 Component: VencordTab,
-                Icon: InfoIcon
+                Icon: CloudCordMark
             }),
-            settings.store.showFakeProfileTab && buildEntry({
-                key: "cloudcord_fake_profile",
-                title: "Profile",
-                panelTitle: "Profile",
-                Component: FakeProfileTab,
-                Icon: UserIcon
-            }),
-            buildEntry({ key: "cloudcord_tools", title: "Tools", Component: ToolsTab, Icon: MainSettingsIcon }),
-            buildEntry({
-                key: "cloudcord_cloud_sync",
-                title: "Add-ons",
-                panelTitle: "Add-ons",
-                Component: AddonsTab,
-                Icon: PluginsIcon
-            }),
+            ...(simple ? [
+                buildEntry({ key: "cloudcord_cloud_sync", title: "Plugins", Component: SimplePlugins, Icon: PluginsIcon }),
+                buildEntry({ key: "cloudcord_themes", title: "Themes", Component: SimpleThemes, Icon: PaintbrushIcon }),
+                buildEntry({ key: "cloudcord_fonts", title: "Fonts", Component: SimpleFonts, Icon: FontIcon }),
+            ] : [
+                settings.store.showFakeProfileTab && buildEntry({
+                    key: "cloudcord_fake_profile",
+                    title: "Profile",
+                    Component: FakeProfileTab,
+                    Icon: UserIcon
+                }),
+                buildEntry({ key: "cloudcord_tools", title: "Tools", Component: ToolsTab, Icon: MainSettingsIcon }),
+                buildEntry({
+                    key: "cloudcord_cloud_sync",
+                    title: "Add-ons",
+                    Component: AddonsTab,
+                    Icon: PluginsIcon
+                }),
+            ])
         ].filter(isTruthy);
 
         const cloudcordSection: SettingsLayoutNode = {

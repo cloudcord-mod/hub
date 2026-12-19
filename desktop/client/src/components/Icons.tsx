@@ -481,6 +481,27 @@ export function PaintbrushIcon(props: IconProps) {
     );
 }
 
+export function FontIcon(props: IconProps) {
+    return <Icon {...props} viewBox="0 0 24 24">
+        <path d="m3 18 5-12 5 12M5 14h6m4-3h2a3 3 0 0 1 3 3v4m0-3h-3a1.5 1.5 0 0 0 0 3h3"
+            fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </Icon>;
+}
+
+export function GiftIcon(props: IconProps) {
+    return <Icon {...props} viewBox="0 0 24 24">
+        <path d="M4 12v8h16v-8M3 8h18v4H3zM12 8v12M12 8H8a2.5 2.5 0 1 1 2.3-3.5L12 8Zm0 0h4a2.5 2.5 0 1 0-2.3-3.5L12 8Z"
+            fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </Icon>;
+}
+
+export function OrbIcon(props: IconProps) {
+    return <Icon {...props} viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="1.8" />
+        <path d="M8 11a4 4 0 0 1 3-3m4 7h.01" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </Icon>;
+}
+
 export function PencilIcon(props: IconProps) {
     return (
         <Icon

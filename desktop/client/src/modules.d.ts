@@ -42,6 +42,11 @@ declare module "file://*" {
 
 declare module "*.css";
 
+declare module "*.webp" {
+    const url: string;
+    export default url;
+}
+
 declare module "*.ccp" {
     const source: string;
     export default source;

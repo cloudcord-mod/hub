@@ -18,7 +18,7 @@ const mocks = {
     "@api/Settings": { useSettings: () => ({ plugins: { Settings: visibility } }) },
     "@utils/css": { classNameFactory: prefix => suffix => prefix + suffix },
     "../BaseTab": { wrapTab: page => page },
-    "@components/Icons": Object.fromEntries(["CloudIcon", "PaintbrushIcon", "PluginIcon", "PluginsIcon"].map(name => [name, name])),
+    "@components/Icons": Object.fromEntries(["CloudIcon", "FontIcon", "PaintbrushIcon", "PluginIcon", "PluginsIcon"].map(name => [name, name])),
     "@components/ErrorBoundary": { __esModule: true, default: "Boundary" },
     "./AddonPage": { listablePlugins: () => [], PluginsPage: "Plugins", ThemesPage: "Themes" },
 };
@@ -31,8 +31,9 @@ vm.runInNewContext(esbuild.transformSync(fs.readFileSync("src/components/setting
 const { default: Addons, setNextAddonsTab } = moduleObject.exports;
 
 const tabs = tree => tree?.props.children[0].props.children[0] ?? [];
-const labels = tree => Array.from(tabs(tree), button => button.props.children[1].props.children[0]);
+const labels = tree => Array.from(tabs(tree), button => button.props.children[1].props.text);
 assert.deepEqual(labels(Addons()), ["Plugins", "Themes", "Fonts"]);
+assert.deepEqual(Array.from(tabs(Addons()), button => button.props.children[0].type), ["PluginsIcon", "PaintbrushIcon", "FontIcon"]);
 assert.equal(imported.length, 0);
 assert.equal(Addons().props.children[1].props.children[0].type, "Boundary");
 
@@ -78,6 +79,7 @@ const commonHooks = {
     },
 };
 const nativePlugins = {
+    metadata: {},
     same: { name: "Shared", description: "Native version" },
     disabled: { name: "Disabled", description: "Off", tags: ["Local media", "History"] },
     hidden: { name: "Hidden", description: "Internal", required: true },
@@ -92,6 +94,7 @@ const catalog = {
 };
 const cxSearch = loadCxRuntime();
 const countMocks = {
+    "@components/Icons": { OrbIcon: "Orb", GiftIcon: "Gift", IDIcon: "Profile", ReplyIcon: "Messages" },
     "@api/PluginManager": { plugins: nativePlugins, isPluginEnabled: name => name === "Shared" },
     "@api/Settings": { useSettings: () => ({ enabledThemes: ["a.css"], enabledThemeLinks: ["file"] }) },
     "@sincordplugins/cxExtensions": { useCxAddonRows: (kind, query) => {
@@ -102,7 +105,7 @@ const countMocks = {
     "@utils/css": mocks["@utils/css"],
     "@webpack/common": commonHooks,
     "@components/settings/AddonCard": { AddonCard: "CatalogCard" },
-    "../plugins/PluginCard": { PluginCard: "NativeCard" },
+    "../plugins/PluginCard": { PluginCard: "NativeCard", isRecommended: () => false },
 };
 const addonSource = fs.readFileSync("src/components/settings/tabs/addons/AddonPage.tsx", "utf8");
 vm.runInNewContext(esbuild.transformSync(addonSource, { loader: "tsx", format: "cjs" }).code, {
@@ -127,11 +130,11 @@ selectFilter("review");
 assert.deepEqual(shownCards().map(node => node.props.name), ["Disabled"]);
 assert.match(shownCards()[0].props.infoButton.props.children.join(""), /Review update/);
 selectFilter("all");
-const toggle = beforeFiltering.find(node => node.type?.name === "EnabledOnly");
-toggle.props.onChange(true);
+const setStatus = label => renderList().find(node => node.type === "button" && node.props["aria-label"] === label).props.onClick();
+setStatus("Enabled");
 assert.ok(!renderList().some(node => node.props.name === "Local" || node.props.plugin?.name === "Disabled"));
 assert.ok(renderList().some(node => node.props.name === "Shared" || node.props.plugin?.name === "Shared"));
-toggle.props.onChange(false);
+setStatus("All");
 beforeFiltering.find(node => node.type?.name === "AddonHeader").props.setQuery("/off");
 assert.deepEqual(shownCards().map(node => node.props.name), ["Local", "Disabled"]);
 beforeFiltering.find(node => node.type?.name === "AddonHeader").props.setQuery("history média");
@@ -145,6 +148,47 @@ assert.deepEqual(shownCards().map(node => node.props.name), ["Shared"], "an enab
 beforeFiltering.find(node => node.type?.name === "AddonHeader").props.setQuery("  missing plugin  ");
 assert.deepEqual(shownCards(), []);
 assert.ok(renderList().some(node => node.props.children.includes("No plugins match “missing plugin”.")));
+
+nativePlugins.profile = { name: "ProfileSpoofer", description: "Customize your profile" };
+nativePlugins.messages = { name: "FakeMessages", description: "Customize local messages" };
+const renderSimple = () => { cursor = 0; return walk(PluginsPage({ simple: true })); };
+states[0] = "";
+assert.ok(renderSimple().some(node => node.type === "NativeCard"
+    && node.props.plugin.name === "ProfileSpoofer" && node.props.displayName === "FakeProfile" && node.props.onConfigure));
+assert.equal(renderSimple().filter(node => node.type === "NativeCard" && node.props.displayName === "FakeMessages").length, 1);
+const hasTool = (tree, name) => tree.some(node => node.props.infoButton?.props["aria-label"] === `Configure ${name}`);
+assert.ok(hasTool(renderSimple(), "FakeOrbs"));
+assert.equal(renderSimple().find(node => node.type === "CatalogCard" && node.props.name === "FakeOrbs").props.icon.type, "Orb");
+assert.equal(renderSimple().find(node => node.type === "CatalogCard" && node.props.name === "FakeGift").props.icon.type, "Gift");
+assert.ok(!hasTool(renderList(), "FakeOrbs"));
+states[0] = "FakeOrbs";
+assert.ok(hasTool(renderSimple(), "FakeOrbs"));
+assert.ok(!hasTool(renderSimple(), "FakeGift"));
+states.length = 0;
+
+const settingsModule = { exports: {} };
+const settingValues = { showCloudCordSection: true, showSectionHeading: true, showFakeProfileTab: true, layoutMode: "unset" };
+const settingsMocks = {
+    "@api/Settings": { definePluginSettings: () => ({ store: settingValues }) },
+    "@components/settings": { wrapTab: view => view },
+    "@utils/types": { __esModule: true, default: plugin => plugin, OptionType: {} },
+    "@utils/constants": { Devs: {} },
+    "@utils/guards": { isTruthy: Boolean },
+    "@webpack": { waitFor() {} },
+};
+vm.runInNewContext(esbuild.transformSync(fs.readFileSync("src/plugins/_core/settings.tsx", "utf8"), {
+    loader: "tsx", format: "cjs",
+}).code, {
+    module: settingsModule, IS_NIGHTLIGHT: false, require: name => settingsMocks[name] ?? {},
+});
+const sidebarLabels = () => Array.from(settingsModule.exports.default.buildLayout({
+    key: "$Root", buildLayout: () => [],
+}).find(section => section.key === "cloudcord_section").buildLayout(), entry => entry.useTitle());
+assert.deepEqual(sidebarLabels(), ["Overview", "Profile", "Tools", "Add-ons"]);
+settingValues.layoutMode = "simple";
+assert.deepEqual(sidebarLabels(), ["CloudCord", "Plugins", "Themes", "Fonts"]);
+settingValues.layoutMode = "developer";
+assert.deepEqual(sidebarLabels(), ["Overview", "Profile", "Tools", "Add-ons"]);
 
 const mobileModule = { exports: {} };
 let filterSheet;

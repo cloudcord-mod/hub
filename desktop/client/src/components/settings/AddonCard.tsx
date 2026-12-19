@@ -29,9 +29,10 @@ const cl = classNameFactory("vc-addon-");
 
 interface Props {
     name: ReactNode;
+    icon?: ReactNode;
     description: ReactNode;
-    enabled: boolean;
-    setEnabled: (enabled: boolean) => void;
+    enabled?: boolean;
+    setEnabled?: (enabled: boolean) => void;
     disabled?: boolean;
     isNew?: boolean;
     sourceBadge?: ReactNode;
@@ -44,7 +45,7 @@ interface Props {
     author?: ReactNode;
 }
 
-export function AddonCard({ disabled, isNew, sourceBadge, tooltip, name, infoButton, footer, author, enabled, setEnabled, description, onMouseEnter, onMouseLeave }: Props) {
+export function AddonCard({ disabled, isNew, sourceBadge, tooltip, name, icon, infoButton, footer, author, enabled, setEnabled, description, onMouseEnter, onMouseLeave }: Props) {
     const titleRef = useRef<HTMLDivElement>(null);
     const titleContainerRef = useRef<HTMLDivElement>(null);
 
@@ -55,6 +56,7 @@ export function AddonCard({ disabled, isNew, sourceBadge, tooltip, name, infoBut
             onMouseLeave={onMouseLeave}
         >
             <div className={cl("header")}>
+                {icon && <span className={cl("feature-icon")} aria-hidden="true">{icon}</span>}
                 <div className={cl("name-author")}>
                     <BaseText size="md" weight="bold" className={cl("name")}>
                         <div ref={titleContainerRef} className={cl("title-container")}>
@@ -82,7 +84,7 @@ export function AddonCard({ disabled, isNew, sourceBadge, tooltip, name, infoBut
                     )}
                 </div>
 
-                <Tooltip text={tooltip}>
+                {sourceBadge && <Tooltip text={tooltip}>
                     {({ onMouseEnter, onMouseLeave }) => (
                         <div
                             className={cl("source")}
@@ -92,15 +94,15 @@ export function AddonCard({ disabled, isNew, sourceBadge, tooltip, name, infoBut
                             {sourceBadge}
                         </div>
                     )}
-                </Tooltip>
+                </Tooltip>}
 
                 {infoButton}
 
-                <Switch
-                    checked={enabled}
+                {setEnabled && <Switch
+                    checked={enabled ?? false}
                     onChange={setEnabled}
                     disabled={disabled}
-                />
+                />}
             </div>
 
             <div

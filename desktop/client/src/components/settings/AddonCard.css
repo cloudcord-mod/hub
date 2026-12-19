@@ -16,6 +16,18 @@
     opacity: 0.6;
 }
 
+.vc-addon-feature-icon {
+    display: inline-flex;
+    flex: 0 0 20px;
+    align-items: center;
+    justify-content: center;
+    color: var(--interactive-icon-default, var(--text-secondary));
+}
+
+.vc-addon-feature-icon svg {
+    display: block;
+}
+
 .vc-addon-card:hover {
     transform: translateY(-1px);
     box-shadow: var(--elevation-high);

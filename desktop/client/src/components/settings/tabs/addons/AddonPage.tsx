@@ -12,23 +12,41 @@ import "../../CloudCordAddonCards.css";
 
 import { isPluginEnabled, plugins } from "@api/PluginManager";
 import { Settings, useSettings } from "@api/Settings";
-import { FolderIcon, SearchIcon } from "@components/Icons";
+import { CloudIcon, CogWheel, EyeIcon, FolderIcon, GiftIcon, IDIcon, InfoIcon, OrbIcon, PencilSparkleIcon, ReplyIcon, RobotIcon, SafetyIcon, SearchIcon, UpArrowIcon, UserIcon } from "@components/Icons";
 import { AddonCard } from "@components/settings/AddonCard";
 import { openSettingsTabModal } from "@components/settings/tabs/BaseTab";
 import { getThemeInfo, stripBOM, type UserThemeHeader } from "@utils/themes/bd";
 import type { CxAddonKind, CxAddonRow } from "@sincordplugins/cxExtensions";
-import { SettingsTab } from "@components/settings/tabs/BaseTab";
+import type { ExtrasSection } from "@sincordplugins/fakeProfile/extras";
+import { PixelLabel, SettingsTab } from "@components/settings/tabs/BaseTab";
 import { classNameFactory } from "@utils/css";
 import { searchCxCatalog } from "@utils/cx";
 import { promptToRestart } from "@utils/promptToRestart";
 import type { PluginNative } from "@utils/types";
 import { Alerts, showToast, useEffect, useMemo, useRef, useState } from "@webpack/common";
 
-import { PluginCard } from "../plugins/PluginCard";
+import { isRecommended, PluginCard } from "../plugins/PluginCard";
 import ThemesTab from "../../../ThemeSettings/ThemesTab";
 
 const cl = classNameFactory("cc-store-");
 const cxAddons = () => require("@sincordplugins/cxExtensions") as typeof import("@sincordplugins/cxExtensions");
+
+const renderExtras = (name: string, section: ExtrasSection) => {
+    const { ExtrasPanel } = require("@sincordplugins/fakeProfile/extras") as typeof import("@sincordplugins/fakeProfile/extras");
+    const Page = () => <div className="cpx-root cpx-page"><ExtrasPanel section={section} /></div>;
+    Page.displayName = name;
+    openSettingsTabModal(Page);
+};
+
+const extras = [
+    { name: "FakeOrbs", description: "Change the Orbs balance shown on this device.", section: "orbs", Icon: OrbIcon },
+    { name: "FakeGift", description: "Create a device-only Nitro gift preview.", section: "gift", Icon: GiftIcon },
+    { name: "Nitro Appearance", description: "Customize how Nitro appears on this device.", section: "nitro", Icon: PencilSparkleIcon },
+    { name: "FakeBoosts", description: "Configure device-only boost previews.", section: "boosts", Icon: UpArrowIcon },
+    { name: "FakeRequests", description: "Configure local friend request previews.", section: "requests", Icon: UserIcon },
+    { name: "Visual Tools", description: "Customize other device-only Discord visuals.", section: "visual", Icon: EyeIcon },
+    { name: "Account Tools", description: "Manage your CloudCord data and server tools.", section: "tools", Icon: SafetyIcon },
+] satisfies { name: string; description: string; section: ExtrasSection; Icon: typeof IDIcon; }[];
 
 function reviewAddon(kind: CxAddonKind, entry?: CxAddonRow) {
     const { CxSettings } = cxAddons();
@@ -57,10 +75,9 @@ const OffIcon = () => (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
 );
 
-export function AddonHeader({ title, count, query, setQuery }: { title: string; count: number; query: string; setQuery(q: string): void; }) {
+export function AddonHeader({ title, query, setQuery }: { title: string; query: string; setQuery(q: string): void; }) {
     return (
         <div className={cl("header")}>
-            <h2 className={cl("title")}>{title}<span className={cl("count")}>{count}</span></h2>
             <label className={cl("search")}>
                 <SearchIcon width={16} height={16} />
                 <input type="search" aria-label={`Search ${title.toLowerCase()}`} value={query} onChange={e => setQuery(e.currentTarget.value)} placeholder={`Search ${title.toLowerCase()}`} />
@@ -71,7 +88,8 @@ export function AddonHeader({ title, count, query, setQuery }: { title: string; 
 
 /** The plugins people can turn on and off; shared by Home and the Plugins page so the counts match. */
 export const listablePlugins = () =>
-    Object.values(plugins).filter(p => !p.hidden && !p.required && !(p.name.endsWith("API") && !p.settings?.def));
+    Object.values(plugins).filter(p => typeof p?.name === "string"
+        && !p.hidden && !p.required && !(p.name.endsWith("API") && !p.settings?.def));
 
 export function useAddonCounts() {
     const settings = useSettings(["enabledThemes", "enabledThemeLinks", "plugins.*"]);
@@ -108,25 +126,25 @@ function LoadMore({ onVisible }: { onVisible(): void; }) {
     return <div ref={ref} className={cl("more")}><button type="button" className={cl("mode")} onClick={onVisible}>Show more</button></div>;
 }
 
-export function PluginsPage() {
-    useSettings(["plugins.*"]);
+export function PluginsPage({ simple = false }: { simple?: boolean; } = {}) {
+    const toolPreferences = useSettings(["plugins.*"]).plugins?.Settings;
     const [query, setQuery] = useState("");
     const [sort, setSort] = useState<Sort>("name");
     const [grid, setGrid] = useState(false);
-    const [enabledOnly, setEnabledOnly] = useState(false);
+    const [status, setStatus] = useState<"All" | "Enabled" | "Disabled">("All");
     const [filter, setFilter] = useState<PluginFilter>("all");
     const [, force] = useState(0);
     const [limit, setLimit] = useState(PAGE);
-    useEffect(() => setLimit(PAGE), [query, sort, enabledOnly, filter]);
+    useEffect(() => setLimit(PAGE), [query, sort, status, filter]);
 
     const visible = useMemo(listablePlugins, []);
     const nativeSearchRows = useMemo(() => visible.map(plugin => ({
-        name: plugin.name,
+        name: simple && plugin.name === "ProfileSpoofer" ? "FakeProfile" : plugin.name,
         description: plugin.description,
-        keywords: plugin.tags?.join(" "),
+        keywords: [plugin.name, ...(plugin.tags ?? [])].join(" "),
         plugin,
         extension: undefined,
-    })), [visible]);
+    })), [visible, simple]);
     const allCxRows = cxAddons().useCxAddonRows("plugin", "");
     const cxSearchRows = useMemo(() => allCxRows.map(extension => ({
         ...extension,
@@ -142,7 +160,7 @@ export function PluginsPage() {
     const nativeMatches = useMemo(() => searchCxCatalog(nativeSearchRows, query), [nativeSearchRows, query]);
     const shownNative = filter === "all" && !commandSearch ? nativeMatches
         .filter(({ plugin }) => !cxByName.get(plugin.name.toLowerCase())?.active || isPluginEnabled(plugin.name)) : [];
-    const shownNames = new Set(shownNative.map(row => row.name.toLowerCase()));
+    const shownNames = new Set(shownNative.map(row => row.plugin.name.toLowerCase()));
     const eligible = [
         ...shownNative,
         ...cxRows.filter(entry => {
@@ -156,11 +174,25 @@ export function PluginsPage() {
     ];
     const ranked = search && !commandSearch ? searchCxCatalog(eligible, query) : eligible;
     const shown = ranked.map(row => ({ ...row, active: row.plugin ? isPluginEnabled(row.plugin.name) : row.extension.active }))
-        .filter(row => !enabledOnly || row.active)
+        .filter(row => status === "All" || row.active === (status === "Enabled"))
         .sort((a, b) => (sort === "enabled" ? Number(b.active) - Number(a.active) : 0)
-        || (search ? 0 : a.name.localeCompare(b.name)));
+        || (search ? 0 : Number(isRecommended(b.name)) - Number(isRecommended(a.name)) || a.name.localeCompare(b.name)));
 
     const onRestartNeeded = () => promptToRestart("reload", { subtitle: "Reload Discord to finish turning this plugin on or off." });
+    const toolCards = simple && status === "All" && filter === "all" ? searchCxCatalog([
+        ...extras.map(({ name, description, section, Icon }) => ({
+            name, description, Icon,
+            configure: () => renderExtras(name, section),
+        })),
+        { name: "Tweaks", description: "Adjust Discord’s appearance and behavior.", Icon: CogWheel,
+            configure: () => openSettingsTabModal(require("./TweaksPage").TweaksPage) },
+        ...(toolPreferences?.showCloudSyncTab !== false ? [{ name: "CloudSync", description: "Back up and sync CloudCord settings.", Icon: CloudIcon,
+            configure: () => openSettingsTabModal(require("../sync/CloudTab").default) }] : []),
+        ...(toolPreferences?.showBotCordTab !== false ? [{ name: "BotCord", description: "Manage your bot accounts.", Icon: RobotIcon,
+            configure: () => openSettingsTabModal(require("@components/settings").BotCordTab) }] : []),
+        ...(toolPreferences?.diagnosticsMode === true ? [{ name: "Diagnostics", description: "Inspect runtime status.", Icon: InfoIcon,
+            configure: () => openSettingsTabModal(require("@components/settings").CloudCordDiagnosticsTab) }] : []),
+    ], query) : [];
 
     const disableAll = () => Alerts.show({
         title: "Disable all plugins?",
@@ -177,23 +209,27 @@ export function PluginsPage() {
     });
 
     return (
-        <SettingsTab>
-            <AddonHeader title="Plugins" count={shown.length} query={query} setQuery={setQuery} />
+        <SettingsTab title="Plugins">
+            <AddonHeader title="Plugins" query={query} setQuery={setQuery} />
+            <div className="vc-plugins-catalog-filters" role="group" aria-label="Plugin status">
+                {(["All", "Enabled", "Disabled"] as const).map(label =>
+                    <button key={label} type="button" aria-label={label} aria-pressed={status === label} onClick={() => setStatus(label)}><PixelLabel text={label} /></button>
+                )}
+            </div>
             <div className={cl("controls")}>
                 <div className={cl("basic")}>
                     {!IS_WEB && (
                         <button className={cl("icon-btn")} title="Open settings folder" onClick={() => VencordNative.settings.openFolder()}><FolderIcon width={20} height={20} /></button>
                     )}
                     <button className={cl("icon-btn")} title="Disable all" onClick={disableAll}><OffIcon /></button>
-                    <button className={cl("mode")} onClick={() => reviewAddon("plugin")}>Import plugin</button>
+                    <button className={cl("mode")} onClick={() => reviewAddon("plugin")} aria-label="Install plugin" title="Install plugin">+</button>
                 </div>
                 <div className={cl("advanced")}>
-                    <EnabledOnly value={enabledOnly} onChange={setEnabledOnly} />
                     <label className={cl("select")}>
                         <select aria-label="Filter plugins" value={filter} onChange={event => setFilter(event.currentTarget.value as PluginFilter)}>
                             <option value="all">All plugins</option>
                             <option value="private">Private commands</option>
-                            <option value="review">Needs review</option>
+                            <option value="review">Updates to approve</option>
                         </select>
                     </label>
                     <label className={cl("select")}>
@@ -210,14 +246,26 @@ export function PluginsPage() {
                 </div>
             </div>
 
-            {shown.length === 0
-                ? <div className={cl("empty")}>{search ? `No plugins match “${search}”.` : filter === "all" && enabledOnly ? "No plugins are enabled." : "No plugins match these filters."}</div>
+            {shown.length === 0 && toolCards.length === 0
+                ? <div className={cl("empty")}>{search ? `No plugins match “${search}”.` : filter === "all" && status === "Enabled" ? "No plugins are enabled." : "No plugins match these filters."}</div>
                 : (
                     <div className={cl("list", { grid })}>
-                        {shown.slice(0, limit).map(({ plugin, extension }) => {
+                        {toolCards.map(({ name, description, Icon, configure }) => <AddonCard key={name}
+                            name={name} icon={<Icon width={18} height={18} />} description={description}
+                            infoButton={<button type="button" className="vc-plugins-info-button"
+                                aria-label={`Configure ${name}`} title={`Configure ${name}`} onClick={configure}>
+                                <CogWheel width={16} height={16} className="vc-plugins-info-icon" />
+                            </button>} />)}
+                        {shown.slice(0, limit).map(({ name, plugin, extension }) => {
                             if (plugin) {
                                 const alternate = cxByName.get(plugin.name.toLowerCase());
-                                return <PluginCard key={plugin.name} plugin={plugin} disabled={false} onRestartNeeded={onRestartNeeded}
+                                return <PluginCard key={plugin.name} plugin={plugin} displayName={name} disabled={false} onRestartNeeded={onRestartNeeded}
+                                    featureIcon={simple && (plugin.name === "ProfileSpoofer" ? <IDIcon width={18} height={18} />
+                                        : plugin.name === "FakeMessages" ? <ReplyIcon width={18} height={18} /> : undefined)}
+                                    onConfigure={simple && plugin.name === "ProfileSpoofer"
+                                        ? () => openSettingsTabModal(require("@components/settings").FakeProfileTab)
+                                        : simple && plugin.name === "FakeMessages"
+                                            ? () => renderExtras("FakeMessages", "messages") : undefined}
                                     footer={alternate && !alternate.active && !isPluginEnabled(plugin.name)
                                         && <button className={cl("mode")} onClick={() => reviewAddon("plugin", alternate)}>{alternate.restoreFailed ? "Review startup failure" : alternate.needsReview ? "Review update" : "Catalog version"}</button>} />;
                             }
@@ -413,16 +461,15 @@ export function ThemesPage() {
         .filter(t => (!installedOnly || installedFiles.has(t.file_name)) && match(t.name, t.author.display_name, t.description, ...t.tags))
         .sort((a, b) => (browseSort === "popular" ? b.downloads - a.downloads : 0) || a.name.localeCompare(b.name));
 
-    const count = mode === "installed" ? visibleInstalled.length : browse.length;
 
     return (
-        <SettingsTab>
-            <AddonHeader title="Themes" count={count} query={query} setQuery={setQuery} />
+        <SettingsTab title="Themes">
+            <AddonHeader title="Themes" query={query} setQuery={setQuery} />
             <div className={cl("controls")}>
                 <div className={cl("basic")}>
                     <div className={cl("modes")}>
-                        <button className={cl("mode", { "mode-on": mode === "installed" })} aria-pressed={mode === "installed"} onClick={() => setMode("installed")}>Installed</button>
-                        <button className={cl("mode", { "mode-on": mode === "browse" })} aria-pressed={mode === "browse"} onClick={() => setMode("browse")}>Browse</button>
+                        <button className={cl("mode", { "mode-on": mode === "installed" })} aria-pressed={mode === "installed"} onClick={() => setMode("installed")}><PixelLabel text="Installed" /></button>
+                        <button className={cl("mode", { "mode-on": mode === "browse" })} aria-pressed={mode === "browse"} onClick={() => setMode("browse")}><PixelLabel text="Browse" /></button>
                     </div>
                     {!IS_WEB && (
                         <button className={cl("icon-btn")} title="Open themes folder" onClick={() => VencordNative.themes.openFolder()}><FolderIcon width={20} height={20} /></button>

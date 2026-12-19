@@ -34,11 +34,13 @@
 }
 
 .vc-plugins-info-button {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 24px;
     height: 24px;
     width: 24px;
     padding: 0;
     background: transparent;
-    margin-right: 8px;
     color: var(--icon-muted);
     transition: background-color .2s ease;
 
@@ -300,4 +302,51 @@
 
 .vc-plugins-ui-elements {
     margin-top: 16px;
+}
+
+.vc-plugins-summary,
+.vc-plugins-catalog-filters {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: 12px;
+}
+
+.vc-plugins-summary button {
+    min-width: 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    background: var(--background-base-lower-alt);
+    color: var(--text-default);
+    cursor: pointer;
+}
+
+.vc-plugins-summary button {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    padding: 12px;
+    font: 600 14px var(--font-primary);
+}
+
+.vc-plugins-summary strong {
+    font-size: 26px;
+}
+
+.vc-plugins-summary button:nth-child(2) strong {
+    color: var(--text-positive, #65c78d);
+}
+
+.vc-plugins-catalog-filters ~ .vc-plugins-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+}
+
+.vc-plugins-recommendation {
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--background-mod-subtle, #384260);
+    color: var(--text-default);
+    font-size: 12px;
+    font-weight: 600;
 }
