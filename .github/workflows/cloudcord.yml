@@ -1249,12 +1249,16 @@ jobs:
               if (!uri || /^(?:https?:|data:)/i.test(uri)) return uri || null;
               try {
                   const blob = await withTimeout((async () => (await fetch(uri)).blob())(), 8000);
-                  if (blob.size > 1_250_000) return null;
+                  if (blob.size > 5 * 1024 * 1024) return null;
                   const Reader = (globalThis as any).FileReader;
                   if (!Reader) return null;
                   return await withTimeout(new Promise<string | null>(resolve => {
                       const reader = new Reader();
-                      reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : null);
+                      reader.onload = () => {
+                          const value = typeof reader.result === "string" ? reader.result : null;
+                          resolve(value?.match(/^data:[^,]*;base64,R0lGOD[ld]h/)
+                              ? value.replace(/^data:[^,]*,/, "data:image/gif;base64,") : value);
+                      };
                       reader.onerror = () => resolve(null);
                       reader.readAsDataURL(blob);
                   }), 8000);
@@ -4569,10 +4573,11 @@ jobs:
               const sourceUri = asset?.fileCopyUri || asset?.uri;
               const name = String(asset?.fileName || asset?.name || "Selected image");
               const type = String(asset?.type || "").toLowerCase();
+              if (Number(asset?.fileSize ?? asset?.size) > 5 * 1024 * 1024) throw new Error("Choose an image up to 5 MB.");
               if (!sourceUri) throw new Error("No image was selected.");
               if (type && !type.startsWith("image/")) throw new Error("Choose a picture or GIF.");
 
-              const animated = type.includes("gif") || /\.gif(?:$|\?)/i.test(name) || /\.gif(?:$|\?)/i.test(sourceUri);
+              const animated = /^data:image\/gif[;,]/i.test(sourceUri) || type.includes("gif") || /\.gif(?:$|\?)/i.test(name) || /\.gif(?:$|\?)/i.test(sourceUri);
               let size = { width: Number(asset?.width || 0), height: Number(asset?.height || 0) };
               try { size = await getImageSize(sourceUri, asset); } catch {}
 
@@ -4699,6 +4704,14 @@ jobs:
               const key = isFont ? "DISPLAY_NAME_STYLES_FONT_NAMES" : "DISPLAY_NAME_STYLES_EFFECT_NAMES";
               const labels = (findByProps(key) as any)?.[key];
               const options = appearanceOptions(enumValues);
+              if (!options.some(option => option.value > 0)) {
+                  for (const [key, value] of Object.entries(enumValues ?? {})) {
+                      if (/^\d+$/.test(key) && Number(key) > 0 && typeof value === "string")
+                          options.push({ value: Number(key), label: value.replace(/_/g, " ") });
+                  }
+              }
+              if (!options.some(option => option.value > 0) && !labels && isFont)
+                  return [{ value: 11, label: "Default" }, { value: 1, label: "Bangers" }];
               if (!options.length && labels) {
                   return Object.entries(labels).flatMap(([id, label]) => /^\d+$/.test(id) && Number(id) > 0 && typeof label === "string"
                       ? [{ value: Number(id), label }] : []);
@@ -4725,14 +4738,14 @@ jobs:
               const options = nativeNameStyleOptions(field).filter(option => option.label.toLowerCase().includes(query.trim().toLowerCase()));
               const NativeName = (findByProps("AVERAGE_FONT_WIDTH_RATIO") as any)?.default;
               const name = preview.displayName || preview.username || realCurrentUser?.globalName || realCurrentUser?.username || "Your name";
-              return <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
+              return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 12 }}>
                   <NameStylePreview styles={selected} />
                   <K.Field label={field === "fontId" ? "Search fonts" : "Search effects"}>
                       <TextInput value={query} onChangeText={setQuery} autoCorrect={false} autoCapitalize="none" />
                   </K.Field>
                   {!options.length ? <Text variant="text-sm/normal" color="text-muted">No matching styles.</Text> : null}
                   {options.map(option => {
-                      const style = { ...selected, [field]: option.value };
+                      const style = { fontId: 11, effectId: 1, colors: [0xffffff], ...selected, [field]: option.value };
                       return <View key={option.value} style={{ borderRadius: 12, borderWidth: selected[field] === option.value ? 2 : 0, borderColor: "#5865f2", overflow: "hidden" }}>
                           <TableRow label={option.label} onPress={() => { setSelected(style); onSelect(style); }} trailing={NativeName ? <NamePreviewBoundary name={name} key={JSON.stringify(style)}><NativeName username={name} text={name} displayNameStyles={style} fontId={style.fontId} effectId={style.effectId} colors={style.colors} /></NamePreviewBoundary> : undefined} />
                       </View>;

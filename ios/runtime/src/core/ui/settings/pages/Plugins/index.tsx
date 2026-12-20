@@ -1,3 +1,4 @@
+import { ScrollView } from "react-native";
 import { showConfirmationAlert } from "@core/vendetta/alerts";
 import { clipboard, NavigationNative } from "@metro/common";
 import { Button, Stack, TextInput } from "@metro/common/components";
@@ -73,6 +74,32 @@ function PluginListCard({ item, result }: CardWrapper<PluginRow>) {
 
 const CLOUD_SYNC_PLUGIN = "https://revenge.nexpid.xyz/cloud-sync/";
 
+function FakeFriends() {
+  const [draft, setDraft] = useState("");
+  const [friends, setFriends] = useState<string[]>([]);
+  const name = draft.trim();
+  const duplicate = friends.some(friend => friend.toLowerCase() === name.toLowerCase());
+  const add = () => {
+    if (!name || duplicate || friends.length >= 30) return;
+    setFriends([...friends, name]);
+    setDraft("");
+  };
+  return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16 }}>
+    <Stack spacing={12}>
+      <Text variant="heading-lg/bold">Friends · {friends.length}</Text>
+      <Text variant="text-sm/normal">Local preview. Closing this page clears the list. No requests are sent.</Text>
+      <TextInput accessibilityLabel="Friend name" placeholder="Display name" maxLength={32} value={draft} onChange={setDraft} />
+      <Button text={duplicate ? "Already in list" : "Add to preview"} disabled={!name || duplicate || friends.length >= 30} onPress={add} />
+      {friends.map(friend => <Card key={friend}>
+        <Stack spacing={8}>
+          <Text variant="text-md/bold">{friend}</Text>
+          <Button variant="secondary" text="Remove" onPress={() => setFriends(friends.filter(item => item !== friend))} />
+        </Stack>
+      </Card>)}
+    </Stack>
+  </ScrollView>;
+}
+
 const cloudCordTools = [
   { name: "FakeProfile", toggle: "profile", description: "Customize your profile and save looks.", icon: "UserIcon", tab: "profile" },
   { name: "FakeOrbs", toggle: "orbs", description: "Set an Orbs balance for this device.", icon: "SparklesIcon", tool: "orbs" },
@@ -81,6 +108,7 @@ const cloudCordTools = [
   { name: "FakeBoosts", description: "Preview server boosts and boost messages.", icon: "GuildBoostIcon", tool: "boosts" },
   { name: "FakeServer", description: "Preview server badges, counts, and ownership.", icon: "GlobeIcon", tool: "server" },
   { name: "FakeRoles", description: "Configure local roles and role appearance.", icon: "ShieldIcon", tool: "roles" },
+  { name: "FakeFriends", description: "Preview a friends list on this device.", icon: "FriendsIcon", load: () => FakeFriends },
   { name: "FakeFriendRequests", description: "Manage device-only request previews.", icon: "UserPlusIcon", tool: "requests" },
   { name: "FakeMessages", description: "Configure local message previews.", icon: "ChatIcon", tool: "messages" },
   { name: "FakeConversations", description: "Manage local conversation previews.", icon: "DirectMessageIcon", tool: "conversations" },

@@ -36,3 +36,8 @@ const effectProduct = { sku_id: effectSku, name: 'Effect', items: [{ type: 1, pr
 assert.equal(api.parseCatalog([{ products: [effectProduct] }], null).effects[0].preview, previewUrl);
 assert.equal(api.parseCatalog([{ products: [effectProduct] }], [{ sku_id: effectSku, thumbnail_preview_src: previewUrl + '?size=128' }]).effects[0].preview, previewUrl + '?size=128');
 console.log('PASS: shared appearance validation, native aliases, black colors, reset and immutable sync round-trip.');
+
+const restoredFont = api.nativeProfileAppearance({displayNameStyles: {font_id: "2", colors: [0x123456]}});
+assert.equal(restoredFont.display_name_styles.font_id, 2);
+assert.equal(restoredFont.displayNameStyles.effectId, 1);
+assert.equal(api.nativeProfileAppearance({displayNameStyles: {fontId: "2bad"}}).displayNameStyles, undefined);

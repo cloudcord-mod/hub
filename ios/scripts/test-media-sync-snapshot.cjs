@@ -44,5 +44,13 @@ vm.runInContext(compile(block('async function ownSharedProfile(', 'async functio
     for (const fn of [...timers.values()]) fn();
     assert.equal(await localFile, null, 'stalled native file reads cannot block profile saves indefinitely');
     assert.equal(timers.size, 0);
+    media.fetch = async () => ({ blob: async () => ({ size: 5 * 1024 * 1024 }) });
+    media.FileReader = class {
+        readAsDataURL() { this.result = "data:application/octet-stream;base64,R0lGODlhAA=="; this.onload(); }
+    };
+    const banner = {bannerMedia: {uri: "file://animated.gif"}};
+    assert.equal(await media.shareableMedia("bannerMedia", banner), "data:image/gif;base64,R0lGODlhAA==");
+    media.fetch = async () => ({ blob: async () => ({size: 5 * 1024 * 1024 + 1}) });
+    assert.equal(await media.shareableMedia("bannerMedia", banner), null);
     console.log('PASS consistent media/profile snapshots, stale serialization rebuilding and bounded native file reads');
 })().catch(error => { console.error(error); process.exitCode = 1; });
