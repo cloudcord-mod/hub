@@ -1,20 +1,30 @@
 package dev.beefers.vendetta.manager.installer.util
 
 import android.content.Context
+import dev.beefers.vendetta.manager.utils.DiscordVersion
 import java.io.File
 import java.util.zip.ZipFile
 import java.util.zip.CRC32
 
 /** Validate the central directory before native patching, including cached/imported APKs. */
 object ApkValidation {
-    fun validateDiscordBase(apk: File, context: Context, expectedVersion: String, vararg additionalVersions: String) {
+    internal fun acceptsVersion(actual: String, expected: String, manual: Boolean): Boolean {
+        if (actual == expected) return true
+        if (!manual) return false
+        val target = DiscordVersion.fromVersionCode(expected) ?: return false
+        val imported = DiscordVersion.fromVersionCode(actual) ?: return false
+        return imported.type == DiscordVersion.Type.STABLE &&
+            imported.major >= maxOf(356, target.major - 3) && imported <= target
+    }
+
+    fun validateDiscordBase(apk: File, context: Context, expectedVersion: String, manual: Boolean = false) {
         @Suppress("DEPRECATION")
         val info = context.packageManager.getPackageArchiveInfo(apk.absolutePath, 0)
             ?: error("Cannot read Discord APK metadata. Import a complete Discord base APK/APKM.")
         require(info.packageName == "com.discord") { "Import must contain the original Discord APK, not another app or a previously patched client." }
-        val supportedVersions = listOf(expectedVersion, *additionalVersions).distinct()
-        require(info.longVersionCode.toString() in supportedVersions) {
-            "Expected Discord version code ${supportedVersions.joinToString(" or ")}; APK is ${info.longVersionCode}."
+        require(acceptsVersion(info.longVersionCode.toString(), expectedVersion, manual)) {
+            "Discord ${info.longVersionCode} does not match the selected version $expectedVersion." +
+                if (manual) " Choose a recent stable build at or below the selected version." else ""
         }
     }
 

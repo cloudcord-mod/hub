@@ -7,6 +7,18 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ApkValidationTest {
+    @Test fun importWindowTracksStableReleasesWithoutChangingDownloads() {
+        for (code in listOf("356011", "357013", "358015", "359023")) {
+            assertTrue(ApkValidation.acceptsVersion(code, "359024", true))
+            assertTrue(!ApkValidation.acceptsVersion(code, "359024", false))
+        }
+        assertTrue(ApkValidation.acceptsVersion("359024", "359024", false))
+        assertTrue(ApkValidation.acceptsVersion("359024", "360001", true))
+        for (code in listOf("356011", "359101", "360002", "bad", "361001")) {
+            assertTrue(!ApkValidation.acceptsVersion(code, "360001", true))
+        }
+    }
+
     private fun archive(entries: Map<String, ByteArray>): File {
         val file = File.createTempFile("cloudcord-validation-", ".apk")
         file.deleteOnExit()
