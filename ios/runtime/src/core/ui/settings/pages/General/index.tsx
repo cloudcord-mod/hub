@@ -15,7 +15,7 @@ import { showToast } from "@lib/ui/toasts";
 import { NavigationNative } from "@metro/common";
 import { AlertActionButton, AlertActions, AlertModal, Stack, TableRow, TableRowGroup, TableSwitchRow } from "@metro/common/components";
 import { useEffect, useRef, useState } from "react";
-import { Linking, ScrollView } from "react-native";
+import { Linking, Platform, ScrollView } from "react-native";
 
 let offeredModePicker = false;
 
@@ -108,6 +108,21 @@ export default function General() {
                             render: () => <About />,
                         })}
                     />
+                </TableRowGroup>
+                <TableRowGroup title="Getting started">
+                    <TableRow label="Customize your first profile" arrow
+                        subLabel="Choose a name style, banner and decorations."
+                        onPress={() => navigation.push("PUPU_CUSTOM_PAGE", { title: "Custom Profile", render: () => {
+                            const Profile = require("@core/ui/settings/pages/FakeProfile").default;
+                            return <Profile initialTab="profile" />;
+                        } })} />
+                    <TableRow label={Platform.OS === "ios" ? "iPhone and iPad guide" : "Android guide"} arrow
+                        subLabel="Open the setup tutorial in CloudCord’s Discord."
+                        onPress={() => {
+                            const thread = Platform.OS === "ios" ? "1565695086623465563" : "1564239693317410866";
+                            Linking.openURL("https://discord.com/channels/1517960356180529162/" + thread)
+                                .catch(() => showToast("Open Tutorials in the CloudCord server."));
+                        }} />
                 </TableRowGroup>
                 <TableRowGroup title={Strings.LINKS}>
                     <TableRow
