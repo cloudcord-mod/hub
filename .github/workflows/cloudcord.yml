@@ -4768,30 +4768,34 @@ jobs:
               return <GlassButton label={label} onPress={onPress} muted={muted} disabled={disabled} />;
           }
 
-          // Accepts 2016-05-21, 2016/05/21, 21/05/2016 or 21.05.2016; returns YYYY-MM-DD or null.
-          function normalizeDateInput(value: string): string | null {
+          // Accepts 2016-05-21, 2016/05/21, 21/05/2016 or 6/1/24; returns YYYY-MM-DD or null.
+          function normalizeDateInput(value: string, complete = true): string | null {
               const text = value.trim();
               let match = text.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
               let iso = match ? `${match[1]}-${match[2].padStart(2, "0")}-${match[3].padStart(2, "0")}` : null;
-              if (!iso && (match = text.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/))) iso = `${match[3]}-${match[2].padStart(2, "0")}-${match[1].padStart(2, "0")}`;
+              if (!iso && (match = text.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2}|\d{4})$/))) {
+                  if (match[3].length === 2 && !complete) return null;
+                  const year = match[3].length === 2 ? "20" + match[3] : match[3];
+                  iso = year + "-" + match[2].padStart(2, "0") + "-" + match[1].padStart(2, "0");
+              }
               if (!iso || !profileDate(iso)) return null;
-              return new Date(iso + "T12:00:00Z").getTime() <= Date.now() ? iso : null;
+              return iso <= new Date().toISOString().slice(0, 10) ? iso : null;
           }
           function DateInput({ label, value, onSave }: { label: string; value: string; onSave: (value: string) => void }) {
               const K = require("@core/ui/settings/components/ProfileStudio");
               const [draft, setDraft] = useState(value || "");
               const [error, setError] = useState("");
-              const commit = (text: string) => {
+              const commit = (text: string, complete = false) => {
                   setDraft(text);
                   if (!text.trim()) { setError(""); if (value) onSave(""); return; }
-                  const iso = normalizeDateInput(text);
+                  const iso = normalizeDateInput(text, complete);
                   // Half-typed dates are kept on screen but not saved, so typing stays smooth.
-                  if (!iso) { setError(text.trim().length >= 8 ? "Use a real past date, like 2016-05-21 or 21/05/2016." : ""); return; }
+                  if (!iso) { setError(complete ? "Use a real past date, like 6/1/24 or 2016-05-21." : ""); return; }
                   setError("");
                   if (iso !== value) onSave(iso);
               };
-              return <K.Field label={label} hint={error || "YYYY-MM-DD or DD/MM/YYYY, empty for your real date"}>
-                  <TextInput value={draft} placeholder="2016-05-21" autoCapitalize="none" autoCorrect={false} keyboardType="numbers-and-punctuation" onChangeText={commit} placeholderTextColor="#777" />
+              return <K.Field label={label} hint={error || "Day/month/year (6/1/24) or YYYY-MM-DD. Clear to reset."}>
+                  <TextInput value={draft} placeholder="2016-05-21" autoCapitalize="none" autoCorrect={false} keyboardType="numbers-and-punctuation" onChangeText={commit} onEndEditing={event => commit(event.nativeEvent.text, true)} placeholderTextColor="#777" />
               </K.Field>;
           }
 
