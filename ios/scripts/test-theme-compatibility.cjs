@@ -104,6 +104,8 @@ console.log('frozen color tables supported; native manager only receives real Di
 
 const jsx = (type, props) => ({type, props});
 const preferences = {customBackground: null};
+const listeners = new Map();
+let keyboardOpen = false, pause, dispose;
 const wallpaperSettings = {};
 const nativeProps = Object.freeze({HACK_fixModalInteraction: false, onTapReaction() {}, style: Object.freeze({backgroundColor: '#202020'})});
 const surface = Object.freeze(jsx('NativeMessages', nativeProps));
@@ -176,7 +178,13 @@ for (const route of rendererRoutes) {
         return memos[index].value;
       },
       useRef: initial => refState ??= {current: initial},
-      useState: initial => [state === undefined ? initial : state, next => { state = next; }],
+      useEffect(effect, [enabled]) {
+        if (pause === enabled) return;
+        dispose?.();
+        pause = enabled;
+        dispose = effect();
+      },
+      useState: initial => initial === false ? [keyboardOpen, next => {keyboardOpen = next;}] : [state === undefined ? initial : state, next => { state = next; }],
       useLayoutEffect(effect, deps) {
         if (!sameDeps(deps, layoutDeps)) {
           cleanupLayout?.();
@@ -193,7 +201,10 @@ for (const route of rendererRoutes) {
       }};
       return route === 'missing-file' ? undefined : {getExports: callback => { callback(value); }};
     }},
-    'react-native': {View: 'View', Image: 'Image', Platform: {OS: iosRoute ? 'ios' : 'android'},
+    'react-native': {Keyboard: {addListener(name, cb) {
+        listeners.set(name, cb);
+        return {remove: () => listeners.delete(name)};
+      }}, View: 'View', Image: 'Image', Platform: {OS: iosRoute ? 'ios' : 'android'},
       StyleSheet: {absoluteFillObject: {}, create: value => value, flatten: value => value}},
     'chroma-js': Object.assign(() => ({alpha: opacity => ({hex: () => String(opacity)})}), {valid: () => true})
   });
@@ -275,6 +286,17 @@ for (const route of rendererRoutes) {
   replacement.props.children.props.onLoad();
   image.props.children.props.onError();
   assert.notEqual(render(wrapped)[1].props.children, original);
+  assert.equal(listeners.size, 0);
+  preferences.hideWallpaperWhileTyping = true;
+  render(wrapped);
+  listeners.get('keyboardDidShow')();
+  assert.equal(render(wrapped)[1].props.children, original);
+  assert.equal(render(wrapped)[0].props.style[1].opacity, 0);
+  listeners.get('keyboardDidHide')();
+  assert.notEqual(render(wrapped)[1].props.children, original);
+  preferences.hideWallpaperWhileTyping = false;
+  render(wrapped);
+  assert.equal(listeners.size, 0);
   preferences.customBackground = 'hidden';
   assert.equal(render(wrapped)[0], undefined);
   preferences.customBackground = null;

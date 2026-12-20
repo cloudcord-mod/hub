@@ -78,6 +78,16 @@ export default function General() {
             <Stack style={{ paddingVertical: 24, paddingHorizontal: 12 }} spacing={24}>
                 <AddonsHero title="CloudCord" />
                 <TableRowGroup title="Basic">
+                    <TableRow label={advanced ? "Open Tools" : "Tools in Plugins"} arrow
+                        subLabel={advanced ? "Open your advanced tools." : "Search for FakeRoles, FakeProfile or CloudSync and tap the wrench."}
+                        icon={<TableRow.Icon source={findAssetId("WrenchIcon")!} />}
+                        onPress={() => navigation.push("PUPU_CUSTOM_PAGE", {
+                            title: advanced ? "Tools" : "Plugins",
+                            render: () => {
+                                const Page = advanced ? require("@core/ui/settings/pages/Tools").default : require("@core/ui/settings/pages/Plugins").default;
+                                return <Page />;
+                            }
+                        })} />
                     <TableRow label="Layout mode" subLabel={advanced ? "Switch to Simple to manage tools from Plugins." : "Switch to Developer for advanced tabs and tools."} arrow onPress={openModePicker}
                         trailing={<TableRow.TrailingText text={advanced ? "Developer" : "Simple"} />} />
                     <TableRow label="CloudCord version" icon={<TableRow.Icon source={{ uri: PupuIcon }} />}

@@ -140,11 +140,11 @@ export default function Themes() {
                   }}
                 />
                 <TableSwitchRow
-                  label="Hide Background"
-                  icon={<TableRowIcon source={findAssetId("DenyIcon")} />}
-                  value={colorsPref.customBackground === "hidden"}
+                  label="Hide wallpaper while typing"
+                  subLabel="Keep theme colors and pause the wallpaper when the keyboard opens."
+                  value={colorsPref.hideWallpaperWhileTyping === true}
                   onValueChange={(enabled: boolean) => {
-                    colorsPref.customBackground = enabled ? "hidden" : null;
+                    colorsPref.hideWallpaperWhileTyping = enabled;
                   }}
                 />
               </TableRowGroup>

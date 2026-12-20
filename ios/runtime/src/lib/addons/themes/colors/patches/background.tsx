@@ -10,7 +10,7 @@ import { findByDisplayName, findByFilePathLazy } from "@metro";
 import { React } from "@metro/common";
 import { getLazyContext } from "@metro/lazy";
 import chroma from "chroma-js";
-import { Image, Platform, StyleSheet, View } from "react-native";
+import { Image, Keyboard, Platform, StyleSheet, View } from "react-native";
 import type { StyleProp, ViewStyle } from "react-native";
 
 const Messages = findByFilePathLazy("modules/messages/native/Messages.tsx", true);
@@ -69,13 +69,23 @@ function ChatBackgroundSurface({ children, direct }: { children: React.ReactNode
     }, [request]);
     const color = theme?.semantic?.BACKGROUND_PRIMARY?.value;
     const tint = React.useMemo(() => typeof color === "string" && chroma.valid(color) ? color : "black", [color]);
-    const showWallpaper = !!url && loaded === request;
+    const pauseOnInput = !!url && colorsPref.hideWallpaperWhileTyping === true;
+    const [keyboardOpen, setKeyboardOpen] = React.useState(false);
+    React.useEffect(() => {
+        if (!pauseOnInput) return;
+        setKeyboardOpen(Keyboard.isVisible?.() ?? false);
+        const show = Keyboard.addListener("keyboardDidShow", () => setKeyboardOpen(true));
+        const hide = Keyboard.addListener("keyboardDidHide", () => setKeyboardOpen(false));
+        return () => { show.remove(); hide.remove(); };
+    }, [pauseOnInput]);
+    const paused = pauseOnInput && keyboardOpen;
+    const showWallpaper = !!url && loaded === request && !paused;
     const content = React.useMemo(() => showWallpaper
         ? tintMessageSurface(children, opacity, tint, direct)
         : children, [showWallpaper, children, opacity, tint, direct]);
 
     return <View style={styles.container}>
-        {request.source && <View pointerEvents="none" style={[styles.imageLayer, { backgroundColor: tint }]}>
+        {request.source && <View pointerEvents="none" style={[styles.imageLayer, { backgroundColor: tint, opacity: paused ? 0 : 1 }]}>
             <Image
                 key={url}
                 accessible={false}

@@ -3,6 +3,7 @@ import { createStorage } from "@lib/api/storage";
 interface BunnyColorPreferencesStorage {
     selected: string | null;
     type?: "dark" | "light" | null;
+    hideWallpaperWhileTyping?: boolean;
     customBackground: "hidden" | null;
     per?: Record<string, { autoUpdate?: string; } | undefined>;
 }
