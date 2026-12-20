@@ -1,0 +1,6 @@
+plugin "Paragraph Count":
+  needs commands.register
+  needs reply.local
+  on command "paragraphcount":
+    input "text" text
+    reply "${studioParagraphCount(text)}" else "Check text and try again."

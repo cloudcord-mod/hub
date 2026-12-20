@@ -1,0 +1,6 @@
+plugin "Bug Steps":
+  needs commands.register
+  needs reply.local
+  on command "bugsteps":
+    input "steps" text
+    reply "${studioBugSteps(steps)}" else "Check steps and try again."

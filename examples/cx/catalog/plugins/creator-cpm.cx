@@ -1,0 +1,7 @@
+plugin "Creator CPM":
+  needs commands.register
+  needs reply.local
+  on command "creatorcpm":
+    input "spend" text
+    input "views" text
+    reply "${studioCreatorCPM(spend, views)}" else "Check spend, views and try again."

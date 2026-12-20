@@ -1,0 +1,6 @@
+plugin "Caption Hook":
+  needs commands.register
+  needs reply.local
+  on command "captionhook":
+    input "caption" text
+    reply "${studioCaptionHook(caption)}" else "Check caption and try again."

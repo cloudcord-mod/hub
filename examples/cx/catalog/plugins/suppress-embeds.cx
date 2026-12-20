@@ -1,0 +1,6 @@
+plugin "Suppress Embeds":
+  needs commands.register
+  needs reply.local
+  on command "suppressembeds":
+    input "text" text
+    reply "${studioSuppressEmbeds(text)}" else "Check text and try again."

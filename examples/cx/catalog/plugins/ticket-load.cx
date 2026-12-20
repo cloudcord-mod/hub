@@ -1,0 +1,8 @@
+plugin "Ticket Load":
+  needs commands.register
+  needs reply.local
+  on command "ticketload":
+    input "tickets" text
+    input "agents" text
+    input "minutes" text
+    reply "${studioTicketLoad(tickets, agents, minutes)}" else "Check tickets, agents, minutes and try again."

@@ -1,0 +1,7 @@
+plugin "Beat Delay":
+  needs commands.register
+  needs reply.local
+  on command "beatdelay":
+    input "bpm" text
+    input "beats" text
+    reply "${studioBeatDelay(bpm, beats)}" else "Check bpm, beats and try again."

@@ -1,0 +1,6 @@
+plugin "Gain To Decibels":
+  needs commands.register
+  needs reply.local
+  on command "gaintodecibels":
+    input "gain" text
+    reply "${studioGainToDecibels(gain)}" else "Check gain and try again."

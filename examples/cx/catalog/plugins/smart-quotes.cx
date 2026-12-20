@@ -1,0 +1,6 @@
+plugin "Smart Quotes":
+  needs commands.register
+  needs reply.local
+  on command "smartquotes":
+    input "text" text
+    reply "${studioSmartQuotes(text)}" else "Check text and try again."

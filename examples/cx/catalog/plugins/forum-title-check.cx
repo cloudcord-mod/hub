@@ -1,0 +1,6 @@
+plugin "Forum Title Check":
+  needs commands.register
+  needs reply.local
+  on command "forumtitlecheck":
+    input "title" text
+    reply "${studioForumTitleCheck(title)}" else "Check title and try again."

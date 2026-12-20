@@ -1,0 +1,7 @@
+plugin "Stream Data Usage":
+  needs commands.register
+  needs reply.local
+  on command "streamdatausage":
+    input "mbps" text
+    input "hours" text
+    reply "${studioStreamDataUsage(mbps, hours)}" else "Check mbps, hours and try again."

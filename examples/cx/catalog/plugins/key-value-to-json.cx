@@ -1,0 +1,6 @@
+plugin "Key Value To JSON":
+  needs commands.register
+  needs reply.local
+  on command "keyvaluetojson":
+    input "fields" text
+    reply "${studioKeyValueToJSON(fields)}" else "Check fields and try again."

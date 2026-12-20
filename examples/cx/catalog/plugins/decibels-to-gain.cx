@@ -1,0 +1,6 @@
+plugin "Decibels To Gain":
+  needs commands.register
+  needs reply.local
+  on command "decibelstogain":
+    input "db" text
+    reply "${studioDecibelsToGain(db)}" else "Check db and try again."

@@ -1,0 +1,8 @@
+plugin "Time Lapse Interval":
+  needs commands.register
+  needs reply.local
+  on command "timelapseinterval":
+    input "minutes" text
+    input "seconds" text
+    input "fps" text
+    reply "${studioTimeLapseInterval(minutes, seconds, fps)}" else "Check minutes, seconds, fps and try again."

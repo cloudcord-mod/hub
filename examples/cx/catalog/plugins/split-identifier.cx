@@ -1,0 +1,6 @@
+plugin "Split Identifier":
+  needs commands.register
+  needs reply.local
+  on command "splitidentifier":
+    input "text" text
+    reply "${studioSplitIdentifier(text)}" else "Check text and try again."

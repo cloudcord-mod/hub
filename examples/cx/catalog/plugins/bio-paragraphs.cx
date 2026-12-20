@@ -1,0 +1,6 @@
+plugin "Bio Paragraphs":
+  needs commands.register
+  needs reply.local
+  on command "bioparagraphs":
+    input "bio" text
+    reply "${studioBioParagraphs(bio)}" else "Check bio and try again."

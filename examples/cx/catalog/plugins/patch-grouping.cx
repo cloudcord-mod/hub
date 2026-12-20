@@ -1,0 +1,6 @@
+plugin "Patch Grouping":
+  needs commands.register
+  needs reply.local
+  on command "patchgrouping":
+    input "changes" text
+    reply "${studioPatchGrouping(changes)}" else "Check changes and try again."

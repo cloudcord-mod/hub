@@ -1,0 +1,7 @@
+plugin "Vote Quorum":
+  needs commands.register
+  needs reply.local
+  on command "votequorum":
+    input "eligible" text
+    input "percent" text
+    reply "${studioVoteQuorum(eligible, percent)}" else "Check eligible, percent and try again."

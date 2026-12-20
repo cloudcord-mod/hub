@@ -1,0 +1,8 @@
+plugin "Ticket Backlog ETA":
+  needs commands.register
+  needs reply.local
+  on command "ticketbacklogeta":
+    input "backlog" text
+    input "resolved" text
+    input "incoming" text
+    reply "${studioTicketBacklogETA(backlog, resolved, incoming)}" else "Check backlog, resolved, incoming and try again."

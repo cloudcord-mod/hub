@@ -1,0 +1,6 @@
+plugin "Emoji Inventory":
+  needs commands.register
+  needs reply.local
+  on command "emojiinventory":
+    input "text" text
+    reply "${studioEmojiInventory(text)}" else "Check text and try again."

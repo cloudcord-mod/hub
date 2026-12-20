@@ -1,0 +1,7 @@
+plugin "Cache Savings":
+  needs commands.register
+  needs reply.local
+  on command "cachesavings":
+    input "original" text
+    input "compressed" text
+    reply "${studioCacheSavings(original, compressed)}" else "Check original, compressed and try again."

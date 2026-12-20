@@ -1,0 +1,6 @@
+plugin "FAQ Builder":
+  needs commands.register
+  needs reply.local
+  on command "faqbuilder":
+    input "pairs" text
+    reply "${studioFAQBuilder(pairs)}" else "Check pairs and try again."

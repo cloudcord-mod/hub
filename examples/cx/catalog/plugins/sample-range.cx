@@ -1,0 +1,6 @@
+plugin "Sample Range":
+  needs commands.register
+  needs reply.local
+  on command "samplerange":
+    input "numbers" text
+    reply "${studioSampleRange(numbers)}" else "Check numbers and try again."

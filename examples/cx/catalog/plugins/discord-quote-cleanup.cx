@@ -1,0 +1,6 @@
+plugin "Discord Quote Cleanup":
+  needs commands.register
+  needs reply.local
+  on command "discordquotecleanup":
+    input "text" text
+    reply "${studioDiscordQuoteCleanup(text)}" else "Check text and try again."

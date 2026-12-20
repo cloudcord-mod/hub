@@ -1,0 +1,6 @@
+plugin "Channel Tree":
+  needs commands.register
+  needs reply.local
+  on command "channeltree":
+    input "channels" text
+    reply "${studioChannelTree(channels)}" else "Check channels and try again."

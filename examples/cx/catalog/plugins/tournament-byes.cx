@@ -1,0 +1,6 @@
+plugin "Tournament Byes":
+  needs commands.register
+  needs reply.local
+  on command "tournamentbyes":
+    input "players" text
+    reply "${studioTournamentByes(players)}" else "Check players and try again."

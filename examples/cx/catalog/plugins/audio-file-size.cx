@@ -1,0 +1,7 @@
+plugin "Audio File Size":
+  needs commands.register
+  needs reply.local
+  on command "audiofilesize":
+    input "minutes" text
+    input "kbps" text
+    reply "${studioAudioFileSize(minutes, kbps)}" else "Check minutes, kbps and try again."

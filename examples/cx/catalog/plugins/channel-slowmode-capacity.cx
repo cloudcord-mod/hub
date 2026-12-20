@@ -1,0 +1,6 @@
+plugin "Channel Slowmode Capacity":
+  needs commands.register
+  needs reply.local
+  on command "channelslowmodecapacity":
+    input "seconds" text
+    reply "${studioChannelSlowmodeCapacity(seconds)}" else "Check seconds and try again."

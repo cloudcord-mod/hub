@@ -1,0 +1,8 @@
+plugin "Bracket Duration":
+  needs commands.register
+  needs reply.local
+  on command "bracketduration":
+    input "matches" text
+    input "stations" text
+    input "minutes" text
+    reply "${studioBracketDuration(matches, stations, minutes)}" else "Check matches, stations, minutes and try again."

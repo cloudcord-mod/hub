@@ -1,0 +1,6 @@
+plugin "Social Handle List":
+  needs commands.register
+  needs reply.local
+  on command "socialhandlelist":
+    input "handles" text
+    reply "${studioSocialHandleList(handles)}" else "Check handles and try again."

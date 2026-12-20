@@ -1,0 +1,6 @@
+plugin "JSON String Literal":
+  needs commands.register
+  needs reply.local
+  on command "jsonstringliteral":
+    input "text" text
+    reply "${studioJSONStringLiteral(text)}" else "Check text and try again."

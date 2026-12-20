@@ -1,0 +1,6 @@
+plugin "Line Length Audit":
+  needs commands.register
+  needs reply.local
+  on command "linelengthaudit":
+    input "text" text
+    reply "${studioLineLengthAudit(text)}" else "Check text and try again."

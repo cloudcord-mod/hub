@@ -1,0 +1,7 @@
+plugin "Thumbnail Bleed":
+  needs commands.register
+  needs reply.local
+  on command "thumbnailbleed":
+    input "width" text
+    input "margin" text
+    reply "${studioThumbnailBleed(width, margin)}" else "Check width, margin and try again."

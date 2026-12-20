@@ -1,0 +1,7 @@
+plugin "Camera Field Of View":
+  needs commands.register
+  needs reply.local
+  on command "camerafieldofview":
+    input "sensor" text
+    input "focal" text
+    reply "${studioCameraFieldOfView(sensor, focal)}" else "Check sensor, focal and try again."

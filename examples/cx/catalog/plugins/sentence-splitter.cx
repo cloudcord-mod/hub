@@ -1,0 +1,6 @@
+plugin "Sentence Splitter":
+  needs commands.register
+  needs reply.local
+  on command "sentencesplitter":
+    input "paragraph" text
+    reply "${studioSentenceSplitter(paragraph)}" else "Check paragraph and try again."

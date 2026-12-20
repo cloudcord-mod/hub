@@ -1,0 +1,7 @@
+plugin "Pitch In Cents":
+  needs commands.register
+  needs reply.local
+  on command "pitchincents":
+    input "target" text
+    input "source" text
+    reply "${studioPitchInCents(target, source)}" else "Check target, source and try again."

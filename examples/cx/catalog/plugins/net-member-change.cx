@@ -1,0 +1,7 @@
+plugin "Net Member Change":
+  needs commands.register
+  needs reply.local
+  on command "netmemberchange":
+    input "joins" text
+    input "departures" text
+    reply "${studioNetMemberChange(joins, departures)}" else "Check joins, departures and try again."

@@ -1,0 +1,6 @@
+plugin "Strip Line Numbers":
+  needs commands.register
+  needs reply.local
+  on command "striplinenumbers":
+    input "text" text
+    reply "${studioStripLineNumbers(text)}" else "Check text and try again."

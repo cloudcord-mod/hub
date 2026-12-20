@@ -1,0 +1,6 @@
+plugin "Markdown Links":
+  needs commands.register
+  needs reply.local
+  on command "markdownlinks":
+    input "pairs" text
+    reply "${studioMarkdownLinks(pairs)}" else "Check pairs and try again."

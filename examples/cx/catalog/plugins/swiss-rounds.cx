@@ -1,0 +1,6 @@
+plugin "Swiss Rounds":
+  needs commands.register
+  needs reply.local
+  on command "swissrounds":
+    input "players" text
+    reply "${studioSwissRounds(players)}" else "Check players and try again."

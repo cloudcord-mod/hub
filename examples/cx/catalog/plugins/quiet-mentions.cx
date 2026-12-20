@@ -1,0 +1,6 @@
+plugin "Quiet Mentions":
+  needs commands.register
+  needs reply.local
+  on command "quietmentions":
+    input "text" text
+    reply "${studioQuietMentions(text)}" else "Check text and try again."

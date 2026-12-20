@@ -1,0 +1,7 @@
+plugin "Print Resolution":
+  needs commands.register
+  needs reply.local
+  on command "printresolution":
+    input "pixels" text
+    input "inches" text
+    reply "${studioPrintResolution(pixels, inches)}" else "Check pixels, inches and try again."

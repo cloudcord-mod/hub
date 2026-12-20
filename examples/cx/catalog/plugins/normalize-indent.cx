@@ -1,0 +1,6 @@
+plugin "Normalize Indent":
+  needs commands.register
+  needs reply.local
+  on command "normalizeindent":
+    input "text" text
+    reply "${studioNormalizeIndent(text)}" else "Check text and try again."

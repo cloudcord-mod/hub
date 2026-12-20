@@ -1,0 +1,6 @@
+plugin "Profile Accent":
+  needs commands.register
+  needs reply.local
+  on command "profileaccent":
+    input "hex" text
+    reply "${studioProfileAccent(hex)}" else "Check hex and try again."

@@ -1,0 +1,7 @@
+plugin "Replay Buffer Size":
+  needs commands.register
+  needs reply.local
+  on command "replaybuffersize":
+    input "seconds" text
+    input "mbps" text
+    reply "${studioReplayBufferSize(seconds, mbps)}" else "Check seconds, mbps and try again."

@@ -1,0 +1,6 @@
+plugin "Natural Sort":
+  needs commands.register
+  needs reply.local
+  on command "naturalsort":
+    input "text" text
+    reply "${studioNaturalSort(text)}" else "Check text and try again."

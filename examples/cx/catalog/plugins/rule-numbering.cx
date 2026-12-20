@@ -1,0 +1,6 @@
+plugin "Rule Numbering":
+  needs commands.register
+  needs reply.local
+  on command "rulenumbering":
+    input "rules" text
+    reply "${studioRuleNumbering(rules)}" else "Check rules and try again."

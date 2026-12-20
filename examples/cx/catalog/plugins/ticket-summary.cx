@@ -1,0 +1,6 @@
+plugin "Ticket Summary":
+  needs commands.register
+  needs reply.local
+  on command "ticketsummary":
+    input "transcript" text
+    reply "${studioTicketSummary(transcript)}" else "Check transcript and try again."

@@ -1,0 +1,7 @@
+plugin "Dropped Frame Rate":
+  needs commands.register
+  needs reply.local
+  on command "droppedframerate":
+    input "total" text
+    input "dropped" text
+    reply "${studioDroppedFrameRate(total, dropped)}" else "Check total, dropped and try again."

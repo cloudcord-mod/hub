@@ -1,0 +1,6 @@
+plugin "Team Pairings":
+  needs commands.register
+  needs reply.local
+  on command "teampairings":
+    input "players" text
+    reply "${studioTeamPairings(players)}" else "Check players and try again."

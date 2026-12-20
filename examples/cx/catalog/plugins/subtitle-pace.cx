@@ -1,0 +1,7 @@
+plugin "Subtitle Pace":
+  needs commands.register
+  needs reply.local
+  on command "subtitlepace":
+    input "seconds" text
+    input "characters" text
+    reply "${studioSubtitlePace(seconds, characters)}" else "Check seconds, characters and try again."

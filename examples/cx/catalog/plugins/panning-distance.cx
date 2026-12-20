@@ -1,0 +1,7 @@
+plugin "Panning Distance":
+  needs commands.register
+  needs reply.local
+  on command "panningdistance":
+    input "speed" text
+    input "seconds" text
+    reply "${studioPanningDistance(speed, seconds)}" else "Check speed, seconds and try again."

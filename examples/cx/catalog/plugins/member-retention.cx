@@ -1,0 +1,7 @@
+plugin "Member Retention":
+  needs commands.register
+  needs reply.local
+  on command "memberretention":
+    input "cohort" text
+    input "remaining" text
+    reply "${studioMemberRetention(cohort, remaining)}" else "Check cohort, remaining and try again."

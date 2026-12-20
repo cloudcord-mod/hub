@@ -1,0 +1,7 @@
+plugin "Banner Crop Loss":
+  needs commands.register
+  needs reply.local
+  on command "bannercroploss":
+    input "width" text
+    input "height" text
+    reply "${studioBannerCropLoss(width, height)}" else "Check width, height and try again."

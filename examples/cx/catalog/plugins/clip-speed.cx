@@ -1,0 +1,7 @@
+plugin "Clip Speed":
+  needs commands.register
+  needs reply.local
+  on command "clipspeed":
+    input "original" text
+    input "target" text
+    reply "${studioClipSpeed(original, target)}" else "Check original, target and try again."

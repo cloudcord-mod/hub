@@ -1,0 +1,6 @@
+plugin "Gradient CSS":
+  needs commands.register
+  needs reply.local
+  on command "gradientcss":
+    input "colors" text
+    reply "${studioGradientCSS(colors)}" else "Check colors and try again."

@@ -1,0 +1,6 @@
+plugin "Round Robin Matches":
+  needs commands.register
+  needs reply.local
+  on command "roundrobinmatches":
+    input "teams" text
+    reply "${studioRoundRobinMatches(teams)}" else "Check teams and try again."

@@ -1,0 +1,6 @@
+plugin "Vertical Crop Width":
+  needs commands.register
+  needs reply.local
+  on command "verticalcropwidth":
+    input "height" text
+    reply "${studioVerticalCropWidth(height)}" else "Check height and try again."

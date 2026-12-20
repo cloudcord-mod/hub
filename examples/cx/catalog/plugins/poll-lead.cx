@@ -1,0 +1,8 @@
+plugin "Poll Lead":
+  needs commands.register
+  needs reply.local
+  on command "polllead":
+    input "first" text
+    input "second" text
+    input "uncast" text
+    reply "${studioPollLead(first, second, uncast)}" else "Check first, second, uncast and try again."

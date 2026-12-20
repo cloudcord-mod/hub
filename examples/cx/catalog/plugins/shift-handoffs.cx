@@ -1,0 +1,6 @@
+plugin "Shift Handoffs":
+  needs commands.register
+  needs reply.local
+  on command "shifthandoffs":
+    input "staff" text
+    reply "${studioShiftHandoffs(staff)}" else "Check staff and try again."

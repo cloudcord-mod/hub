@@ -1,0 +1,6 @@
+plugin "Sort By Length":
+  needs commands.register
+  needs reply.local
+  on command "sortbylength":
+    input "text" text
+    reply "${studioSortByLength(text)}" else "Check text and try again."

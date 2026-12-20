@@ -1,0 +1,6 @@
+plugin "Fix Spacing":
+  needs commands.register
+  needs reply.local
+  on command "fixspacing":
+    input "text" text
+    reply "${studioFixSpacing(text)}" else "Check text and try again."

@@ -1,0 +1,6 @@
+plugin "Repeated Words":
+  needs commands.register
+  needs reply.local
+  on command "repeatedwords":
+    input "text" text
+    reply "${studioRepeatedWords(text)}" else "Check text and try again."

@@ -1,0 +1,6 @@
+plugin "Longest Sentence":
+  needs commands.register
+  needs reply.local
+  on command "longestsentence":
+    input "text" text
+    reply "${studioLongestSentence(text)}" else "Check text and try again."

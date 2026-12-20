@@ -1,0 +1,6 @@
+plugin "Avatar Safe Square":
+  needs commands.register
+  needs reply.local
+  on command "avatarsafesquare":
+    input "diameter" text
+    reply "${studioAvatarSafeSquare(diameter)}" else "Check diameter and try again."

@@ -1,0 +1,8 @@
+plugin "Event Capacity":
+  needs commands.register
+  needs reply.local
+  on command "eventcapacity":
+    input "seats" text
+    input "reserved" text
+    input "guests" text
+    reply "${studioEventCapacity(seats, reserved, guests)}" else "Check seats, reserved, guests and try again."

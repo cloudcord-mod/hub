@@ -1,0 +1,9 @@
+plugin "Video Bits Per Pixel":
+  needs commands.register
+  needs reply.local
+  on command "videobitsperpixel":
+    input "mbps" text
+    input "width" text
+    input "height" text
+    input "fps" text
+    reply "${studioVideoBitsPerPixel(mbps, width, height, fps)}" else "Check mbps, width, height, fps and try again."

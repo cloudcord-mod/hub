@@ -1,0 +1,6 @@
+plugin "Username Ideas":
+  needs commands.register
+  needs reply.local
+  on command "usernameideas":
+    input "name" text
+    reply "${studioUsernameIdeas(name)}" else "Check name and try again."

@@ -1,0 +1,6 @@
+plugin "Grayscale Preview":
+  needs commands.register
+  needs reply.local
+  on command "grayscalepreview":
+    input "hex" text
+    reply "${studioGrayscalePreview(hex)}" else "Check hex and try again."

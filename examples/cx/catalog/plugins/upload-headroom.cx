@@ -1,0 +1,7 @@
+plugin "Upload Headroom":
+  needs commands.register
+  needs reply.local
+  on command "uploadheadroom":
+    input "upload" text
+    input "stream" text
+    reply "${studioUploadHeadroom(upload, stream)}" else "Check upload, stream and try again."

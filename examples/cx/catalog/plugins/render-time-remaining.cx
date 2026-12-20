@@ -1,0 +1,8 @@
+plugin "Render Time Remaining":
+  needs commands.register
+  needs reply.local
+  on command "rendertimeremaining":
+    input "frames" text
+    input "seconds" text
+    input "workers" text
+    reply "${studioRenderTimeRemaining(frames, seconds, workers)}" else "Check frames, seconds, workers and try again."

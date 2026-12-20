@@ -1,0 +1,7 @@
+plugin "Benchmark Speedup":
+  needs commands.register
+  needs reply.local
+  on command "benchmarkspeedup":
+    input "before" text
+    input "after" text
+    reply "${studioBenchmarkSpeedup(before, after)}" else "Check before, after and try again."

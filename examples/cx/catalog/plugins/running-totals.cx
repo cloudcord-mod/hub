@@ -1,0 +1,6 @@
+plugin "Running Totals":
+  needs commands.register
+  needs reply.local
+  on command "runningtotals":
+    input "numbers" text
+    reply "${studioRunningTotals(numbers)}" else "Check numbers and try again."

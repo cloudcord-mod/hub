@@ -1,0 +1,6 @@
+plugin "Channel Slug":
+  needs commands.register
+  needs reply.local
+  on command "channelslug":
+    input "title" text
+    reply "${studioChannelSlug(title)}" else "Check title and try again."

@@ -1,3 +1,4 @@
+import { studioCommands } from "./cxStudioCommands";
 // Adapted from CloudCord's existing GPL-3.0-or-later command plugins.
 // GoogleThat by Samwich and KrystalSkull.
 const searchEngines = new Map([
@@ -199,6 +200,7 @@ function parsePublicHttpUrl(text: string) {
 }
 
 export const cxCommandFunctions = {
+    ...studioCommands,
     snowflakeTimestamp(input: string) {
         const text = input.trim();
         if (!/^\d{17,20}$/.test(text)) return;

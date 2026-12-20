@@ -1,0 +1,6 @@
+plugin "File Stem List":
+  needs commands.register
+  needs reply.local
+  on command "filestemlist":
+    input "paths" text
+    reply "${studioFileStemList(paths)}" else "Check paths and try again."

@@ -1,0 +1,6 @@
+plugin "Acrostic":
+  needs commands.register
+  needs reply.local
+  on command "acrostic":
+    input "text" text
+    reply "${studioAcrostic(text)}" else "Check text and try again."

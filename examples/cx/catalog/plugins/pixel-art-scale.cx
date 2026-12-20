@@ -1,0 +1,7 @@
+plugin "Pixel Art Scale":
+  needs commands.register
+  needs reply.local
+  on command "pixelartscale":
+    input "canvas" text
+    input "sprite" text
+    reply "${studioPixelArtScale(canvas, sprite)}" else "Check canvas, sprite and try again."

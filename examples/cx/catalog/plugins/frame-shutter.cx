@@ -1,0 +1,7 @@
+plugin "Frame Shutter":
+  needs commands.register
+  needs reply.local
+  on command "frameshutter":
+    input "fps" text
+    input "angle" text
+    reply "${studioFrameShutter(fps, angle)}" else "Check fps, angle and try again."

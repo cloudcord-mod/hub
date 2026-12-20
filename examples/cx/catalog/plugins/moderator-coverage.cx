@@ -1,0 +1,8 @@
+plugin "Moderator Coverage":
+  needs commands.register
+  needs reply.local
+  on command "moderatorcoverage":
+    input "hours" text
+    input "shift" text
+    input "simultaneous" text
+    reply "${studioModeratorCoverage(hours, shift, simultaneous)}" else "Check hours, shift, simultaneous and try again."

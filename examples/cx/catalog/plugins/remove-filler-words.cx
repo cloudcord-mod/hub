@@ -1,0 +1,6 @@
+plugin "Remove Filler Words":
+  needs commands.register
+  needs reply.local
+  on command "removefillerwords":
+    input "script" text
+    reply "${studioRemoveFillerWords(script)}" else "Check script and try again."

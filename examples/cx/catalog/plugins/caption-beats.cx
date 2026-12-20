@@ -1,0 +1,6 @@
+plugin "Caption Beats":
+  needs commands.register
+  needs reply.local
+  on command "captionbeats":
+    input "script" text
+    reply "${studioCaptionBeats(script)}" else "Check script and try again."

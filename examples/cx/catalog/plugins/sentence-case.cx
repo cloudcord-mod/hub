@@ -1,0 +1,6 @@
+plugin "Sentence Case":
+  needs commands.register
+  needs reply.local
+  on command "sentencecase":
+    input "text" text
+    reply "${studioSentenceCase(text)}" else "Check text and try again."

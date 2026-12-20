@@ -1,0 +1,6 @@
+plugin "Strip Markdown Links":
+  needs commands.register
+  needs reply.local
+  on command "stripmarkdownlinks":
+    input "text" text
+    reply "${studioStripMarkdownLinks(text)}" else "Check text and try again."

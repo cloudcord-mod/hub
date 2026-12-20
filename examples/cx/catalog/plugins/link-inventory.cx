@@ -1,0 +1,6 @@
+plugin "Link Inventory":
+  needs commands.register
+  needs reply.local
+  on command "linkinventory":
+    input "text" text
+    reply "${studioLinkInventory(text)}" else "Check text and try again."

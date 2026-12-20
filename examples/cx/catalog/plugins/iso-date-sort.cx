@@ -1,0 +1,6 @@
+plugin "ISO Date Sort":
+  needs commands.register
+  needs reply.local
+  on command "isodatesort":
+    input "dates" text
+    reply "${studioISODateSort(dates)}" else "Check dates and try again."

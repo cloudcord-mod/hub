@@ -1,0 +1,6 @@
+plugin "Extract Channels":
+  needs commands.register
+  needs reply.local
+  on command "extractchannels":
+    input "text" text
+    reply "${studioExtractChannels(text)}" else "Check text and try again."

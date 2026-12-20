@@ -1,0 +1,6 @@
+plugin "Profile Initials":
+  needs commands.register
+  needs reply.local
+  on command "profileinitials":
+    input "name" text
+    reply "${studioProfileInitials(name)}" else "Check name and try again."

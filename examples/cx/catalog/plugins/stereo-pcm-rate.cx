@@ -1,0 +1,7 @@
+plugin "Stereo PCM Rate":
+  needs commands.register
+  needs reply.local
+  on command "stereopcmrate":
+    input "rate" text
+    input "depth" text
+    reply "${studioStereoPCMRate(rate, depth)}" else "Check rate, depth and try again."

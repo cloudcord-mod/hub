@@ -1,0 +1,7 @@
+plugin "Recording Capacity":
+  needs commands.register
+  needs reply.local
+  on command "recordingcapacity":
+    input "freegb" text
+    input "mbps" text
+    reply "${studioRecordingCapacity(freegb, mbps)}" else "Check freegb, mbps and try again."

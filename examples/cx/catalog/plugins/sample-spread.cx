@@ -1,0 +1,6 @@
+plugin "Sample Spread":
+  needs commands.register
+  needs reply.local
+  on command "samplespread":
+    input "numbers" text
+    reply "${studioSampleSpread(numbers)}" else "Check numbers and try again."

@@ -1,0 +1,8 @@
+plugin "GIF Loop Count":
+  needs commands.register
+  needs reply.local
+  on command "gifloopcount":
+    input "seconds" text
+    input "frames" text
+    input "fps" text
+    reply "${studioGIFLoopCount(seconds, frames, fps)}" else "Check seconds, frames, fps and try again."

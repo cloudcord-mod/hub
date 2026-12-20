@@ -1,0 +1,6 @@
+plugin "Bio Meter":
+  needs commands.register
+  needs reply.local
+  on command "biometer":
+    input "bio" text
+    reply "${studioBioMeter(bio)}" else "Check bio and try again."

@@ -1,0 +1,8 @@
+plugin "Crossfade Runtime":
+  needs commands.register
+  needs reply.local
+  on command "crossfaderuntime":
+    input "seconds" text
+    input "tracks" text
+    input "fade" text
+    reply "${studioCrossfadeRuntime(seconds, tracks, fade)}" else "Check seconds, tracks, fade and try again."

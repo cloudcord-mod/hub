@@ -1,0 +1,6 @@
+plugin "Release Highlights":
+  needs commands.register
+  needs reply.local
+  on command "releasehighlights":
+    input "changes" text
+    reply "${studioReleaseHighlights(changes)}" else "Check changes and try again."

@@ -1,0 +1,6 @@
+plugin "Hashtag Builder":
+  needs commands.register
+  needs reply.local
+  on command "hashtagbuilder":
+    input "topics" text
+    reply "${studioHashtagBuilder(topics)}" else "Check topics and try again."

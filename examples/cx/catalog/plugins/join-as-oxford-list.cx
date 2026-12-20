@@ -1,0 +1,6 @@
+plugin "Join As Oxford List":
+  needs commands.register
+  needs reply.local
+  on command "joinasoxfordlist":
+    input "items" text
+    reply "${studioJoinAsOxfordList(items)}" else "Check items and try again."

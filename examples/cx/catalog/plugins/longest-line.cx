@@ -1,0 +1,6 @@
+plugin "Longest Line":
+  needs commands.register
+  needs reply.local
+  on command "longestline":
+    input "text" text
+    reply "${studioLongestLine(text)}" else "Check text and try again."

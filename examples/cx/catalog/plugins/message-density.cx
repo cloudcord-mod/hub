@@ -1,0 +1,7 @@
+plugin "Message Density":
+  needs commands.register
+  needs reply.local
+  on command "messagedensity":
+    input "messages" text
+    input "active" text
+    reply "${studioMessageDensity(messages, active)}" else "Check messages, active and try again."

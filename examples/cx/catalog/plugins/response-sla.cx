@@ -1,0 +1,7 @@
+plugin "Response SLA":
+  needs commands.register
+  needs reply.local
+  on command "responsesla":
+    input "total" text
+    input "late" text
+    reply "${studioResponseSLA(total, late)}" else "Check total, late and try again."

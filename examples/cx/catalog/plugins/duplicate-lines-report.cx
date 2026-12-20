@@ -1,0 +1,6 @@
+plugin "Duplicate Lines Report":
+  needs commands.register
+  needs reply.local
+  on command "duplicatelinesreport":
+    input "text" text
+    reply "${studioDuplicateLinesReport(text)}" else "Check text and try again."

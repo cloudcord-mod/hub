@@ -1,0 +1,8 @@
+plugin "Grid Tile Width":
+  needs commands.register
+  needs reply.local
+  on command "gridtilewidth":
+    input "width" text
+    input "columns" text
+    input "gap" text
+    reply "${studioGridTileWidth(width, columns, gap)}" else "Check width, columns, gap and try again."

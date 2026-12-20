@@ -1,0 +1,8 @@
+plugin "Slow Motion Length":
+  needs commands.register
+  needs reply.local
+  on command "slowmotionlength":
+    input "seconds" text
+    input "capture" text
+    input "playback" text
+    reply "${studioSlowMotionLength(seconds, capture, playback)}" else "Check seconds, capture, playback and try again."

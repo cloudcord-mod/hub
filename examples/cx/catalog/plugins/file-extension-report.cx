@@ -1,0 +1,6 @@
+plugin "File Extension Report":
+  needs commands.register
+  needs reply.local
+  on command "fileextensionreport":
+    input "paths" text
+    reply "${studioFileExtensionReport(paths)}" else "Check paths and try again."

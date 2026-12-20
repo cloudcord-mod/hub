@@ -1,0 +1,6 @@
+plugin "Conversation Speakers":
+  needs commands.register
+  needs reply.local
+  on command "conversationspeakers":
+    input "transcript" text
+    reply "${studioConversationSpeakers(transcript)}" else "Check transcript and try again."

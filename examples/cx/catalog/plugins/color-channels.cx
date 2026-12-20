@@ -1,0 +1,6 @@
+plugin "Color Channels":
+  needs commands.register
+  needs reply.local
+  on command "colorchannels":
+    input "hex" text
+    reply "${studioColorChannels(hex)}" else "Check hex and try again."

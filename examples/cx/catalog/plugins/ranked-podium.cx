@@ -1,0 +1,6 @@
+plugin "Ranked Podium":
+  needs commands.register
+  needs reply.local
+  on command "rankedpodium":
+    input "players" text
+    reply "${studioRankedPodium(players)}" else "Check players and try again."

@@ -1,0 +1,7 @@
+plugin "Sample Latency":
+  needs commands.register
+  needs reply.local
+  on command "samplelatency":
+    input "samples" text
+    input "rate" text
+    reply "${studioSampleLatency(samples, rate)}" else "Check samples, rate and try again."

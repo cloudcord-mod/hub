@@ -1,0 +1,6 @@
+plugin "Pascal Identifier":
+  needs commands.register
+  needs reply.local
+  on command "pascalidentifier":
+    input "text" text
+    reply "${studioPascalIdentifier(text)}" else "Check text and try again."

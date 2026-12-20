@@ -1,0 +1,7 @@
+plugin "Input Delay Frames":
+  needs commands.register
+  needs reply.local
+  on command "inputdelayframes":
+    input "ms" text
+    input "fps" text
+    reply "${studioInputDelayFrames(ms, fps)}" else "Check ms, fps and try again."

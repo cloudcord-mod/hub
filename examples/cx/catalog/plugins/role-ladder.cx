@@ -1,0 +1,6 @@
+plugin "Role Ladder":
+  needs commands.register
+  needs reply.local
+  on command "roleladder":
+    input "roles" text
+    reply "${studioRoleLadder(roles)}" else "Check roles and try again."

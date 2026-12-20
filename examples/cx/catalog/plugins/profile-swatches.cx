@@ -1,0 +1,6 @@
+plugin "Profile Swatches":
+  needs commands.register
+  needs reply.local
+  on command "profileswatches":
+    input "text" text
+    reply "${studioProfileSwatches(text)}" else "Check text and try again."

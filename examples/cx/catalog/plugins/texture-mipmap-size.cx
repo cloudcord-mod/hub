@@ -1,0 +1,7 @@
+plugin "Texture Mipmap Size":
+  needs commands.register
+  needs reply.local
+  on command "texturemipmapsize":
+    input "width" text
+    input "height" text
+    reply "${studioTextureMipmapSize(width, height)}" else "Check width, height and try again."

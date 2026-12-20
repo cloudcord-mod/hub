@@ -1,0 +1,7 @@
+plugin "Border Radius Ratio":
+  needs commands.register
+  needs reply.local
+  on command "borderradiusratio":
+    input "radius" text
+    input "height" text
+    reply "${studioBorderRadiusRatio(radius, height)}" else "Check radius, height and try again."

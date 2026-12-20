@@ -1,0 +1,6 @@
+plugin "Hashtag Extractor":
+  needs commands.register
+  needs reply.local
+  on command "hashtagextractor":
+    input "text" text
+    reply "${studioHashtagExtractor(text)}" else "Check text and try again."

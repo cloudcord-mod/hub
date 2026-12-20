@@ -1,0 +1,6 @@
+plugin "Complement Color":
+  needs commands.register
+  needs reply.local
+  on command "complementcolor":
+    input "hex" text
+    reply "${studioComplementColor(hex)}" else "Check hex and try again."

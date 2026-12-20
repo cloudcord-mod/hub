@@ -1,0 +1,6 @@
+plugin "Group By Initial":
+  needs commands.register
+  needs reply.local
+  on command "groupbyinitial":
+    input "text" text
+    reply "${studioGroupByInitial(text)}" else "Check text and try again."

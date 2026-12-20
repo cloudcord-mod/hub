@@ -1,0 +1,6 @@
+plugin "Task Owners":
+  needs commands.register
+  needs reply.local
+  on command "taskowners":
+    input "tasks" text
+    reply "${studioTaskOwners(tasks)}" else "Check tasks and try again."

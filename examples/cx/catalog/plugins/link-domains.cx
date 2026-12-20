@@ -1,0 +1,6 @@
+plugin "Link Domains":
+  needs commands.register
+  needs reply.local
+  on command "linkdomains":
+    input "text" text
+    reply "${studioLinkDomains(text)}" else "Check text and try again."

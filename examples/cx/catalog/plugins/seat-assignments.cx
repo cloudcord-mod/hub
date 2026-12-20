@@ -1,0 +1,6 @@
+plugin "Seat Assignments":
+  needs commands.register
+  needs reply.local
+  on command "seatassignments":
+    input "guests" text
+    reply "${studioSeatAssignments(guests)}" else "Check guests and try again."

@@ -1,0 +1,6 @@
+plugin "File Basenames":
+  needs commands.register
+  needs reply.local
+  on command "filebasenames":
+    input "paths" text
+    reply "${studioFileBasenames(paths)}" else "Check paths and try again."

@@ -1,0 +1,6 @@
+plugin "Word Ladder Layout":
+  needs commands.register
+  needs reply.local
+  on command "wordladderlayout":
+    input "phrase" text
+    reply "${studioWordLadderLayout(phrase)}" else "Check phrase and try again."

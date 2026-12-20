@@ -1,0 +1,6 @@
+plugin "Color Tints":
+  needs commands.register
+  needs reply.local
+  on command "colortints":
+    input "hex" text
+    reply "${studioColorTints(hex)}" else "Check hex and try again."

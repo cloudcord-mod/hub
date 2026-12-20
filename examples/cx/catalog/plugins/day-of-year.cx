@@ -1,0 +1,6 @@
+plugin "Day Of Year":
+  needs commands.register
+  needs reply.local
+  on command "dayofyear":
+    input "date" text
+    reply "${studioDayOfYear(date)}" else "Check date and try again."

@@ -1,0 +1,6 @@
+plugin "List To JSON":
+  needs commands.register
+  needs reply.local
+  on command "listtojson":
+    input "items" text
+    reply "${studioListToJSON(items)}" else "Check items and try again."

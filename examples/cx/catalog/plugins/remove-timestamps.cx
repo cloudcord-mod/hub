@@ -1,0 +1,6 @@
+plugin "Remove Timestamps":
+  needs commands.register
+  needs reply.local
+  on command "removetimestamps":
+    input "text" text
+    reply "${studioRemoveTimestamps(text)}" else "Check text and try again."

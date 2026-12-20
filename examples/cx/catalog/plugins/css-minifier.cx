@@ -1,0 +1,6 @@
+plugin "CSS Minifier":
+  needs commands.register
+  needs reply.local
+  on command "cssminifier":
+    input "css" text
+    reply "${studioCSSMinifier(css)}" else "Check css and try again."

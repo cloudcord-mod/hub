@@ -1,0 +1,6 @@
+plugin "Outlier Check":
+  needs commands.register
+  needs reply.local
+  on command "outliercheck":
+    input "numbers" text
+    reply "${studioOutlierCheck(numbers)}" else "Check numbers and try again."

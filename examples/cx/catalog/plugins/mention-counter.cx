@@ -1,0 +1,6 @@
+plugin "Mention Counter":
+  needs commands.register
+  needs reply.local
+  on command "mentioncounter":
+    input "text" text
+    reply "${studioMentionCounter(text)}" else "Check text and try again."

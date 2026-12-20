@@ -1,0 +1,6 @@
+plugin "Ninetieth Percentile":
+  needs commands.register
+  needs reply.local
+  on command "ninetiethpercentile":
+    input "numbers" text
+    reply "${studioNinetiethPercentile(numbers)}" else "Check numbers and try again."

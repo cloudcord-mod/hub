@@ -1,0 +1,6 @@
+plugin "Animation Frame Budget":
+  needs commands.register
+  needs reply.local
+  on command "animationframebudget":
+    input "fps" text
+    reply "${studioAnimationFrameBudget(fps)}" else "Check fps and try again."

@@ -1,0 +1,9 @@
+plugin "Engagement Rate":
+  needs commands.register
+  needs reply.local
+  on command "engagementrate":
+    input "views" text
+    input "likes" text
+    input "comments" text
+    input "shares" text
+    reply "${studioEngagementRate(views, likes, comments, shares)}" else "Check views, likes, comments, shares and try again."

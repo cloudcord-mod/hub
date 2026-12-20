@@ -1,0 +1,6 @@
+plugin "Month End":
+  needs commands.register
+  needs reply.local
+  on command "monthend":
+    input "date" text
+    reply "${studioMonthEnd(date)}" else "Check date and try again."

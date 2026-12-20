@@ -1,0 +1,7 @@
+plugin "Goal ETA":
+  needs commands.register
+  needs reply.local
+  on command "goaleta":
+    input "remaining" text
+    input "daily" text
+    reply "${studioGoalETA(remaining, daily)}" else "Check remaining, daily and try again."

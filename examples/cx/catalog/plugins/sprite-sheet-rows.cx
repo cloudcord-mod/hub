@@ -1,0 +1,7 @@
+plugin "Sprite Sheet Rows":
+  needs commands.register
+  needs reply.local
+  on command "spritesheetrows":
+    input "frames" text
+    input "columns" text
+    reply "${studioSpriteSheetRows(frames, columns)}" else "Check frames, columns and try again."

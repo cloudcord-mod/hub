@@ -1,0 +1,7 @@
+plugin "Server Growth Rate":
+  needs commands.register
+  needs reply.local
+  on command "servergrowthrate":
+    input "initial" text
+    input "current" text
+    reply "${studioServerGrowthRate(initial, current)}" else "Check initial, current and try again."

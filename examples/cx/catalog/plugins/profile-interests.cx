@@ -1,0 +1,6 @@
+plugin "Profile Interests":
+  needs commands.register
+  needs reply.local
+  on command "profileinterests":
+    input "interests" text
+    reply "${studioProfileInterests(interests)}" else "Check interests and try again."

@@ -1,0 +1,6 @@
+plugin "Reading Level Stats":
+  needs commands.register
+  needs reply.local
+  on command "readinglevelstats":
+    input "text" text
+    reply "${studioReadingLevelStats(text)}" else "Check text and try again."

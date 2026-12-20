@@ -1,0 +1,6 @@
+plugin "Theme Variables":
+  needs commands.register
+  needs reply.local
+  on command "themevariables":
+    input "colors" text
+    reply "${studioThemeVariables(colors)}" else "Check colors and try again."

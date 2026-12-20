@@ -1,0 +1,6 @@
+plugin "Audio Nyquist Limit":
+  needs commands.register
+  needs reply.local
+  on command "audionyquistlimit":
+    input "samplerate" text
+    reply "${studioAudioNyquistLimit(samplerate)}" else "Check samplerate and try again."

@@ -1,0 +1,6 @@
+plugin "Collapse Blank Lines":
+  needs commands.register
+  needs reply.local
+  on command "collapseblanklines":
+    input "text" text
+    reply "${studioCollapseBlankLines(text)}" else "Check text and try again."

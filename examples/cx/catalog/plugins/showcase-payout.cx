@@ -1,0 +1,9 @@
+plugin "Showcase Payout":
+  needs commands.register
+  needs reply.local
+  on command "showcasepayout":
+    input "views" text
+    input "joins" text
+    input "base" text
+    input "perthousand" text
+    reply "${studioShowcasePayout(views, joins, base, perthousand)}" else "Check views, joins, base, perthousand and try again."

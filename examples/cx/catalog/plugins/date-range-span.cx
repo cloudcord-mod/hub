@@ -1,0 +1,6 @@
+plugin "Date Range Span":
+  needs commands.register
+  needs reply.local
+  on command "daterangespan":
+    input "dates" text
+    reply "${studioDateRangeSpan(dates)}" else "Check dates and try again."

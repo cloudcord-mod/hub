@@ -1,0 +1,6 @@
+plugin "Announcement Headline":
+  needs commands.register
+  needs reply.local
+  on command "announcementheadline":
+    input "title" text
+    reply "${studioAnnouncementHeadline(title)}" else "Check title and try again."

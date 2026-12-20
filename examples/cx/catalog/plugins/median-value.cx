@@ -1,0 +1,6 @@
+plugin "Median Value":
+  needs commands.register
+  needs reply.local
+  on command "medianvalue":
+    input "numbers" text
+    reply "${studioMedianValue(numbers)}" else "Check numbers and try again."

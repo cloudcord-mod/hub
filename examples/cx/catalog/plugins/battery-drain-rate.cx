@@ -1,0 +1,7 @@
+plugin "Battery Drain Rate":
+  needs commands.register
+  needs reply.local
+  on command "batterydrainrate":
+    input "percent" text
+    input "minutes" text
+    reply "${studioBatteryDrainRate(percent, minutes)}" else "Check percent, minutes and try again."

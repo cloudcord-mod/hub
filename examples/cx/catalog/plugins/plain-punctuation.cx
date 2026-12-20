@@ -1,0 +1,6 @@
+plugin "Plain Punctuation":
+  needs commands.register
+  needs reply.local
+  on command "plainpunctuation":
+    input "text" text
+    reply "${studioPlainPunctuation(text)}" else "Check text and try again."

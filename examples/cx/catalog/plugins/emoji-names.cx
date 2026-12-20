@@ -1,0 +1,6 @@
+plugin "Emoji Names":
+  needs commands.register
+  needs reply.local
+  on command "emojinames":
+    input "text" text
+    reply "${studioEmojiNames(text)}" else "Check text and try again."

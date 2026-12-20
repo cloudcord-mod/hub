@@ -1,0 +1,6 @@
+plugin "Safe File Title":
+  needs commands.register
+  needs reply.local
+  on command "safefiletitle":
+    input "title" text
+    reply "${studioSafeFileTitle(title)}" else "Check title and try again."

@@ -1,0 +1,6 @@
+plugin "Best Of Series":
+  needs commands.register
+  needs reply.local
+  on command "bestofseries":
+    input "scores" text
+    reply "${studioBestOfSeries(scores)}" else "Check scores and try again."

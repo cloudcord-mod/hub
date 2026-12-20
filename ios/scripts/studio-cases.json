@@ -1,0 +1,984 @@
+{
+  "streamdatausage": [
+    "studioStreamDataUsage",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "uploadheadroom": [
+    "studioUploadHeadroom",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "recordingcapacity": [
+    "studioRecordingCapacity",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "audiofilesize": [
+    "studioAudioFileSize",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "videobitsperpixel": [
+    "studioVideoBitsPerPixel",
+    [
+      "24",
+      "4",
+      "2",
+      "1"
+    ]
+  ],
+  "timelapseinterval": [
+    "studioTimeLapseInterval",
+    [
+      "24",
+      "4",
+      "2"
+    ]
+  ],
+  "slowmotionlength": [
+    "studioSlowMotionLength",
+    [
+      "24",
+      "4",
+      "2"
+    ]
+  ],
+  "clipspeed": [
+    "studioClipSpeed",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "frameshutter": [
+    "studioFrameShutter",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "gifloopcount": [
+    "studioGIFLoopCount",
+    [
+      "24",
+      "4",
+      "2"
+    ]
+  ],
+  "spritesheetrows": [
+    "studioSpriteSheetRows",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "subtitlepace": [
+    "studioSubtitlePace",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "crossfaderuntime": [
+    "studioCrossfadeRuntime",
+    [
+      "24",
+      "4",
+      "2"
+    ]
+  ],
+  "beatdelay": [
+    "studioBeatDelay",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "samplelatency": [
+    "studioSampleLatency",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "gaintodecibels": [
+    "studioGainToDecibels",
+    [
+      "24"
+    ]
+  ],
+  "decibelstogain": [
+    "studioDecibelsToGain",
+    [
+      "24"
+    ]
+  ],
+  "pitchincents": [
+    "studioPitchInCents",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "stereopcmrate": [
+    "studioStereoPCMRate",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "rendertimeremaining": [
+    "studioRenderTimeRemaining",
+    [
+      "24",
+      "4",
+      "2"
+    ]
+  ],
+  "camerafieldofview": [
+    "studioCameraFieldOfView",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "printresolution": [
+    "studioPrintResolution",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "bannercroploss": [
+    "studioBannerCropLoss",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "avatarsafesquare": [
+    "studioAvatarSafeSquare",
+    [
+      "24"
+    ]
+  ],
+  "gridtilewidth": [
+    "studioGridTileWidth",
+    [
+      "24",
+      "4",
+      "2"
+    ]
+  ],
+  "layoutgutter": [
+    "studioLayoutGutter",
+    [
+      "24",
+      "4",
+      "2"
+    ]
+  ],
+  "borderradiusratio": [
+    "studioBorderRadiusRatio",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "pixelartscale": [
+    "studioPixelArtScale",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "dpiscale": [
+    "studioDPIScale",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "texturemipmapsize": [
+    "studioTextureMipmapSize",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "animationframebudget": [
+    "studioAnimationFrameBudget",
+    [
+      "24"
+    ]
+  ],
+  "droppedframerate": [
+    "studioDroppedFrameRate",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "benchmarkspeedup": [
+    "studioBenchmarkSpeedup",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "inputdelayframes": [
+    "studioInputDelayFrames",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "cachesavings": [
+    "studioCacheSavings",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "batterydrainrate": [
+    "studioBatteryDrainRate",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "servergrowthrate": [
+    "studioServerGrowthRate",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "netmemberchange": [
+    "studioNetMemberChange",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "memberretention": [
+    "studioMemberRetention",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "messagedensity": [
+    "studioMessageDensity",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "goaleta": [
+    "studioGoalETA",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "moderatorcoverage": [
+    "studioModeratorCoverage",
+    [
+      "24",
+      "4",
+      "2"
+    ]
+  ],
+  "ticketbacklogeta": [
+    "studioTicketBacklogETA",
+    [
+      "24",
+      "4",
+      "2"
+    ]
+  ],
+  "ticketload": [
+    "studioTicketLoad",
+    [
+      "24",
+      "4",
+      "2"
+    ]
+  ],
+  "responsesla": [
+    "studioResponseSLA",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "eventcapacity": [
+    "studioEventCapacity",
+    [
+      "24",
+      "4",
+      "2"
+    ]
+  ],
+  "tournamentbyes": [
+    "studioTournamentByes",
+    [
+      "24"
+    ]
+  ],
+  "roundrobinmatches": [
+    "studioRoundRobinMatches",
+    [
+      "24"
+    ]
+  ],
+  "swissrounds": [
+    "studioSwissRounds",
+    [
+      "24"
+    ]
+  ],
+  "bracketduration": [
+    "studioBracketDuration",
+    [
+      "24",
+      "4",
+      "2"
+    ]
+  ],
+  "votequorum": [
+    "studioVoteQuorum",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "polllead": [
+    "studioPollLead",
+    [
+      "24",
+      "4",
+      "2"
+    ]
+  ],
+  "showcasepayout": [
+    "studioShowcasePayout",
+    [
+      "24",
+      "4",
+      "2",
+      "1"
+    ]
+  ],
+  "creatorcpm": [
+    "studioCreatorCPM",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "engagementrate": [
+    "studioEngagementRate",
+    [
+      "24",
+      "4",
+      "2",
+      "1"
+    ]
+  ],
+  "replaybuffersize": [
+    "studioReplayBufferSize",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "verticalcropwidth": [
+    "studioVerticalCropWidth",
+    [
+      "24"
+    ]
+  ],
+  "audionyquistlimit": [
+    "studioAudioNyquistLimit",
+    [
+      "24"
+    ]
+  ],
+  "panningdistance": [
+    "studioPanningDistance",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "thumbnailbleed": [
+    "studioThumbnailBleed",
+    [
+      "24",
+      "4"
+    ]
+  ],
+  "channelslowmodecapacity": [
+    "studioChannelSlowmodeCapacity",
+    [
+      "24"
+    ]
+  ],
+  "biometer": [
+    "studioBioMeter",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "bioparagraphs": [
+    "studioBioParagraphs",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "profileinitials": [
+    "studioProfileInitials",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "usernameideas": [
+    "studioUsernameIdeas",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "pronounline": [
+    "studioPronounLine",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "profileinterests": [
+    "studioProfileInterests",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "socialhandlelist": [
+    "studioSocialHandleList",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "profileaccent": [
+    "studioProfileAccent",
+    [
+      "#1244ea"
+    ]
+  ],
+  "complementcolor": [
+    "studioComplementColor",
+    [
+      "#1244ea"
+    ]
+  ],
+  "grayscalepreview": [
+    "studioGrayscalePreview",
+    [
+      "#1244ea"
+    ]
+  ],
+  "colortints": [
+    "studioColorTints",
+    [
+      "#1244ea"
+    ]
+  ],
+  "colorchannels": [
+    "studioColorChannels",
+    [
+      "#1244ea"
+    ]
+  ],
+  "profileswatches": [
+    "studioProfileSwatches",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "themevariables": [
+    "studioThemeVariables",
+    [
+      "#112233\n#445566"
+    ]
+  ],
+  "gradientcss": [
+    "studioGradientCSS",
+    [
+      "#112233\n#445566"
+    ]
+  ],
+  "cssminifier": [
+    "studioCSSMinifier",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "channelslug": [
+    "studioChannelSlug",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "channeltree": [
+    "studioChannelTree",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "roleladder": [
+    "studioRoleLadder",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "rulenumbering": [
+    "studioRuleNumbering",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "forumtitlecheck": [
+    "studioForumTitleCheck",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "announcementheadline": [
+    "studioAnnouncementHeadline",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "faqbuilder": [
+    "studioFAQBuilder",
+    [
+      "Label | https://example.org"
+    ]
+  ],
+  "releasehighlights": [
+    "studioReleaseHighlights",
+    [
+      "fix: sample"
+    ]
+  ],
+  "patchgrouping": [
+    "studioPatchGrouping",
+    [
+      "fix: sample"
+    ]
+  ],
+  "bugsteps": [
+    "studioBugSteps",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "ticketsummary": [
+    "studioTicketSummary",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "conversationspeakers": [
+    "studioConversationSpeakers",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "mentioncounter": [
+    "studioMentionCounter",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "quietmentions": [
+    "studioQuietMentions",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "emojiinventory": [
+    "studioEmojiInventory",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "emojinames": [
+    "studioEmojiNames",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "extractchannels": [
+    "studioExtractChannels",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "linkinventory": [
+    "studioLinkInventory",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "linkdomains": [
+    "studioLinkDomains",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "suppressembeds": [
+    "studioSuppressEmbeds",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "markdownlinks": [
+    "studioMarkdownLinks",
+    [
+      "Label | https://example.org"
+    ]
+  ],
+  "stripmarkdownlinks": [
+    "studioStripMarkdownLinks",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "discordquotecleanup": [
+    "studioDiscordQuoteCleanup",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "removetimestamps": [
+    "studioRemoveTimestamps",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "hashtagextractor": [
+    "studioHashtagExtractor",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "hashtagbuilder": [
+    "studioHashtagBuilder",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "captionhook": [
+    "studioCaptionHook",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "captionbeats": [
+    "studioCaptionBeats",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "sentencesplitter": [
+    "studioSentenceSplitter",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "paragraphcount": [
+    "studioParagraphCount",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "longestsentence": [
+    "studioLongestSentence",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "repeatedwords": [
+    "studioRepeatedWords",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "removefillerwords": [
+    "studioRemoveFillerWords",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "readinglevelstats": [
+    "studioReadingLevelStats",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "acrostic": [
+    "studioAcrostic",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "wordladderlayout": [
+    "studioWordLadderLayout",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "sentencecase": [
+    "studioSentenceCase",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "smartquotes": [
+    "studioSmartQuotes",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "plainpunctuation": [
+    "studioPlainPunctuation",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "fixspacing": [
+    "studioFixSpacing",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "collapseblanklines": [
+    "studioCollapseBlankLines",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "normalizeindent": [
+    "studioNormalizeIndent",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "striplinenumbers": [
+    "studioStripLineNumbers",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "duplicatelinesreport": [
+    "studioDuplicateLinesReport",
+    [
+      "one\ntwo\none"
+    ]
+  ],
+  "linelengthaudit": [
+    "studioLineLengthAudit",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "longestline": [
+    "studioLongestLine",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "naturalsort": [
+    "studioNaturalSort",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "sortbylength": [
+    "studioSortByLength",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "groupbyinitial": [
+    "studioGroupByInitial",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "joinasoxfordlist": [
+    "studioJoinAsOxfordList",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "listtojson": [
+    "studioListToJSON",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "jsonstringliteral": [
+    "studioJSONStringLiteral",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "keyvaluetojson": [
+    "studioKeyValueToJSON",
+    [
+      "a=1"
+    ]
+  ],
+  "fileextensionreport": [
+    "studioFileExtensionReport",
+    [
+      "demo.png"
+    ]
+  ],
+  "filebasenames": [
+    "studioFileBasenames",
+    [
+      "demo.png"
+    ]
+  ],
+  "filestemlist": [
+    "studioFileStemList",
+    [
+      "demo.png"
+    ]
+  ],
+  "safefiletitle": [
+    "studioSafeFileTitle",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "pascalidentifier": [
+    "studioPascalIdentifier",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "splitidentifier": [
+    "studioSplitIdentifier",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "monthend": [
+    "studioMonthEnd",
+    [
+      "2026-10-04"
+    ]
+  ],
+  "dayofyear": [
+    "studioDayOfYear",
+    [
+      "2026-10-04"
+    ]
+  ],
+  "isodatesort": [
+    "studioISODateSort",
+    [
+      "2026-10-04\n2026-10-10"
+    ]
+  ],
+  "daterangespan": [
+    "studioDateRangeSpan",
+    [
+      "2026-10-04\n2026-10-10"
+    ]
+  ],
+  "medianvalue": [
+    "studioMedianValue",
+    [
+      "2 4 6 10"
+    ]
+  ],
+  "samplerange": [
+    "studioSampleRange",
+    [
+      "2 4 6 10"
+    ]
+  ],
+  "samplespread": [
+    "studioSampleSpread",
+    [
+      "2 4 6 10"
+    ]
+  ],
+  "ninetiethpercentile": [
+    "studioNinetiethPercentile",
+    [
+      "2 4 6 10"
+    ]
+  ],
+  "outliercheck": [
+    "studioOutlierCheck",
+    [
+      "2 4 6 10"
+    ]
+  ],
+  "runningtotals": [
+    "studioRunningTotals",
+    [
+      "2 4 6 10"
+    ]
+  ],
+  "bestofseries": [
+    "studioBestOfSeries",
+    [
+      "2 5 3"
+    ]
+  ],
+  "teampairings": [
+    "studioTeamPairings",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "shifthandoffs": [
+    "studioShiftHandoffs",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "seatassignments": [
+    "studioSeatAssignments",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "rankedpodium": [
+    "studioRankedPodium",
+    [
+      "Hello Hello #topic #123456 <#123> <:wave:123> https://example.org\nNext line"
+    ]
+  ],
+  "taskowners": [
+    "studioTaskOwners",
+    [
+      "Sam: test"
+    ]
+  ]
+}

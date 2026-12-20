@@ -1,0 +1,7 @@
+plugin "DPI Scale":
+  needs commands.register
+  needs reply.local
+  on command "dpiscale":
+    input "pixels" text
+    input "density" text
+    reply "${studioDPIScale(pixels, density)}" else "Check pixels, density and try again."
