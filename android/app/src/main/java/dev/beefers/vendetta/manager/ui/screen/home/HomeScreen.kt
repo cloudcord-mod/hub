@@ -2,6 +2,9 @@ package dev.beefers.vendetta.manager.ui.screen.home
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -100,14 +103,8 @@ class HomeScreen : Screen {
         Scaffold(
             topBar = { TitleBar() },
         ) { pv ->
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier
-                    .padding(pv)
-                    .padding(16.dp)
-                    .fillMaxSize()
-            ) {
+            BoxWithConstraints(Modifier.padding(pv).fillMaxSize().padding(12.dp)) {
+                val controls: @Composable () -> Unit = {
                 HeroSection(
                     prefs = prefs,
                     latestVersion = latestVersion,
@@ -127,6 +124,8 @@ class HomeScreen : Screen {
 
                 QuickActions(viewModel = viewModel)
 
+                }
+                val updates: @Composable () -> Unit = {
                 ElevatedCard(
                     modifier = Modifier
                         .fillMaxSize()
@@ -139,6 +138,18 @@ class HomeScreen : Screen {
                     CommitList(
                         commits = viewModel.commits.collectAsLazyPagingItems()
                     )
+                }
+                }
+                if (maxWidth >= 720.dp) {
+                    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) { controls() }
+                        Column(Modifier.weight(1f)) { updates() }
+                    }
+                } else {
+                    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Column(Modifier.weight(2f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) { controls() }
+                        Column(Modifier.weight(1f)) { updates() }
+                    }
                 }
             }
         }
@@ -169,7 +180,7 @@ class HomeScreen : Screen {
         ) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier.padding(20.dp)
+                modifier = Modifier.padding(16.dp)
             ) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -178,14 +189,14 @@ class HomeScreen : Screen {
                     AppIcon(
                         customIcon = true,
                         releaseChannel = prefs.channel,
-                        modifier = Modifier.size(64.dp)
+                        modifier = Modifier.size(56.dp)
                     )
                     Column(
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
                             text = stringResource(R.string.home_hero_title),
-                            style = MaterialTheme.typography.headlineMedium,
+                            style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Text(

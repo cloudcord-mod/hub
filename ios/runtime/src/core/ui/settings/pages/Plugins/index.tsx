@@ -1,4 +1,4 @@
-import { ScrollView } from "react-native";
+import { ScrollView, View } from "react-native";
 import { showConfirmationAlert } from "@core/vendetta/alerts";
 import { clipboard, NavigationNative } from "@metro/common";
 import { Button, Stack, TextInput } from "@metro/common/components";
@@ -74,6 +74,40 @@ function PluginListCard({ item, result }: CardWrapper<PluginRow>) {
 
 const CLOUD_SYNC_PLUGIN = "https://revenge.nexpid.xyz/cloud-sync/";
 
+function BioStudio() {
+  const [bio, setBio] = useState("");
+  const [prefix, setPrefix] = useState("");
+  const output = bio.split("\n").map(line => line.trim() ? prefix + line.trim() : "").join("\n").trim();
+  const count = Array.from(output).length;
+  return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:16}}>
+    <Stack spacing={12}>
+      <TextInput multiline accessibilityLabel="Profile bio" placeholder="Write your bio here" value={bio} onChange={setBio} />
+      {["", "✦ ", "› ", "♡ "].map(mark => <Button key={mark || "plain"} variant={mark === prefix ? "primary" : "secondary"} text={mark || "Plain text"} onPress={() => setPrefix(mark)} />)}
+      <Card><Text variant="text-md/normal">{output || "Preview"}</Text></Card>
+      <Text variant="text-sm/normal">{count} / 190</Text>
+      <Button text="Copy bio" disabled={!count || count > 190} onPress={async () => { await clipboard.setString(output); showToast("Bio copied"); }} />
+    </Stack>
+  </ScrollView>;
+}
+
+function ProfilePalette() {
+  const [a, setA] = useState("#263B73");
+  const [b, setB] = useState("#9382FF");
+  const valid = [a,b].every(c => /^#[a-f0-9]{6}$/i.test(c));
+  return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:16}}>
+    <Stack spacing={12}>
+      <TextInput accessibilityLabel="Primary color" value={a} onChange={setA} />
+      <TextInput accessibilityLabel="Accent color" value={b} onChange={setB} />
+      {valid ? <View style={{borderRadius:16, overflow:"hidden"}}>{Array.from({length:32},(_,i) => {
+        const mix = [1,3,5].map(pos => Math.round((parseInt(a.slice(pos,pos+2),16)*(31-i)+parseInt(b.slice(pos,pos+2),16)*i)/31));
+        return <View key={i} style={{height:5, backgroundColor:"rgb("+mix.join(",")+")"}} />;
+      })}</View> : <Text variant="text-md/normal">Enter both colors as #RRGGBB.</Text>}
+      <Button text="Swap colors" variant="secondary" onPress={() => { setA(b); setB(a); }} />
+      <Button text="Copy colors" disabled={!valid} onPress={async () => { await clipboard.setString(a+" "+b); showToast("Colors copied"); }} />
+    </Stack>
+  </ScrollView>;
+}
+
 function FakeFriends() {
   const [draft, setDraft] = useState("");
   const [friends, setFriends] = useState<string[]>([]);
@@ -108,6 +142,8 @@ const cloudCordTools = [
   { name: "FakeBoosts", description: "Preview server boosts and boost messages.", icon: "GuildBoostIcon", tool: "boosts" },
   { name: "FakeServer", description: "Preview server badges, counts, and ownership.", icon: "GlobeIcon", tool: "server" },
   { name: "FakeRoles", description: "Configure local roles and role appearance.", icon: "ShieldIcon", tool: "roles" },
+  { name: "BioStudio", description: "Format a profile bio and check its length before copying.", icon: "PencilIcon", load: () => BioStudio },
+  { name: "ProfilePalette", description: "Preview a two-color profile gradient and copy the hex codes.", icon: "PaintPaletteIcon", load: () => ProfilePalette },
   { name: "FakeFriends", description: "Preview a friends list on this device.", icon: "FriendsIcon", load: () => FakeFriends },
   { name: "FakeFriendRequests", description: "Manage device-only request previews.", icon: "UserPlusIcon", tool: "requests" },
   { name: "FakeMessages", description: "Configure local message previews.", icon: "ChatIcon", tool: "messages" },

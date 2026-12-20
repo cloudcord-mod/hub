@@ -3310,8 +3310,8 @@ jobs:
                   const result = original(...args);
                   const user = args.find(value => value?.id && typeof value.username === "string")
                       || args.map(value => typeof value === "string" ? safeStore("UserStore")?.getUser?.(value) : value?.user).find(value => value?.id);
-                  if (!user?.id) return result;
-                  const id = String(user.id);
+                  const id = String(user?.id ?? args.find(value => value?.userId)?.userId ?? "");
+                  if (!/^\d{15,22}$/.test(id)) return result;
                   if (!isCurrentUser(id)) requestSharedProfile(id);
                   const data = isCurrentUser(id) ? (preview.enabled ? preview : null) : getProfileOverride(id);
                   const styles = nativeProfileAppearance(data).displayNameStyles;
@@ -4732,14 +4732,19 @@ jobs:
               </View>;
           }
 
-          function NameStylePicker({ field, onSelect }: { field: "fontId" | "effectId"; onSelect: (style: NonNullable<PreviewSettings["displayNameStyles"]>) => void }) {
-              const [selected, setSelected] = useState(preview.displayNameStyles || { fontId: 11, effectId: 1, colors: [0xffffff] });
+          function NameStylePicker({ field, onSelect }: { field: "fontId" | "effectId"; onSelect: (style: PreviewSettings["displayNameStyles"]) => void }) {
+              const [original] = useState(() => preview.displayNameStyles ?? null);
+              const [selected, setSelected] = useState(original || { fontId: 11, effectId: 1, colors: [0xffffff] });
               const [query, setQuery] = useState("");
               const options = nativeNameStyleOptions(field).filter(option => option.label.toLowerCase().includes(query.trim().toLowerCase()));
               const NativeName = (findByProps("AVERAGE_FONT_WIDTH_RATIO") as any)?.default;
               const name = preview.displayName || preview.username || realCurrentUser?.globalName || realCurrentUser?.username || "Your name";
               return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 12 }}>
                   <NameStylePreview styles={selected} />
+                  <Button text="Undo changes" variant="secondary" onPress={() => {
+                      setSelected(original || { fontId: 11, effectId: 1, colors: [0xffffff] });
+                      onSelect(original);
+                  }} />
                   <K.Field label={field === "fontId" ? "Search fonts" : "Search effects"}>
                       <TextInput value={query} onChangeText={setQuery} autoCorrect={false} autoCapitalize="none" />
                   </K.Field>
@@ -5340,15 +5345,24 @@ jobs:
                   void findDecorationCatalog().then(result => { if (active) { setItems(result); setLoading(false); } }, problem => { if (active) { setError(problem?.message || "Couldn't load decorations."); setLoading(false); } });
                   return () => { active = false; };
               }, [attempt]);
-              return <FlatList data={items} keyExtractor={item => `${item.asset}:${item.skuId}`}
+              const [search, setSearch] = useState("");
+              const [archive, setArchive] = useState(false);
+              const [legacy] = useState(() => new Set((Array.isArray(bundledDecorationCatalog) ? bundledDecorationCatalog : []).map(item => decorationAsset(String(item.url || ""))).filter(Boolean)));
+              const matches = items.filter(item => (!archive || legacy.has(item.asset)) && item.label.toLowerCase().includes(search.trim().toLowerCase()));
+              return <View style={{ flex: 1 }}>
+                  <View style={{ padding: 12, gap: 8 }}>
+                      <TextInput placeholder="Search decorations" value={search} onChangeText={setSearch} />
+                      <Button text={archive ? "Show all decorations" : "Browse archived collection"} variant="secondary" onPress={() => setArchive(value => !value)} />
+                  </View>
+                  <FlatList keyboardShouldPersistTaps="handled" data={matches} keyExtractor={item => `${item.asset}:${item.skuId}`}
                   initialNumToRender={12} maxToRenderPerBatch={12} windowSize={5}
                   contentContainerStyle={{ padding: 12, paddingBottom: 48 }}
                   renderItem={({ item }) => <TableRow arrow label={item.label}
                       icon={<TableRow.Icon source={{ uri: item.uri }} />}
                       onPress={() => onSelect(item)} />}
-                  ListEmptyComponent={<View style={{ padding: 16, gap: 8 }}><Text variant="text-sm/medium" color="text-muted">
+                  ListEmptyComponent={items.length ? <Text variant="text-sm/medium" color="text-muted">No matching decorations</Text> : <View style={{ padding: 16, gap: 8 }}><Text variant="text-sm/medium" color="text-muted">
                       {loading ? "Loading decorations…" : error || "No decorations loaded. Open Discord's Shop, then try again."}
-                  </Text>{!loading && <Button text="Retry" onPress={() => setAttempt(value => value + 1)} />}</View>} />;
+                  </Text>{!loading && <Button text="Retry" onPress={() => setAttempt(value => value + 1)} />}</View>} /></View>;
           }
 
           function CollectibleGallery({ kind, selected, onSelect }: { kind: "nameplates" | "effects" | "frames"; selected?: string; onSelect: (item: any) => void }) {
@@ -5514,9 +5528,11 @@ jobs:
                   return (
                       <View style={{ width: "100%", gap: 9, marginBottom: 16 }}>
                           <Text variant="heading-sm/semibold" color="text-normal">{label}</Text>
-                          <Text variant="text-xs/medium" color="text-muted">Choose your file, then refresh here to load it.</Text>
+                          <Text variant="text-xs/medium" color="text-muted">Choose an image up to 5 MB. For animated GIFs, select the original file.</Text>
                           <View style={{ width: "100%", gap: 8 }}>
-                              <ActionButton label="Upload" onPress={() => {
+                              <ActionButton label="Choose photo" onPress={() => void choose(field, "photo")} />
+                              <ActionButton label="Choose file or GIF" muted onPress={() => void choose(field, "file")} />
+                              <ActionButton label="Upload on website" muted onPress={() => {
                                   void require("react-native").Linking.openURL("https://getcloudcord.com/upload").catch(() => Alert.alert("Couldn't open uploads", "Open getcloudcord.com/upload in your browser."));
                               }} />
                               <ActionButton label="Refresh from website" muted onPress={() => void (async () => {

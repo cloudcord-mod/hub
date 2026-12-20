@@ -84,7 +84,7 @@ export function patchTabsUI(unpatches: (() => void | boolean)[]) {
                 title: row.title,
                 useTitle: row.title,
                 icon: row.icon,
-                IconComponent: () => <TableRow.Icon source={row.icon} />,
+                IconComponent: () => <TableRow.Icon source={row.icon} {...(row.key === "CLOUDCORD" ? { style: { transform: [{ scale: 1.26 }] } } : {})} />,
                 usePredicate: row.usePredicate,
                 useTrailing: row.useTrailing,
                 onPress: wrapOnPress(row.onPress, null, row.render, row.title()),

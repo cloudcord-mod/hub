@@ -17,7 +17,7 @@ function SettingsRow({ row, navigation, showDivider }: { row: any; navigation: a
     return <>
         <LegacyFormRow
             label={row.title()}
-            leading={<LegacyFormIcon source={row.icon} />}
+            leading={<LegacyFormIcon source={row.icon} {...(row.key === "CLOUDCORD" ? { style: { transform: [{ scale: 1.26 }] } } : {})} />}
             trailing={<LegacyFormRow.Arrow label={trailing} />}
             onPress={wrapOnPress(row.onPress, navigation, row.render, row.title())}
         />
