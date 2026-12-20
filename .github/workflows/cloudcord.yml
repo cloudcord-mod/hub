@@ -4710,14 +4710,20 @@ jobs:
                           options.push({ value: Number(key), label: value.replace(/_/g, " ") });
                   }
               }
-              if (!options.some(option => option.value > 0) && !labels && isFont)
-                  return [{ value: 11, label: "Default" }, { value: 1, label: "Bangers" }];
-              if (!options.length && labels) {
-                  return Object.entries(labels).flatMap(([id, label]) => /^\d+$/.test(id) && Number(id) > 0 && typeof label === "string"
-                      ? [{ value: Number(id), label }] : []);
+              const choices = new Map<number, string>();
+              for (const option of options) {
+                  if (Number.isSafeInteger(option.value) && option.value > 0 && typeof option.label === "string" &&
+                      option.label.trim() && !/^test/i.test(option.label.trim()))
+                      choices.set(option.value, option.label.trim());
               }
-              return options.filter(option => option.value > 0 && !/^test/i.test(option.label))
-                  .map(option => ({ ...option, label: typeof labels?.[option.value] === "string" ? labels[option.value] : option.label }));
+              for (const [id, label] of Object.entries(labels ?? {})) {
+                  if (/^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id)) && typeof label === "string" &&
+                      label.trim() && !/^test/i.test(label.trim()))
+                      choices.set(Number(id), label.trim());
+              }
+              if (!choices.size && isFont)
+                  return [{ value: 11, label: "Default" }, { value: 1, label: "Bangers" }];
+              return Array.from(choices, ([value, label]) => ({ value, label }));
           }
 
           function NameStylePreview({ styles = preview.displayNameStyles || null }: { styles?: PreviewSettings["displayNameStyles"] }) {
