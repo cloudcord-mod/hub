@@ -19,10 +19,11 @@ import { Linking, ScrollView } from "react-native";
 
 let offeredModePicker = false;
 
-function openModePicker() {
+function openModePicker(onChoose: (advanced: boolean) => void) {
     const chooseMode = (developer: boolean) => {
         settings.customProfileDeveloperMode = developer;
         settings.cloudcordModeChosen = true;
+        onChoose(developer);
     };
 
     openAlert("cloudcord-layout-mode", <AlertModal
@@ -37,15 +38,16 @@ function openModePicker() {
 
 export default function General() {
     useProxy(settings);
+    const [advanced, setAdvanced] = useState(settings.customProfileDeveloperMode === true);
 
     useEffect(() => {
         if (settings.cloudcordModeChosen || offeredModePicker) return;
         offeredModePicker = true;
-        openModePicker();
+        openModePicker(setAdvanced);
     }, []);
 
     const debugInfo = getDebugInfo();
-    const advanced = settings.customProfileDeveloperMode === true;
+
     const navigation = NavigationNative.useNavigation();
     const canFetchRuntime = typeof BundleUpdaterManager?.checkForUpdates === "function"
         || typeof BundleUpdaterManager?.download === "function";
@@ -88,7 +90,7 @@ export default function General() {
                                 return <Page />;
                             }
                         })} />
-                    <TableRow label="Layout mode" subLabel={advanced ? "Switch to Simple to manage tools from Plugins." : "Switch to Developer for advanced tabs and tools."} arrow onPress={openModePicker}
+                    <TableRow label="Layout mode" subLabel={advanced ? "Switch to Simple to manage tools from Plugins." : "Switch to Developer for advanced tabs and tools."} arrow onPress={() => openModePicker(setAdvanced)}
                         trailing={<TableRow.TrailingText text={advanced ? "Developer" : "Simple"} />} />
                     <TableRow label="CloudCord version" icon={<TableRow.Icon source={{ uri: PupuIcon }} />}
                         trailing={<TableRow.TrailingText text="1.5" />} />
