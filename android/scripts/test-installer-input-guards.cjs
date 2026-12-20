@@ -16,7 +16,7 @@ assert.ok(input.includes('listOf(expectedVersion, *additionalVersions)'));
 assert.ok(input.includes('info.longVersionCode.toString() in supportedVersions'));
 assert.ok(read('installer/step/download/DownloadBaseStep.kt').includes('validateDiscordBase(destination, context, version)'));
 const runner = read('installer/step/StepRunner.kt');
-assert.ok(runner.includes('bases.single(), context, discordVersion.toVersionCode(), "356011", "357013"'));
+assert.ok(runner.includes('bases.single(), context, discordVersion.toVersionCode(), "356011", "357013", "358015"'));
 assert.ok(runner.includes('ApkValidation.validate(source)'));
 assert.ok(runner.includes('ApkValidation.validate(out)'));
 assert.ok(runner.includes('mutableDiscordApks.add(0, bases.single())'));
