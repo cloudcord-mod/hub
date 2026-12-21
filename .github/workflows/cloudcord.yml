@@ -5454,7 +5454,13 @@ jobs:
           export default function FakeProfile({ initialTab = "profile" }: { initialTab?: ProfileTab } = {}) {
               const editorOwner = useRef(currentUserId);
               const [activeTab, setActiveTab] = useState<ProfileTab>(initialTab);
-              const developerMode = rootSettings.customProfileDeveloperMode === true;
+              const [expanded, setExpanded] = useState<Record<string, boolean>>({ [initialTab]: true });
+              const flip = (key: string) => setExpanded(old => ({ ...old, [key]: !old[key] }));
+              const [archivedOnly, setArchivedOnly] = useState(false);
+              const [archiveAssets] = useState(() => new Set((Array.isArray(bundledDecorationCatalog) ? bundledDecorationCatalog : []).map(item => decorationAsset(String(item.url || ""))).filter(Boolean)));
+              const [badgeNotes, setBadgeNotes] = useState<Record<string, { date?: string; note?: string }>>({});
+              const [detailBadge, setDetailBadge] = useState("");
+              const [contact, setContact] = useState({ email: "", phone: "" });
               const [showDetails, setShowDetails] = useState(false);
               useProxy(settings);
               const [, redraw] = useReducer(value => value + 1, 0);
@@ -5669,16 +5675,11 @@ jobs:
                   && syncLabel !== "Syncing…" && syncLabel !== "Retry scheduled");
               return (
                   <View style={{ flex: 1 }}><K.CloudSky />
-                  <ScrollView key={activeTab} style={{ flex: 1, width: "100%" }} contentContainerStyle={{ width: "100%", maxWidth: 960, alignSelf: "center", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
-                      <View style={{ width: "100%", gap: 24 }}>
-                          {activeTab === "overview" || (!developerMode && activeTab === "profile") ? <K.StudioHero {...appearance} accent={appearance.bannerColor}
+                  <ScrollView style={{ flex: 1, width: "100%" }} contentContainerStyle={{ width: "100%", maxWidth: 960, alignSelf: "center", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+                      <View style={{ width: "100%", gap: 14 }}>
+                          <K.StudioHero {...appearance} accent={appearance.bannerColor}
                               enabled={preview.enabled} onToggle={() => update("enabled", !preview.enabled, true)} syncLabel={syncLabel}
-                              onPreview={openPreview} quickLook={showPreview} onQuickLook={() => setShowPreview(!showPreview)} /> : null}
-                          {!developerMode && activeTab === "profile" ? <K.PickRow label="Name &amp; tag" subLabel="Font, color and effects" onPress={() => setActiveTab("name")} /> : null}
-                          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-                              {activeTab !== "overview" && (developerMode || activeTab !== "profile") ? <K.Button label="Preview profile" primary grow onPress={openPreview} /> : null}
-                              <K.Button label="Saved looks" grow onPress={() => setActiveTab("saved")} />
-                          </View>
+                              onPreview={openPreview} quickLook={showPreview} onQuickLook={() => setShowPreview(!showPreview)} />
                           {showPreview ? <Card><View style={{ padding: 16 }}>
                               <K.PreviewCard {...appearance}
                                   customStatus={preview.customStatus ? `${preview.customStatus.emoji || ""} ${preview.customStatus.text || ""}`.trim() : undefined}
@@ -5687,97 +5688,35 @@ jobs:
                                   frame={preview.profileFrame ? catalog?.frames.find(item => item.skuId === preview.profileFrame?.skuId)?.label || "Selected" : undefined}
                                   effect={preview.profileEffect ? catalog?.effects.find(item => item.skuId === preview.profileEffect?.skuId)?.title || "Selected" : undefined} />
                           </View></Card> : null}
-                          {developerMode ? <K.StudioNav selected={activeTab} onSelect={setActiveTab} /> : null}
-                          {!developerMode && activeTab !== "profile" ? <K.Button label="Back to profile" onPress={() => setActiveTab("profile")} /> : null}
-                          {developerMode && activeTab !== "overview" ? <K.StudioTitle tab={activeTab} /> : null}
-                          {activeTab === "overview" ? (() => {
-                              // Dashboard home: profile stats, a completion checklist and quick actions.
-                              const badgeCount = Object.values(preview.selectedBadges || {}).filter(Boolean).length + (preview.nitroEnabled ? 1 : 0) + (preview.boostMonths > 0 ? 1 : 0) + (preview.giftLevel >= 0 ? 1 : 0);
-                              const connections = (preview.customConnections || []).length;
-                              const name = preview.displayName || realCurrentUser?.globalName || realCurrentUser?.username || "there";
-                              return <OverviewPanel name={name} subtitle={preview.enabled ? "Your custom profile is on" : "Your custom profile is off"}
-                                  stats={[
-                                      { label: "Username", value: preview.username || realCurrentUser?.username || "-", hint: "Your public name" },
-                                      { label: "Badges", value: String(badgeCount), hint: preview.replaceBadges ? "Real badges hidden" : "Shown with your real ones" },
-                                      { label: "Connections", value: String(connections), hint: "Accounts and domains" },
-                                      { label: "Sync", value: syncLabel, hint: rootSettings.fakeProfileLocalOnly ? "Edits stay on this device" : "CloudCord profile sharing" }
-                                  ]}
-                                  tasks={[
-                                      { label: "Upload a profile picture", done: !!preview.avatarMedia, tab: "profile" },
-                                      { label: "Add your name", done: !!preview.displayName, tab: "profile" },
-                                      { label: "Write a bio", done: !!preview.bio, tab: "profile" },
-                                      { label: "Pick a decoration, frame or nameplate", done: !!(preview.avatarDecoration || preview.profileFrame || preview.nameplate), tab: "cosmetics" },
-                                      { label: "Choose badges", done: badgeCount > 0, tab: "badges" },
-                                      { label: "Add a connection", done: connections > 0, tab: "social" }
-                                  ]}
-                                  onSelect={setActiveTab} />;
-                          })() : null}
-                          {activeTab === "social" ? <Card><CustomSocialEditor data={preview} onChange={(value: ProfileAppearance) => { rootSettings.fakeProfile = { ...preview, ...value, syncRevision: Date.now() }; preview = rootSettings.fakeProfile as PreviewSettings; queueSharedPublish(); clearCache(); suppressOwnPullUntil = Date.now() + 15000; refreshPreview(); redraw(); }} resolveUser={async (id: string) => {
-                              let shared = sharedProfiles.get(id);
-                              if (!shared && !isCurrentUser(id)) {
-                                  const controller = new AbortController();
-                                  const timeout = setTimeout(() => controller.abort(), 10000);
-                                  try { const response = await fetch(`${SHARED_PROFILE_API}/v1/profiles/user/${encodeURIComponent(id)}`, { signal: controller.signal }); if (response.ok) { const payload = await response.json(); shared = payload?.profile ?? payload; sharedProfiles.set(id, shared); } } catch { /* Native cached details remain usable offline. */ } finally { clearTimeout(timeout); }
-                              }
-                              if (isCurrentUser(id) && preview.enabled) shared = await ownSharedProfile();
-                              const user = safeStore("UserStore")?.getUser?.(id);
-                              if (!shared && !user) return null;
-                              const profile = safeStore("UserProfileStore")?.getUserProfile?.(id);
-                              const flags = Number(shared?.badgeFlags ?? user?.publicFlags ?? user?.public_flags ?? 0);
-                              const customIds = Array.isArray(shared?.customBadgeIds) ? shared.customBadgeIds : [];
-                              let nativeAvatar = customDiscordMediaURL("avatars", id, user?.avatar);
-                              try { nativeAvatar = user?.getAvatarURL?.() || nativeAvatar; } catch {}
-                              return { username: shared?.username || user?.username || "", displayName: shared?.globalName || shared?.displayName || user?.globalName || user?.global_name || "", avatar: shared?.avatar || nativeAvatar, banner: shared?.banner || customDiscordMediaURL("banners", id, profile?.banner ?? user?.banner), bio: shared?.bio ?? profile?.bio ?? "", badges: BADGES.filter(([, , flag, , customId]) => customId ? customIds.includes(customId) : flag && (flags & flag) !== 0).map(([,name,,icon]) => ({name,icon})) };
-                          }} /></Card> : null}
-                          {(activeTab as string) === "templates" ? <ProfileTemplates ownerId={editorOwner.current} current={preview} onPreview={(data: any) => {
-                              const ownerId = editorOwner.current;
-                              if (!ownerId || ownerId !== currentUserId) return;
-                              const backup = ownedTemplateBackup(ownerId);
-                              if (data) {
-                                  const original = backup || preview;
-                                  if (!backup) {
-                                      rootSettings.fakeProfilePreviewOwner = ownerId;
-                                      rootSettings.fakeProfilePreviewBackup = JSON.parse(JSON.stringify(original));
-                                  }
-                                  // The template's whole look: colors, banner and cosmetics it doesn't have are cleared.
-                                  rootSettings.fakeProfile = { ...original, avatarDecoration: null, avatarDecorationSku: null, profileEffect: null, profileFrame: null, nameplate: null, bannerMedia: null, profileColorsEnabled: false, ...data, enabled: true };
-                              } else if (backup) {
-                                  rootSettings.fakeProfile = backup;
-                                  clearTemplateBackup();
-                              } else return;
-                              preview = rootSettings.fakeProfile as PreviewSettings; clearCache(); suppressOwnPullUntil = data ? Date.now() + 24 * 3600000 : Date.now() + 15000; refreshPreview(); redraw();
-                          }} onUse={(data: any) => {
-                              if (!editorOwner.current || editorOwner.current !== currentUserId) return;
-                              const restored = loadSavedLook(preview, data);
-                              for (const field of ["avatarMedia", "bannerMedia"] as const) {
-                                  if (restored[field]) unmarkMediaCleared(field);
-                                  else markMediaCleared(field);
-                              }
-                              rootSettings.fakeProfile = restored;
-                              preview = rootSettings.fakeProfile as PreviewSettings; queueSharedPublish(); clearCache(); suppressOwnPullUntil = Date.now() + 15000; refreshPreview(); redraw();
-                          }} /> : null}
-                          {(activeTab as string) === "saved" ? <SavedProfiles key={editorOwner.current ?? ""} ownerId={editorOwner.current} current={preview} realUser={realCurrentUser} catalog={catalog} onUse={(data: any) => {
-                              if (!editorOwner.current || editorOwner.current !== currentUserId) return;
-                              const backup = ownedTemplateBackup(editorOwner.current);
-                              const restored = loadSavedLook(backup || preview, data);
-                              if (backup) clearTemplateBackup();
-                              for (const field of ["avatarMedia", "bannerMedia"] as const) {
-                                  if (restored[field]) unmarkMediaCleared(field);
-                                  else markMediaCleared(field);
-                              }
-                              rootSettings.fakeProfile = restored;
-                              preview = rootSettings.fakeProfile as PreviewSettings; queueSharedPublish(); clearCache(); suppressOwnPullUntil = Date.now() + 15000; refreshPreview(); redraw();
-                          }} /> : null}
-                          {activeTab === "others" ? <Card><LocalProfiles badges={BADGES} refresh={() => { clearCache(); refreshPreview(); redraw(); }}
-                              nitroOptions={NITRO_DURATIONS.map((months, index) => ({ value: index, label: NITRO_LABELS.get(months) || durationLabel(months) }))}
-                              boostOptions={BOOST_MONTHS.map((months, index) => ({ value: index, label: boosterLabel(months) }))}
-                              giftOptions={GIFT_LEVELS.map((gift, index) => ({ value: index, label: gift.name }))} /></Card> : null}
-                          {activeTab === "custom" ? <Card border="strong"><View style={{ padding: 16 }}><CustomBadgeBeta /></View></Card> : null}
-                          {activeTab === "profile" ? <Card border="strong">
+                          <Card border="strong">
                               <View style={{ padding: 16, gap: 24 }}>
                                   <K.Section title="Names">
                                       <K.Field label="Display name"><TextInput defaultValue={preview.displayName} placeholder={realCurrentUser?.globalName || "Display name"} maxLength={32} onChangeText={value => update("displayName", value)} placeholderTextColor="#777" /></K.Field>
                                       <K.Field label="Username"><TextInput defaultValue={preview.username} placeholder={realCurrentUser?.username || "username"} maxLength={32} autoCapitalize="none" autoCorrect={false} onChangeText={value => update("username", value)} placeholderTextColor="#777" /></K.Field>
+                                  </K.Section>
+                                  <K.Section title="Name style" description="Font, effect and colors for your display name.">
+                                      <NameStylePreview />
+                                      <View style={{ borderRadius: 16, overflow: "hidden" }}>
+                                          <K.PickRow label="Font" value={nativeNameStyleOptions("fontId").find(option => option.value === (preview.displayNameStyles?.fontId ?? 11))?.label || "Default"} onPress={() => chooseNameStyle("fontId")} />
+                                          <K.PickRow label="Effect" value={nativeNameStyleOptions("effectId").find(option => option.value === (preview.displayNameStyles?.effectId ?? 0))?.label || "None"} onPress={() => chooseNameStyle("effectId")} />
+                                          {[0, 1, 2].slice(0, Math.max(1, Math.min(3, Number((findByProps("getEffectColorCount") as any)?.getEffectColorCount?.(preview.displayNameStyles?.effectId ?? 0)) || 1))).map(index => {
+                                          const value = `#${(preview.displayNameStyles?.colors[index] ?? 0xffffff).toString(16).padStart(6, "0")}`;
+                                          const apply = (color: string) => { const style = preview.displayNameStyles || { fontId: 11, effectId: 1, colors: [0xffffff] }; const colors = [0, 1, 2].map(i => style.colors[i] ?? style.colors[0] ?? 0xffffff); colors[index] = parseInt(color.replace("#", ""), 16); update("displayNameStyles", { ...style, colors }, true); navigation.goBack(); };
+                                          return <ColorPickerRow key={`name-color-${index}`} label={`Color ${index + 1}`} value={value} onSelect={apply} onOpen={() => navigation.push("PUPU_CUSTOM_PAGE", { title: `Username Color ${index + 1}`, render: () => <CustomColorPicker title={`Username Color ${index + 1}`} initialColor={value} onApply={apply} /> })} />;
+                                      })}
+                                      </View>
+                                      {preview.displayNameStyles ? <ActionButton label="Reset name style" muted onPress={() => update("displayNameStyles", null, true)} /> : null}
+                                  </K.Section>
+                                  <K.Section title="Server tag" description="The small tag next to your name. Only changes what CloudCord users see.">
+                                      <ToggleRow label="Custom server tag" value={preview.serverTag != null} onPress={() => update("serverTag", preview.serverTag ? null : { tag: "", guildId: "", badge: "" }, true)} />
+                                      {preview.serverTag ? <>
+                                          <K.Field label="Tag text" hint="1–4 characters"><TextInput defaultValue={preview.serverTag?.tag || ""} placeholder="CC" maxLength={4} onChangeText={value => update("serverTag", { ...(preview.serverTag || { guildId: "", badge: "" }), tag: value }, true)} placeholderTextColor="#777" /></K.Field>
+                                          <K.Field label="Server ID" error={preview.serverTag?.guildId && !/^\d{15,22}$/.test(preview.serverTag.guildId) ? "Server IDs are 15–22 digits." : undefined}><TextInput defaultValue={preview.serverTag?.guildId || ""} placeholder="123456789012345678" keyboardType="number-pad" onChangeText={value => update("serverTag", { ...(preview.serverTag || { tag: "", badge: "" }), guildId: value.trim() }, true)} placeholderTextColor="#777" /></K.Field>
+                                          <View style={{ borderRadius: 16, overflow: "hidden" }}>
+                                              <K.PickRow label="Tag Icon" subLabel="Choose a Discord server-tag icon" onPress={() => navigation.push("PUPU_CUSTOM_PAGE", { title: "Server Tag Icon", render: () => <ServerTagPicker onSelect={tag => { update("serverTag", { ...tag, tag: preview.serverTag?.tag || tag.tag }, true); navigation.goBack(); }} /> })} />
+                                          </View>
+                                          <ActionButton label="Copy my current tag" muted onPress={() => { const user = safeStore("UserStore")?.getCurrentUser?.(); const tag = user?.primaryGuild || user?.primary_guild; if (tag?.tag) update("serverTag", { tag: tag.tag, guildId: tag.identityGuildId || tag.identity_guild_id, badge: tag.badge || "" }, true); }} />
+                                      </> : null}
                                   </K.Section>
                                   <K.Section title="Pictures" description="Shown on your profile, in chat and in member lists for CloudCord users.">
                                       <MediaEditor label="Profile picture" field="avatarMedia" />
@@ -5818,30 +5757,15 @@ jobs:
                                           finally { setCopying(false); }
                                       }} />)}
                                   </K.Section>
-                                  {!developerMode ? <>
-                                      <K.Section title="Appearance">
-                                          <K.PickRow label="Name style and server tag" subLabel="Fonts, effects, colors, and your tag" onPress={() => setActiveTab("name")} />
-                                          <K.PickRow label="Decorations and effects" subLabel="Avatar decorations, frames, and nameplates" onPress={() => setActiveTab("cosmetics")} />
-                                          <K.PickRow label="Badges" subLabel="Choose which badges to show" onPress={() => setActiveTab("badges")} />
-                                          <K.PickRow label="Custom badges" onPress={() => setActiveTab("custom")} />
-                                      </K.Section>
-                                      <K.Section title="About you">
-                                          <K.PickRow label="Status and activity" onPress={() => setActiveTab("status")} />
-                                          <K.PickRow label="Connections" onPress={() => setActiveTab("social")} />
-                                          <K.PickRow label="Profile dates" onPress={() => setActiveTab("dates")} />
-                                      </K.Section>
-                                      <K.Section title="Profiles">
-                                          <K.PickRow label="Templates" subLabel="Browse ready-made profile looks" onPress={() => setActiveTab("templates")} />
-                                          <K.PickRow label="Other profiles" onPress={() => setActiveTab("others")} />
-                                      </K.Section>
-                                  </> : null}
                               </View>
-                          </Card> : null}
+                          </Card>
+                          <ToggleRow label="Decorations and effects" subLabel="Browse current and archived designs" value={activeTab === "cosmetics"} onPress={() => setActiveTab(activeTab === "cosmetics" ? "profile" : "cosmetics")} />
                           {activeTab === "cosmetics" ? <Card border="strong">
                               <View style={{ padding: 16, gap: 24 }}>
                                   <K.Section title="Avatar decoration" description="The frame around your profile picture.">
                                       <K.CurrentRow label={preview.avatarDecoration ? decorations.find(item => item.uri === preview.avatarDecoration)?.label || "Decoration" : null} image={preview.avatarDecoration || undefined} onRemove={() => { update("avatarDecoration", "", true); update("avatarDecorationSku", "", true); }} />
-                                      <K.ChoiceGrid SearchInput={TextInput} items={decorations} keyOf={item => `${item.asset}:${item.skuId}`} labelOf={item => item.label} imageOf={item => item.uri}
+                                  {archiveAssets.size ? <ToggleRow label="Archived decorations" subLabel="Browse the bundled collection, including older designs" value={archivedOnly} onPress={() => setArchivedOnly(!archivedOnly)} /> : null}
+                                      <K.ChoiceGrid SearchInput={TextInput} items={archivedOnly && archiveAssets.size ? decorations.filter(item => archiveAssets.has(item.asset)) : decorations} keyOf={item => `${item.asset}:${item.skuId}`} labelOf={item => item.label} imageOf={item => item.uri}
                                           isSelected={item => item.uri === preview.avatarDecoration || (!!preview.avatarDecoration && decorationAsset(preview.avatarDecoration) === item.asset)} onPick={item => { update("avatarDecoration", item.uri, true); update("avatarDecorationSku", item.skuId || decorationSkuFor(item.asset), true); }}
                                           noneLabel="No decoration" noneSelected={!preview.avatarDecoration} onNone={() => { update("avatarDecoration", "", true); update("avatarDecorationSku", "", true); }} status={{ loading: decorationsLoading && !decorations.length }} />
                                   </K.Section>
@@ -5868,35 +5792,7 @@ jobs:
                                   </K.Section>
                               </View>
                           </Card> : null}
-                          {activeTab === "name" ? <Card border="strong">
-                              <View style={{ padding: 16, gap: 24 }}>
-                                  <K.Section title="Name style" description="Font, effect and colors for your display name.">
-                                      <NameStylePreview />
-                                      <View style={{ borderRadius: 16, overflow: "hidden" }}>
-                                          <K.PickRow label="Font" value={nativeNameStyleOptions("fontId").find(option => option.value === (preview.displayNameStyles?.fontId ?? 11))?.label || "Default"} onPress={() => chooseNameStyle("fontId")} />
-                                          <K.PickRow label="Effect" value={nativeNameStyleOptions("effectId").find(option => option.value === (preview.displayNameStyles?.effectId ?? 0))?.label || "None"} onPress={() => chooseNameStyle("effectId")} />
-                                          {[0, 1, 2].slice(0, Math.max(1, Math.min(3, Number((findByProps("getEffectColorCount") as any)?.getEffectColorCount?.(preview.displayNameStyles?.effectId ?? 0)) || 1))).map(index => {
-                                          const value = `#${(preview.displayNameStyles?.colors[index] ?? 0xffffff).toString(16).padStart(6, "0")}`;
-                                          const apply = (color: string) => { const style = preview.displayNameStyles || { fontId: 11, effectId: 1, colors: [0xffffff] }; const colors = [0, 1, 2].map(i => style.colors[i] ?? style.colors[0] ?? 0xffffff); colors[index] = parseInt(color.replace("#", ""), 16); update("displayNameStyles", { ...style, colors }, true); navigation.goBack(); };
-                                          return <ColorPickerRow key={`name-color-${index}`} label={`Color ${index + 1}`} value={value} onSelect={apply} onOpen={() => navigation.push("PUPU_CUSTOM_PAGE", { title: `Username Color ${index + 1}`, render: () => <CustomColorPicker title={`Username Color ${index + 1}`} initialColor={value} onApply={apply} /> })} />;
-                                      })}
-                                      </View>
-                                      {preview.displayNameStyles ? <ActionButton label="Reset name style" muted onPress={() => update("displayNameStyles", null, true)} /> : null}
-                                  </K.Section>
-                                  <K.Section title="Server tag" description="The small tag next to your name. Only changes what CloudCord users see.">
-                                      <ToggleRow label="Custom server tag" value={preview.serverTag != null} onPress={() => update("serverTag", preview.serverTag ? null : { tag: "", guildId: "", badge: "" }, true)} />
-                                      {preview.serverTag ? <>
-                                          <K.Field label="Tag text" hint="1–4 characters"><TextInput defaultValue={preview.serverTag?.tag || ""} placeholder="CC" maxLength={4} onChangeText={value => update("serverTag", { ...(preview.serverTag || { guildId: "", badge: "" }), tag: value }, true)} placeholderTextColor="#777" /></K.Field>
-                                          <K.Field label="Server ID" error={preview.serverTag?.guildId && !/^\d{15,22}$/.test(preview.serverTag.guildId) ? "Server IDs are 15–22 digits." : undefined}><TextInput defaultValue={preview.serverTag?.guildId || ""} placeholder="123456789012345678" keyboardType="number-pad" onChangeText={value => update("serverTag", { ...(preview.serverTag || { tag: "", badge: "" }), guildId: value.trim() }, true)} placeholderTextColor="#777" /></K.Field>
-                                          <View style={{ borderRadius: 16, overflow: "hidden" }}>
-                                              <K.PickRow label="Tag Icon" subLabel="Choose a Discord server-tag icon" onPress={() => navigation.push("PUPU_CUSTOM_PAGE", { title: "Server Tag Icon", render: () => <ServerTagPicker onSelect={tag => { update("serverTag", { ...tag, tag: preview.serverTag?.tag || tag.tag }, true); navigation.goBack(); }} /> })} />
-                                          </View>
-                                          <ActionButton label="Copy my current tag" muted onPress={() => { const user = safeStore("UserStore")?.getCurrentUser?.(); const tag = user?.primaryGuild || user?.primary_guild; if (tag?.tag) update("serverTag", { tag: tag.tag, guildId: tag.identityGuildId || tag.identity_guild_id, badge: tag.badge || "" }, true); }} />
-                                      </> : null}
-                                  </K.Section>
-                              </View>
-                          </Card> : null}
-                          {activeTab === "status" ? <Card border="strong">
+                          <Card border="strong">
                               <View style={{ padding: 16, gap: 24 }}>
                                   <K.Section title="Status" description="Seen by people using CloudCord. Only changes how you look while you're actually online.">
                                       <K.Chips value={preview.presenceStatus || ""} onChange={value => update("presenceStatus", value || null, true)} options={[{ value: "", label: "Real status" }, ...PRESENCE_STATUSES.map(value => ({ value, label: ({ online: "Online", idle: "Idle", dnd: "Do Not Disturb", invisible: "Invisible" } as Record<string, string>)[value], dot: ({ online: "#23a55a", idle: "#f0b232", dnd: "#f23f43", invisible: "#80848e" } as Record<string, string>)[value] }))]} />
@@ -5915,21 +5811,50 @@ jobs:
                                       </> : null}
                                   </K.Section>
                               </View>
-                          </Card> : null}
-                          {activeTab === "dates" ? <Card border="strong">
+                          </Card>
+                          <Card border="strong">
                               <View style={{ padding: 16, gap: 24 }}>
                                   <K.Section title="Dates" description="Leave empty to use your real dates.">
                                       <DateInput label="Account created" value={preview.createdAt} onSave={value => update("createdAt", value, true)} />
                                       <DateInput label="Member since" value={preview.signupDate} onSave={value => update("signupDate", value, true)} />
                                   </K.Section>
                               </View>
-                          </Card> : null}
-                          {activeTab === "badges" ? <Card border="strong">
+                          </Card>
+                          <Card border="strong">
                               <View style={{ padding: 16, gap: 24 }}>
                                   <K.Section title="Badges" description="Pick as many as you like.">
                                       <ToggleRow label="Hide my real badges" subLabel="Show only the badges picked here" value={preview.replaceBadges} onPress={() => update("replaceBadges", !preview.replaceBadges, true)} />
                                       <ToggleRow label="Hide CloudCord badges while sync is off" subLabel="When this profile stays on this device only" value={preview.hideBadgesWhenSyncOff === true} onPress={() => update("hideBadgesWhenSyncOff", !preview.hideBadgesWhenSyncOff, true)} />
-                                      <K.BadgeGrid items={BADGES.filter(([id]) => !EXPERIMENTAL_BADGE_GROUPS.some(group => group.tiers.some(tier => tier.id === id))).map(([id, label, , icon]) => ({ key: id, label, icon, active: !!preview.selectedBadges?.[id], onPress: () => update("selectedBadges", { ...preview.selectedBadges, [id]: !preview.selectedBadges?.[id] }, true) }))} />
+                                      <K.BadgeGrid items={BADGES.filter(([id]) => !EXPERIMENTAL_BADGE_GROUPS.some(group => group.tiers.some(tier => tier.id === id))).map(([id, label, , icon]) => ({ key: id, label, icon, active: !!preview.selectedBadges?.[id], onPress: () => { setDetailBadge(id); update("selectedBadges", { ...preview.selectedBadges, [id]: !preview.selectedBadges?.[id] }, true); } }))} />
+                                  {(() => {
+                                      const picks = BADGES.filter(([key]) => preview.selectedBadges?.[key]);
+                                      const selected = picks.find(([key]) => key === detailBadge) || picks[0];
+                                      if (!selected) return null;
+                                      const [key, label] = selected;
+                                      const entry = badgeNotes[key] || {};
+                                      const legacy = ["early", "vdev", "mod"].includes(key);
+                                      const descriptions: Record<string, string> = {
+                                          early: "Subscribed to Nitro before October 11, 2018.",
+                                          staff: "For members of the Discord team.",
+                                          vdev: "Recognizes early verified bot developers.",
+                                          mod: "For alumni of Discord’s moderator programs.",
+                                      };
+                                      const edit = (change: { note?: string; date?: string }) => setBadgeNotes(old => ({ ...old, [key]: { ...old[key], ...change } }));
+                                      return <View key={key} style={{ gap: 12 }}>
+                                          <ScrollView horizontal keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 8 }}>
+                                              {picks.map(([id, name, , uri]) => <Pressable key={id} accessibilityLabel={name} accessibilityRole="button" accessibilityState={{ selected: key === id }} onPress={() => setDetailBadge(id)} style={{ padding: 10, borderRadius: 12, backgroundColor: id === key ? "#5865f24a" : "#8899aa1a" }}><Image source={{ uri }} style={{ width: 24, height: 24 }} /></Pressable>)}
+                                          </ScrollView>
+                                          <View style={{ borderRadius: 16, padding: 16, gap: 8, backgroundColor: "#8899aa20" }}>
+                                              <Text variant="text-xs/bold" color="text-muted">{legacy ? "CUSTOM PREVIEW  •  LEGACY" : "CUSTOM PREVIEW"}</Text>
+                                              <Text variant="heading-md/semibold" color="text-normal">{label}</Text>
+                                              <Text color="text-normal">{entry.note || descriptions[key] || "Custom profile badge"}</Text>
+                                              {entry.date ? <Text color="text-muted">{entry.date}</Text> : null}
+                                              <Text variant="text-xs/normal" color="text-muted">Only visible in this editor. Changes clear when you leave.</Text>
+                                          </View>
+                                          <K.Field label="Badge description"><TextInput maxLength={180} value={entry.note || ""} placeholder={descriptions[key] || label} onChangeText={note => edit({ note })} /></K.Field>
+                                          <K.Field label="Display date"><TextInput maxLength={36} value={entry.date || ""} placeholder="October 10, 2018" onChangeText={date => edit({ date })} /></K.Field>
+                                      </View>;
+                                  })()}
                                       {preview.selectedBadges?.oldname ? <View style={{ gap: 8, marginTop: 4 }}>
                                       <Text variant="text-sm/bold" color="text-normal">Previous username displayed in tooltip</Text>
                                       <TextInput defaultValue={preview.oldName} placeholder="OldUser#0000" placeholderTextColor="#777" autoCapitalize="none" autoCorrect={false} onChangeText={value => update("oldName", value, true)} style={{ color: "#fff", backgroundColor: "#1e1f22", borderRadius: 9, padding: 12 }} />
@@ -5952,7 +5877,7 @@ jobs:
                                   <K.Section title="Gifting">
                                       <K.BadgeGrid items={[{ key: "none", label: "None", active: preview.giftLevel < 0, onPress: () => update("giftLevel", -1, true) }, ...GIFT_LEVELS.map((gift, index) => ({ key: gift.name, label: gift.name, icon: gift.icon, active: preview.giftLevel === index, onPress: () => update("giftLevel", index, true) }))]} />
                                   </K.Section>
-                                  {EXPERIMENTAL_BADGE_GROUPS.length ? <K.Section title="Milestone badges">
+                                  {EXPERIMENTAL_BADGE_GROUPS.length ? <K.Section title="Games played, hours and milestones">
                                       {EXPERIMENTAL_BADGE_GROUPS.map(group => {
                                           const picked = group.tiers.find(tier => preview.selectedBadges?.[tier.id]);
                                           const badge = ACTIVITY_BADGES.find(item => item.key === group.id);
@@ -5960,10 +5885,25 @@ jobs:
                                           const unit = group.id === "account_age" ? "Years" : group.id === "game_variety" ? "Games played" : "Hours";
                                           return <View key={group.id} style={{ gap: 8 }}>
                                               <ActionButton label={`${group.label}: ${picked?.name || "None"}`} muted onPress={() => chooseExperimentalBadge(group)} />
-                                              {picked ? <K.Field label={unit + " shown on the badge"} hint="Empty uses the tier's amount.">
+                                              <K.Field label={unit + " shown on the badge"} hint="Leave blank to use the badge tier.">
                                                   <TextInput defaultValue={preview.activityAmounts?.[group.id] != null ? String(preview.activityAmounts[group.id]) : ""} placeholder={tierIndex >= 0 && badge ? String(badge.tiers[tierIndex][1]) : ""} keyboardType="number-pad"
                                                       onChangeText={(text: string) => { const next = { ...(preview.activityAmounts || {}) }; const clean = text.replace(/[^0-9]/g, ""); if (clean) next[group.id] = Math.min(Number(clean), 1000000); else delete next[group.id]; update("activityAmounts", next, true); }} />
-                                              </K.Field> : null}
+                                      </K.Field>
+                                      {badge && preview.activityAmounts?.[group.id] != null ? <View style={{ gap: 8, padding: 12, borderRadius: 14, backgroundColor: "#8494b821" }}>
+                                          <Text variant="text-xs/medium" color="text-muted">BADGE PREVIEW</Text>
+                                          <Text variant="heading-md/semibold" color="text-normal">{badge.label(Number(preview.activityAmounts[group.id]))}</Text>
+                                          <Text color="text-muted">{picked?.name || "No tier selected"}</Text>
+                                          <ActionButton label="Match tier to amount" muted onPress={() => {
+                                              const amount = Number(preview.activityAmounts?.[group.id]);
+                                              const match = [...badge.tiers].reverse().find(([, minimum]) => amount >= Number(minimum));
+                                              const tier = group.tiers.find(item => item.name === match?.[0]);
+                                              if (!tier) return showToast("Below the first tier. Choose a tier manually.");
+                                              const selected = { ...preview.selectedBadges };
+                                              for (const item of group.tiers) delete selected[item.id];
+                                              selected[tier.id] = true;
+                                              update("selectedBadges", selected, true);
+                                          }} />
+                                      </View> : null}
                                           </View>;
                                       })}
                                   </K.Section> : null}
@@ -5979,8 +5919,82 @@ jobs:
                                       <ActionButton muted label="Reset Badge Layout" onPress={() => { update("hiddenBadgeIds", [], true); update("badgeOrder", [], true); }} />
                                   </K.Section>
                               </View>
-                          </Card> : null}
-                          {["profile", "name", "cosmetics", "status", "badges", "dates"].includes(activeTab) ? <Card border="strong">
+                          </Card>
+                          <Card border="strong"><View style={{ padding: 16, gap: 12 }}>
+                              <K.Section title="Contact preview" description="Only visible here. Clears when you close the editor.">
+                                  <K.Field label="Email"><TextInput value={contact.email} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" placeholder="name@example.com" maxLength={254} onChangeText={email => setContact(old => ({ ...old, email }))} /></K.Field>
+                                  <K.Field label="Phone"><TextInput value={contact.phone} keyboardType="phone-pad" placeholder="+1 555 0100" maxLength={32} onChangeText={phone => setContact(old => ({ ...old, phone }))} /></K.Field>
+                                  <Text color="text-normal">{contact.email || "No email"}{" • "}{contact.phone || "No phone"}</Text>
+                                  <ActionButton label="Clear contact preview" muted onPress={() => setContact({ email: "", phone: "" })} />
+                              </K.Section>
+                          </View></Card>
+                          <ActionButton muted label={(expanded.social ? "Hide " : "Show ") + "connections"} onPress={() => flip("social")} />
+                          {expanded.social ? <Card><CustomSocialEditor data={preview} onChange={(value: ProfileAppearance) => { rootSettings.fakeProfile = { ...preview, ...value, syncRevision: Date.now() }; preview = rootSettings.fakeProfile as PreviewSettings; queueSharedPublish(); clearCache(); suppressOwnPullUntil = Date.now() + 15000; refreshPreview(); redraw(); }} resolveUser={async (id: string) => {
+                              let shared = sharedProfiles.get(id);
+                              if (!shared && !isCurrentUser(id)) {
+                                  const controller = new AbortController();
+                                  const timeout = setTimeout(() => controller.abort(), 10000);
+                                  try { const response = await fetch(`${SHARED_PROFILE_API}/v1/profiles/user/${encodeURIComponent(id)}`, { signal: controller.signal }); if (response.ok) { const payload = await response.json(); shared = payload?.profile ?? payload; sharedProfiles.set(id, shared); } } catch { /* Native cached details remain usable offline. */ } finally { clearTimeout(timeout); }
+                              }
+                              if (isCurrentUser(id) && preview.enabled) shared = await ownSharedProfile();
+                              const user = safeStore("UserStore")?.getUser?.(id);
+                              if (!shared && !user) return null;
+                              const profile = safeStore("UserProfileStore")?.getUserProfile?.(id);
+                              const flags = Number(shared?.badgeFlags ?? user?.publicFlags ?? user?.public_flags ?? 0);
+                              const customIds = Array.isArray(shared?.customBadgeIds) ? shared.customBadgeIds : [];
+                              let nativeAvatar = customDiscordMediaURL("avatars", id, user?.avatar);
+                              try { nativeAvatar = user?.getAvatarURL?.() || nativeAvatar; } catch {}
+                              return { username: shared?.username || user?.username || "", displayName: shared?.globalName || shared?.displayName || user?.globalName || user?.global_name || "", avatar: shared?.avatar || nativeAvatar, banner: shared?.banner || customDiscordMediaURL("banners", id, profile?.banner ?? user?.banner), bio: shared?.bio ?? profile?.bio ?? "", badges: BADGES.filter(([, , flag, , customId]) => customId ? customIds.includes(customId) : flag && (flags & flag) !== 0).map(([,name,,icon]) => ({name,icon})) };
+                          }} /></Card> : null}
+                          <ActionButton muted label={(expanded.custom ? "Hide " : "Show ") + "custom badges"} onPress={() => flip("custom")} />
+                          {expanded.custom ? <Card border="strong"><View style={{ padding: 16 }}><CustomBadgeBeta /></View></Card> : null}
+                          <ActionButton muted label={(expanded.saved ? "Hide " : "Show ") + "saved looks"} onPress={() => flip("saved")} />
+                          {expanded.saved ? <SavedProfiles key={editorOwner.current ?? ""} ownerId={editorOwner.current} current={preview} realUser={realCurrentUser} catalog={catalog} onUse={(data: any) => {
+                              if (!editorOwner.current || editorOwner.current !== currentUserId) return;
+                              const backup = ownedTemplateBackup(editorOwner.current);
+                              const restored = loadSavedLook(backup || preview, data);
+                              if (backup) clearTemplateBackup();
+                              for (const field of ["avatarMedia", "bannerMedia"] as const) {
+                                  if (restored[field]) unmarkMediaCleared(field);
+                                  else markMediaCleared(field);
+                              }
+                              rootSettings.fakeProfile = restored;
+                              preview = rootSettings.fakeProfile as PreviewSettings; queueSharedPublish(); clearCache(); suppressOwnPullUntil = Date.now() + 15000; refreshPreview(); redraw();
+                          }} /> : null}
+                          <ActionButton muted label={(expanded.templates ? "Hide " : "Show ") + "templates"} onPress={() => flip("templates")} />
+                          {expanded.templates ? <ProfileTemplates ownerId={editorOwner.current} current={preview} onPreview={(data: any) => {
+                              const ownerId = editorOwner.current;
+                              if (!ownerId || ownerId !== currentUserId) return;
+                              const backup = ownedTemplateBackup(ownerId);
+                              if (data) {
+                                  const original = backup || preview;
+                                  if (!backup) {
+                                      rootSettings.fakeProfilePreviewOwner = ownerId;
+                                      rootSettings.fakeProfilePreviewBackup = JSON.parse(JSON.stringify(original));
+                                  }
+                                  // The template's whole look: colors, banner and cosmetics it doesn't have are cleared.
+                                  rootSettings.fakeProfile = { ...original, avatarDecoration: null, avatarDecorationSku: null, profileEffect: null, profileFrame: null, nameplate: null, bannerMedia: null, profileColorsEnabled: false, ...data, enabled: true };
+                              } else if (backup) {
+                                  rootSettings.fakeProfile = backup;
+                                  clearTemplateBackup();
+                              } else return;
+                              preview = rootSettings.fakeProfile as PreviewSettings; clearCache(); suppressOwnPullUntil = data ? Date.now() + 24 * 3600000 : Date.now() + 15000; refreshPreview(); redraw();
+                          }} onUse={(data: any) => {
+                              if (!editorOwner.current || editorOwner.current !== currentUserId) return;
+                              const restored = loadSavedLook(preview, data);
+                              for (const field of ["avatarMedia", "bannerMedia"] as const) {
+                                  if (restored[field]) unmarkMediaCleared(field);
+                                  else markMediaCleared(field);
+                              }
+                              rootSettings.fakeProfile = restored;
+                              preview = rootSettings.fakeProfile as PreviewSettings; queueSharedPublish(); clearCache(); suppressOwnPullUntil = Date.now() + 15000; refreshPreview(); redraw();
+                          }} /> : null}
+                          <ActionButton muted label={(expanded.others ? "Hide " : "Show ") + "other profiles"} onPress={() => flip("others")} />
+                          {expanded.others ? <Card><LocalProfiles badges={BADGES} refresh={() => { clearCache(); refreshPreview(); redraw(); }}
+                              nitroOptions={NITRO_DURATIONS.map((months, index) => ({ value: index, label: NITRO_LABELS.get(months) || durationLabel(months) }))}
+                              boostOptions={BOOST_MONTHS.map((months, index) => ({ value: index, label: boosterLabel(months) }))}
+                              giftOptions={GIFT_LEVELS.map((gift, index) => ({ value: index, label: gift.name }))} /></Card> : null}
+          <Card border="strong">
                               <View style={{ padding: 16, gap: 12 }}>
                                   <ActionButton label="Apply preview" onPress={() => { diagnostics.last = "Preview refreshed"; refreshPreview(); redraw(); }} />
                                   <ToggleRow label="Keep this profile on this device only" value={Boolean(rootSettings.fakeProfileLocalOnly)} onPress={() => {
@@ -6012,7 +6026,7 @@ jobs:
                                       redraw();
                                   })()} />
                               </View>
-                          </Card> : null}
+                          </Card>
 
 
                           <ActionButton label={showDetails ? "Hide connection details" : "Connection details"} muted onPress={() => setShowDetails(!showDetails)} />
@@ -6038,7 +6052,7 @@ jobs:
 
           export function cloudCordToolBindings(id: string) {
               switch (id) {
-                  case "cloudcord.fakeprofile": return { setEnabled: (value: boolean) => { if (isBuiltInEnabled("profile") !== value) setBuiltInEnabled("profile", value); }, get ACTIVITY_BADGES() { return ACTIVITY_BADGES; }, get ACTIVITY_TYPES() { return ACTIVITY_TYPES; }, get ActionButton() { return ActionButton; }, get Alert() { return Alert; }, get BADGES() { return BADGES; }, get BOOST_DURATIONS() { return BOOST_DURATIONS; }, get BOOST_ICONS() { return BOOST_ICONS; }, get BOOST_MONTHS() { return BOOST_MONTHS; }, get CLOUDCORD_BADGE_ICON() { return CLOUDCORD_BADGE_ICON; }, get Card() { return Card; }, get ColorPickerRow() { return ColorPickerRow; }, get CustomBadgeBeta() { return CustomBadgeBeta; }, get CustomColorPicker() { return CustomColorPicker; }, get CustomSocialEditor() { return CustomSocialEditor; }, get DateInput() { return DateInput; }, get EXPERIMENTAL_BADGE_GROUPS() { return EXPERIMENTAL_BADGE_GROUPS; }, get GIFT_LEVELS() { return GIFT_LEVELS; }, get Image() { return Image; }, get LocalProfiles() { return LocalProfiles; }, get NITRO_DURATIONS() { return NITRO_DURATIONS; }, get NITRO_ICONS() { return NITRO_ICONS; }, get NITRO_LABELS() { return NITRO_LABELS; }, get NameStylePicker() { return NameStylePicker; }, get NameStylePreview() { return NameStylePreview; }, get NavigationNative() { return NavigationNative; }, get OverviewPanel() { return OverviewPanel; }, get PRESENCE_STATUSES() { return PRESENCE_STATUSES; }, get Pressable() { return Pressable; }, get ProfileTemplates() { return ProfileTemplates; }, get SHARED_PROFILE_API() { return SHARED_PROFILE_API; }, get SavedProfiles() { return SavedProfiles; }, get ScrollView() { return ScrollView; }, get ServerTagPicker() { return ServerTagPicker; }, get Text() { return Text; }, get TextInput() { return TextInput; }, get ToggleRow() { return ToggleRow; }, get View() { return View; }, get applyFakeNitro() { return applyFakeNitro; }, get boosterLabel() { return boosterLabel; }, get buildCopiedPreview() { return buildCopiedPreview; }, get clearCache() { return clearCache; }, get clearTemplateBackup() { return clearTemplateBackup; }, get collectiblesCatalog() { return collectiblesCatalog; }, get currentUserId() { return currentUserId; }, get customDiscordMediaURL() { return customDiscordMediaURL; }, get decorationAsset() { return decorationAsset; }, get decorationSkuFor() { return decorationSkuFor; }, get diagnostics() { return diagnostics; }, get durationLabel() { return durationLabel; }, get editableBadgeRows() { return editableBadgeRows; }, get fakeProfileEditorOpen() { return fakeProfileEditorOpen; }, set fakeProfileEditorOpen(v: any) { fakeProfileEditorOpen = v; }, get findByProps() { return findByProps; }, get findDecorationCatalog() { return findDecorationCatalog; }, get hasCloudCordProfile() { return hasCloudCordProfile; }, get initializeFakeProfile() { return initializeFakeProfile; }, get isCurrentUser() { return isCurrentUser; }, get isProfileViewUserId() { return isProfileViewUserId; }, get loadCollectiblesCatalog() { return loadCollectiblesCatalog; }, get loadSavedLook() { return loadSavedLook; }, get markMediaCleared() { return markMediaCleared; }, get milestoneIcon() { return milestoneIcon; }, get moveBadgeOrder() { return moveBadgeOrder; }, get nameplateAssetURL() { return nameplateAssetURL; }, get nativeNameStyleOptions() { return nativeNameStyleOptions; }, get nativeProfileOpener() { return nativeProfileOpener; }, get nitroSinceFor() { return nitroSinceFor; }, get ownSharedProfile() { return ownSharedProfile; }, get ownedTemplateBackup() { return ownedTemplateBackup; }, get pickFile() { return pickFile; }, get pickPhoto() { return pickPhoto; }, get preview() { return preview; }, set preview(v: any) { preview = v; }, get profileSyncLabel() { return profileSyncLabel; }, get profileSyncListeners() { return profileSyncListeners; }, get publishSharedProfile() { return publishSharedProfile; }, get publishTimer() { return publishTimer; }, set publishTimer(v: any) { publishTimer = v; }, get pullOwnSharedProfile() { return pullOwnSharedProfile; }, get queueSharedPublish() { return queueSharedPublish; }, get realCurrentUser() { return realCurrentUser; }, get reapplyBadgeDirectory() { return reapplyBadgeDirectory; }, get refreshPreview() { return refreshPreview; }, get resolveCopyTarget() { return resolveCopyTarget; }, get rootSettings() { return rootSettings; }, get safeStore() { return safeStore; }, get settings() { return settings; }, get sharedProfiles() { return sharedProfiles; }, get shortDate() { return shortDate; }, get showToast() { return showToast; }, get simpleSheets() { return simpleSheets; }, get streamURL() { return streamURL; }, get studioBadgeIcons() { return studioBadgeIcons; }, get studioPreviewAppearance() { return studioPreviewAppearance; }, get suppressOwnPullUntil() { return suppressOwnPullUntil; }, set suppressOwnPullUntil(v: any) { suppressOwnPullUntil = v; }, get unmarkMediaCleared() { return unmarkMediaCleared; }, get useEffect() { return useEffect; }, get useProxy() { return useProxy; }, get useReducer() { return useReducer; }, get useRef() { return useRef; }, get useState() { return useState; }, modules: {"react-native": require("react-native"), "@core/ui/settings/components/ProfileStudio": require("@core/ui/settings/components/ProfileStudio")} };
+                  case "cloudcord.fakeprofile": return { setEnabled: (value: boolean) => { if (isBuiltInEnabled("profile") !== value) setBuiltInEnabled("profile", value); }, get ACTIVITY_BADGES() { return ACTIVITY_BADGES; }, get ACTIVITY_TYPES() { return ACTIVITY_TYPES; }, get ActionButton() { return ActionButton; }, get Alert() { return Alert; }, get BADGES() { return BADGES; }, get BOOST_DURATIONS() { return BOOST_DURATIONS; }, get BOOST_ICONS() { return BOOST_ICONS; }, get BOOST_MONTHS() { return BOOST_MONTHS; }, get CLOUDCORD_BADGE_ICON() { return CLOUDCORD_BADGE_ICON; }, get Card() { return Card; }, get ColorPickerRow() { return ColorPickerRow; }, get CustomBadgeBeta() { return CustomBadgeBeta; }, get CustomColorPicker() { return CustomColorPicker; }, get CustomSocialEditor() { return CustomSocialEditor; }, get DateInput() { return DateInput; }, get EXPERIMENTAL_BADGE_GROUPS() { return EXPERIMENTAL_BADGE_GROUPS; }, get GIFT_LEVELS() { return GIFT_LEVELS; }, get Image() { return Image; }, get LocalProfiles() { return LocalProfiles; }, get NITRO_DURATIONS() { return NITRO_DURATIONS; }, get NITRO_ICONS() { return NITRO_ICONS; }, get NITRO_LABELS() { return NITRO_LABELS; }, get NameStylePicker() { return NameStylePicker; }, get NameStylePreview() { return NameStylePreview; }, get NavigationNative() { return NavigationNative; }, get PRESENCE_STATUSES() { return PRESENCE_STATUSES; }, get Pressable() { return Pressable; }, get ProfileTemplates() { return ProfileTemplates; }, get SHARED_PROFILE_API() { return SHARED_PROFILE_API; }, get SavedProfiles() { return SavedProfiles; }, get ScrollView() { return ScrollView; }, get ServerTagPicker() { return ServerTagPicker; }, get Text() { return Text; }, get TextInput() { return TextInput; }, get ToggleRow() { return ToggleRow; }, get View() { return View; }, get applyFakeNitro() { return applyFakeNitro; }, get boosterLabel() { return boosterLabel; }, get buildCopiedPreview() { return buildCopiedPreview; }, get bundledDecorationCatalog() { return bundledDecorationCatalog; }, get clearCache() { return clearCache; }, get clearTemplateBackup() { return clearTemplateBackup; }, get collectiblesCatalog() { return collectiblesCatalog; }, get currentUserId() { return currentUserId; }, get customDiscordMediaURL() { return customDiscordMediaURL; }, get decorationAsset() { return decorationAsset; }, get decorationSkuFor() { return decorationSkuFor; }, get diagnostics() { return diagnostics; }, get durationLabel() { return durationLabel; }, get editableBadgeRows() { return editableBadgeRows; }, get fakeProfileEditorOpen() { return fakeProfileEditorOpen; }, set fakeProfileEditorOpen(v: any) { fakeProfileEditorOpen = v; }, get findByProps() { return findByProps; }, get findDecorationCatalog() { return findDecorationCatalog; }, get hasCloudCordProfile() { return hasCloudCordProfile; }, get initializeFakeProfile() { return initializeFakeProfile; }, get isCurrentUser() { return isCurrentUser; }, get isProfileViewUserId() { return isProfileViewUserId; }, get loadCollectiblesCatalog() { return loadCollectiblesCatalog; }, get loadSavedLook() { return loadSavedLook; }, get markMediaCleared() { return markMediaCleared; }, get milestoneIcon() { return milestoneIcon; }, get moveBadgeOrder() { return moveBadgeOrder; }, get nameplateAssetURL() { return nameplateAssetURL; }, get nativeNameStyleOptions() { return nativeNameStyleOptions; }, get nativeProfileOpener() { return nativeProfileOpener; }, get nitroSinceFor() { return nitroSinceFor; }, get ownSharedProfile() { return ownSharedProfile; }, get ownedTemplateBackup() { return ownedTemplateBackup; }, get pickFile() { return pickFile; }, get pickPhoto() { return pickPhoto; }, get preview() { return preview; }, set preview(v: any) { preview = v; }, get profileSyncLabel() { return profileSyncLabel; }, get profileSyncListeners() { return profileSyncListeners; }, get publishSharedProfile() { return publishSharedProfile; }, get publishTimer() { return publishTimer; }, set publishTimer(v: any) { publishTimer = v; }, get pullOwnSharedProfile() { return pullOwnSharedProfile; }, get queueSharedPublish() { return queueSharedPublish; }, get realCurrentUser() { return realCurrentUser; }, get reapplyBadgeDirectory() { return reapplyBadgeDirectory; }, get refreshPreview() { return refreshPreview; }, get resolveCopyTarget() { return resolveCopyTarget; }, get rootSettings() { return rootSettings; }, get safeStore() { return safeStore; }, get settings() { return settings; }, get sharedProfiles() { return sharedProfiles; }, get shortDate() { return shortDate; }, get showToast() { return showToast; }, get simpleSheets() { return simpleSheets; }, get streamURL() { return streamURL; }, get studioBadgeIcons() { return studioBadgeIcons; }, get studioPreviewAppearance() { return studioPreviewAppearance; }, get suppressOwnPullUntil() { return suppressOwnPullUntil; }, set suppressOwnPullUntil(v: any) { suppressOwnPullUntil = v; }, get unmarkMediaCleared() { return unmarkMediaCleared; }, get useEffect() { return useEffect; }, get useProxy() { return useProxy; }, get useReducer() { return useReducer; }, get useRef() { return useRef; }, get useState() { return useState; }, modules: {"react-native": require("react-native"), "@core/ui/settings/components/ProfileStudio": require("@core/ui/settings/components/ProfileStudio")} };
                   case "cloudcord.fakegift": return { setEnabled: (value: boolean) => { if (isBuiltInEnabled("gift") !== value) setBuiltInEnabled("gift", value); }, get Alert() { return Alert; }, get Button() { return Button; }, get GIFT_PLANS() { return GIFT_PLANS; }, get GIFT_STYLES() { return GIFT_STYLES; }, get ScrollView() { return ScrollView; }, get Text() { return Text; }, get View() { return View; }, get addFakeFriendRequest() { return addFakeFriendRequest; }, get applyFakeNitro() { return applyFakeNitro; }, get extrasState() { return extrasState; }, get findByProps() { return findByProps; }, get newGiftCode() { return newGiftCode; }, get refreshPreview() { return refreshPreview; }, get setExtras() { return setExtras; }, get showToast() { return showToast; }, get useReducer() { return useReducer; }, get useState() { return useState; }, modules: {"@core/ui/settings/components/ProfileStudio": require("@core/ui/settings/components/ProfileStudio")} };
                   case "cloudcord.fakenitro": return { setEnabled: (value: boolean) => { if (isBuiltInEnabled("nitro") !== value) setBuiltInEnabled("nitro", value); }, get ScrollView() { return ScrollView; }, get ToggleRow() { return ToggleRow; }, get View() { return View; }, get addFakeFriendRequest() { return addFakeFriendRequest; }, get applyFakeNitro() { return applyFakeNitro; }, get extrasState() { return extrasState; }, get refreshPreview() { return refreshPreview; }, get setExtras() { return setExtras; }, get useReducer() { return useReducer; }, get useState() { return useState; }, modules: {"@core/ui/settings/components/ProfileStudio": require("@core/ui/settings/components/ProfileStudio")} };
                   case "cloudcord.fakeboosts": return { get Button() { return Button; }, get Pressable() { return Pressable; }, get ScrollView() { return ScrollView; }, get Text() { return Text; }, get TextInput() { return TextInput; }, get ToggleRow() { return ToggleRow; }, get View() { return View; }, get VisualRolesEditor() { return VisualRolesEditor; }, get addFakeFriendRequest() { return addFakeFriendRequest; }, get applyFakeNitro() { return applyFakeNitro; }, get boostFor() { return boostFor; }, get extrasState() { return extrasState; }, get findByStoreName() { return findByStoreName; }, get refreshPreview() { return refreshPreview; }, get rolesOf() { return rolesOf; }, get sendFakeBoostMessage() { return sendFakeBoostMessage; }, get setExtras() { return setExtras; }, get tierForBoosts() { return tierForBoosts; }, get useReducer() { return useReducer; }, get useState() { return useState; }, modules: {"@core/ui/settings/components/ProfileStudio": require("@core/ui/settings/components/ProfileStudio")} };
