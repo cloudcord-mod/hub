@@ -4739,6 +4739,7 @@ jobs:
           }
 
           function NameStylePicker({ field, onSelect }: { field: "fontId" | "effectId"; onSelect: (style: PreviewSettings["displayNameStyles"]) => void }) {
+              const K = require("@core/ui/settings/components/ProfileStudio") as typeof import("@core/ui/settings/components/ProfileStudio");
               const [original] = useState(() => preview.displayNameStyles ?? null);
               const [selected, setSelected] = useState(original || { fontId: 11, effectId: 1, colors: [0xffffff] });
               const [query, setQuery] = useState("");
