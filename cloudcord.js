@@ -67331,12 +67331,6 @@ ${iife}
       disabled
     });
   }
-  function OverviewPanel(props) {
-    var _$Component = (init_ProfileStudio(), __toCommonJS(ProfileStudio_exports)).StudioHome;
-    return /* @__PURE__ */ jsx(_$Component, {
-      ...props
-    });
-  }
   function TextInput5(props) {
     var _$Component = (init_ProfileStudio(), __toCommonJS(ProfileStudio_exports)).Input;
     return /* @__PURE__ */ jsx(_$Component, {
@@ -74017,6 +74011,19 @@ ${iife}
   function NameStylePreview({ styles: styles2 = preview.displayNameStyles || null }) {
     var NativeName = findByProps("AVERAGE_FONT_WIDTH_RATIO")?.default;
     var name = preview.displayName || preview.username || realCurrentUser?.globalName || realCurrentUser?.username || "Your name";
+    var ink = (styles2?.colors?.[0] ?? 16777215) & 16777215;
+    var lum = [
+      16,
+      8,
+      0
+    ].reduce((sum, shift, i) => {
+      var c2 = (ink >> shift & 255) / 255;
+      return sum + [
+        0.2126,
+        0.7152,
+        0.0722
+      ][i] * (c2 <= 0.04045 ? c2 / 12.92 : ((c2 + 0.055) / 1.055) ** 2.4);
+    }, 0);
     return /* @__PURE__ */ jsxs(import_react_native45.View, {
       style: {
         padding: 16,
@@ -74029,39 +74036,47 @@ ${iife}
           color: "text-muted",
           children: "PREVIEW"
         }),
-        /* @__PURE__ */ jsx(NamePreviewBoundary, {
-          name,
-          children: localFamily(styles2) ? /* @__PURE__ */ jsx(Text, {
-            color: "text-normal",
-            variant: "heading-xl/bold",
-            children: /* @__PURE__ */ jsx(import_react_native45.Text, {
+        /* @__PURE__ */ jsx(import_react_native45.View, {
+          style: {
+            backgroundColor: lum > 0.179 ? "#000000" : "#ffffff",
+            padding: 14,
+            borderRadius: 12
+          },
+          children: /* @__PURE__ */ jsx(NamePreviewBoundary, {
+            name,
+            children: localFamily(styles2) ? /* @__PURE__ */ jsx(Text, {
+              color: "text-normal",
+              variant: "heading-xl/bold",
+              children: /* @__PURE__ */ jsx(import_react_native45.Text, {
+                style: {
+                  fontFamily: localFamily(styles2),
+                  color: "#" + ink.toString(16).padStart(6, "0"),
+                  fontSize: 24
+                },
+                children: name
+              })
+            }) : NativeName ? /* @__PURE__ */ jsx(NativeName, {
+              name,
+              displayName: name,
+              children: name,
+              username: name,
+              text: name,
+              displayNameStyles: styles2,
+              fontId: styles2?.fontId,
+              effectId: styles2?.effectId,
+              colors: styles2?.colors,
               style: {
-                fontFamily: localFamily(styles2),
-                fontSize: 24
-              },
+                fontSize: 24,
+                lineHeight: 32,
+                color: "#ffffff"
+              }
+            }) : /* @__PURE__ */ jsx(Text, {
+              variant: "heading-lg/bold",
+              color: "text-normal",
               children: name
             })
-          }) : NativeName ? /* @__PURE__ */ jsx(NativeName, {
-            name,
-            displayName: name,
-            children: name,
-            username: name,
-            text: name,
-            displayNameStyles: styles2,
-            fontId: styles2?.fontId,
-            effectId: styles2?.effectId,
-            colors: styles2?.colors,
-            style: {
-              fontSize: 24,
-              lineHeight: 32,
-              color: "#ffffff"
-            }
-          }) : /* @__PURE__ */ jsx(Text, {
-            variant: "heading-lg/bold",
-            color: "text-normal",
-            children: name
-          })
-        }, JSON.stringify(styles2)),
+          }, JSON.stringify(styles2))
+        }),
         /* @__PURE__ */ jsx(Text, {
           variant: "text-xs/normal",
           color: "text-muted",
@@ -75576,7 +75591,21 @@ ${iife}
   function FakeProfile({ initialTab = "profile" } = {}) {
     var editorOwner = (0, import_react16.useRef)(currentUserId);
     var [activeTab, setActiveTab] = (0, import_react16.useState)(initialTab);
-    var developerMode = rootSettings.customProfileDeveloperMode === true;
+    var [expanded2, setExpanded] = (0, import_react16.useState)({
+      [initialTab]: true
+    });
+    var flip = (key) => setExpanded((old) => ({
+      ...old,
+      [key]: !old[key]
+    }));
+    var [archivedOnly, setArchivedOnly] = (0, import_react16.useState)(false);
+    var [archiveAssets] = (0, import_react16.useState)(() => new Set((Array.isArray(cloudcord_decorations_default) ? cloudcord_decorations_default : []).map((item) => decorationAsset(String(item.url || ""))).filter(Boolean)));
+    var [badgeNotes, setBadgeNotes] = (0, import_react16.useState)({});
+    var [detailBadge, setDetailBadge] = (0, import_react16.useState)("");
+    var [contact, setContact] = (0, import_react16.useState)({
+      email: "",
+      phone: ""
+    });
     var [showDetails, setShowDetails] = (0, import_react16.useState)(false);
     useProxy(settings);
     var [, redraw] = (0, import_react16.useReducer)((value) => value + 1, 0);
@@ -75999,10 +76028,10 @@ ${iife}
           children: /* @__PURE__ */ jsxs(import_react_native45.View, {
             style: {
               width: "100%",
-              gap: 24
+              gap: 14
             },
             children: [
-              activeTab === "overview" || !developerMode && activeTab === "profile" ? /* @__PURE__ */ jsx(K2.StudioHero, {
+              /* @__PURE__ */ jsx(K2.StudioHero, {
                 ...appearance,
                 accent: appearance.bannerColor,
                 enabled: preview.enabled,
@@ -76011,31 +76040,6 @@ ${iife}
                 onPreview: openPreview,
                 quickLook: showPreview,
                 onQuickLook: () => setShowPreview(!showPreview)
-              }) : null,
-              !developerMode && activeTab === "profile" ? /* @__PURE__ */ jsx(K2.PickRow, {
-                label: "Name & tag",
-                subLabel: "Font, color and effects",
-                onPress: () => setActiveTab("name")
-              }) : null,
-              /* @__PURE__ */ jsxs(import_react_native45.View, {
-                style: {
-                  flexDirection: "row",
-                  flexWrap: "wrap",
-                  gap: 8
-                },
-                children: [
-                  activeTab !== "overview" && (developerMode || activeTab !== "profile") ? /* @__PURE__ */ jsx(K2.Button, {
-                    label: "Preview profile",
-                    primary: true,
-                    grow: true,
-                    onPress: openPreview
-                  }) : null,
-                  /* @__PURE__ */ jsx(K2.Button, {
-                    label: "Saved looks",
-                    grow: true,
-                    onPress: () => setActiveTab("saved")
-                  })
-                ]
               }),
               showPreview ? /* @__PURE__ */ jsx(Card2, {
                 children: /* @__PURE__ */ jsx(import_react_native45.View, {
@@ -76057,264 +76061,7 @@ ${iife}
                   })
                 })
               }) : null,
-              developerMode ? /* @__PURE__ */ jsx(K2.StudioNav, {
-                selected: activeTab,
-                onSelect: setActiveTab
-              }) : null,
-              !developerMode && activeTab !== "profile" ? /* @__PURE__ */ jsx(K2.Button, {
-                label: "Back to profile",
-                onPress: () => setActiveTab("profile")
-              }) : null,
-              developerMode && activeTab !== "overview" ? /* @__PURE__ */ jsx(K2.StudioTitle, {
-                tab: activeTab
-              }) : null,
-              activeTab === "overview" ? (() => {
-                var badgeCount = Object.values(preview.selectedBadges || {}).filter(Boolean).length + (preview.nitroEnabled ? 1 : 0) + (preview.boostMonths > 0 ? 1 : 0) + (preview.giftLevel >= 0 ? 1 : 0);
-                var connections = (preview.customConnections || []).length;
-                var name = preview.displayName || realCurrentUser?.globalName || realCurrentUser?.username || "there";
-                return /* @__PURE__ */ jsx(OverviewPanel, {
-                  name,
-                  subtitle: preview.enabled ? "Your custom profile is on" : "Your custom profile is off",
-                  stats: [
-                    {
-                      label: "Username",
-                      value: preview.username || realCurrentUser?.username || "-",
-                      hint: "Your public name"
-                    },
-                    {
-                      label: "Badges",
-                      value: String(badgeCount),
-                      hint: preview.replaceBadges ? "Real badges hidden" : "Shown with your real ones"
-                    },
-                    {
-                      label: "Connections",
-                      value: String(connections),
-                      hint: "Accounts and domains"
-                    },
-                    {
-                      label: "Sync",
-                      value: syncLabel,
-                      hint: rootSettings.fakeProfileLocalOnly ? "Edits stay on this device" : "CloudCord profile sharing"
-                    }
-                  ],
-                  tasks: [
-                    {
-                      label: "Upload a profile picture",
-                      done: !!preview.avatarMedia,
-                      tab: "profile"
-                    },
-                    {
-                      label: "Add your name",
-                      done: !!preview.displayName,
-                      tab: "profile"
-                    },
-                    {
-                      label: "Write a bio",
-                      done: !!preview.bio,
-                      tab: "profile"
-                    },
-                    {
-                      label: "Pick a decoration, frame or nameplate",
-                      done: !!(preview.avatarDecoration || preview.profileFrame || preview.nameplate),
-                      tab: "cosmetics"
-                    },
-                    {
-                      label: "Choose badges",
-                      done: badgeCount > 0,
-                      tab: "badges"
-                    },
-                    {
-                      label: "Add a connection",
-                      done: connections > 0,
-                      tab: "social"
-                    }
-                  ],
-                  onSelect: setActiveTab
-                });
-              })() : null,
-              activeTab === "social" ? /* @__PURE__ */ jsx(Card2, {
-                children: /* @__PURE__ */ jsx(CustomSocialEditor2, {
-                  data: preview,
-                  onChange: (value) => {
-                    rootSettings.fakeProfile = {
-                      ...preview,
-                      ...value,
-                      syncRevision: Date.now()
-                    };
-                    preview = rootSettings.fakeProfile;
-                    queueSharedPublish();
-                    clearCache();
-                    suppressOwnPullUntil = Date.now() + 15e3;
-                    refreshPreview();
-                    redraw();
-                  },
-                  resolveUser: (id) => _async_to_generator(function* () {
-                    var shared = sharedProfiles.get(id);
-                    if (!shared && !isCurrentUser(id)) {
-                      var controller = new AbortController();
-                      var timeout = setTimeout(() => controller.abort(), 1e4);
-                      try {
-                        var response = yield fetch(`${SHARED_PROFILE_API}/v1/profiles/user/${encodeURIComponent(id)}`, {
-                          signal: controller.signal
-                        });
-                        if (response.ok) {
-                          var payload = yield response.json();
-                          shared = payload?.profile ?? payload;
-                          sharedProfiles.set(id, shared);
-                        }
-                      } catch (e) {
-                      } finally {
-                        clearTimeout(timeout);
-                      }
-                    }
-                    if (isCurrentUser(id) && preview.enabled)
-                      shared = yield ownSharedProfile();
-                    var user = safeStore("UserStore")?.getUser?.(id);
-                    if (!shared && !user)
-                      return null;
-                    var profile = safeStore("UserProfileStore")?.getUserProfile?.(id);
-                    var flags = Number(shared?.badgeFlags ?? user?.publicFlags ?? user?.public_flags ?? 0);
-                    var customIds = Array.isArray(shared?.customBadgeIds) ? shared.customBadgeIds : [];
-                    var nativeAvatar = customDiscordMediaURL("avatars", id, user?.avatar);
-                    try {
-                      nativeAvatar = user?.getAvatarURL?.() || nativeAvatar;
-                    } catch (e) {
-                    }
-                    return {
-                      username: shared?.username || user?.username || "",
-                      displayName: shared?.globalName || shared?.displayName || user?.globalName || user?.global_name || "",
-                      avatar: shared?.avatar || nativeAvatar,
-                      banner: shared?.banner || customDiscordMediaURL("banners", id, profile?.banner ?? user?.banner),
-                      bio: shared?.bio ?? profile?.bio ?? "",
-                      badges: BADGES.filter(([, , flag, , customId]) => customId ? customIds.includes(customId) : flag && (flags & flag) !== 0).map(([, name, , icon3]) => ({
-                        name,
-                        icon: icon3
-                      }))
-                    };
-                  })()
-                })
-              }) : null,
-              activeTab === "templates" ? /* @__PURE__ */ jsx(ProfileTemplates, {
-                ownerId: editorOwner.current,
-                current: preview,
-                onPreview: (data) => {
-                  var ownerId = editorOwner.current;
-                  if (!ownerId || ownerId !== currentUserId)
-                    return;
-                  var backup = ownedTemplateBackup(ownerId);
-                  if (data) {
-                    var original = backup || preview;
-                    if (!backup) {
-                      rootSettings.fakeProfilePreviewOwner = ownerId;
-                      rootSettings.fakeProfilePreviewBackup = JSON.parse(JSON.stringify(original));
-                    }
-                    rootSettings.fakeProfile = {
-                      ...original,
-                      avatarDecoration: null,
-                      avatarDecorationSku: null,
-                      profileEffect: null,
-                      profileFrame: null,
-                      nameplate: null,
-                      bannerMedia: null,
-                      profileColorsEnabled: false,
-                      ...data,
-                      enabled: true
-                    };
-                  } else if (backup) {
-                    rootSettings.fakeProfile = backup;
-                    clearTemplateBackup();
-                  } else
-                    return;
-                  preview = rootSettings.fakeProfile;
-                  clearCache();
-                  suppressOwnPullUntil = data ? Date.now() + 24 * 36e5 : Date.now() + 15e3;
-                  refreshPreview();
-                  redraw();
-                },
-                onUse: (data) => {
-                  if (!editorOwner.current || editorOwner.current !== currentUserId)
-                    return;
-                  var restored = loadSavedLook(preview, data);
-                  for (var field of [
-                    "avatarMedia",
-                    "bannerMedia"
-                  ]) {
-                    if (restored[field])
-                      unmarkMediaCleared(field);
-                    else
-                      markMediaCleared(field);
-                  }
-                  rootSettings.fakeProfile = restored;
-                  preview = rootSettings.fakeProfile;
-                  queueSharedPublish();
-                  clearCache();
-                  suppressOwnPullUntil = Date.now() + 15e3;
-                  refreshPreview();
-                  redraw();
-                }
-              }) : null,
-              activeTab === "saved" ? /* @__PURE__ */ jsx(SavedProfiles, {
-                ownerId: editorOwner.current,
-                current: preview,
-                realUser: realCurrentUser,
-                catalog,
-                onUse: (data) => {
-                  if (!editorOwner.current || editorOwner.current !== currentUserId)
-                    return;
-                  var backup = ownedTemplateBackup(editorOwner.current);
-                  var restored = loadSavedLook(backup || preview, data);
-                  if (backup)
-                    clearTemplateBackup();
-                  for (var field of [
-                    "avatarMedia",
-                    "bannerMedia"
-                  ]) {
-                    if (restored[field])
-                      unmarkMediaCleared(field);
-                    else
-                      markMediaCleared(field);
-                  }
-                  rootSettings.fakeProfile = restored;
-                  preview = rootSettings.fakeProfile;
-                  queueSharedPublish();
-                  clearCache();
-                  suppressOwnPullUntil = Date.now() + 15e3;
-                  refreshPreview();
-                  redraw();
-                }
-              }, editorOwner.current ?? "") : null,
-              activeTab === "others" ? /* @__PURE__ */ jsx(Card2, {
-                children: /* @__PURE__ */ jsx(LocalProfiles2, {
-                  badges: BADGES,
-                  refresh: () => {
-                    clearCache();
-                    refreshPreview();
-                    redraw();
-                  },
-                  nitroOptions: NITRO_DURATIONS.map((months, index) => ({
-                    value: index,
-                    label: NITRO_LABELS.get(months) || durationLabel(months)
-                  })),
-                  boostOptions: BOOST_MONTHS.map((months, index) => ({
-                    value: index,
-                    label: boosterLabel(months)
-                  })),
-                  giftOptions: GIFT_LEVELS.map((gift, index) => ({
-                    value: index,
-                    label: gift.name
-                  }))
-                })
-              }) : null,
-              activeTab === "custom" ? /* @__PURE__ */ jsx(Card2, {
-                border: "strong",
-                children: /* @__PURE__ */ jsx(import_react_native45.View, {
-                  style: {
-                    padding: 16
-                  },
-                  children: /* @__PURE__ */ jsx(CustomBadgeBeta2, {})
-                })
-              }) : null,
-              activeTab === "profile" ? /* @__PURE__ */ jsx(Card2, {
+              /* @__PURE__ */ jsx(Card2, {
                 border: "strong",
                 children: /* @__PURE__ */ jsxs(import_react_native45.View, {
                   style: {
@@ -76347,6 +76094,165 @@ ${iife}
                             placeholderTextColor: "#777"
                           })
                         })
+                      ]
+                    }),
+                    /* @__PURE__ */ jsxs(K2.Section, {
+                      title: "Name style",
+                      description: "Font, effect and colors for your display name.",
+                      children: [
+                        /* @__PURE__ */ jsx(NameStylePreview, {}),
+                        /* @__PURE__ */ jsxs(import_react_native45.View, {
+                          style: {
+                            borderRadius: 16,
+                            overflow: "hidden"
+                          },
+                          children: [
+                            /* @__PURE__ */ jsx(K2.PickRow, {
+                              label: "Font",
+                              value: nativeNameStyleOptions("fontId").find((option) => option.value === (preview.displayNameStyles?.fontId ?? 11))?.label || "Default",
+                              onPress: () => chooseNameStyle("fontId")
+                            }),
+                            /* @__PURE__ */ jsx(K2.PickRow, {
+                              label: "Effect",
+                              value: nativeNameStyleOptions("effectId").find((option) => option.value === (preview.displayNameStyles?.effectId ?? 0))?.label || "None",
+                              onPress: () => chooseNameStyle("effectId")
+                            }),
+                            [
+                              0,
+                              1,
+                              2
+                            ].slice(0, Math.max(1, Math.min(3, Number(findByProps("getEffectColorCount")?.getEffectColorCount?.(preview.displayNameStyles?.effectId ?? 0)) || 1))).map((index) => {
+                              var value = `#${(preview.displayNameStyles?.colors[index] ?? 16777215).toString(16).padStart(6, "0")}`;
+                              var apply = (color) => {
+                                var style = preview.displayNameStyles || {
+                                  fontId: 11,
+                                  effectId: 1,
+                                  colors: [
+                                    16777215
+                                  ]
+                                };
+                                var colors = [
+                                  0,
+                                  1,
+                                  2
+                                ].map((i) => style.colors[i] ?? style.colors[0] ?? 16777215);
+                                colors[index] = parseInt(color.replace("#", ""), 16);
+                                update("displayNameStyles", {
+                                  ...style,
+                                  colors
+                                }, true);
+                                navigation2.goBack();
+                              };
+                              return /* @__PURE__ */ jsx(ColorPickerRow, {
+                                label: `Color ${index + 1}`,
+                                value,
+                                onSelect: apply,
+                                onOpen: () => navigation2.push("PUPU_CUSTOM_PAGE", {
+                                  title: `Username Color ${index + 1}`,
+                                  render: () => /* @__PURE__ */ jsx(CustomColorPicker, {
+                                    title: `Username Color ${index + 1}`,
+                                    initialColor: value,
+                                    onApply: apply
+                                  })
+                                })
+                              }, `name-color-${index}`);
+                            })
+                          ]
+                        }),
+                        preview.displayNameStyles ? /* @__PURE__ */ jsx(ActionButton, {
+                          label: "Reset name style",
+                          muted: true,
+                          onPress: () => update("displayNameStyles", null, true)
+                        }) : null
+                      ]
+                    }),
+                    /* @__PURE__ */ jsxs(K2.Section, {
+                      title: "Server tag",
+                      description: "The small tag next to your name. Only changes what CloudCord users see.",
+                      children: [
+                        /* @__PURE__ */ jsx(ToggleRow, {
+                          label: "Custom server tag",
+                          value: preview.serverTag != null,
+                          onPress: () => update("serverTag", preview.serverTag ? null : {
+                            tag: "",
+                            guildId: "",
+                            badge: ""
+                          }, true)
+                        }),
+                        preview.serverTag ? /* @__PURE__ */ jsxs(Fragment, {
+                          children: [
+                            /* @__PURE__ */ jsx(K2.Field, {
+                              label: "Tag text",
+                              hint: "1\u20134 characters",
+                              children: /* @__PURE__ */ jsx(TextInput5, {
+                                defaultValue: preview.serverTag?.tag || "",
+                                placeholder: "CC",
+                                maxLength: 4,
+                                onChangeText: (value) => update("serverTag", {
+                                  ...preview.serverTag || {
+                                    guildId: "",
+                                    badge: ""
+                                  },
+                                  tag: value
+                                }, true),
+                                placeholderTextColor: "#777"
+                              })
+                            }),
+                            /* @__PURE__ */ jsx(K2.Field, {
+                              label: "Server ID",
+                              error: preview.serverTag?.guildId && !/^\d{15,22}$/.test(preview.serverTag.guildId) ? "Server IDs are 15\u201322 digits." : void 0,
+                              children: /* @__PURE__ */ jsx(TextInput5, {
+                                defaultValue: preview.serverTag?.guildId || "",
+                                placeholder: "123456789012345678",
+                                keyboardType: "number-pad",
+                                onChangeText: (value) => update("serverTag", {
+                                  ...preview.serverTag || {
+                                    tag: "",
+                                    badge: ""
+                                  },
+                                  guildId: value.trim()
+                                }, true),
+                                placeholderTextColor: "#777"
+                              })
+                            }),
+                            /* @__PURE__ */ jsx(import_react_native45.View, {
+                              style: {
+                                borderRadius: 16,
+                                overflow: "hidden"
+                              },
+                              children: /* @__PURE__ */ jsx(K2.PickRow, {
+                                label: "Tag Icon",
+                                subLabel: "Choose a Discord server-tag icon",
+                                onPress: () => navigation2.push("PUPU_CUSTOM_PAGE", {
+                                  title: "Server Tag Icon",
+                                  render: () => /* @__PURE__ */ jsx(ServerTagPicker, {
+                                    onSelect: (tag) => {
+                                      update("serverTag", {
+                                        ...tag,
+                                        tag: preview.serverTag?.tag || tag.tag
+                                      }, true);
+                                      navigation2.goBack();
+                                    }
+                                  })
+                                })
+                              })
+                            }),
+                            /* @__PURE__ */ jsx(ActionButton, {
+                              label: "Copy my current tag",
+                              muted: true,
+                              onPress: () => {
+                                var user = safeStore("UserStore")?.getCurrentUser?.();
+                                var tag = user?.primaryGuild || user?.primary_guild;
+                                if (tag?.tag)
+                                  update("serverTag", {
+                                    tag: tag.tag,
+                                    guildId: tag.identityGuildId || tag.identity_guild_id,
+                                    badge: tag.badge || ""
+                                  }, true);
+                              }
+                            })
+                          ]
+                        }) : null
                       ]
                     }),
                     /* @__PURE__ */ jsxs(K2.Section, {
@@ -76534,69 +76440,16 @@ ${iife}
                           })()
                         }, source))
                       ]
-                    }),
-                    !developerMode ? /* @__PURE__ */ jsxs(Fragment, {
-                      children: [
-                        /* @__PURE__ */ jsxs(K2.Section, {
-                          title: "Appearance",
-                          children: [
-                            /* @__PURE__ */ jsx(K2.PickRow, {
-                              label: "Name style and server tag",
-                              subLabel: "Fonts, effects, colors, and your tag",
-                              onPress: () => setActiveTab("name")
-                            }),
-                            /* @__PURE__ */ jsx(K2.PickRow, {
-                              label: "Decorations and effects",
-                              subLabel: "Avatar decorations, frames, and nameplates",
-                              onPress: () => setActiveTab("cosmetics")
-                            }),
-                            /* @__PURE__ */ jsx(K2.PickRow, {
-                              label: "Badges",
-                              subLabel: "Choose which badges to show",
-                              onPress: () => setActiveTab("badges")
-                            }),
-                            /* @__PURE__ */ jsx(K2.PickRow, {
-                              label: "Custom badges",
-                              onPress: () => setActiveTab("custom")
-                            })
-                          ]
-                        }),
-                        /* @__PURE__ */ jsxs(K2.Section, {
-                          title: "About you",
-                          children: [
-                            /* @__PURE__ */ jsx(K2.PickRow, {
-                              label: "Status and activity",
-                              onPress: () => setActiveTab("status")
-                            }),
-                            /* @__PURE__ */ jsx(K2.PickRow, {
-                              label: "Connections",
-                              onPress: () => setActiveTab("social")
-                            }),
-                            /* @__PURE__ */ jsx(K2.PickRow, {
-                              label: "Profile dates",
-                              onPress: () => setActiveTab("dates")
-                            })
-                          ]
-                        }),
-                        /* @__PURE__ */ jsxs(K2.Section, {
-                          title: "Profiles",
-                          children: [
-                            /* @__PURE__ */ jsx(K2.PickRow, {
-                              label: "Templates",
-                              subLabel: "Browse ready-made profile looks",
-                              onPress: () => setActiveTab("templates")
-                            }),
-                            /* @__PURE__ */ jsx(K2.PickRow, {
-                              label: "Other profiles",
-                              onPress: () => setActiveTab("others")
-                            })
-                          ]
-                        })
-                      ]
-                    }) : null
+                    })
                   ]
                 })
-              }) : null,
+              }),
+              /* @__PURE__ */ jsx(ToggleRow, {
+                label: "Decorations and effects",
+                subLabel: "Browse current and archived designs",
+                value: activeTab === "cosmetics",
+                onPress: () => setActiveTab(activeTab === "cosmetics" ? "profile" : "cosmetics")
+              }),
               activeTab === "cosmetics" ? /* @__PURE__ */ jsx(Card2, {
                 border: "strong",
                 children: /* @__PURE__ */ jsxs(import_react_native45.View, {
@@ -76617,9 +76470,15 @@ ${iife}
                             update("avatarDecorationSku", "", true);
                           }
                         }),
+                        archiveAssets.size ? /* @__PURE__ */ jsx(ToggleRow, {
+                          label: "Archived decorations",
+                          subLabel: "Browse the bundled collection, including older designs",
+                          value: archivedOnly,
+                          onPress: () => setArchivedOnly(!archivedOnly)
+                        }) : null,
                         /* @__PURE__ */ jsx(K2.ChoiceGrid, {
                           SearchInput: TextInput5,
-                          items: decorations,
+                          items: archivedOnly && archiveAssets.size ? decorations.filter((item) => archiveAssets.has(item.asset)) : decorations,
                           keyOf: (item) => `${item.asset}:${item.skuId}`,
                           labelOf: (item) => item.label,
                           imageOf: (item) => item.uri,
@@ -76732,177 +76591,7 @@ ${iife}
                   ]
                 })
               }) : null,
-              activeTab === "name" ? /* @__PURE__ */ jsx(Card2, {
-                border: "strong",
-                children: /* @__PURE__ */ jsxs(import_react_native45.View, {
-                  style: {
-                    padding: 16,
-                    gap: 24
-                  },
-                  children: [
-                    /* @__PURE__ */ jsxs(K2.Section, {
-                      title: "Name style",
-                      description: "Font, effect and colors for your display name.",
-                      children: [
-                        /* @__PURE__ */ jsx(NameStylePreview, {}),
-                        /* @__PURE__ */ jsxs(import_react_native45.View, {
-                          style: {
-                            borderRadius: 16,
-                            overflow: "hidden"
-                          },
-                          children: [
-                            /* @__PURE__ */ jsx(K2.PickRow, {
-                              label: "Font",
-                              value: nativeNameStyleOptions("fontId").find((option) => option.value === (preview.displayNameStyles?.fontId ?? 11))?.label || "Default",
-                              onPress: () => chooseNameStyle("fontId")
-                            }),
-                            /* @__PURE__ */ jsx(K2.PickRow, {
-                              label: "Effect",
-                              value: nativeNameStyleOptions("effectId").find((option) => option.value === (preview.displayNameStyles?.effectId ?? 0))?.label || "None",
-                              onPress: () => chooseNameStyle("effectId")
-                            }),
-                            [
-                              0,
-                              1,
-                              2
-                            ].slice(0, Math.max(1, Math.min(3, Number(findByProps("getEffectColorCount")?.getEffectColorCount?.(preview.displayNameStyles?.effectId ?? 0)) || 1))).map((index) => {
-                              var value = `#${(preview.displayNameStyles?.colors[index] ?? 16777215).toString(16).padStart(6, "0")}`;
-                              var apply = (color) => {
-                                var style = preview.displayNameStyles || {
-                                  fontId: 11,
-                                  effectId: 1,
-                                  colors: [
-                                    16777215
-                                  ]
-                                };
-                                var colors = [
-                                  0,
-                                  1,
-                                  2
-                                ].map((i) => style.colors[i] ?? style.colors[0] ?? 16777215);
-                                colors[index] = parseInt(color.replace("#", ""), 16);
-                                update("displayNameStyles", {
-                                  ...style,
-                                  colors
-                                }, true);
-                                navigation2.goBack();
-                              };
-                              return /* @__PURE__ */ jsx(ColorPickerRow, {
-                                label: `Color ${index + 1}`,
-                                value,
-                                onSelect: apply,
-                                onOpen: () => navigation2.push("PUPU_CUSTOM_PAGE", {
-                                  title: `Username Color ${index + 1}`,
-                                  render: () => /* @__PURE__ */ jsx(CustomColorPicker, {
-                                    title: `Username Color ${index + 1}`,
-                                    initialColor: value,
-                                    onApply: apply
-                                  })
-                                })
-                              }, `name-color-${index}`);
-                            })
-                          ]
-                        }),
-                        preview.displayNameStyles ? /* @__PURE__ */ jsx(ActionButton, {
-                          label: "Reset name style",
-                          muted: true,
-                          onPress: () => update("displayNameStyles", null, true)
-                        }) : null
-                      ]
-                    }),
-                    /* @__PURE__ */ jsxs(K2.Section, {
-                      title: "Server tag",
-                      description: "The small tag next to your name. Only changes what CloudCord users see.",
-                      children: [
-                        /* @__PURE__ */ jsx(ToggleRow, {
-                          label: "Custom server tag",
-                          value: preview.serverTag != null,
-                          onPress: () => update("serverTag", preview.serverTag ? null : {
-                            tag: "",
-                            guildId: "",
-                            badge: ""
-                          }, true)
-                        }),
-                        preview.serverTag ? /* @__PURE__ */ jsxs(Fragment, {
-                          children: [
-                            /* @__PURE__ */ jsx(K2.Field, {
-                              label: "Tag text",
-                              hint: "1\u20134 characters",
-                              children: /* @__PURE__ */ jsx(TextInput5, {
-                                defaultValue: preview.serverTag?.tag || "",
-                                placeholder: "CC",
-                                maxLength: 4,
-                                onChangeText: (value) => update("serverTag", {
-                                  ...preview.serverTag || {
-                                    guildId: "",
-                                    badge: ""
-                                  },
-                                  tag: value
-                                }, true),
-                                placeholderTextColor: "#777"
-                              })
-                            }),
-                            /* @__PURE__ */ jsx(K2.Field, {
-                              label: "Server ID",
-                              error: preview.serverTag?.guildId && !/^\d{15,22}$/.test(preview.serverTag.guildId) ? "Server IDs are 15\u201322 digits." : void 0,
-                              children: /* @__PURE__ */ jsx(TextInput5, {
-                                defaultValue: preview.serverTag?.guildId || "",
-                                placeholder: "123456789012345678",
-                                keyboardType: "number-pad",
-                                onChangeText: (value) => update("serverTag", {
-                                  ...preview.serverTag || {
-                                    tag: "",
-                                    badge: ""
-                                  },
-                                  guildId: value.trim()
-                                }, true),
-                                placeholderTextColor: "#777"
-                              })
-                            }),
-                            /* @__PURE__ */ jsx(import_react_native45.View, {
-                              style: {
-                                borderRadius: 16,
-                                overflow: "hidden"
-                              },
-                              children: /* @__PURE__ */ jsx(K2.PickRow, {
-                                label: "Tag Icon",
-                                subLabel: "Choose a Discord server-tag icon",
-                                onPress: () => navigation2.push("PUPU_CUSTOM_PAGE", {
-                                  title: "Server Tag Icon",
-                                  render: () => /* @__PURE__ */ jsx(ServerTagPicker, {
-                                    onSelect: (tag) => {
-                                      update("serverTag", {
-                                        ...tag,
-                                        tag: preview.serverTag?.tag || tag.tag
-                                      }, true);
-                                      navigation2.goBack();
-                                    }
-                                  })
-                                })
-                              })
-                            }),
-                            /* @__PURE__ */ jsx(ActionButton, {
-                              label: "Copy my current tag",
-                              muted: true,
-                              onPress: () => {
-                                var user = safeStore("UserStore")?.getCurrentUser?.();
-                                var tag = user?.primaryGuild || user?.primary_guild;
-                                if (tag?.tag)
-                                  update("serverTag", {
-                                    tag: tag.tag,
-                                    guildId: tag.identityGuildId || tag.identity_guild_id,
-                                    badge: tag.badge || ""
-                                  }, true);
-                              }
-                            })
-                          ]
-                        }) : null
-                      ]
-                    })
-                  ]
-                })
-              }) : null,
-              activeTab === "status" ? /* @__PURE__ */ jsx(Card2, {
+              /* @__PURE__ */ jsx(Card2, {
                 border: "strong",
                 children: /* @__PURE__ */ jsxs(import_react_native45.View, {
                   style: {
@@ -77048,8 +76737,8 @@ ${iife}
                     })
                   ]
                 })
-              }) : null,
-              activeTab === "dates" ? /* @__PURE__ */ jsx(Card2, {
+              }),
+              /* @__PURE__ */ jsx(Card2, {
                 border: "strong",
                 children: /* @__PURE__ */ jsx(import_react_native45.View, {
                   style: {
@@ -77073,8 +76762,8 @@ ${iife}
                     ]
                   })
                 })
-              }) : null,
-              activeTab === "badges" ? /* @__PURE__ */ jsx(Card2, {
+              }),
+              /* @__PURE__ */ jsx(Card2, {
                 border: "strong",
                 children: /* @__PURE__ */ jsxs(import_react_native45.View, {
                   style: {
@@ -77104,12 +76793,132 @@ ${iife}
                             label: label2,
                             icon: icon3,
                             active: !!preview.selectedBadges?.[id],
-                            onPress: () => update("selectedBadges", {
-                              ...preview.selectedBadges,
-                              [id]: !preview.selectedBadges?.[id]
-                            }, true)
+                            onPress: () => {
+                              setDetailBadge(id);
+                              update("selectedBadges", {
+                                ...preview.selectedBadges,
+                                [id]: !preview.selectedBadges?.[id]
+                              }, true);
+                            }
                           }))
                         }),
+                        (() => {
+                          var picks = BADGES.filter(([key2]) => preview.selectedBadges?.[key2]);
+                          var selected = picks.find(([key2]) => key2 === detailBadge) || picks[0];
+                          if (!selected)
+                            return null;
+                          var [key, label2] = selected;
+                          var entry = badgeNotes[key] || {};
+                          var legacy = [
+                            "early",
+                            "vdev",
+                            "mod"
+                          ].includes(key);
+                          var descriptions = {
+                            early: "Subscribed to Nitro before October 11, 2018.",
+                            staff: "For members of the Discord team.",
+                            vdev: "Recognizes early verified bot developers.",
+                            mod: "For alumni of Discord\u2019s moderator programs."
+                          };
+                          var edit = (change) => setBadgeNotes((old) => ({
+                            ...old,
+                            [key]: {
+                              ...old[key],
+                              ...change
+                            }
+                          }));
+                          return /* @__PURE__ */ jsxs(import_react_native45.View, {
+                            style: {
+                              gap: 12
+                            },
+                            children: [
+                              /* @__PURE__ */ jsx(import_react_native45.ScrollView, {
+                                horizontal: true,
+                                keyboardShouldPersistTaps: "handled",
+                                contentContainerStyle: {
+                                  gap: 8
+                                },
+                                children: picks.map(([id, name, , uri]) => /* @__PURE__ */ jsx(import_react_native45.Pressable, {
+                                  accessibilityLabel: name,
+                                  accessibilityRole: "button",
+                                  accessibilityState: {
+                                    selected: key === id
+                                  },
+                                  onPress: () => setDetailBadge(id),
+                                  style: {
+                                    padding: 10,
+                                    borderRadius: 12,
+                                    backgroundColor: id === key ? "#5865f24a" : "#8899aa1a"
+                                  },
+                                  children: /* @__PURE__ */ jsx(import_react_native45.Image, {
+                                    source: {
+                                      uri
+                                    },
+                                    style: {
+                                      width: 24,
+                                      height: 24
+                                    }
+                                  })
+                                }, id))
+                              }),
+                              /* @__PURE__ */ jsxs(import_react_native45.View, {
+                                style: {
+                                  borderRadius: 16,
+                                  padding: 16,
+                                  gap: 8,
+                                  backgroundColor: "#8899aa20"
+                                },
+                                children: [
+                                  /* @__PURE__ */ jsx(Text, {
+                                    variant: "text-xs/bold",
+                                    color: "text-muted",
+                                    children: legacy ? "CUSTOM PREVIEW  \u2022  LEGACY" : "CUSTOM PREVIEW"
+                                  }),
+                                  /* @__PURE__ */ jsx(Text, {
+                                    variant: "heading-md/semibold",
+                                    color: "text-normal",
+                                    children: label2
+                                  }),
+                                  /* @__PURE__ */ jsx(Text, {
+                                    color: "text-normal",
+                                    children: entry.note || descriptions[key] || "Custom profile badge"
+                                  }),
+                                  entry.date ? /* @__PURE__ */ jsx(Text, {
+                                    color: "text-muted",
+                                    children: entry.date
+                                  }) : null,
+                                  /* @__PURE__ */ jsx(Text, {
+                                    variant: "text-xs/normal",
+                                    color: "text-muted",
+                                    children: "Only visible in this editor. Changes clear when you leave."
+                                  })
+                                ]
+                              }),
+                              /* @__PURE__ */ jsx(K2.Field, {
+                                label: "Badge description",
+                                children: /* @__PURE__ */ jsx(TextInput5, {
+                                  maxLength: 180,
+                                  value: entry.note || "",
+                                  placeholder: descriptions[key] || label2,
+                                  onChangeText: (note) => edit({
+                                    note
+                                  })
+                                })
+                              }),
+                              /* @__PURE__ */ jsx(K2.Field, {
+                                label: "Display date",
+                                children: /* @__PURE__ */ jsx(TextInput5, {
+                                  maxLength: 36,
+                                  value: entry.date || "",
+                                  placeholder: "October 10, 2018",
+                                  onChangeText: (date) => edit({
+                                    date
+                                  })
+                                })
+                              })
+                            ]
+                          }, key);
+                        })(),
                         preview.selectedBadges?.oldname ? /* @__PURE__ */ jsxs(import_react_native45.View, {
                           style: {
                             gap: 8,
@@ -77238,7 +77047,7 @@ ${iife}
                       })
                     }),
                     EXPERIMENTAL_BADGE_GROUPS.length ? /* @__PURE__ */ jsx(K2.Section, {
-                      title: "Milestone badges",
+                      title: "Games played, hours and milestones",
                       children: EXPERIMENTAL_BADGE_GROUPS.map((group) => {
                         var picked = group.tiers.find((tier) => preview.selectedBadges?.[tier.id]);
                         var badge = ACTIVITY_BADGES.find((item) => item.key === group.id);
@@ -77254,9 +77063,9 @@ ${iife}
                               muted: true,
                               onPress: () => chooseExperimentalBadge(group)
                             }),
-                            picked ? /* @__PURE__ */ jsx(K2.Field, {
+                            /* @__PURE__ */ jsx(K2.Field, {
                               label: unit + " shown on the badge",
-                              hint: "Empty uses the tier's amount.",
+                              hint: "Leave blank to use the badge tier.",
                               children: /* @__PURE__ */ jsx(TextInput5, {
                                 defaultValue: preview.activityAmounts?.[group.id] != null ? String(preview.activityAmounts[group.id]) : "",
                                 placeholder: tierIndex >= 0 && badge ? String(badge.tiers[tierIndex][1]) : "",
@@ -77273,6 +77082,50 @@ ${iife}
                                   update("activityAmounts", next, true);
                                 }
                               })
+                            }),
+                            badge && preview.activityAmounts?.[group.id] != null ? /* @__PURE__ */ jsxs(import_react_native45.View, {
+                              style: {
+                                gap: 8,
+                                padding: 12,
+                                borderRadius: 14,
+                                backgroundColor: "#8494b821"
+                              },
+                              children: [
+                                /* @__PURE__ */ jsx(Text, {
+                                  variant: "text-xs/medium",
+                                  color: "text-muted",
+                                  children: "BADGE PREVIEW"
+                                }),
+                                /* @__PURE__ */ jsx(Text, {
+                                  variant: "heading-md/semibold",
+                                  color: "text-normal",
+                                  children: badge.label(Number(preview.activityAmounts[group.id]))
+                                }),
+                                /* @__PURE__ */ jsx(Text, {
+                                  color: "text-muted",
+                                  children: picked?.name || "No tier selected"
+                                }),
+                                /* @__PURE__ */ jsx(ActionButton, {
+                                  label: "Match tier to amount",
+                                  muted: true,
+                                  onPress: () => {
+                                    var amount = Number(preview.activityAmounts?.[group.id]);
+                                    var match = [
+                                      ...badge.tiers
+                                    ].reverse().find(([, minimum]) => amount >= Number(minimum));
+                                    var tier = group.tiers.find((item2) => item2.name === match?.[0]);
+                                    if (!tier)
+                                      return showToast("Below the first tier. Choose a tier manually.");
+                                    var selected = {
+                                      ...preview.selectedBadges
+                                    };
+                                    for (var item of group.tiers)
+                                      delete selected[item.id];
+                                    selected[tier.id] = true;
+                                    update("selectedBadges", selected, true);
+                                  }
+                                })
+                              ]
                             }) : null
                           ]
                         }, group.id);
@@ -77362,15 +77215,274 @@ ${iife}
                     })
                   ]
                 })
+              }),
+              /* @__PURE__ */ jsx(Card2, {
+                border: "strong",
+                children: /* @__PURE__ */ jsx(import_react_native45.View, {
+                  style: {
+                    padding: 16,
+                    gap: 12
+                  },
+                  children: /* @__PURE__ */ jsxs(K2.Section, {
+                    title: "Contact preview",
+                    description: "Only visible here. Clears when you close the editor.",
+                    children: [
+                      /* @__PURE__ */ jsx(K2.Field, {
+                        label: "Email",
+                        children: /* @__PURE__ */ jsx(TextInput5, {
+                          value: contact.email,
+                          autoCapitalize: "none",
+                          autoCorrect: false,
+                          keyboardType: "email-address",
+                          placeholder: "name@example.com",
+                          maxLength: 254,
+                          onChangeText: (email) => setContact((old) => ({
+                            ...old,
+                            email
+                          }))
+                        })
+                      }),
+                      /* @__PURE__ */ jsx(K2.Field, {
+                        label: "Phone",
+                        children: /* @__PURE__ */ jsx(TextInput5, {
+                          value: contact.phone,
+                          keyboardType: "phone-pad",
+                          placeholder: "+1 555 0100",
+                          maxLength: 32,
+                          onChangeText: (phone) => setContact((old) => ({
+                            ...old,
+                            phone
+                          }))
+                        })
+                      }),
+                      /* @__PURE__ */ jsxs(Text, {
+                        color: "text-normal",
+                        children: [
+                          contact.email || "No email",
+                          " \u2022 ",
+                          contact.phone || "No phone"
+                        ]
+                      }),
+                      /* @__PURE__ */ jsx(ActionButton, {
+                        label: "Clear contact preview",
+                        muted: true,
+                        onPress: () => setContact({
+                          email: "",
+                          phone: ""
+                        })
+                      })
+                    ]
+                  })
+                })
+              }),
+              /* @__PURE__ */ jsx(ActionButton, {
+                muted: true,
+                label: (expanded2.social ? "Hide " : "Show ") + "connections",
+                onPress: () => flip("social")
+              }),
+              expanded2.social ? /* @__PURE__ */ jsx(Card2, {
+                children: /* @__PURE__ */ jsx(CustomSocialEditor2, {
+                  data: preview,
+                  onChange: (value) => {
+                    rootSettings.fakeProfile = {
+                      ...preview,
+                      ...value,
+                      syncRevision: Date.now()
+                    };
+                    preview = rootSettings.fakeProfile;
+                    queueSharedPublish();
+                    clearCache();
+                    suppressOwnPullUntil = Date.now() + 15e3;
+                    refreshPreview();
+                    redraw();
+                  },
+                  resolveUser: (id) => _async_to_generator(function* () {
+                    var shared = sharedProfiles.get(id);
+                    if (!shared && !isCurrentUser(id)) {
+                      var controller = new AbortController();
+                      var timeout = setTimeout(() => controller.abort(), 1e4);
+                      try {
+                        var response = yield fetch(`${SHARED_PROFILE_API}/v1/profiles/user/${encodeURIComponent(id)}`, {
+                          signal: controller.signal
+                        });
+                        if (response.ok) {
+                          var payload = yield response.json();
+                          shared = payload?.profile ?? payload;
+                          sharedProfiles.set(id, shared);
+                        }
+                      } catch (e) {
+                      } finally {
+                        clearTimeout(timeout);
+                      }
+                    }
+                    if (isCurrentUser(id) && preview.enabled)
+                      shared = yield ownSharedProfile();
+                    var user = safeStore("UserStore")?.getUser?.(id);
+                    if (!shared && !user)
+                      return null;
+                    var profile = safeStore("UserProfileStore")?.getUserProfile?.(id);
+                    var flags = Number(shared?.badgeFlags ?? user?.publicFlags ?? user?.public_flags ?? 0);
+                    var customIds = Array.isArray(shared?.customBadgeIds) ? shared.customBadgeIds : [];
+                    var nativeAvatar = customDiscordMediaURL("avatars", id, user?.avatar);
+                    try {
+                      nativeAvatar = user?.getAvatarURL?.() || nativeAvatar;
+                    } catch (e) {
+                    }
+                    return {
+                      username: shared?.username || user?.username || "",
+                      displayName: shared?.globalName || shared?.displayName || user?.globalName || user?.global_name || "",
+                      avatar: shared?.avatar || nativeAvatar,
+                      banner: shared?.banner || customDiscordMediaURL("banners", id, profile?.banner ?? user?.banner),
+                      bio: shared?.bio ?? profile?.bio ?? "",
+                      badges: BADGES.filter(([, , flag, , customId]) => customId ? customIds.includes(customId) : flag && (flags & flag) !== 0).map(([, name, , icon3]) => ({
+                        name,
+                        icon: icon3
+                      }))
+                    };
+                  })()
+                })
               }) : null,
-              [
-                "profile",
-                "name",
-                "cosmetics",
-                "status",
-                "badges",
-                "dates"
-              ].includes(activeTab) ? /* @__PURE__ */ jsx(Card2, {
+              /* @__PURE__ */ jsx(ActionButton, {
+                muted: true,
+                label: (expanded2.custom ? "Hide " : "Show ") + "custom badges",
+                onPress: () => flip("custom")
+              }),
+              expanded2.custom ? /* @__PURE__ */ jsx(Card2, {
+                border: "strong",
+                children: /* @__PURE__ */ jsx(import_react_native45.View, {
+                  style: {
+                    padding: 16
+                  },
+                  children: /* @__PURE__ */ jsx(CustomBadgeBeta2, {})
+                })
+              }) : null,
+              /* @__PURE__ */ jsx(ActionButton, {
+                muted: true,
+                label: (expanded2.saved ? "Hide " : "Show ") + "saved looks",
+                onPress: () => flip("saved")
+              }),
+              expanded2.saved ? /* @__PURE__ */ jsx(SavedProfiles, {
+                ownerId: editorOwner.current,
+                current: preview,
+                realUser: realCurrentUser,
+                catalog,
+                onUse: (data) => {
+                  if (!editorOwner.current || editorOwner.current !== currentUserId)
+                    return;
+                  var backup = ownedTemplateBackup(editorOwner.current);
+                  var restored = loadSavedLook(backup || preview, data);
+                  if (backup)
+                    clearTemplateBackup();
+                  for (var field of [
+                    "avatarMedia",
+                    "bannerMedia"
+                  ]) {
+                    if (restored[field])
+                      unmarkMediaCleared(field);
+                    else
+                      markMediaCleared(field);
+                  }
+                  rootSettings.fakeProfile = restored;
+                  preview = rootSettings.fakeProfile;
+                  queueSharedPublish();
+                  clearCache();
+                  suppressOwnPullUntil = Date.now() + 15e3;
+                  refreshPreview();
+                  redraw();
+                }
+              }, editorOwner.current ?? "") : null,
+              /* @__PURE__ */ jsx(ActionButton, {
+                muted: true,
+                label: (expanded2.templates ? "Hide " : "Show ") + "templates",
+                onPress: () => flip("templates")
+              }),
+              expanded2.templates ? /* @__PURE__ */ jsx(ProfileTemplates, {
+                ownerId: editorOwner.current,
+                current: preview,
+                onPreview: (data) => {
+                  var ownerId = editorOwner.current;
+                  if (!ownerId || ownerId !== currentUserId)
+                    return;
+                  var backup = ownedTemplateBackup(ownerId);
+                  if (data) {
+                    var original = backup || preview;
+                    if (!backup) {
+                      rootSettings.fakeProfilePreviewOwner = ownerId;
+                      rootSettings.fakeProfilePreviewBackup = JSON.parse(JSON.stringify(original));
+                    }
+                    rootSettings.fakeProfile = {
+                      ...original,
+                      avatarDecoration: null,
+                      avatarDecorationSku: null,
+                      profileEffect: null,
+                      profileFrame: null,
+                      nameplate: null,
+                      bannerMedia: null,
+                      profileColorsEnabled: false,
+                      ...data,
+                      enabled: true
+                    };
+                  } else if (backup) {
+                    rootSettings.fakeProfile = backup;
+                    clearTemplateBackup();
+                  } else
+                    return;
+                  preview = rootSettings.fakeProfile;
+                  clearCache();
+                  suppressOwnPullUntil = data ? Date.now() + 24 * 36e5 : Date.now() + 15e3;
+                  refreshPreview();
+                  redraw();
+                },
+                onUse: (data) => {
+                  if (!editorOwner.current || editorOwner.current !== currentUserId)
+                    return;
+                  var restored = loadSavedLook(preview, data);
+                  for (var field of [
+                    "avatarMedia",
+                    "bannerMedia"
+                  ]) {
+                    if (restored[field])
+                      unmarkMediaCleared(field);
+                    else
+                      markMediaCleared(field);
+                  }
+                  rootSettings.fakeProfile = restored;
+                  preview = rootSettings.fakeProfile;
+                  queueSharedPublish();
+                  clearCache();
+                  suppressOwnPullUntil = Date.now() + 15e3;
+                  refreshPreview();
+                  redraw();
+                }
+              }) : null,
+              /* @__PURE__ */ jsx(ActionButton, {
+                muted: true,
+                label: (expanded2.others ? "Hide " : "Show ") + "other profiles",
+                onPress: () => flip("others")
+              }),
+              expanded2.others ? /* @__PURE__ */ jsx(Card2, {
+                children: /* @__PURE__ */ jsx(LocalProfiles2, {
+                  badges: BADGES,
+                  refresh: () => {
+                    clearCache();
+                    refreshPreview();
+                    redraw();
+                  },
+                  nitroOptions: NITRO_DURATIONS.map((months, index) => ({
+                    value: index,
+                    label: NITRO_LABELS.get(months) || durationLabel(months)
+                  })),
+                  boostOptions: BOOST_MONTHS.map((months, index) => ({
+                    value: index,
+                    label: boosterLabel(months)
+                  })),
+                  giftOptions: GIFT_LEVELS.map((gift, index) => ({
+                    value: index,
+                    label: gift.name
+                  }))
+                })
+              }) : null,
+              /* @__PURE__ */ jsx(Card2, {
                 border: "strong",
                 children: /* @__PURE__ */ jsxs(import_react_native45.View, {
                   style: {
@@ -77443,7 +77555,7 @@ ${iife}
                     })
                   ]
                 })
-              }) : null,
+              }),
               /* @__PURE__ */ jsx(ActionButton, {
                 label: showDetails ? "Hide connection details" : "Connection details",
                 muted: true,
@@ -77539,7 +77651,7 @@ ${iife}
               }) : null
             ]
           })
-        }, activeTab)
+        })
       ]
     });
   }
@@ -77626,9 +77738,6 @@ ${iife}
           get NavigationNative() {
             return NavigationNative;
           },
-          get OverviewPanel() {
-            return OverviewPanel;
-          },
           get PRESENCE_STATUSES() {
             return PRESENCE_STATUSES;
           },
@@ -77670,6 +77779,9 @@ ${iife}
           },
           get buildCopiedPreview() {
             return buildCopiedPreview;
+          },
+          get bundledDecorationCatalog() {
+            return cloudcord_decorations_default;
           },
           get clearCache() {
             return clearCache;
@@ -83954,7 +84066,7 @@ Type: ${asset.type}`,
   init_asyncIteratorSymbol();
   init_promiseAllSettled();
   init_async_to_generator();
-  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "1ecfebf8e5cbb592c96bb1ca56bbb66e1dfcb82a";
+  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "355e67f7758d7c4a36c408c178686e5734cce247";
   var root = globalThis;
   var rain = root.__RAIN_LOADER__;
   var existingLoader = root.__CLOUDCORD_LOADER__;
