@@ -20222,7 +20222,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       }) : items.map((obj) => ({
         obj
       }));
-      return sortFn ? Array.from(matches).sort((a, b3) => sortFn(a.obj, b3.obj)) : matches;
+      return sortFn ? matches.sort((a, b3) => sortFn(a.obj, b3.obj)) : matches;
     }, [
       items,
       props.searchKeywords,
@@ -20416,11 +20416,25 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           children: [
             "",
             ...Object.keys(props.filterOptions)
-          ].map((name) => /* @__PURE__ */ jsx(Button, {
-            size: "sm",
-            text: name || "Default",
-            variant: filter === name ? "primary" : "secondary",
-            onPress: () => setFilter(name)
+          ].map((name) => /* @__PURE__ */ jsx(import_react_native24.Pressable, {
+            accessibilityRole: "button",
+            accessibilityState: {
+              selected: filter === name
+            },
+            style: {
+              paddingHorizontal: 12,
+              paddingVertical: 9,
+              borderRadius: 10,
+              backgroundColor: filter === name ? "#abd9ff" : "#203957"
+            },
+            onPress: () => setFilter(name),
+            children: /* @__PURE__ */ jsx(Text, {
+              variant: "text-sm/medium",
+              style: {
+                color: filter === name ? "#102743" : "#e2f2ff"
+              },
+              children: name || "Default"
+            })
           }, name || "default"))
         }),
         /* @__PURE__ */ jsxs(Text, {
@@ -59935,282 +59949,6 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     }
   });
 
-  // src/core/ui/settings/components/ScaledPluginSettings.tsx
-  function ScaledPluginSettings({ component: Component2 }) {
-    if (typeof Component2 !== "function") {
-      return /* @__PURE__ */ jsx(import_react_native33.View, {
-        style: {
-          padding: 16
-        },
-        children: /* @__PURE__ */ jsx(import_react_native33.Text, {
-          style: {
-            color: "#ffffff"
-          },
-          children: "This plugin does not provide a mobile-compatible settings component."
-        })
-      });
-    }
-    return /* @__PURE__ */ jsx(import_react_native33.ScrollView, {
-      style: {
-        flex: 1
-      },
-      contentContainerStyle: {
-        paddingBottom: 90,
-        paddingHorizontal: 12
-      },
-      showsVerticalScrollIndicator: true,
-      children: /* @__PURE__ */ jsx(import_react_native33.View, {
-        style: {
-          width: "100%",
-          paddingRight: 24,
-          overflow: "visible"
-        },
-        children: /* @__PURE__ */ jsx(Component2, {})
-      })
-    });
-  }
-  var import_react_native33;
-  var init_ScaledPluginSettings = __esm({
-    "src/core/ui/settings/components/ScaledPluginSettings.tsx"() {
-      "use strict";
-      init_asyncIteratorSymbol();
-      init_promiseAllSettled();
-      init_jsxRuntime();
-      import_react_native33 = __toESM(require_react_native());
-    }
-  });
-
-  // src/core/ui/settings/pages/StoreCloud/index.tsx
-  var StoreCloud_exports = {};
-  __export(StoreCloud_exports, {
-    cloudCordToolBindings: () => cloudCordToolBindings,
-    default: () => StoreCloud
-  });
-  function StoreCloud() {
-    useProxy(VdPluginManager.plugins);
-    var [busy, setBusy] = (0, import_react7.useState)(false);
-    var [refresh, setRefresh] = (0, import_react7.useState)(0);
-    var plugin2 = VdPluginManager.plugins[PLUGIN_URL];
-    var SettingsComponent = plugin2?.enabled ? VdPluginManager.getSettings(PLUGIN_URL) : null;
-    function installOrStart() {
-      return _async_to_generator(function* () {
-        if (busy)
-          return;
-        setBusy(true);
-        try {
-          if (!VdPluginManager.plugins[PLUGIN_URL]) {
-            yield VdPluginManager.installPlugin(PLUGIN_URL, true);
-            showToast("StoreCloud installed", findAssetId("Check"));
-          } else if (!VdPluginManager.plugins[PLUGIN_URL].enabled) {
-            yield VdPluginManager.startPlugin(PLUGIN_URL);
-            showToast("StoreCloud started", findAssetId("Check"));
-          } else {
-            showToast("StoreCloud is already enabled", findAssetId("Check"));
-          }
-          setRefresh((x2) => x2 + 1);
-        } catch (error) {
-          console.error("[CloudCord] StoreCloud install/start failed", error);
-          showToast(error?.message ?? "StoreCloud failed");
-        } finally {
-          setBusy(false);
-        }
-      })();
-    }
-    function refetchPlugin() {
-      return _async_to_generator(function* () {
-        if (busy)
-          return;
-        setBusy(true);
-        try {
-          if (VdPluginManager.plugins[PLUGIN_URL]?.enabled) {
-            VdPluginManager.stopPlugin(PLUGIN_URL, false);
-          }
-          yield VdPluginManager.fetchPlugin(PLUGIN_URL);
-          yield VdPluginManager.startPlugin(PLUGIN_URL);
-          showToast("StoreCloud refreshed", findAssetId("Check"));
-          setRefresh((x2) => x2 + 1);
-        } catch (error) {
-          console.error("[CloudCord] StoreCloud refresh failed", error);
-          showToast(error?.message ?? "StoreCloud refresh failed");
-        } finally {
-          setBusy(false);
-        }
-      })();
-    }
-    function removePlugin() {
-      return _async_to_generator(function* () {
-        if (busy)
-          return;
-        setBusy(true);
-        try {
-          if (VdPluginManager.plugins[PLUGIN_URL]) {
-            yield VdPluginManager.removePlugin(PLUGIN_URL);
-          }
-          showToast("StoreCloud removed");
-          setRefresh((x2) => x2 + 1);
-        } catch (error) {
-          console.error("[CloudCord] StoreCloud remove failed", error);
-          showToast(error?.message ?? "StoreCloud remove failed");
-        } finally {
-          setBusy(false);
-        }
-      })();
-    }
-    if (SettingsComponent) {
-      return /* @__PURE__ */ jsx(ScaledPluginSettings, {
-        component: SettingsComponent
-      }, `storecloud-settings-${refresh}`);
-    }
-    return /* @__PURE__ */ jsx(import_react_native34.ScrollView, {
-      style: {
-        flex: 1
-      },
-      contentContainerStyle: {
-        width: "100%",
-        maxWidth: 960,
-        alignSelf: "center",
-        padding: 16,
-        paddingBottom: 48
-      },
-      children: /* @__PURE__ */ jsxs(Stack, {
-        spacing: 16,
-        children: [
-          /* @__PURE__ */ jsxs(TableRowGroup, {
-            title: "Sync and backups",
-            children: [
-              /* @__PURE__ */ jsx(import_react_native34.View, {
-                style: {
-                  paddingHorizontal: 12,
-                  paddingBottom: 12
-                },
-                children: /* @__PURE__ */ jsx(Text, {
-                  variant: "text-sm/medium",
-                  color: "text-muted",
-                  children: "Connect StoreCloud to sync supported settings and manage cloud backups on this device."
-                })
-              }),
-              /* @__PURE__ */ jsx(TableRow, {
-                arrow: true,
-                label: plugin2 ? "Start StoreCloud" : "Enable StoreCloud",
-                subLabel: busy ? "Please wait..." : "Loads the StoreCloud sync engine",
-                icon: /* @__PURE__ */ jsx(TableRow.Icon, {
-                  source: {
-                    uri: STORECLOUD_ICON
-                  }
-                }),
-                onPress: installOrStart
-              }),
-              plugin2 && /* @__PURE__ */ jsx(TableRow, {
-                arrow: true,
-                label: "Refresh StoreCloud",
-                subLabel: "Refreshes the StoreCloud sync engine",
-                icon: /* @__PURE__ */ jsx(TableRow.Icon, {
-                  source: findAssetId("RetryIcon")
-                }),
-                onPress: refetchPlugin
-              }),
-              plugin2 && /* @__PURE__ */ jsx(TableRow, {
-                arrow: true,
-                label: "Disable StoreCloud",
-                subLabel: "Removes the StoreCloud sync engine",
-                icon: /* @__PURE__ */ jsx(TableRow.Icon, {
-                  source: findAssetId("TrashIcon") ?? findAssetId("CircleXIcon-primary")
-                }),
-                onPress: removePlugin
-              })
-            ]
-          }),
-          /* @__PURE__ */ jsx(Card, {
-            border: "strong",
-            children: /* @__PURE__ */ jsx(import_react_native34.View, {
-              style: {
-                padding: 12
-              },
-              children: /* @__PURE__ */ jsx(Text, {
-                variant: "text-sm/medium",
-                color: "text-muted",
-                children: "StoreCloud uses the existing mobile sync engine for OAuth, settings synchronization, backups, and files."
-              })
-            })
-          })
-        ]
-      })
-    });
-  }
-  function cloudCordToolBindings(id) {
-    switch (id) {
-      case "cloudcord.cloudsync":
-        return {
-          get Card() {
-            return Card;
-          },
-          get PLUGIN_URL() {
-            return PLUGIN_URL;
-          },
-          get STORECLOUD_ICON() {
-            return STORECLOUD_ICON;
-          },
-          get ScaledPluginSettings() {
-            return ScaledPluginSettings;
-          },
-          get ScrollView() {
-            return import_react_native34.ScrollView;
-          },
-          get Stack() {
-            return Stack;
-          },
-          get TableRow() {
-            return TableRow;
-          },
-          get TableRowGroup() {
-            return TableRowGroup;
-          },
-          get Text() {
-            return Text;
-          },
-          get VdPluginManager() {
-            return VdPluginManager;
-          },
-          get View() {
-            return import_react_native34.View;
-          },
-          get findAssetId() {
-            return findAssetId;
-          },
-          get showToast() {
-            return showToast;
-          },
-          get useProxy() {
-            return useProxy;
-          },
-          get useState() {
-            return import_react7.useState;
-          },
-          modules: {}
-        };
-    }
-  }
-  var import_react7, import_react_native34, PLUGIN_URL, STORECLOUD_ICON;
-  var init_StoreCloud = __esm({
-    "src/core/ui/settings/pages/StoreCloud/index.tsx"() {
-      "use strict";
-      init_asyncIteratorSymbol();
-      init_promiseAllSettled();
-      init_async_to_generator();
-      init_jsxRuntime();
-      init_plugins();
-      init_storage();
-      init_ScaledPluginSettings();
-      init_assets();
-      init_toasts();
-      init_components();
-      import_react7 = __toESM(require_react());
-      import_react_native34 = __toESM(require_react_native());
-      PLUGIN_URL = "https://revenge.nexpid.xyz/cloud-sync/";
-      STORECLOUD_ICON = "https://raw.githubusercontent.com/cloudcord-mod/release-hub/main/cloudcord-favicon.png";
-    }
-  });
-
   // src/core/ui/settings/components/ProfileStudio.tsx
   var ProfileStudio_exports = {};
   __export(ProfileStudio_exports, {
@@ -60266,7 +60004,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       ...tabInfo(tab).icons,
       "SettingsIcon"
     ]);
-    return source ? /* @__PURE__ */ jsx(import_react_native35.Image, {
+    return source ? /* @__PURE__ */ jsx(import_react_native33.Image, {
       source,
       style: {
         width: size,
@@ -60279,7 +60017,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   function StudioPresence({ status, borderColor, borderWidth = 4, bottom = 4 }) {
     var visibleStatus = status === "offline" ? "invisible" : status && Object.prototype.hasOwnProperty.call(STATUS_COLORS, status) ? status : "online";
     var label2 = visibleStatus === "invisible" ? "offline" : visibleStatus === "dnd" ? "do not disturb" : visibleStatus;
-    return /* @__PURE__ */ jsx(import_react_native35.View, {
+    return /* @__PURE__ */ jsx(import_react_native33.View, {
       accessible: true,
       accessibilityLabel: `Status: ${label2}`,
       style: {
@@ -60296,13 +60034,13 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function StudioAvatar({ uri, fallback, name }) {
-    var [attempt, setAttempt] = (0, import_react8.useState)(0);
+    var [attempt, setAttempt] = (0, import_react7.useState)(0);
     var active = [
       uri || fallback,
       uri && uri !== fallback ? fallback : void 0
     ][attempt];
     if (active) {
-      return /* @__PURE__ */ jsx(import_react_native35.Image, {
+      return /* @__PURE__ */ jsx(import_react_native33.Image, {
         source: {
           uri: active
         },
@@ -60314,7 +60052,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       }, active);
     }
     var initial = Array.from(name.trim())[0]?.toUpperCase() || "?";
-    return /* @__PURE__ */ jsx(import_react_native35.View, {
+    return /* @__PURE__ */ jsx(import_react_native33.View, {
       style: {
         flex: 1,
         alignItems: "center",
@@ -60332,12 +60070,12 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function StudioBanner({ uri, fallback }) {
-    var [attempt, setAttempt] = (0, import_react8.useState)(0);
+    var [attempt, setAttempt] = (0, import_react7.useState)(0);
     var active = [
       uri || fallback,
       uri && uri !== fallback ? fallback : void 0
     ][attempt];
-    return active ? /* @__PURE__ */ jsx(import_react_native35.Image, {
+    return active ? /* @__PURE__ */ jsx(import_react_native33.Image, {
       source: {
         uri: active
       },
@@ -60350,12 +60088,12 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     }, active) : null;
   }
   function StudioDecoration({ uri, fallback, size, inset }) {
-    var [attempt, setAttempt] = (0, import_react8.useState)(0);
+    var [attempt, setAttempt] = (0, import_react7.useState)(0);
     var active = [
       uri || fallback,
       uri && uri !== fallback ? fallback : void 0
     ][attempt];
-    return active ? /* @__PURE__ */ jsx(import_react_native35.Image, {
+    return active ? /* @__PURE__ */ jsx(import_react_native33.Image, {
       source: {
         uri: active
       },
@@ -60373,7 +60111,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   }
   function StudioHero({ name, username, avatar, fallbackAvatar, banner, fallbackBanner, accent, status, enabled, onToggle, syncLabel, onPreview, quickLook, onQuickLook }) {
     var tint = accent || C3.raised();
-    return /* @__PURE__ */ jsxs(import_react_native35.View, {
+    return /* @__PURE__ */ jsxs(import_react_native33.View, {
       style: {
         borderRadius: R2.lg,
         overflow: "hidden",
@@ -60382,7 +60120,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         borderColor: C3.line()
       },
       children: [
-        /* @__PURE__ */ jsxs(import_react_native35.View, {
+        /* @__PURE__ */ jsxs(import_react_native33.View, {
           style: {
             height: 96,
             backgroundColor: tint
@@ -60395,7 +60133,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               banner,
               fallbackBanner
             ])),
-            /* @__PURE__ */ jsxs(import_react_native35.View, {
+            /* @__PURE__ */ jsxs(import_react_native33.View, {
               style: {
                 position: "absolute",
                 top: 12,
@@ -60409,7 +60147,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 backgroundColor: "rgba(0,0,0,0.55)"
               },
               children: [
-                /* @__PURE__ */ jsx(import_react_native35.View, {
+                /* @__PURE__ */ jsx(import_react_native33.View, {
                   style: {
                     width: 8,
                     height: 8,
@@ -60428,14 +60166,14 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             })
           ]
         }),
-        /* @__PURE__ */ jsxs(import_react_native35.View, {
+        /* @__PURE__ */ jsxs(import_react_native33.View, {
           style: {
             paddingHorizontal: GAP.lg,
             paddingBottom: GAP.lg,
             gap: GAP.md
           },
           children: [
-            /* @__PURE__ */ jsxs(import_react_native35.View, {
+            /* @__PURE__ */ jsxs(import_react_native33.View, {
               style: {
                 flexDirection: "row",
                 alignItems: "flex-end",
@@ -60443,13 +60181,13 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 marginTop: -36
               },
               children: [
-                /* @__PURE__ */ jsxs(import_react_native35.View, {
+                /* @__PURE__ */ jsxs(import_react_native33.View, {
                   style: {
                     width: 80,
                     height: 80
                   },
                   children: [
-                    /* @__PURE__ */ jsx(import_react_native35.View, {
+                    /* @__PURE__ */ jsx(import_react_native33.View, {
                       style: {
                         width: 80,
                         height: 80,
@@ -60475,7 +60213,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                     })
                   ]
                 }),
-                /* @__PURE__ */ jsxs(import_react_native35.View, {
+                /* @__PURE__ */ jsxs(import_react_native33.View, {
                   style: {
                     flex: 1,
                     paddingBottom: 4
@@ -60504,7 +60242,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 })
               ]
             }),
-            /* @__PURE__ */ jsxs(import_react_native35.Pressable, {
+            /* @__PURE__ */ jsxs(import_react_native33.Pressable, {
               accessibilityRole: "switch",
               accessibilityLabel: "Custom profile",
               accessibilityState: {
@@ -60520,7 +60258,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 backgroundColor: enabled ? C3.brandSoft : C3.raised()
               },
               children: [
-                /* @__PURE__ */ jsxs(import_react_native35.View, {
+                /* @__PURE__ */ jsxs(import_react_native33.View, {
                   style: {
                     flex: 1,
                     gap: 2
@@ -60547,7 +60285,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 })
               ]
             }),
-            /* @__PURE__ */ jsxs(import_react_native35.View, {
+            /* @__PURE__ */ jsxs(import_react_native33.View, {
               style: {
                 flexDirection: "row",
                 flexWrap: "wrap",
@@ -60574,7 +60312,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   }
   function Action({ label: label2, onPress, primary, danger, disabled, grow, selected }) {
     var wrap = grow && selected === void 0;
-    return /* @__PURE__ */ jsx(import_react_native35.Pressable, {
+    return /* @__PURE__ */ jsx(import_react_native33.Pressable, {
       accessibilityRole: selected === void 0 ? "button" : "tab",
       accessibilityState: {
         disabled: !!disabled,
@@ -60607,7 +60345,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function StudioNav({ selected, onSelect }) {
-    return /* @__PURE__ */ jsx(import_react_native35.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native33.ScrollView, {
       horizontal: true,
       showsHorizontalScrollIndicator: false,
       style: {
@@ -60620,7 +60358,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       },
       children: STUDIO_TABS.map((tab) => {
         var on = tab.id === selected;
-        return /* @__PURE__ */ jsxs(import_react_native35.Pressable, {
+        return /* @__PURE__ */ jsxs(import_react_native33.Pressable, {
           accessibilityRole: "tab",
           accessibilityState: {
             selected: on
@@ -60656,7 +60394,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   }
   function StudioTitle({ tab }) {
     var info = tabInfo(tab);
-    return /* @__PURE__ */ jsxs(import_react_native35.View, {
+    return /* @__PURE__ */ jsxs(import_react_native33.View, {
       style: {
         flexDirection: "row",
         alignItems: "center",
@@ -60666,7 +60404,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         backgroundColor: C3.panel()
       },
       children: [
-        /* @__PURE__ */ jsx(import_react_native35.View, {
+        /* @__PURE__ */ jsx(import_react_native33.View, {
           style: {
             width: 40,
             height: 40,
@@ -60681,7 +60419,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             size: 20
           })
         }),
-        /* @__PURE__ */ jsxs(import_react_native35.View, {
+        /* @__PURE__ */ jsxs(import_react_native33.View, {
           style: {
             flex: 1
           },
@@ -60706,7 +60444,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function Panel({ children, padded = true }) {
-    return /* @__PURE__ */ jsx(import_react_native35.View, {
+    return /* @__PURE__ */ jsx(import_react_native33.View, {
       style: {
         borderRadius: R2.lg,
         backgroundColor: C3.panel(),
@@ -60730,22 +60468,22 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     var tileRows = [];
     for (var i1 = 0; i1 < tiles.length; i1 += 3)
       tileRows.push(tiles.slice(i1, i1 + 3));
-    return /* @__PURE__ */ jsxs(import_react_native35.View, {
+    return /* @__PURE__ */ jsxs(import_react_native33.View, {
       style: {
         gap: GAP.lg
       },
       children: [
-        /* @__PURE__ */ jsx(import_react_native35.View, {
+        /* @__PURE__ */ jsx(import_react_native33.View, {
           style: {
             gap: GAP.sm
           },
-          children: rows.map((row, index) => /* @__PURE__ */ jsxs(import_react_native35.View, {
+          children: rows.map((row, index) => /* @__PURE__ */ jsxs(import_react_native33.View, {
             style: {
               flexDirection: "row",
               gap: GAP.sm
             },
             children: [
-              row.map((stat) => /* @__PURE__ */ jsxs(import_react_native35.View, {
+              row.map((stat) => /* @__PURE__ */ jsxs(import_react_native33.View, {
                 style: {
                   flex: 1,
                   padding: GAP.md,
@@ -60782,7 +60520,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   })
                 ]
               }, stat.label)),
-              row.length === 1 ? /* @__PURE__ */ jsx(import_react_native35.View, {
+              row.length === 1 ? /* @__PURE__ */ jsx(import_react_native33.View, {
                 style: {
                   flex: 1
                 }
@@ -60792,14 +60530,14 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         }),
         /* @__PURE__ */ jsxs(Panel, {
           children: [
-            /* @__PURE__ */ jsxs(import_react_native35.View, {
+            /* @__PURE__ */ jsxs(import_react_native33.View, {
               style: {
                 flexDirection: "row",
                 alignItems: "center",
                 gap: GAP.md
               },
               children: [
-                /* @__PURE__ */ jsx(import_react_native35.View, {
+                /* @__PURE__ */ jsx(import_react_native33.View, {
                   style: {
                     width: 56,
                     height: 56,
@@ -60820,7 +60558,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                     ]
                   })
                 }),
-                /* @__PURE__ */ jsxs(import_react_native35.View, {
+                /* @__PURE__ */ jsxs(import_react_native33.View, {
                   style: {
                     flex: 1,
                     gap: 2
@@ -60849,11 +60587,11 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 })
               ]
             }),
-            todo.length ? /* @__PURE__ */ jsx(import_react_native35.View, {
+            todo.length ? /* @__PURE__ */ jsx(import_react_native33.View, {
               style: {
                 gap: GAP.xs
               },
-              children: todo.map((task) => /* @__PURE__ */ jsxs(import_react_native35.Pressable, {
+              children: todo.map((task) => /* @__PURE__ */ jsxs(import_react_native33.Pressable, {
                 accessibilityRole: "button",
                 onPress: () => onSelect(task.tab),
                 style: ({ pressed }) => ({
@@ -60865,7 +60603,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   backgroundColor: pressed ? C3.raised() : "transparent"
                 }),
                 children: [
-                  /* @__PURE__ */ jsx(import_react_native35.View, {
+                  /* @__PURE__ */ jsx(import_react_native33.View, {
                     style: {
                       width: 20,
                       height: 20,
@@ -60894,17 +60632,17 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             }) : null
           ]
         }),
-        /* @__PURE__ */ jsx(import_react_native35.View, {
+        /* @__PURE__ */ jsx(import_react_native33.View, {
           style: {
             gap: GAP.sm
           },
-          children: tileRows.map((row, index) => /* @__PURE__ */ jsxs(import_react_native35.View, {
+          children: tileRows.map((row, index) => /* @__PURE__ */ jsxs(import_react_native33.View, {
             style: {
               flexDirection: "row",
               gap: GAP.sm
             },
             children: [
-              row.map((tab) => /* @__PURE__ */ jsxs(import_react_native35.Pressable, {
+              row.map((tab) => /* @__PURE__ */ jsxs(import_react_native33.Pressable, {
                 accessibilityRole: "button",
                 onPress: () => onSelect(tab.id),
                 style: ({ pressed }) => ({
@@ -60919,7 +60657,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   justifyContent: "space-between"
                 }),
                 children: [
-                  /* @__PURE__ */ jsx(import_react_native35.View, {
+                  /* @__PURE__ */ jsx(import_react_native33.View, {
                     style: {
                       width: 32,
                       height: 32,
@@ -60945,7 +60683,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               }, tab.id)),
               Array.from({
                 length: 3 - row.length
-              }, (_2, i2) => /* @__PURE__ */ jsx(import_react_native35.View, {
+              }, (_2, i2) => /* @__PURE__ */ jsx(import_react_native33.View, {
                 style: {
                   flex: 1
                 }
@@ -60957,7 +60695,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function Switch({ value }) {
-    return /* @__PURE__ */ jsx(import_react_native35.View, {
+    return /* @__PURE__ */ jsx(import_react_native33.View, {
       style: {
         width: 44,
         height: 26,
@@ -60966,7 +60704,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         backgroundColor: value ? C3.green : C3.off,
         alignItems: value ? "flex-end" : "flex-start"
       },
-      children: /* @__PURE__ */ jsx(import_react_native35.View, {
+      children: /* @__PURE__ */ jsx(import_react_native33.View, {
         style: {
           width: 20,
           height: 20,
@@ -60977,7 +60715,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function Toggle({ label: label2, subLabel, value, onPress }) {
-    return /* @__PURE__ */ jsxs(import_react_native35.Pressable, {
+    return /* @__PURE__ */ jsxs(import_react_native33.Pressable, {
       accessibilityRole: "switch",
       accessibilityState: {
         checked: value
@@ -60994,7 +60732,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         backgroundColor: pressed ? C3.raised() : C3.page()
       }),
       children: [
-        /* @__PURE__ */ jsxs(import_react_native35.View, {
+        /* @__PURE__ */ jsxs(import_react_native33.View, {
           style: {
             flex: 1,
             gap: 2
@@ -61023,7 +60761,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function PickRow({ label: label2, subLabel, value, onPress }) {
-    return /* @__PURE__ */ jsxs(import_react_native35.Pressable, {
+    return /* @__PURE__ */ jsxs(import_react_native33.Pressable, {
       accessibilityRole: "button",
       onPress,
       style: ({ pressed }) => ({
@@ -61035,7 +60773,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         backgroundColor: pressed ? C3.raised() : C3.page()
       }),
       children: [
-        /* @__PURE__ */ jsxs(import_react_native35.View, {
+        /* @__PURE__ */ jsxs(import_react_native33.View, {
           style: {
             flex: 1,
             gap: 2
@@ -61077,8 +60815,8 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function Input({ value, defaultValue, onChangeText, style, multiline, ...props }) {
-    var [focused, setFocused] = (0, import_react8.useState)(false);
-    return /* @__PURE__ */ jsx(import_react_native35.TextInput, {
+    var [focused, setFocused] = (0, import_react7.useState)(false);
+    return /* @__PURE__ */ jsx(import_react_native33.TextInput, {
       ...props,
       value,
       defaultValue: value === void 0 ? defaultValue : void 0,
@@ -61111,7 +60849,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function Row({ label: label2, subLabel, icon: icon3, trailing, value, arrow, selected, onPress }) {
-    return /* @__PURE__ */ jsxs(import_react_native35.Pressable, {
+    return /* @__PURE__ */ jsxs(import_react_native33.Pressable, {
       accessibilityRole: "button",
       accessibilityState: {
         selected: !!selected
@@ -61130,7 +60868,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       }),
       children: [
         icon3,
-        /* @__PURE__ */ jsxs(import_react_native35.View, {
+        /* @__PURE__ */ jsxs(import_react_native33.View, {
           style: {
             flex: 1,
             gap: 2
@@ -61180,7 +60918,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function RowIcon({ source }) {
-    return source ? /* @__PURE__ */ jsx(import_react_native35.Image, {
+    return source ? /* @__PURE__ */ jsx(import_react_native33.Image, {
       source,
       style: {
         width: 24,
@@ -61203,19 +60941,19 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function Section({ title, description, children }) {
-    return /* @__PURE__ */ jsxs(import_react_native35.View, {
+    return /* @__PURE__ */ jsxs(import_react_native33.View, {
       style: {
         gap: GAP.md
       },
       children: [
-        /* @__PURE__ */ jsxs(import_react_native35.View, {
+        /* @__PURE__ */ jsxs(import_react_native33.View, {
           style: {
             flexDirection: "row",
             alignItems: "center",
             gap: GAP.sm
           },
           children: [
-            /* @__PURE__ */ jsx(import_react_native35.View, {
+            /* @__PURE__ */ jsx(import_react_native33.View, {
               style: {
                 width: 4,
                 height: 18,
@@ -61240,7 +60978,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           },
           children: description
         }) : null,
-        /* @__PURE__ */ jsx(import_react_native35.View, {
+        /* @__PURE__ */ jsx(import_react_native33.View, {
           style: {
             gap: GAP.md
           },
@@ -61250,7 +60988,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function Divider() {
-    return /* @__PURE__ */ jsx(import_react_native35.View, {
+    return /* @__PURE__ */ jsx(import_react_native33.View, {
       style: {
         height: 1,
         backgroundColor: C3.line()
@@ -61258,7 +60996,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function Field({ label: label2, hint, error, children }) {
-    return /* @__PURE__ */ jsxs(import_react_native35.View, {
+    return /* @__PURE__ */ jsxs(import_react_native33.View, {
       style: {
         gap: 6
       },
@@ -61289,7 +61027,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function Chips({ options, value, onChange }) {
-    return /* @__PURE__ */ jsx(import_react_native35.View, {
+    return /* @__PURE__ */ jsx(import_react_native33.View, {
       accessibilityRole: "radiogroup",
       style: {
         flexDirection: "row",
@@ -61298,7 +61036,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       },
       children: options.map((option) => {
         var on = option.value === value;
-        return /* @__PURE__ */ jsxs(import_react_native35.Pressable, {
+        return /* @__PURE__ */ jsxs(import_react_native33.Pressable, {
           accessibilityRole: "radio",
           accessibilityState: {
             checked: on
@@ -61316,7 +61054,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             borderColor: on ? C3.brand : C3.line()
           },
           children: [
-            option.dot ? /* @__PURE__ */ jsx(import_react_native35.View, {
+            option.dot ? /* @__PURE__ */ jsx(import_react_native33.View, {
               style: {
                 width: 10,
                 height: 10,
@@ -61337,7 +61075,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function Tick() {
-    return /* @__PURE__ */ jsx(import_react_native35.View, {
+    return /* @__PURE__ */ jsx(import_react_native33.View, {
       style: {
         position: "absolute",
         top: 6,
@@ -61359,7 +61097,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function CurrentRow({ label: label2, image, wide, onRemove }) {
-    return /* @__PURE__ */ jsxs(import_react_native35.View, {
+    return /* @__PURE__ */ jsxs(import_react_native33.View, {
       style: {
         flexDirection: "row",
         alignItems: "center",
@@ -61372,7 +61110,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         minHeight: 56
       },
       children: [
-        label2 && image ? /* @__PURE__ */ jsx(import_react_native35.Image, {
+        label2 && image ? /* @__PURE__ */ jsx(import_react_native33.Image, {
           source: {
             uri: image
           },
@@ -61383,7 +61121,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             borderRadius: 8
           }
         }) : null,
-        /* @__PURE__ */ jsxs(import_react_native35.View, {
+        /* @__PURE__ */ jsxs(import_react_native33.View, {
           style: {
             flex: 1,
             gap: 2
@@ -61406,7 +61144,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             })
           ]
         }),
-        label2 ? /* @__PURE__ */ jsx(import_react_native35.Pressable, {
+        label2 ? /* @__PURE__ */ jsx(import_react_native33.Pressable, {
           accessibilityRole: "button",
           onPress: onRemove,
           style: {
@@ -61432,16 +61170,16 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     var _loop2 = function(item2) {
       cells.push(cell(keyOf(item2), labelOf2(item2), imageOf(item2), isSelected(item2), () => onPick(item2)));
     };
-    var [query, setQuery] = (0, import_react8.useState)("");
-    var [limit, setLimit] = (0, import_react8.useState)(18);
+    var [query, setQuery] = (0, import_react7.useState)("");
+    var [limit, setLimit] = (0, import_react7.useState)(18);
     var needle = query.trim().toLowerCase();
-    var filtered = (0, import_react8.useMemo)(() => needle ? items.filter((item2) => labelOf2(item2).toLowerCase().includes(needle)) : items, [
+    var filtered = (0, import_react7.useMemo)(() => needle ? items.filter((item2) => labelOf2(item2).toLowerCase().includes(needle)) : items, [
       items,
       needle
     ]);
     var columns = wide ? 2 : 3;
     var cells = [];
-    var cell = (key, label2, image, selected, onPress, none = false) => /* @__PURE__ */ jsxs(import_react_native35.Pressable, {
+    var cell = (key, label2, image, selected, onPress, none = false) => /* @__PURE__ */ jsxs(import_react_native33.Pressable, {
       accessibilityRole: "button",
       accessibilityState: {
         selected
@@ -61458,7 +61196,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         gap: 6
       },
       children: [
-        /* @__PURE__ */ jsx(import_react_native35.View, {
+        /* @__PURE__ */ jsx(import_react_native33.View, {
           style: {
             width: "100%",
             aspectRatio: wide ? 4 : 1,
@@ -61474,7 +61212,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               color: C3.muted()
             },
             children: "\u2205"
-          }) : image ? /* @__PURE__ */ jsx(import_react_native35.Image, {
+          }) : image ? /* @__PURE__ */ jsx(import_react_native33.Image, {
             source: {
               uri: image
             },
@@ -61505,7 +61243,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         children: "Loading Discord's catalog\u2026"
       });
     if (status?.error)
-      return /* @__PURE__ */ jsxs(import_react_native35.View, {
+      return /* @__PURE__ */ jsxs(import_react_native33.View, {
         style: {
           gap: GAP.sm
         },
@@ -61530,7 +61268,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     var rows = [];
     for (var i = 0; i < cells.length; i += columns)
       rows.push(cells.slice(i, i + columns));
-    return /* @__PURE__ */ jsxs(import_react_native35.View, {
+    return /* @__PURE__ */ jsxs(import_react_native33.View, {
       style: {
         gap: GAP.md
       },
@@ -61544,11 +61282,11 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             setLimit(18);
           }
         }),
-        /* @__PURE__ */ jsx(import_react_native35.View, {
+        /* @__PURE__ */ jsx(import_react_native33.View, {
           style: {
             gap: GAP.sm
           },
-          children: rows.map((row, index) => /* @__PURE__ */ jsxs(import_react_native35.View, {
+          children: rows.map((row, index) => /* @__PURE__ */ jsxs(import_react_native33.View, {
             style: {
               flexDirection: "row",
               gap: GAP.sm
@@ -61557,7 +61295,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               row,
               Array.from({
                 length: columns - row.length
-              }, (_2, i2) => /* @__PURE__ */ jsx(import_react_native35.View, {
+              }, (_2, i2) => /* @__PURE__ */ jsx(import_react_native33.View, {
                 style: {
                   flex: 1
                 }
@@ -61587,17 +61325,17 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     var rows = [];
     for (var i = 0; i < items.length; i += 2)
       rows.push(items.slice(i, i + 2));
-    return /* @__PURE__ */ jsx(import_react_native35.View, {
+    return /* @__PURE__ */ jsx(import_react_native33.View, {
       style: {
         gap: GAP.sm
       },
-      children: rows.map((row, index) => /* @__PURE__ */ jsxs(import_react_native35.View, {
+      children: rows.map((row, index) => /* @__PURE__ */ jsxs(import_react_native33.View, {
         style: {
           flexDirection: "row",
           gap: GAP.sm
         },
         children: [
-          row.map((item) => /* @__PURE__ */ jsxs(import_react_native35.Pressable, {
+          row.map((item) => /* @__PURE__ */ jsxs(import_react_native33.Pressable, {
             accessibilityRole: "checkbox",
             accessibilityState: {
               checked: item.active
@@ -61617,7 +61355,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               backgroundColor: item.active ? C3.brandSoft : C3.page()
             },
             children: [
-              item.icon ? /* @__PURE__ */ jsx(import_react_native35.Image, {
+              item.icon ? /* @__PURE__ */ jsx(import_react_native33.Image, {
                 source: {
                   uri: item.icon
                 },
@@ -61626,7 +61364,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   height: 24
                 },
                 resizeMode: "contain"
-              }) : /* @__PURE__ */ jsx(import_react_native35.View, {
+              }) : /* @__PURE__ */ jsx(import_react_native33.View, {
                 style: {
                   width: 24,
                   height: 24
@@ -61643,7 +61381,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               })
             ]
           }, item.key)),
-          row.length === 1 ? /* @__PURE__ */ jsx(import_react_native35.View, {
+          row.length === 1 ? /* @__PURE__ */ jsx(import_react_native33.View, {
             style: {
               flex: 1
             }
@@ -61653,7 +61391,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function PreviewTag({ label: label2, icon: icon3 }) {
-    return /* @__PURE__ */ jsxs(import_react_native35.View, {
+    return /* @__PURE__ */ jsxs(import_react_native33.View, {
       style: {
         flexDirection: "row",
         alignItems: "center",
@@ -61664,7 +61402,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         backgroundColor: C3.line()
       },
       children: [
-        icon3 ? /* @__PURE__ */ jsx(import_react_native35.Image, {
+        icon3 ? /* @__PURE__ */ jsx(import_react_native33.Image, {
           source: {
             uri: icon3
           },
@@ -61686,7 +61424,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function PreviewNameplate({ uri }) {
-    return /* @__PURE__ */ jsx(import_react_native35.Image, {
+    return /* @__PURE__ */ jsx(import_react_native33.Image, {
       source: {
         uri
       },
@@ -61704,7 +61442,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   function PreviewCosmetics({ frame, effect }) {
     if (!frame && !effect)
       return null;
-    var chip = (label2, value) => /* @__PURE__ */ jsx(import_react_native35.View, {
+    var chip = (label2, value) => /* @__PURE__ */ jsx(import_react_native33.View, {
       style: {
         paddingHorizontal: 8,
         paddingVertical: 3,
@@ -61723,7 +61461,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         ]
       })
     });
-    return /* @__PURE__ */ jsxs(import_react_native35.View, {
+    return /* @__PURE__ */ jsxs(import_react_native33.View, {
       style: {
         flexDirection: "row",
         flexWrap: "wrap",
@@ -61736,10 +61474,10 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function PreviewCard({ name, username, pronouns, avatar, fallbackAvatar, banner, fallbackBanner, primary, accent, bannerColor, decoration, fallbackDecoration, nameplate, tagText, tagIcon, status, customStatus, activity, bio, frame, effect, badges = [], officialBadgeIcon }) {
-    var [layout, setLayout] = (0, import_react8.useState)("Profile");
+    var [layout, setLayout] = (0, import_react7.useState)("Profile");
     var edge = primary || C3.page();
     var card = C3.page();
-    return /* @__PURE__ */ jsxs(import_react_native35.View, {
+    return /* @__PURE__ */ jsxs(import_react_native33.View, {
       style: {
         gap: GAP.sm
       },
@@ -61751,7 +61489,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           },
           children: "Live preview"
         }),
-        /* @__PURE__ */ jsx(import_react_native35.View, {
+        /* @__PURE__ */ jsx(import_react_native33.View, {
           style: {
             flexDirection: "row",
             gap: GAP.sm
@@ -61768,7 +61506,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             onPress: () => setLayout(mode)
           }, mode))
         }),
-        layout === "Chat" ? /* @__PURE__ */ jsxs(import_react_native35.View, {
+        layout === "Chat" ? /* @__PURE__ */ jsxs(import_react_native33.View, {
           style: {
             flexDirection: "row",
             gap: GAP.md,
@@ -61777,13 +61515,13 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             backgroundColor: card
           },
           children: [
-            /* @__PURE__ */ jsxs(import_react_native35.View, {
+            /* @__PURE__ */ jsxs(import_react_native33.View, {
               style: {
                 width: 38,
                 height: 38
               },
               children: [
-                /* @__PURE__ */ jsx(import_react_native35.View, {
+                /* @__PURE__ */ jsx(import_react_native33.View, {
                   style: {
                     width: 38,
                     height: 38,
@@ -61810,13 +61548,13 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 ]))
               ]
             }),
-            /* @__PURE__ */ jsxs(import_react_native35.View, {
+            /* @__PURE__ */ jsxs(import_react_native33.View, {
               style: {
                 flex: 1,
                 gap: 4
               },
               children: [
-                /* @__PURE__ */ jsxs(import_react_native35.View, {
+                /* @__PURE__ */ jsxs(import_react_native33.View, {
                   style: {
                     flexDirection: "row",
                     alignItems: "center",
@@ -61873,14 +61611,14 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           officialBadgeIcon,
           frame,
           effect
-        }) : /* @__PURE__ */ jsxs(import_react_native35.View, {
+        }) : /* @__PURE__ */ jsxs(import_react_native33.View, {
           style: {
             borderRadius: R2.lg,
             padding: 3,
             backgroundColor: edge
           },
           children: [
-            primary && accent && accent !== primary ? /* @__PURE__ */ jsx(import_react_native35.View, {
+            primary && accent && accent !== primary ? /* @__PURE__ */ jsx(import_react_native33.View, {
               pointerEvents: "none",
               style: {
                 position: "absolute",
@@ -61893,7 +61631,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 backgroundColor: accent
               }
             }) : null,
-            /* @__PURE__ */ jsx(import_react_native35.View, {
+            /* @__PURE__ */ jsx(import_react_native33.View, {
               style: {
                 height: 88,
                 borderTopLeftRadius: R2.lg - 3,
@@ -61909,7 +61647,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 fallbackBanner
               ]))
             }),
-            /* @__PURE__ */ jsxs(import_react_native35.View, {
+            /* @__PURE__ */ jsxs(import_react_native33.View, {
               style: {
                 backgroundColor: card,
                 borderBottomLeftRadius: R2.lg - 3,
@@ -61919,7 +61657,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 gap: 6
               },
               children: [
-                /* @__PURE__ */ jsxs(import_react_native35.View, {
+                /* @__PURE__ */ jsxs(import_react_native33.View, {
                   style: {
                     position: "absolute",
                     top: -42,
@@ -61928,7 +61666,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                     height: 84
                   },
                   children: [
-                    /* @__PURE__ */ jsx(import_react_native35.View, {
+                    /* @__PURE__ */ jsx(import_react_native33.View, {
                       style: {
                         width: 84,
                         height: 84,
@@ -61962,7 +61700,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                     })
                   ]
                 }),
-                /* @__PURE__ */ jsxs(import_react_native35.View, {
+                /* @__PURE__ */ jsxs(import_react_native33.View, {
                   style: {
                     flexDirection: "row",
                     alignItems: "center",
@@ -62003,13 +61741,13 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                     pronouns ? ` \xB7 ${pronouns}` : ""
                   ]
                 }),
-                badges.length ? /* @__PURE__ */ jsx(import_react_native35.View, {
+                badges.length ? /* @__PURE__ */ jsx(import_react_native33.View, {
                   style: {
                     flexDirection: "row",
                     flexWrap: "wrap",
                     gap: 6
                   },
-                  children: badges.map((uri) => /* @__PURE__ */ jsx(import_react_native35.Image, {
+                  children: badges.map((uri) => /* @__PURE__ */ jsx(import_react_native33.Image, {
                     source: {
                       uri
                     },
@@ -62029,7 +61767,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   },
                   children: customStatus
                 }) : null,
-                activity?.name ? /* @__PURE__ */ jsxs(import_react_native35.View, {
+                activity?.name ? /* @__PURE__ */ jsxs(import_react_native33.View, {
                   style: {
                     padding: GAP.sm,
                     borderRadius: R2.sm,
@@ -62107,14 +61845,14 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     var colors = palette();
     var ring = themed ? colors.panel : colors.page;
     var themedSurface = colors === LIGHT ? "rgba(255,255,255,0.78)" : "rgba(0,0,0,0.55)";
-    var inner = /* @__PURE__ */ jsxs(import_react_native35.View, {
+    var inner = /* @__PURE__ */ jsxs(import_react_native33.View, {
       style: {
         borderRadius: themed ? 6 : 10,
         overflow: "hidden",
         backgroundColor: themed ? themedSurface : colors.page
       },
       children: [
-        /* @__PURE__ */ jsx(import_react_native35.View, {
+        /* @__PURE__ */ jsx(import_react_native33.View, {
           style: {
             height: 96,
             backgroundColor: bannerColor || primary || colors.raised
@@ -62127,7 +61865,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             fallbackBanner
           ]))
         }),
-        /* @__PURE__ */ jsxs(import_react_native35.View, {
+        /* @__PURE__ */ jsxs(import_react_native33.View, {
           style: {
             position: "absolute",
             top: 54,
@@ -62136,7 +61874,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             height: 84
           },
           children: [
-            /* @__PURE__ */ jsx(import_react_native35.View, {
+            /* @__PURE__ */ jsx(import_react_native33.View, {
               style: {
                 width: 84,
                 height: 84,
@@ -62171,13 +61909,13 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             })
           ]
         }),
-        badges.length ? /* @__PURE__ */ jsx(import_react_native35.View, {
+        badges.length ? /* @__PURE__ */ jsx(import_react_native33.View, {
           style: {
             marginTop: 8,
             marginLeft: 110,
             marginRight: 10
           },
-          children: /* @__PURE__ */ jsx(import_react_native35.View, {
+          children: /* @__PURE__ */ jsx(import_react_native33.View, {
             style: {
               alignSelf: "flex-end",
               flexDirection: "row",
@@ -62190,7 +61928,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               borderRadius: 8,
               backgroundColor: colors.panel
             },
-            children: badges.map((icon3, index) => /* @__PURE__ */ jsx(import_react_native35.Image, {
+            children: badges.map((icon3, index) => /* @__PURE__ */ jsx(import_react_native33.Image, {
               source: {
                 uri: icon3
               },
@@ -62203,7 +61941,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             }, index))
           })
         }) : null,
-        /* @__PURE__ */ jsxs(import_react_native35.View, {
+        /* @__PURE__ */ jsxs(import_react_native33.View, {
           style: {
             paddingHorizontal: 14,
             paddingBottom: 14,
@@ -62211,7 +61949,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             gap: 10
           },
           children: [
-            /* @__PURE__ */ jsxs(import_react_native35.View, {
+            /* @__PURE__ */ jsxs(import_react_native33.View, {
               style: {
                 gap: 2,
                 borderRadius: 8,
@@ -62229,7 +61967,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   },
                   children: name
                 }),
-                /* @__PURE__ */ jsxs(import_react_native35.View, {
+                /* @__PURE__ */ jsxs(import_react_native33.View, {
                   style: {
                     flexDirection: "row",
                     alignItems: "center",
@@ -62266,7 +62004,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 })
               ]
             }),
-            customStatus ? /* @__PURE__ */ jsx(import_react_native35.View, {
+            customStatus ? /* @__PURE__ */ jsx(import_react_native33.View, {
               style: {
                 alignSelf: "flex-start",
                 maxWidth: "100%",
@@ -62284,7 +62022,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 children: customStatus
               })
             }) : null,
-            bio || activity?.name ? /* @__PURE__ */ jsxs(import_react_native35.View, {
+            bio || activity?.name ? /* @__PURE__ */ jsxs(import_react_native33.View, {
               style: {
                 gap: 8,
                 padding: 10,
@@ -62300,7 +62038,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   },
                   children: bio
                 }) : null,
-                activity?.name ? /* @__PURE__ */ jsxs(import_react_native35.View, {
+                activity?.name ? /* @__PURE__ */ jsxs(import_react_native33.View, {
                   style: {
                     gap: 1
                   },
@@ -62341,14 +62079,14 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       ]
     });
     if (!themed)
-      return /* @__PURE__ */ jsx(import_react_native35.View, {
+      return /* @__PURE__ */ jsx(import_react_native33.View, {
         style: {
           borderRadius: 10,
           overflow: "hidden"
         },
         children: inner
       });
-    return /* @__PURE__ */ jsxs(import_react_native35.View, {
+    return /* @__PURE__ */ jsxs(import_react_native33.View, {
       style: {
         borderRadius: 10,
         overflow: "hidden",
@@ -62356,7 +62094,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         backgroundColor: primary
       },
       children: [
-        /* @__PURE__ */ jsx(import_react_native35.View, {
+        /* @__PURE__ */ jsx(import_react_native33.View, {
           style: {
             position: "absolute",
             left: 0,
@@ -62370,7 +62108,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       ]
     });
   }
-  var import_react8, import_react_native35, DARK, LIGHT, palette, C3, R2, GAP, STUDIO_TABS, tabInfo, STATUS_COLORS;
+  var import_react7, import_react_native33, DARK, LIGHT, palette, C3, R2, GAP, STUDIO_TABS, tabInfo, STATUS_COLORS;
   var init_ProfileStudio = __esm({
     "src/core/ui/settings/components/ProfileStudio.tsx"() {
       "use strict";
@@ -62378,8 +62116,8 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_promiseAllSettled();
       init_jsxRuntime();
       init_CloudSky();
-      import_react8 = __toESM(require_react());
-      import_react_native35 = __toESM(require_react_native());
+      import_react7 = __toESM(require_react());
+      import_react_native33 = __toESM(require_react_native());
       init_components();
       init_assets();
       init_metro();
@@ -62557,6 +62295,144 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       };
       TableRow2.Icon = RowIcon;
       TableRow2.TrailingText = RowText;
+    }
+  });
+
+  // src/core/ui/settings/pages/StoreCloud/index.tsx
+  var StoreCloud_exports = {};
+  __export(StoreCloud_exports, {
+    cloudCordToolBindings: () => cloudCordToolBindings,
+    default: () => StoreCloud
+  });
+  function StoreCloud() {
+    useProxy(VdPluginManager.plugins);
+    var navigation2 = NavigationNative.useNavigation();
+    var [busy, setBusy] = (0, import_react8.useState)(false);
+    var plugin2 = VdPluginManager.plugins[PLUGIN_URL];
+    var SettingsComponent = plugin2?.enabled ? VdPluginManager.getSettings(PLUGIN_URL) : null;
+    function enableStoreCloud() {
+      return _async_to_generator(function* () {
+        if (busy)
+          return;
+        setBusy(true);
+        try {
+          if (!plugin2)
+            yield VdPluginManager.installPlugin(PLUGIN_URL, true);
+          else if (!plugin2.enabled)
+            yield VdPluginManager.startPlugin(PLUGIN_URL);
+          showToast("CloudSync is ready", findAssetId("Check"));
+        } catch (error) {
+          console.error("[CloudCord] CloudSync failed", error);
+          showToast(error?.message ?? "CloudSync failed");
+        } finally {
+          setBusy(false);
+        }
+      })();
+    }
+    return /* @__PURE__ */ jsxs(import_react_native34.ScrollView, {
+      style: {
+        flex: 1
+      },
+      contentContainerStyle: {
+        width: "100%",
+        maxWidth: 960,
+        alignSelf: "center",
+        padding: 16,
+        gap: 16
+      },
+      children: [
+        /* @__PURE__ */ jsx(Text, {
+          variant: "heading-lg/bold",
+          style: {
+            textAlign: "center"
+          },
+          children: "CloudSync"
+        }),
+        /* @__PURE__ */ jsx(Panel, {
+          children: /* @__PURE__ */ jsx(Section, {
+            title: "Sync and backups",
+            description: "Manage synced settings and backups across your devices.",
+            children: /* @__PURE__ */ jsx(Action, {
+              label: SettingsComponent ? "Open sync settings" : busy ? "Enabling\u2026" : "Enable CloudSync",
+              primary: true,
+              disabled: busy,
+              onPress: () => {
+                if (SettingsComponent)
+                  navigation2.push("PUPU_CUSTOM_PAGE", {
+                    title: "Sync settings",
+                    render: () => /* @__PURE__ */ jsx(SettingsComponent, {})
+                  });
+                else
+                  void enableStoreCloud();
+              }
+            })
+          })
+        })
+      ]
+    });
+  }
+  function cloudCordToolBindings(id) {
+    switch (id) {
+      case "cloudcord.cloudsync":
+        return {
+          get Button() {
+            return Action;
+          },
+          get NavigationNative() {
+            return NavigationNative;
+          },
+          get PLUGIN_URL() {
+            return PLUGIN_URL;
+          },
+          get Panel() {
+            return Panel;
+          },
+          get ScrollView() {
+            return import_react_native34.ScrollView;
+          },
+          get Section() {
+            return Section;
+          },
+          get Text() {
+            return Text;
+          },
+          get VdPluginManager() {
+            return VdPluginManager;
+          },
+          get findAssetId() {
+            return findAssetId;
+          },
+          get showToast() {
+            return showToast;
+          },
+          get useProxy() {
+            return useProxy;
+          },
+          get useState() {
+            return import_react8.useState;
+          },
+          modules: {}
+        };
+    }
+  }
+  var import_react8, import_react_native34, PLUGIN_URL;
+  var init_StoreCloud = __esm({
+    "src/core/ui/settings/pages/StoreCloud/index.tsx"() {
+      "use strict";
+      init_asyncIteratorSymbol();
+      init_promiseAllSettled();
+      init_async_to_generator();
+      init_jsxRuntime();
+      init_plugins();
+      init_storage();
+      init_assets();
+      init_toasts();
+      init_components();
+      init_ProfileStudio();
+      init_common();
+      import_react8 = __toESM(require_react());
+      import_react_native34 = __toESM(require_react_native());
+      PLUGIN_URL = "https://revenge.nexpid.xyz/cloud-sync/";
     }
   });
 
@@ -62999,7 +62875,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     var uri = avatarUrl(user, 128);
     var colors = getNativeColors();
     if (uri)
-      return /* @__PURE__ */ jsx(import_react_native36.Image, {
+      return /* @__PURE__ */ jsx(import_react_native35.Image, {
         source: {
           uri
         },
@@ -63010,7 +62886,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         }
       });
     var label2 = displayName(user).trim().slice(0, 2).toUpperCase() || "?";
-    return /* @__PURE__ */ jsx(import_react_native36.View, {
+    return /* @__PURE__ */ jsx(import_react_native35.View, {
       style: {
         width: size,
         height: size,
@@ -63033,17 +62909,17 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       minute: "2-digit"
     }) : "";
     var reactionCount = message.reactions?.reduce((sum, reaction) => sum + (reaction.count || 0), 0) || 0;
-    return /* @__PURE__ */ jsxs(import_react_native36.View, {
+    return /* @__PURE__ */ jsxs(import_react_native35.View, {
       style: styles2.row,
       children: [
         /* @__PURE__ */ jsx(ApiAvatar, {
           user: author,
           size: 40
         }),
-        /* @__PURE__ */ jsxs(import_react_native36.View, {
+        /* @__PURE__ */ jsxs(import_react_native35.View, {
           style: styles2.messageBody,
           children: [
-            /* @__PURE__ */ jsxs(import_react_native36.View, {
+            /* @__PURE__ */ jsxs(import_react_native35.View, {
               style: styles2.nameLine,
               children: [
                 /* @__PURE__ */ jsx(Text, {
@@ -63067,7 +62943,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               variant: "text-md/normal",
               children: message.content
             }),
-            !!message.attachments?.length && /* @__PURE__ */ jsx(import_react_native36.View, {
+            !!message.attachments?.length && /* @__PURE__ */ jsx(import_react_native35.View, {
               style: {
                 marginTop: 6,
                 gap: 6
@@ -63076,7 +62952,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 var uri = attachment.url || attachment.proxy_url;
                 var type = String(attachment.content_type || "");
                 var isImage = type.startsWith("image/") || /\.(png|jpe?g|gif|webp)(?:$|\?)/i.test(String(uri || attachment.filename || ""));
-                return isImage && uri ? /* @__PURE__ */ jsx(import_react_native36.Image, {
+                return isImage && uri ? /* @__PURE__ */ jsx(import_react_native35.Image, {
                   source: {
                     uri
                   },
@@ -63119,7 +62995,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   }
   function AccountSheet({ accounts, active, onMain }) {
     return /* @__PURE__ */ jsx(ActionSheet, {
-      children: /* @__PURE__ */ jsxs(import_react_native36.View, {
+      children: /* @__PURE__ */ jsxs(import_react_native35.View, {
         style: {
           paddingHorizontal: 12,
           paddingBottom: 20
@@ -63477,15 +63353,15 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     };
     if (channel) {
       var dmUser = channel.recipients?.[0];
-      return /* @__PURE__ */ jsxs(import_react_native36.KeyboardAvoidingView, {
+      return /* @__PURE__ */ jsxs(import_react_native35.KeyboardAvoidingView, {
         style: styles2.root,
-        behavior: import_react_native36.Platform.OS === "ios" ? "padding" : void 0,
+        behavior: import_react_native35.Platform.OS === "ios" ? "padding" : void 0,
         keyboardVerticalOffset: 0,
         children: [
-          /* @__PURE__ */ jsxs(import_react_native36.View, {
+          /* @__PURE__ */ jsxs(import_react_native35.View, {
             style: styles2.header,
             children: [
-              /* @__PURE__ */ jsx(import_react_native36.Pressable, {
+              /* @__PURE__ */ jsx(import_react_native35.Pressable, {
                 accessibilityRole: "button",
                 accessibilityLabel: "Back",
                 onPress: returnFromChat,
@@ -63501,7 +63377,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   opacity: pressed ? 0.7 : 1,
                   zIndex: 20
                 }),
-                children: /* @__PURE__ */ jsx(import_react_native36.Text, {
+                children: /* @__PURE__ */ jsx(import_react_native35.Text, {
                   style: {
                     color: nativeColors2.text,
                     fontSize: 15,
@@ -63514,7 +63390,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 user: dmUser,
                 size: 32
               }) : null,
-              /* @__PURE__ */ jsxs(import_react_native36.View, {
+              /* @__PURE__ */ jsxs(import_react_native35.View, {
                 style: {
                   flex: 1
                 },
@@ -63541,7 +63417,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               })
             ]
           }),
-          error ? /* @__PURE__ */ jsx(import_react_native36.View, {
+          error ? /* @__PURE__ */ jsx(import_react_native35.View, {
             style: {
               paddingHorizontal: 12,
               paddingVertical: 8
@@ -63561,7 +63437,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             },
             children: "Loading"
           }) : null,
-          /* @__PURE__ */ jsx(import_react_native36.FlatList, {
+          /* @__PURE__ */ jsx(import_react_native35.FlatList, {
             ref: listRef,
             style: {
               flex: 1
@@ -63574,13 +63450,13 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             contentContainerStyle: {
               paddingVertical: 6
             },
-            keyboardDismissMode: import_react_native36.Platform.OS === "ios" ? "interactive" : "on-drag",
+            keyboardDismissMode: import_react_native35.Platform.OS === "ios" ? "interactive" : "on-drag",
             keyboardShouldPersistTaps: "handled",
             onContentSizeChange: () => listRef.current?.scrollToEnd?.({
               animated: false
             })
           }),
-          selectedImage ? /* @__PURE__ */ jsxs(import_react_native36.View, {
+          selectedImage ? /* @__PURE__ */ jsxs(import_react_native35.View, {
             style: {
               height: 72,
               paddingHorizontal: 10,
@@ -63591,7 +63467,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               backgroundColor: tokens.colors.BACKGROUND_PRIMARY
             },
             children: [
-              /* @__PURE__ */ jsx(import_react_native36.Image, {
+              /* @__PURE__ */ jsx(import_react_native35.Image, {
                 source: {
                   uri: selectedImage.uri
                 },
@@ -63602,7 +63478,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   backgroundColor: tokens.colors.BACKGROUND_SECONDARY
                 }
               }),
-              /* @__PURE__ */ jsx(import_react_native36.Text, {
+              /* @__PURE__ */ jsx(import_react_native35.Text, {
                 numberOfLines: 1,
                 style: {
                   flex: 1,
@@ -63611,7 +63487,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 },
                 children: selectedImage.name
               }),
-              /* @__PURE__ */ jsx(import_react_native36.Pressable, {
+              /* @__PURE__ */ jsx(import_react_native35.Pressable, {
                 onPress: () => setSelectedImage(null),
                 hitSlop: 8,
                 style: ({ pressed }) => ({
@@ -63623,7 +63499,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   backgroundColor: nativeColors2.selected,
                   opacity: pressed ? 0.7 : 1
                 }),
-                children: /* @__PURE__ */ jsx(import_react_native36.Text, {
+                children: /* @__PURE__ */ jsx(import_react_native35.Text, {
                   style: {
                     color: nativeColors2.text,
                     fontSize: 13,
@@ -63634,10 +63510,10 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               })
             ]
           }) : null,
-          /* @__PURE__ */ jsxs(import_react_native36.View, {
+          /* @__PURE__ */ jsxs(import_react_native35.View, {
             style: styles2.composer,
             children: [
-              /* @__PURE__ */ jsx(import_react_native36.Pressable, {
+              /* @__PURE__ */ jsx(import_react_native35.Pressable, {
                 accessibilityRole: "button",
                 accessibilityLabel: "Add photo",
                 onPress: pickImage,
@@ -63652,7 +63528,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   backgroundColor: nativeColors2.selected,
                   opacity: pressed ? 0.7 : 1
                 }),
-                children: /* @__PURE__ */ jsx(import_react_native36.Text, {
+                children: /* @__PURE__ */ jsx(import_react_native35.Text, {
                   style: {
                     color: nativeColors2.text,
                     fontSize: 13,
@@ -63661,7 +63537,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   children: "Photo"
                 })
               }),
-              /* @__PURE__ */ jsx(import_react_native36.TextInput, {
+              /* @__PURE__ */ jsx(import_react_native35.TextInput, {
                 value: composer,
                 placeholder: channel.botcordDM ? `Message ${displayName(dmUser)}` : `Message #${channel.name}`,
                 placeholderTextColor: nativeColors2.muted,
@@ -63686,7 +63562,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   fontSize: 16
                 }
               }),
-              /* @__PURE__ */ jsx(import_react_native36.Pressable, {
+              /* @__PURE__ */ jsx(import_react_native35.Pressable, {
                 accessibilityRole: "button",
                 accessibilityLabel: "Send message",
                 disabled: !composer.trim() && !selectedImage,
@@ -63702,7 +63578,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   opacity: !composer.trim() && !selectedImage ? 0.45 : pressed ? 0.72 : 1,
                   backgroundColor: nativeColors2.brand
                 }),
-                children: /* @__PURE__ */ jsx(import_react_native36.Text, {
+                children: /* @__PURE__ */ jsx(import_react_native35.Text, {
                   style: {
                     color: nativeColors2.inverse,
                     fontSize: 13,
@@ -63716,13 +63592,13 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         ]
       });
     }
-    return /* @__PURE__ */ jsxs(import_react_native36.View, {
+    return /* @__PURE__ */ jsxs(import_react_native35.View, {
       style: styles2.root,
       children: [
-        /* @__PURE__ */ jsxs(import_react_native36.View, {
+        /* @__PURE__ */ jsxs(import_react_native35.View, {
           style: styles2.header,
           children: [
-            /* @__PURE__ */ jsxs(import_react_native36.View, {
+            /* @__PURE__ */ jsxs(import_react_native35.View, {
               style: {
                 flex: 1
               },
@@ -63740,7 +63616,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 })
               ]
             }),
-            screen === "members" ? /* @__PURE__ */ jsx(import_react_native36.Pressable, {
+            screen === "members" ? /* @__PURE__ */ jsx(import_react_native35.Pressable, {
               accessibilityRole: "button",
               accessibilityLabel: "Back",
               onPress: openMessages,
@@ -63751,7 +63627,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 justifyContent: "center",
                 opacity: pressed ? 0.65 : 1
               }),
-              children: /* @__PURE__ */ jsx(import_react_native36.Text, {
+              children: /* @__PURE__ */ jsx(import_react_native35.Text, {
                 style: {
                   color: nativeColors2.text,
                   fontSize: 16,
@@ -63774,7 +63650,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             })
           ]
         }),
-        error ? /* @__PURE__ */ jsx(import_react_native36.View, {
+        error ? /* @__PURE__ */ jsx(import_react_native35.View, {
           style: {
             paddingHorizontal: 12,
             paddingVertical: 8
@@ -63794,10 +63670,10 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           },
           children: "Loading"
         }) : null,
-        /* @__PURE__ */ jsxs(import_react_native36.View, {
+        /* @__PURE__ */ jsxs(import_react_native35.View, {
           style: styles2.navigator,
           children: [
-            /* @__PURE__ */ jsxs(import_react_native36.View, {
+            /* @__PURE__ */ jsxs(import_react_native35.View, {
               style: styles2.guildRail,
               children: [
                 /* @__PURE__ */ jsx(PressableScale, {
@@ -63810,7 +63686,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                     onPress: openMessages
                   })
                 }),
-                /* @__PURE__ */ jsx(import_react_native36.FlatList, {
+                /* @__PURE__ */ jsx(import_react_native35.FlatList, {
                   data: guilds,
                   keyExtractor: (g2) => g2.id,
                   showsVerticalScrollIndicator: false,
@@ -63819,12 +63695,12 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                     return /* @__PURE__ */ jsx(PressableScale, {
                       onPress: () => openGuild(item),
                       style: styles2.guildButton,
-                      children: uri ? /* @__PURE__ */ jsx(import_react_native36.Image, {
+                      children: uri ? /* @__PURE__ */ jsx(import_react_native35.Image, {
                         source: {
                           uri
                         },
                         style: styles2.guildImage
-                      }) : /* @__PURE__ */ jsx(import_react_native36.View, {
+                      }) : /* @__PURE__ */ jsx(import_react_native35.View, {
                         style: styles2.guildImage,
                         children: /* @__PURE__ */ jsx(Text, {
                           variant: "text-sm/semibold",
@@ -63836,11 +63712,11 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 })
               ]
             }),
-            /* @__PURE__ */ jsx(import_react_native36.View, {
+            /* @__PURE__ */ jsx(import_react_native35.View, {
               style: styles2.sidebar,
               children: screen === "messages" ? /* @__PURE__ */ jsxs(Fragment, {
                 children: [
-                  /* @__PURE__ */ jsxs(import_react_native36.View, {
+                  /* @__PURE__ */ jsxs(import_react_native35.View, {
                     style: styles2.sidebarHeader,
                     children: [
                       /* @__PURE__ */ jsx(Text, {
@@ -63858,7 +63734,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                       })
                     ]
                   }),
-                  /* @__PURE__ */ jsx(import_react_native36.FlatList, {
+                  /* @__PURE__ */ jsx(import_react_native35.FlatList, {
                     data: recentDMs,
                     keyExtractor: (dm) => dm.channelId,
                     renderItem: ({ item }) => /* @__PURE__ */ jsxs(PressableScale, {
@@ -63869,7 +63745,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                           user: item.recipient,
                           size: 36
                         }),
-                        /* @__PURE__ */ jsxs(import_react_native36.View, {
+                        /* @__PURE__ */ jsxs(import_react_native35.View, {
                           style: {
                             flex: 1
                           },
@@ -63888,7 +63764,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                         })
                       ]
                     }),
-                    ListEmptyComponent: /* @__PURE__ */ jsx(import_react_native36.View, {
+                    ListEmptyComponent: /* @__PURE__ */ jsx(import_react_native35.View, {
                       style: styles2.listEmpty,
                       children: /* @__PURE__ */ jsx(Text, {
                         variant: "text-md/normal",
@@ -63900,7 +63776,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 ]
               }) : screen === "members" ? /* @__PURE__ */ jsxs(Fragment, {
                 children: [
-                  /* @__PURE__ */ jsxs(import_react_native36.View, {
+                  /* @__PURE__ */ jsxs(import_react_native35.View, {
                     style: styles2.sidebarHeader,
                     children: [
                       /* @__PURE__ */ jsx(Button, {
@@ -63909,7 +63785,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                         text: "Back",
                         onPress: openMessages
                       }),
-                      /* @__PURE__ */ jsxs(import_react_native36.View, {
+                      /* @__PURE__ */ jsxs(import_react_native35.View, {
                         style: {
                           flex: 1
                         },
@@ -63927,7 +63803,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                       })
                     ]
                   }),
-                  /* @__PURE__ */ jsx(import_react_native36.View, {
+                  /* @__PURE__ */ jsx(import_react_native35.View, {
                     style: styles2.search,
                     children: /* @__PURE__ */ jsx(TextInput, {
                       size: "md",
@@ -63936,7 +63812,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                       onChange: (value) => setMemberSearch(typeof value === "string" ? value : value?.nativeEvent?.text ?? "")
                     })
                   }),
-                  /* @__PURE__ */ jsx(import_react_native36.FlatList, {
+                  /* @__PURE__ */ jsx(import_react_native35.FlatList, {
                     data: filteredMembers,
                     keyExtractor: (member, i) => member.user?.id || String(i),
                     keyboardShouldPersistTaps: "handled",
@@ -63952,7 +63828,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                           user: item.user,
                           size: 36
                         }),
-                        /* @__PURE__ */ jsxs(import_react_native36.View, {
+                        /* @__PURE__ */ jsxs(import_react_native35.View, {
                           style: {
                             flex: 1
                           },
@@ -63976,7 +63852,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                         })
                       ]
                     }),
-                    ListEmptyComponent: /* @__PURE__ */ jsx(import_react_native36.View, {
+                    ListEmptyComponent: /* @__PURE__ */ jsx(import_react_native35.View, {
                       style: styles2.listEmpty,
                       children: /* @__PURE__ */ jsx(Text, {
                         variant: "text-md/normal",
@@ -63988,7 +63864,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 ]
               }) : /* @__PURE__ */ jsxs(Fragment, {
                 children: [
-                  /* @__PURE__ */ jsx(import_react_native36.View, {
+                  /* @__PURE__ */ jsx(import_react_native35.View, {
                     style: styles2.sidebarHeader,
                     children: /* @__PURE__ */ jsx(Text, {
                       variant: "heading-md/semibold",
@@ -63996,7 +63872,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                       children: guild?.name
                     })
                   }),
-                  /* @__PURE__ */ jsx(import_react_native36.FlatList, {
+                  /* @__PURE__ */ jsx(import_react_native35.FlatList, {
                     data: [
                       ...textChannels(null),
                       ...categories.flatMap((cat) => [
@@ -64022,7 +63898,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                         children: item.name
                       })
                     }),
-                    ListEmptyComponent: /* @__PURE__ */ jsx(import_react_native36.View, {
+                    ListEmptyComponent: /* @__PURE__ */ jsx(import_react_native35.View, {
                       style: styles2.listEmpty,
                       children: /* @__PURE__ */ jsx(Text, {
                         variant: "text-md/normal",
@@ -64056,7 +63932,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         activeId: active.id,
         onExit: () => setOpened(false)
       });
-    return /* @__PURE__ */ jsx(import_react_native36.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native35.ScrollView, {
       style: {
         flex: 1
       },
@@ -64078,7 +63954,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             },
             children: "BotCord"
           }),
-          /* @__PURE__ */ jsx(import_react_native36.View, {
+          /* @__PURE__ */ jsx(import_react_native35.View, {
             children: /* @__PURE__ */ jsx(Text, {
               variant: "text-sm/normal",
               color: "text-muted",
@@ -64173,7 +64049,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             return Panel;
           },
           get ScrollView() {
-            return import_react_native36.ScrollView;
+            return import_react_native35.ScrollView;
           },
           get Section() {
             return Section;
@@ -64194,7 +64070,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             return TextInput;
           },
           get View() {
-            return import_react_native36.View;
+            return import_react_native35.View;
           },
           get addBotAccount() {
             return addBotAccount;
@@ -64221,7 +64097,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         };
     }
   }
-  var import_react10, import_react_native36, useStyles3, avatarUrl, guildIconUrl, displayName, getNativeColors;
+  var import_react10, import_react_native35, useStyles3, avatarUrl, guildIconUrl, displayName, getNativeColors;
   var init_BotCord = __esm({
     "src/core/ui/settings/pages/BotCord/index.tsx"() {
       "use strict";
@@ -64239,7 +64115,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_common();
       init_components();
       import_react10 = __toESM(require_react());
-      import_react_native36 = __toESM(require_react_native());
+      import_react_native35 = __toESM(require_react_native());
       useStyles3 = createStyles({
         root: {
           flex: 1,
@@ -64365,7 +64241,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         ])
       ];
     };
-    return /* @__PURE__ */ jsx(import_react_native37.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native36.ScrollView, {
       style: {
         flex: 1
       },
@@ -64414,7 +64290,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       })
     });
   }
-  var import_react_native37, tabs;
+  var import_react_native36, tabs;
   var init_Customization = __esm({
     "src/core/ui/settings/pages/Customization/index.tsx"() {
       "use strict";
@@ -64427,7 +64303,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_modules();
       init_settings();
       init_components();
-      import_react_native37 = __toESM(require_react_native());
+      import_react_native36 = __toESM(require_react_native());
       tabs = [
         [
           "BUNNY_PLUGINS",
@@ -64451,7 +64327,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
 
   // src/core/ui/settings/components/FakeProfileGlass.tsx
   function GlassCard({ children }) {
-    return /* @__PURE__ */ jsx(import_react_native38.View, {
+    return /* @__PURE__ */ jsx(import_react_native37.View, {
       style: {
         borderRadius: 16,
         overflow: "hidden",
@@ -64470,7 +64346,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       variant: "secondary"
     });
   }
-  var import_react11, import_react_native38;
+  var import_react11, import_react_native37;
   var init_FakeProfileGlass = __esm({
     "src/core/ui/settings/components/FakeProfileGlass.tsx"() {
       "use strict";
@@ -64478,7 +64354,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_promiseAllSettled();
       init_jsxRuntime();
       import_react11 = __toESM(require_react());
-      import_react_native38 = __toESM(require_react_native());
+      import_react_native37 = __toESM(require_react_native());
       init_components();
       init_assets();
       init_common();
@@ -64508,7 +64384,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       }
     })();
     var controls = /* @__PURE__ */ jsx(GlassCard, {
-      children: /* @__PURE__ */ jsxs(import_react_native39.View, {
+      children: /* @__PURE__ */ jsxs(import_react_native38.View, {
         style: {
           padding: 16,
           gap: 14
@@ -64550,7 +64426,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           /* @__PURE__ */ jsx(GlassButton2, {
             muted: true,
             label: "Reset tab layout",
-            onPress: () => import_react_native39.Alert.alert("Reset tab layout?", "Show the normal CloudCord tabs again.", [
+            onPress: () => import_react_native38.Alert.alert("Reset tab layout?", "Show the normal CloudCord tabs again.", [
               {
                 text: "Cancel",
                 style: "cancel"
@@ -64569,7 +64445,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           /* @__PURE__ */ jsx(GlassButton2, {
             muted: true,
             label: "Clear local profile edits",
-            onPress: () => import_react_native39.Alert.alert("Clear local edits?", "Restores other users' profiles on this device. Your own profile and shared data stay untouched.", [
+            onPress: () => import_react_native38.Alert.alert("Clear local edits?", "Restores other users' profiles on this device. Your own profile and shared data stay untouched.", [
               {
                 text: "Cancel",
                 style: "cancel"
@@ -64587,7 +64463,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         ]
       })
     });
-    return embedded ? controls : /* @__PURE__ */ jsx(import_react_native39.ScrollView, {
+    return embedded ? controls : /* @__PURE__ */ jsx(import_react_native38.ScrollView, {
       contentContainerStyle: {
         padding: 16,
         paddingBottom: 48
@@ -64595,7 +64471,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       children: controls
     });
   }
-  var import_react12, import_react_native39;
+  var import_react12, import_react_native38;
   var init_Recovery = __esm({
     "src/core/ui/settings/pages/Recovery/index.tsx"() {
       "use strict";
@@ -64604,7 +64480,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_async_to_generator();
       init_jsxRuntime();
       import_react12 = __toESM(require_react());
-      import_react_native39 = __toESM(require_react_native());
+      import_react_native38 = __toESM(require_react_native());
       init_components();
       init_settings();
       init_modules();
@@ -64619,10 +64495,31 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     cloudCordToolBindings: () => cloudCordToolBindings3,
     default: () => Plugins
   });
+  function commandOnly(item) {
+    var cached = commandKinds.get(item);
+    var { source } = item;
+    if (cached && cached.source === source)
+      return cached.only;
+    var only = /^  on command /m.test(source) && !/^  on (?!command )/m.test(source);
+    commandKinds.set(item, {
+      source,
+      only
+    });
+    return only;
+  }
   function recommendationPoints2(item) {
-    var rank = recommendedNames.indexOf(normalizePluginName(item.name));
-    var compatibilityPenalty = "source" in item && (item.needsReview || item.restoreFailed) ? 100 : 0;
-    return (rank === -1 ? 0 : 30 - rank) + (utilityWords2.test(item.name + " " + (item.description ?? "")) ? 10 : 0) + (item.description ? 1 : 0) - compatibilityPenalty;
+    var score = scores.get(item);
+    if (!score || score.name !== item.name || score.description !== item.description) {
+      var { name, description } = item;
+      var points = (recommendedNames.get(normalizePluginName(name)) ?? 0) + (utilityWords2.test(name + " " + (description ?? "")) ? 10 : 0) + (description ? 1 : 0);
+      score = {
+        name,
+        description,
+        points
+      };
+      scores.set(item, score);
+    }
+    return score.points - ("source" in item && (item.needsReview || item.restoreFailed) ? 100 : 0);
   }
   function PluginListCard({ item, result }) {
     var recommended2 = recommendationPoints2(item) >= 10;
@@ -64641,7 +64538,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     var [prefix2, setPrefix] = (0, import_react13.useState)("");
     var output = bio.split("\n").map((line) => line.trim() ? prefix2 + line.trim() : "").join("\n").trim();
     var count = Array.from(output).length;
-    return /* @__PURE__ */ jsx(import_react_native40.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native39.ScrollView, {
       keyboardShouldPersistTaps: "handled",
       contentContainerStyle: {
         padding: 16
@@ -64698,7 +64595,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       a,
       b3
     ].every((c2) => /^#[a-f0-9]{6}$/i.test(c2));
-    return /* @__PURE__ */ jsx(import_react_native40.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native39.ScrollView, {
       keyboardShouldPersistTaps: "handled",
       contentContainerStyle: {
         padding: 16
@@ -64716,7 +64613,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             value: b3,
             onChange: setB
           }),
-          valid ? /* @__PURE__ */ jsx(import_react_native40.View, {
+          valid ? /* @__PURE__ */ jsx(import_react_native39.View, {
             style: {
               borderRadius: 16,
               overflow: "hidden"
@@ -64729,7 +64626,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 3,
                 5
               ].map((pos) => Math.round((parseInt(a.slice(pos, pos + 2), 16) * (31 - i) + parseInt(b3.slice(pos, pos + 2), 16) * i) / 31));
-              return /* @__PURE__ */ jsx(import_react_native40.View, {
+              return /* @__PURE__ */ jsx(import_react_native39.View, {
                 style: {
                   height: 5,
                   backgroundColor: "rgb(" + mix.join(",") + ")"
@@ -64774,7 +64671,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       ]);
       setDraft("");
     };
-    return /* @__PURE__ */ jsx(import_react_native40.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native39.ScrollView, {
       keyboardShouldPersistTaps: "handled",
       contentContainerStyle: {
         padding: 16
@@ -64825,22 +64722,59 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       })
     });
   }
+  function refreshCatalog() {
+    return catalogFetch ??= updateRepository(packageRepo).then(() => {
+      catalogTime = Date.now();
+    }).finally(() => {
+      catalogFetch = void 0;
+    });
+  }
   function PackageList() {
     var [open, setOpen] = (0, import_react13.useState)(false);
     var [busy, setBusy] = (0, import_react13.useState)("");
+    var [message, setMessage] = (0, import_react13.useState)("");
     useObservable([
       pluginSettings
     ]);
+    var refresh = () => _async_to_generator(function* () {
+      if (busy || settings.safeMode?.enabled)
+        return;
+      setBusy("refresh");
+      try {
+        yield refreshCatalog();
+        setMessage("Catalog updated");
+      } catch (e) {
+        setMessage("Couldn\u2019t refresh. Showing saved plugins.");
+      } finally {
+        setBusy("");
+      }
+    })();
+    var entries2 = open ? [
+      ...registeredPlugins.values()
+    ].filter((m2) => "parentRepository" in m2 && m2.parentRepository === packageRepo && m2.id.startsWith("cloudcord.") && !isCorePlugin(m2.id)) : [];
     return /* @__PURE__ */ jsxs(Stack, {
       spacing: 12,
       children: [
         /* @__PURE__ */ jsx(Button, {
           variant: "secondary",
           text: open ? "Close catalog" : "Install CloudCord plugins",
-          onPress: () => setOpen(!open)
+          onPress: () => {
+            setOpen(!open);
+            if (!open && Date.now() - catalogTime > 3e5)
+              void refresh();
+          }
         }),
-        open && cloudCordTools.filter((entry) => !("gate" in entry)).map((entry) => {
-          var id = "cloudcord." + entry.name.toLowerCase();
+        open && /* @__PURE__ */ jsx(Button, {
+          variant: "secondary",
+          text: busy === "refresh" ? "Fetching plugins\u2026" : "Refresh catalog",
+          disabled: !!busy || !!settings.safeMode?.enabled,
+          onPress: refresh
+        }),
+        open && !!message && /* @__PURE__ */ jsx(Text, {
+          variant: "text-sm/medium",
+          children: message
+        }),
+        entries2.map(({ id, display }) => {
           var installed = isPluginInstalled(id);
           return /* @__PURE__ */ jsx(Card, {
             children: /* @__PURE__ */ jsxs(Stack, {
@@ -64848,11 +64782,11 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
               children: [
                 /* @__PURE__ */ jsx(Text, {
                   variant: "heading-md/semibold",
-                  children: entry.name
+                  children: display.name
                 }),
                 /* @__PURE__ */ jsx(Text, {
                   color: "text-muted",
-                  children: entry.description
+                  children: display.description
                 }),
                 /* @__PURE__ */ jsx(Button, {
                   text: installed ? "Installed" : busy === id ? "Installing..." : "Install and enable",
@@ -64860,13 +64794,11 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   onPress: () => _async_to_generator(function* () {
                     setBusy(id);
                     try {
-                      if (!registeredPlugins.has(id))
-                        yield updateRepository(packageRepo);
-                      var manifest = registeredPlugins.get(id);
-                      if (!manifest || manifest.id !== id || !("parentRepository" in manifest) || manifest.parentRepository !== packageRepo)
+                      var m2 = registeredPlugins.get(id);
+                      if (!m2 || !("parentRepository" in m2) || m2.parentRepository !== packageRepo)
                         throw Error("Package unavailable");
                       yield installPlugin(id, true);
-                      showToast(entry.name + " installed");
+                      showToast(display.name + " installed");
                     } catch (error) {
                       showToast(error instanceof Error ? error.message : "Installation failed");
                     } finally {
@@ -64884,7 +64816,6 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
   function CloudCordPlugins({ query, status, filter, hasResults }) {
     var navigation2 = NavigationNative.useNavigation();
     var preferences = useProxy(settings);
-    var syncPlugin = useProxy(VdPluginManager.plugins)[CLOUD_SYNC_PLUGIN];
     var visible = cloudCordTools.filter((entry) => !("gate" in entry) || (entry.gate === "diagnostics" ? preferences.cloudcordDiagnosticsEnabled === true || preferences.customProfileDeveloperMode === true : preferences.customProfileDeveloperMode === true));
     var words = query.toLowerCase().split(/ +/).filter(Boolean);
     var cards = visible.map((entry) => {
@@ -64903,7 +64834,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         return null;
       var feature = "toggle" in entry ? entry.toggle : null;
       var runtime = feature && feature !== "diagnostics" && feature !== "sync" ? (init_FakeProfile(), __toCommonJS(FakeProfile_exports)) : null;
-      var enabled = feature === "diagnostics" ? preferences.cloudcordDiagnosticsCapture === true : feature === "sync" ? syncPlugin?.enabled === true : feature ? runtime.isBuiltInEnabled(feature) : void 0;
+      var enabled = feature === "diagnostics" ? preferences.cloudcordDiagnosticsCapture === true : feature === "sync" ? preferences.cloudcordSyncEnabled ?? !!VdPluginManager.plugins[CLOUD_SYNC_PLUGIN]?.enabled : feature ? runtime.isBuiltInEnabled(feature) : void 0;
       if (status !== "All" && enabled !== (status === "Enabled"))
         return null;
       return /* @__PURE__ */ jsx(BuiltInPluginCard, {
@@ -64911,7 +64842,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         icon: entry.icon,
         description: entry.description,
         author: "author" in entry ? entry.author : void 0,
-        recommended: cloudCordTools.indexOf(entry) < 3,
+        recommended: recommendedNames.has(normalizePluginName(entry.name)),
         value: enabled,
         onChange: feature ? (value) => _async_to_generator(function* () {
           try {
@@ -64920,12 +64851,9 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 (init_Diagnostics(), __toCommonJS(Diagnostics_exports)).initializeDiagnosticsCapture();
               settings.cloudcordDiagnosticsCapture = value;
             } else if (feature === "sync") {
-              if (!value)
+              if (!value && VdPluginManager.plugins[CLOUD_SYNC_PLUGIN]?.enabled)
                 yield VdPluginManager.stopPlugin(CLOUD_SYNC_PLUGIN);
-              else if (VdPluginManager.plugins[CLOUD_SYNC_PLUGIN])
-                yield VdPluginManager.startPlugin(CLOUD_SYNC_PLUGIN);
-              else
-                yield VdPluginManager.installPlugin(CLOUD_SYNC_PLUGIN, true);
+              settings.cloudcordSyncEnabled = value;
             } else
               runtime.setBuiltInEnabled(feature, value);
           } catch (error) {
@@ -64933,8 +64861,10 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           }
         })() : void 0,
         onConfigure: () => {
+          if (feature === "sync" && !enabled)
+            settings.cloudcordSyncEnabled = true;
           navigation2.push("PUPU_CUSTOM_PAGE", {
-            title: entry.name === "FakeProfile" ? "Custom Profile" : entry.name,
+            title: entry.name === "FakeProfile" ? "Custom Profile" : entry.name === "CloudSync" ? "Sync" : entry.name,
             render: () => {
               if ("load" in entry) {
                 var Page = entry.load();
@@ -64956,10 +64886,11 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         variant: "text-md/normal",
         children: "No plugins found. Try another name or clear the filters."
       });
-    return cards.length ? /* @__PURE__ */ jsx(Stack, {
-      spacing: 10,
+    return cards.length ? /* @__PURE__ */ jsx(import_react_native39.View, {
       style: {
-        paddingBottom: 10
+        gap: 12,
+        paddingTop: 6,
+        paddingBottom: hasResults ? 12 : 0
       },
       children: cards
     }) : null;
@@ -64968,6 +64899,10 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     var [expanded2, setExpanded] = (0, import_react13.useState)(false);
     var [code, setCode] = (0, import_react13.useState)("");
     var [busy, setBusy] = (0, import_react13.useState)(false);
+    if (view.query.trim())
+      return /* @__PURE__ */ jsx(CloudCordPlugins, {
+        ...view
+      });
     var configurable = items.filter((item) => !("source" in item) && !isCorePlugin(item.id));
     return /* @__PURE__ */ jsxs(Stack, {
       spacing: 8,
@@ -65115,24 +65050,26 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         useObservable([
           pluginSettings
         ]);
-        var corePlugins = [
-          ...registeredPlugins.values()
-        ].filter((p) => isPluginInstalled(p.id) && isCorePlugin(p.id)).map(unifyBunnyPlugin);
+        var corePlugins = [];
+        var bnPlugins = [];
+        for (var plugin2 of registeredPlugins.values()) {
+          if (!isPluginInstalled(plugin2.id))
+            continue;
+          var group = isCorePlugin(plugin2.id) ? corePlugins : bnPlugins;
+          group.push(unifyBunnyPlugin(plugin2));
+        }
         var vdPlugins = Object.values(VdPluginManager.plugins).map(unifyVdPlugin);
-        var bnPlugins = [
-          ...registeredPlugins.values()
-        ].filter((p) => isPluginInstalled(p.id) && !isCorePlugin(p.id)).map(unifyBunnyPlugin);
         var catalog = useCxAddonRows("plugin");
         var native = [
           ...corePlugins,
           ...vdPlugins,
           ...bnPlugins
         ];
-        var nativeNames = new Set(native.map((plugin2) => plugin2.name.toLowerCase()));
-        var entries2 = catalog.map((plugin2) => !plugin2.active && nativeNames.has(plugin2.name.toLowerCase()) ? {
-          ...plugin2,
+        var nativeNames = new Set(native.map((plugin3) => plugin3.name.toLowerCase()));
+        var entries2 = catalog.map((plugin3) => !plugin3.active && nativeNames.has(plugin3.name.toLowerCase()) ? {
+          ...plugin3,
           alternate: true
-        } : plugin2);
+        } : plugin3);
         return [
           ...native,
           ...entries2
@@ -65198,7 +65135,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             return Card;
           },
           get ScrollView() {
-            return import_react_native40.ScrollView;
+            return import_react_native39.ScrollView;
           },
           get Stack() {
             return Stack;
@@ -65226,7 +65163,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             return Button;
           },
           get ScrollView() {
-            return import_react_native40.ScrollView;
+            return import_react_native39.ScrollView;
           },
           get Stack() {
             return Stack;
@@ -65238,7 +65175,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             return TextInput;
           },
           get View() {
-            return import_react_native40.View;
+            return import_react_native39.View;
           },
           get clipboard() {
             return clipboard;
@@ -65260,7 +65197,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             return Card;
           },
           get ScrollView() {
-            return import_react_native40.ScrollView;
+            return import_react_native39.ScrollView;
           },
           get Stack() {
             return Stack;
@@ -65278,7 +65215,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         };
     }
   }
-  var import_react_native40, import_react13, openAlert2, AlertModal3, AlertActions2, AlertActionButton3, isPluginRowEnabled, showDefaultRow, getPluginRowKey, searchPluginCommands, pluginFilters, recommended, normalizePluginName, recommendedNames, utilityWords2, CLOUD_SYNC_PLUGIN, cloudCordTools, packageRepo;
+  var import_react_native39, import_react13, openAlert2, AlertModal3, AlertActions2, AlertActionButton3, isPluginRowEnabled, commandKinds, showDefaultRow, getPluginRowKey, searchPluginCommands, pluginFilters, recommended, normalizePluginName, recommendedNames, scores, utilityWords2, CLOUD_SYNC_PLUGIN, cloudCordTools, packageRepo, catalogTime, catalogFetch;
   var init_Plugins = __esm({
     "src/core/ui/settings/pages/Plugins/index.tsx"() {
       "use strict";
@@ -65286,7 +65223,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_promiseAllSettled();
       init_async_to_generator();
       init_jsxRuntime();
-      import_react_native40 = __toESM(require_react_native());
+      import_react_native39 = __toESM(require_react_native());
       init_alerts2();
       init_common();
       init_components();
@@ -65313,7 +65250,8 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       ({ openAlert: openAlert2 } = lazyDestructure(() => findByProps("openAlert", "dismissAlert")));
       ({ AlertModal: AlertModal3, AlertActions: AlertActions2, AlertActionButton: AlertActionButton3 } = lazyDestructure(() => findByProps("AlertModal", "AlertActions")));
       isPluginRowEnabled = (item) => "source" in item ? item.active : item.isEnabled();
-      showDefaultRow = (item) => !("source" in item && item.alternate);
+      commandKinds = /* @__PURE__ */ new WeakMap();
+      showDefaultRow = (item) => !("source" in item && (item.alternate || !item.active && commandOnly(item)));
       getPluginRowKey = (item) => ("source" in item ? "cx:" : "native:") + item.id;
       searchPluginCommands = (items, query) => searchCxCatalog(items.filter((item) => "source" in item), query);
       pluginFilters = {
@@ -65321,18 +65259,40 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           category,
           (item) => "source" in item && item.categories?.includes(category) === true
         ])),
+        Commands: (item) => "source" in item && !!item.commands?.length,
         "Private commands": (item) => "source" in item && item.privateCommands === true
       };
       recommended = [
-        "Fake Profile",
+        "FakeProfile",
+        "FakeOrbs",
+        "FakeGift",
+        "FakeMessages",
+        "FakeFriends",
+        "FakeRoles",
+        "FakeBoosts",
+        "CloudSync",
+        "BotCord",
+        "BioStudio",
+        "ProfilePalette",
         "Clean URLs",
         "PlatformIndicators",
         "ReplyPingControl",
         "GIF Categories",
-        "Read All"
+        "Read All",
+        "BetterPlusReacts",
+        "Color Contrast",
+        "Translate",
+        "MessageLogger",
+        "BetterFolders",
+        "QuickReply",
+        "SearchReply"
       ];
       normalizePluginName = (name) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
-      recommendedNames = recommended.map(normalizePluginName);
+      recommendedNames = new Map(recommended.map((name, i) => [
+        normalizePluginName(name),
+        recommended.length + 12 - i
+      ]));
+      scores = /* @__PURE__ */ new WeakMap();
       utilityWords2 = /accessibility|contrast|search|notification|privacy|filter|shortcut|translate|caption|clipboard/i;
       CLOUD_SYNC_PLUGIN = "https://revenge.nexpid.xyz/cloud-sync/";
       cloudCordTools = [
@@ -65428,7 +65388,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           name: "CloudSync",
           author: "nexpid",
           toggle: "sync",
-          description: "Manage CloudCord sync.",
+          description: "Sync your settings with CloudSync by nexpid.",
           icon: "SyncIcon",
           load: () => (init_StoreCloud(), __toCommonJS(StoreCloud_exports)).default
         },
@@ -65476,6 +65436,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         }
       ];
       packageRepo = "https://raw.githubusercontent.com/cloudcord-mod/plugins/main/";
+      catalogTime = 0;
     }
   });
 
@@ -65671,7 +65632,41 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       yield startPlugin(id);
     })();
   }
-  function updateRepository(repoUrl) {
+  function waitForForeground() {
+    return _async_to_generator(function* () {
+      if (import_react_native40.Platform.OS !== "android" || import_react_native40.AppState.currentState === "active")
+        return;
+      yield new Promise((resolve) => {
+        var listener = import_react_native40.AppState.addEventListener("change", (state2) => {
+          if (state2 !== "active")
+            return;
+          listener.remove();
+          resolve();
+        });
+      });
+    })();
+  }
+  function updateRepository(repoUrl, automatic = false) {
+    var pending = pendingRepositories.get(repoUrl);
+    if (pending)
+      return pending;
+    if (automatic && Date.now() - (refreshedAt.get(repoUrl) ?? 0) < 3e5)
+      return Promise.resolve(false);
+    var task = repositoryQueue.then(() => _async_to_generator(function* () {
+      yield waitForForeground();
+      if (automatic && settings.safeMode?.enabled)
+        return false;
+      var updated = yield refreshRepository(repoUrl);
+      refreshedAt.set(repoUrl, Date.now());
+      return updated;
+    })()).finally(() => pendingRepositories.delete(repoUrl));
+    pendingRepositories.set(repoUrl, task);
+    repositoryQueue = task.then(() => {
+    }, () => {
+    });
+    return task;
+  }
+  function refreshRepository(repoUrl) {
     return _async_to_generator(function* () {
       var _loop2 = function(id12) {
         var manifest = getPreloadedStorage(`plugins/manifests/${id12}.json`);
@@ -65717,7 +65712,11 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       })();
       var batchSize = 8;
       for (var offset = 0; offset < pluginIds.length; offset += batchSize) {
-        yield Promise.all(pluginIds.slice(offset, offset + batchSize).map(refreshManifest));
+        yield waitForForeground();
+        var results = yield allSettled(pluginIds.slice(offset, offset + batchSize).map(refreshManifest));
+        for (var result of results)
+          if (result.status === "rejected")
+            throw result.reason;
       }
       for (var id1 of pluginIds)
         _loop2(id1);
@@ -65855,16 +65854,16 @@ ${iife}
     obj?.disposers.forEach((d) => d());
     pluginInstances.delete(id);
   }
-  function updateAllRepository() {
+  function updateAllRepository(automatic = false) {
     return _async_to_generator(function* () {
       try {
-        yield updateRepository(OFFICIAL_PLUGINS_REPO_URL);
+        yield updateRepository(OFFICIAL_PLUGINS_REPO_URL, automatic);
       } catch (error) {
         console.error("Failed to update official plugins repository", error);
       }
       yield allSettled(Object.keys(pluginRepositories).map((repo) => _async_to_generator(function* () {
         if (repo !== OFFICIAL_PLUGINS_REPO_URL) {
-          yield updateRepository(repo);
+          yield updateRepository(repo, automatic);
         }
       })()));
     })();
@@ -65900,13 +65899,13 @@ ${iife}
           console.warn("Cannot restore plugin", id2, error);
         }
       })()));
-      if (import_react_native41.Platform.OS !== "android") {
+      if (import_react_native40.Platform.OS !== "android") {
         void updateAllRepository();
         return;
       }
       var refreshTimer = setTimeout(() => {
         if (!settings.safeMode?.enabled)
-          void updateAllRepository();
+          void updateAllRepository(true);
       }, 2500);
       return () => clearTimeout(refreshTimer);
     })();
@@ -65949,7 +65948,7 @@ ${iife}
       })()));
     })();
   }
-  var import_react_native41, corePluginInstances, registeredPlugins, pluginInstances, apiObjects, pluginRepositories, pluginSettings, _fetch, fetchJS, fetchJSON, pendingEditors;
+  var import_react_native40, corePluginInstances, registeredPlugins, pluginInstances, apiObjects, pluginRepositories, pluginSettings, _fetch, fetchJS, fetchJSON, pendingRepositories, refreshedAt, repositoryQueue, pendingEditors;
   var init_plugins4 = __esm({
     "src/lib/addons/plugins/index.ts"() {
       "use strict";
@@ -65963,7 +65962,7 @@ ${iife}
       init_utils();
       init_constants();
       init_common();
-      import_react_native41 = __toESM(require_react_native());
+      import_react_native40 = __toESM(require_react_native());
       init_api2();
       corePluginInstances = /* @__PURE__ */ new Map();
       registeredPlugins = /* @__PURE__ */ new Map();
@@ -65976,6 +65975,9 @@ ${iife}
       });
       fetchJS = (repoUrl, path) => _fetch(repoUrl, path).then((r) => r.text());
       fetchJSON = (repoUrl, path) => _fetch(repoUrl, path).then((r) => r.json());
+      pendingRepositories = /* @__PURE__ */ new Map();
+      refreshedAt = /* @__PURE__ */ new Map();
+      repositoryQueue = Promise.resolve();
       pendingEditors = /* @__PURE__ */ new Map();
     }
   });
@@ -66041,7 +66043,7 @@ ${iife}
         "banner"
       ]) {
         if (draft[field] && !/^https:\/\//i.test(draft[field]))
-          return import_react_native42.Alert.alert("Image link needed", "Use an HTTPS image link for the picture and banner.");
+          return import_react_native41.Alert.alert("Image link needed", "Use an HTTPS image link for the picture and banner.");
       }
       var clean = Object.fromEntries(Object.entries(draft).filter(([, value]) => value !== "" && value !== void 0 && value !== null));
       state2.cloudcordLocalProfiles = {
@@ -66053,9 +66055,9 @@ ${iife}
       };
       refresh();
       redraw();
-      import_react_native42.Alert.alert("Saved on this device", "Open their profile to see it. Nobody else sees these changes.");
+      import_react_native41.Alert.alert("Saved on this device", "Open their profile to see it. Nobody else sees these changes.");
     };
-    var restore = (target2) => import_react_native42.Alert.alert("Restore this profile?", "Your changes for this person are removed. Their real profile stays as it is.", [
+    var restore = (target2) => import_react_native41.Alert.alert("Restore this profile?", "Your changes for this person are removed. Their real profile stays as it is.", [
       {
         text: "Cancel",
         style: "cancel"
@@ -66105,7 +66107,7 @@ ${iife}
       })
     });
     var target = editing ? labelOf(editing, draft) : null;
-    return /* @__PURE__ */ jsxs(import_react_native42.View, {
+    return /* @__PURE__ */ jsxs(import_react_native41.View, {
       style: {
         gap: 24
       },
@@ -66152,7 +66154,7 @@ ${iife}
                 data.avatar ? "Picture" : "",
                 data.bio ? "Bio" : ""
               ].filter(Boolean).join(" \xB7 ");
-              return /* @__PURE__ */ jsxs(import_react_native42.Pressable, {
+              return /* @__PURE__ */ jsxs(import_react_native41.Pressable, {
                 accessibilityRole: "button",
                 onPress: () => open(userId),
                 style: {
@@ -66166,7 +66168,7 @@ ${iife}
                   backgroundColor: "rgba(0,0,0,0.25)"
                 },
                 children: [
-                  avatar ? /* @__PURE__ */ jsx(import_react_native42.Image, {
+                  avatar ? /* @__PURE__ */ jsx(import_react_native41.Image, {
                     source: {
                       uri: avatar
                     },
@@ -66175,7 +66177,7 @@ ${iife}
                       height: 40,
                       borderRadius: 20
                     }
-                  }) : /* @__PURE__ */ jsx(import_react_native42.View, {
+                  }) : /* @__PURE__ */ jsx(import_react_native41.View, {
                     style: {
                       width: 40,
                       height: 40,
@@ -66183,7 +66185,7 @@ ${iife}
                       backgroundColor: "#4E5058"
                     }
                   }),
-                  /* @__PURE__ */ jsxs(import_react_native42.View, {
+                  /* @__PURE__ */ jsxs(import_react_native41.View, {
                     style: {
                       flex: 1,
                       gap: 2
@@ -66207,7 +66209,7 @@ ${iife}
                       })
                     ]
                   }),
-                  /* @__PURE__ */ jsx(import_react_native42.Pressable, {
+                  /* @__PURE__ */ jsx(import_react_native41.Pressable, {
                     accessibilityRole: "button",
                     accessibilityLabel: "Restore " + label2.name,
                     onPress: () => restore(userId),
@@ -66349,7 +66351,7 @@ ${iife}
                 })
               })
             }),
-            /* @__PURE__ */ jsxs(import_react_native42.View, {
+            /* @__PURE__ */ jsxs(import_react_native41.View, {
               style: {
                 gap: 8
               },
@@ -66378,7 +66380,7 @@ ${iife}
       ]
     });
   }
-  var import_react14, import_react_native42, hexToNumber, numberToHex;
+  var import_react14, import_react_native41, hexToNumber, numberToHex;
   var init_LocalProfiles = __esm({
     "src/core/ui/settings/components/LocalProfiles.tsx"() {
       "use strict";
@@ -66386,7 +66388,7 @@ ${iife}
       init_promiseAllSettled();
       init_jsxRuntime();
       import_react14 = __toESM(require_react());
-      import_react_native42 = __toESM(require_react_native());
+      import_react_native41 = __toESM(require_react_native());
       init_components();
       init_metro();
       init_settings();
@@ -66407,12 +66409,12 @@ ${iife}
   function CustomBadgeBeta() {
     var open = () => _async_to_generator(function* () {
       try {
-        yield import_react_native43.Linking.openURL("https://getcloudcord.com/upload");
+        yield import_react_native42.Linking.openURL("https://getcloudcord.com/upload");
       } catch (e) {
-        import_react_native43.Alert.alert("Couldn't open uploads", "Open getcloudcord.com/upload in your browser.");
+        import_react_native42.Alert.alert("Couldn't open uploads", "Open getcloudcord.com/upload in your browser.");
       }
     })();
-    return /* @__PURE__ */ jsxs(import_react_native43.View, {
+    return /* @__PURE__ */ jsxs(import_react_native42.View, {
       style: {
         gap: 14
       },
@@ -66434,7 +66436,7 @@ ${iife}
       ]
     });
   }
-  var import_react_native43;
+  var import_react_native42;
   var init_CustomBadgeBeta = __esm({
     "src/core/ui/settings/components/CustomBadgeBeta.tsx"() {
       "use strict";
@@ -66442,7 +66444,7 @@ ${iife}
       init_promiseAllSettled();
       init_async_to_generator();
       init_jsxRuntime();
-      import_react_native43 = __toESM(require_react_native());
+      import_react_native42 = __toESM(require_react_native());
       init_components();
       init_ProfileStudio();
     }
@@ -66459,7 +66461,7 @@ ${iife}
     (0, import_react15.useEffect)(() => setFailed(false), [
       uri
     ]);
-    return uri && !failed ? /* @__PURE__ */ jsx(import_react_native44.Image, {
+    return uri && !failed ? /* @__PURE__ */ jsx(import_react_native43.Image, {
       source: {
         uri
       },
@@ -66478,9 +66480,9 @@ ${iife}
     var connection = "service" in entry;
     var [linkError, setLinkError] = (0, import_react15.useState)("");
     var openLink = (url2) => {
-      void import_react_native44.Linking.openURL(url2).catch(() => setLinkError("Couldn't open this link. Try opening it in your browser."));
+      void import_react_native43.Linking.openURL(url2).catch(() => setLinkError("Couldn't open this link. Try opening it in your browser."));
     };
-    return /* @__PURE__ */ jsxs(import_react_native44.ScrollView, {
+    return /* @__PURE__ */ jsxs(import_react_native43.ScrollView, {
       contentContainerStyle: {
         padding: 16,
         gap: 14
@@ -66490,7 +66492,7 @@ ${iife}
           uri: entry.banner,
           banner: true
         }),
-        /* @__PURE__ */ jsxs(import_react_native44.View, {
+        /* @__PURE__ */ jsxs(import_react_native43.View, {
           style: {
             flexDirection: "row",
             alignItems: "center",
@@ -66500,7 +66502,7 @@ ${iife}
             /* @__PURE__ */ jsx(Picture, {
               uri: entry.avatar
             }),
-            /* @__PURE__ */ jsxs(import_react_native44.View, {
+            /* @__PURE__ */ jsxs(import_react_native43.View, {
               style: {
                 flex: 1
               },
@@ -66534,7 +66536,7 @@ ${iife}
           color: "text-normal",
           children: entry.bio
         }),
-        !connection && /* @__PURE__ */ jsxs(import_react_native44.View, {
+        !connection && /* @__PURE__ */ jsxs(import_react_native43.View, {
           style: {
             gap: 8
           },
@@ -66567,20 +66569,20 @@ ${iife}
             }) : null
           ]
         }),
-        !connection && /* @__PURE__ */ jsx(import_react_native44.View, {
+        !connection && /* @__PURE__ */ jsx(import_react_native43.View, {
           style: {
             flexDirection: "row",
             gap: 8,
             flexWrap: "wrap"
           },
-          children: entry.badges.map((badge, index) => /* @__PURE__ */ jsxs(import_react_native44.View, {
+          children: entry.badges.map((badge, index) => /* @__PURE__ */ jsxs(import_react_native43.View, {
             style: {
               flexDirection: "row",
               gap: 4,
               alignItems: "center"
             },
             children: [
-              badge.icon ? /* @__PURE__ */ jsx(import_react_native44.Image, {
+              badge.icon ? /* @__PURE__ */ jsx(import_react_native43.Image, {
                 source: {
                   uri: badge.icon
                 },
@@ -66598,7 +66600,7 @@ ${iife}
         }),
         connection && /* @__PURE__ */ jsxs(Fragment, {
           children: [
-            entry.details.map((detail, index) => /* @__PURE__ */ jsxs(import_react_native44.View, {
+            entry.details.map((detail, index) => /* @__PURE__ */ jsxs(import_react_native43.View, {
               children: [
                 /* @__PURE__ */ jsx(Text, {
                   color: "text-muted",
@@ -66657,7 +66659,7 @@ ${iife}
       });
   }
   function Input2({ label: label2, value, onChange }) {
-    return /* @__PURE__ */ jsxs(import_react_native44.View, {
+    return /* @__PURE__ */ jsxs(import_react_native43.View, {
       style: {
         gap: 4
       },
@@ -66795,7 +66797,7 @@ ${iife}
         customFriends: items
       });
     };
-    return /* @__PURE__ */ jsxs(import_react_native44.View, {
+    return /* @__PURE__ */ jsxs(import_react_native43.View, {
       style: {
         padding: 14,
         gap: 12
@@ -66818,7 +66820,7 @@ ${iife}
         [
           ...friends,
           ...connections
-        ].map((item) => /* @__PURE__ */ jsxs(import_react_native44.View, {
+        ].map((item) => /* @__PURE__ */ jsxs(import_react_native43.View, {
           style: {
             gap: 8,
             paddingVertical: 12,
@@ -66840,7 +66842,7 @@ ${iife}
                 setError("");
               }
             }),
-            /* @__PURE__ */ jsxs(import_react_native44.View, {
+            /* @__PURE__ */ jsxs(import_react_native43.View, {
               style: {
                 flexDirection: "row",
                 flexWrap: "wrap",
@@ -66880,7 +66882,7 @@ ${iife}
             })
           ]
         }, item.id)),
-        entry && /* @__PURE__ */ jsxs(import_react_native44.View, {
+        entry && /* @__PURE__ */ jsxs(import_react_native43.View, {
           style: {
             gap: 10
           },
@@ -66934,7 +66936,7 @@ ${iife}
                   subLabel: customConnectionServiceName(entry.service),
                   onPress: () => navigation2.push("PUPU_CUSTOM_PAGE", {
                     title: "Connection service",
-                    render: () => /* @__PURE__ */ jsx(import_react_native44.ScrollView, {
+                    render: () => /* @__PURE__ */ jsx(import_react_native43.ScrollView, {
                       children: [
                         "steam",
                         "youtube",
@@ -67052,7 +67054,7 @@ ${iife}
             }),
             !("service" in entry) && /* @__PURE__ */ jsxs(Fragment, {
               children: [
-                entry.badges.map((badge, index) => /* @__PURE__ */ jsxs(import_react_native44.View, {
+                entry.badges.map((badge, index) => /* @__PURE__ */ jsxs(import_react_native43.View, {
                   style: {
                     gap: 6
                   },
@@ -67102,7 +67104,7 @@ ${iife}
             }),
             "service" in entry && /* @__PURE__ */ jsxs(Fragment, {
               children: [
-                entry.details.map((detail, index) => /* @__PURE__ */ jsxs(import_react_native44.View, {
+                entry.details.map((detail, index) => /* @__PURE__ */ jsxs(import_react_native43.View, {
                   style: {
                     gap: 6
                   },
@@ -67152,7 +67154,7 @@ ${iife}
             })
           ]
         }),
-        entry && "service" in entry && /* @__PURE__ */ jsxs(import_react_native44.View, {
+        entry && "service" in entry && /* @__PURE__ */ jsxs(import_react_native43.View, {
           style: {
             gap: 10
           },
@@ -67201,7 +67203,7 @@ ${iife}
                   });
               }
             }, item.id)),
-            (entry.items || []).map((item, index) => /* @__PURE__ */ jsxs(import_react_native44.View, {
+            (entry.items || []).map((item, index) => /* @__PURE__ */ jsxs(import_react_native43.View, {
               style: {
                 gap: 6
               },
@@ -67286,7 +67288,7 @@ ${iife}
       ]
     });
   }
-  var import_react15, import_react_native44, createId;
+  var import_react15, import_react_native43, createId;
   var init_CustomSocial = __esm({
     "src/core/ui/settings/components/CustomSocial.tsx"() {
       "use strict";
@@ -67300,7 +67302,7 @@ ${iife}
       init_components();
       init_ProfileStudio();
       import_react15 = __toESM(require_react());
-      import_react_native44 = __toESM(require_react_native());
+      import_react_native43 = __toESM(require_react_native());
       createId = () => `custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
     }
   });
@@ -67367,36 +67369,6 @@ ${iife}
     var S2 = (init_ProfileStudio(), __toCommonJS(ProfileStudio_exports));
     return /* @__PURE__ */ jsx(S2.Row, {
       ...props
-    });
-  }
-  function TableRadioGroup2({ title, value, onChange, children }) {
-    var list = (Array.isArray(children) ? children.flat() : [
-      children
-    ]).filter(import_react16.isValidElement);
-    return /* @__PURE__ */ jsxs(import_react_native45.View, {
-      style: {
-        gap: 8
-      },
-      children: [
-        title ? /* @__PURE__ */ jsx(Text, {
-          variant: "text-xs/bold",
-          color: "text-muted",
-          children: String(title).toUpperCase()
-        }) : null,
-        list.map((child) => /* @__PURE__ */ (0, import_react16.cloneElement)(child, {
-          selected: child.props.value === value,
-          onPress: () => onChange(child.props.value)
-        }))
-      ]
-    });
-  }
-  function TableRadioRow2({ label: label2, icon: icon3, selected, onPress }) {
-    var S2 = (init_ProfileStudio(), __toCommonJS(ProfileStudio_exports));
-    return /* @__PURE__ */ jsx(S2.Row, {
-      label: label2,
-      icon: icon3,
-      selected,
-      onPress
     });
   }
   function badgeLayoutKey(badge) {
@@ -67539,7 +67511,7 @@ ${iife}
     return _async_to_generator(function* () {
       if (globalThis.__CLOUDCORD_LOADER__?.loaderName !== "RealCord")
         return;
-      var reader = import_react_native45.NativeModules.FileReaderModule ?? import_react_native45.NativeModules.RCTFileReaderModule;
+      var reader = import_react_native44.NativeModules.FileReaderModule ?? import_react_native44.NativeModules.RCTFileReaderModule;
       if (typeof reader?.readAsDataURL !== "function")
         return;
       try {
@@ -68200,7 +68172,7 @@ ${iife}
       return;
     sharedRenderTimer = setTimeout(() => {
       sharedRenderTimer = null;
-      if (import_react_native45.AppState.currentState !== "active")
+      if (import_react_native44.AppState.currentState !== "active")
         return;
       for (var refresh of identityRefreshers) {
         try {
@@ -68237,7 +68209,7 @@ ${iife}
   }
   function requestSharedProfile(userId, force = false) {
     var id = String(userId || "");
-    if (import_react_native45.AppState.currentState !== "active" || !/^\d{15,22}$/.test(id) || id === currentUserId)
+    if (import_react_native44.AppState.currentState !== "active" || !/^\d{15,22}$/.test(id) || id === currentUserId)
       return false;
     var now = Date.now();
     var seenAt = sharedProfileSeenAt.get(id);
@@ -68469,7 +68441,7 @@ ${iife}
     return value;
   }
   function refreshSharedProfiles() {
-    if (import_react_native45.AppState.currentState !== "active")
+    if (import_react_native44.AppState.currentState !== "active")
       return;
     var now = Date.now();
     var budget = 4;
@@ -69322,7 +69294,7 @@ ${iife}
   }
   function refreshPublishedBadges(force = false) {
     return _async_to_generator(function* () {
-      if (import_react_native45.AppState.currentState !== "active" || publishedBadgeRequest || !force && Date.now() - publishedBadgeFetchedAt < 6e4)
+      if (import_react_native44.AppState.currentState !== "active" || publishedBadgeRequest || !force && Date.now() - publishedBadgeFetchedAt < 6e4)
         return;
       publishedBadgeRequest = true;
       publishedBadgeFetchedAt = Date.now();
@@ -70031,7 +70003,7 @@ ${iife}
           if (props) {
             if (String(props.id || "").startsWith("cloudcord-official-")) {
               var size = rendered.props.badgeSize ?? 20;
-              var image = /* @__PURE__ */ jsx(import_react_native45.Image, {
+              var image = /* @__PURE__ */ jsx(import_react_native44.Image, {
                 source: props.source,
                 resizeMode: "contain",
                 style: {
@@ -70041,7 +70013,7 @@ ${iife}
                 }
               });
               var openLabel = () => openCloudCordBadgeLabel(label2);
-              return /* @__PURE__ */ jsx(import_react_native45.Pressable, {
+              return /* @__PURE__ */ jsx(import_react_native44.Pressable, {
                 accessibilityRole: "button",
                 accessibilityLabel: label2,
                 onPress: openLabel,
@@ -70221,7 +70193,7 @@ ${iife}
           var open = () => {
             var link = detail && "service" in detail && typeof detail.url === "string" && /^https:/;
             if (link) {
-              void import_react_native45.Linking.openURL(link).catch(() => showToast("Couldn't open this link."));
+              void import_react_native44.Linking.openURL(link).catch(() => showToast("Couldn't open this link."));
               return;
             }
             if (detail)
@@ -70325,7 +70297,7 @@ ${iife}
     return CloudCordIdentity;
   }
   function connectIdentityRenderer() {
-    if (import_react_native45.Platform.OS === "android") {
+    if (import_react_native44.Platform.OS === "android") {
       var styledName = findByProps("AVERAGE_FONT_WIDTH_RATIO")?.default;
       var applyFamily = (_2, element) => {
         var p = element?.props;
@@ -70345,7 +70317,7 @@ ${iife}
           variant: "heading-xl/bold",
           color: "text-normal",
           style: p.style
-        }, /* @__PURE__ */ (0, import_react16.createElement)(import_react_native45.Text, {
+        }, /* @__PURE__ */ (0, import_react16.createElement)(import_react_native44.Text, {
           style: {
             fontFamily: family,
             fontWeight: "normal"
@@ -70589,7 +70561,7 @@ ${iife}
       return;
     initialized = true;
     try {
-      if (import_react_native45.Platform.OS !== "android")
+      if (import_react_native44.Platform.OS !== "android")
         installMentionAliases(findByProps("queryMentionResults", "queryChannelUsers", "queryGuildUsers"));
     } catch (error) {
       diagnostics.last = error?.message || "Could not connect mention autocomplete";
@@ -71260,12 +71232,12 @@ ${iife}
   function addFakeFriendRequest(input) {
     return _async_to_generator(function* () {
       if (!localRequestActions?.ready) {
-        import_react_native45.Alert.alert("Fake friend request", "Local request previews are unavailable on this build.");
+        import_react_native44.Alert.alert("Fake friend request", "Local request previews are unavailable on this build.");
         return false;
       }
       var id = parseUserId(input);
       if (!id) {
-        import_react_native45.Alert.alert("Fake friend request", "Paste a user ID, mention or profile link.");
+        import_react_native44.Alert.alert("Fake friend request", "Paste a user ID, mention or profile link.");
         return false;
       }
       var user = findByStoreName("UserStore")?.getUser?.(id);
@@ -71278,11 +71250,11 @@ ${iife}
         }
       }
       if (!user) {
-        import_react_native45.Alert.alert("Fake friend request", "Couldn't find that user.");
+        import_react_native44.Alert.alert("Fake friend request", "Couldn't find that user.");
         return false;
       }
       if ((findByStoreName("RelationshipStore")?.getRelationshipType?.(id) ?? 0) !== 0) {
-        import_react_native45.Alert.alert("Fake friend request", "You already have a request or friendship with this user.");
+        import_react_native44.Alert.alert("Fake friend request", "You already have a request or friendship with this user.");
         return false;
       }
       var item = {
@@ -71353,7 +71325,7 @@ ${iife}
     var owned = state2.fakeOrbInventory?.[owner] ?? [];
     if (inventory && !owned.length)
       return null;
-    return /* @__PURE__ */ jsxs(import_react_native45.View, {
+    return /* @__PURE__ */ jsxs(import_react_native44.View, {
       style: {
         padding: 10,
         gap: 8
@@ -71994,7 +71966,7 @@ ${iife}
     var channel = channelId ? findByStoreName("ChannelStore")?.getChannel?.(channelId) : null;
     var me = findByStoreName("UserStore")?.getCurrentUser?.();
     if (!channel?.guild_id || !me) {
-      import_react_native45.Alert.alert("Fake boost", "Open a server text channel first, then come back.");
+      import_react_native44.Alert.alert("Fake boost", "Open a server text channel first, then come back.");
       return;
     }
     var snowflake3 = findByProps("fromTimestamp", "extractTimestamp");
@@ -72255,7 +72227,7 @@ ${iife}
                     placeholderTextColor: "#777"
                   })
                 }),
-                /* @__PURE__ */ jsxs(import_react_native45.View, {
+                /* @__PURE__ */ jsxs(import_react_native44.View, {
                   style: {
                     flexDirection: "row",
                     flexWrap: "wrap",
@@ -72264,7 +72236,7 @@ ${iife}
                   children: [
                     shownRoles.map((role) => {
                       var on = chosenRoles.has(role.id);
-                      return /* @__PURE__ */ jsxs(import_react_native45.Pressable, {
+                      return /* @__PURE__ */ jsxs(import_react_native44.Pressable, {
                         onPress: () => toggleRole(role.id),
                         style: {
                           flexDirection: "row",
@@ -72278,7 +72250,7 @@ ${iife}
                           backgroundColor: on ? "rgba(88,101,242,0.18)" : "rgba(128,128,128,0.16)"
                         },
                         children: [
-                          /* @__PURE__ */ jsx(import_react_native45.View, {
+                          /* @__PURE__ */ jsx(import_react_native44.View, {
                             style: {
                               width: 10,
                               height: 10,
@@ -72358,7 +72330,7 @@ ${iife}
       });
     };
     var validColor = (text) => /^#?[0-9a-f]{6}$/i.test(text.trim()) ? "#" + text.trim().replace(/^#/, "").toUpperCase() : void 0;
-    return /* @__PURE__ */ jsxs(import_react_native45.View, {
+    return /* @__PURE__ */ jsxs(import_react_native44.View, {
       style: {
         gap: 12
       },
@@ -72374,7 +72346,7 @@ ${iife}
                 role.top ? "Top" : "",
                 role.admin ? "Administrator" : ""
               ].filter(Boolean).join(" \xB7 "),
-              icon: /* @__PURE__ */ jsx(import_react_native45.View, {
+              icon: /* @__PURE__ */ jsx(import_react_native44.View, {
                 style: {
                   width: 12,
                   height: 12,
@@ -72382,7 +72354,7 @@ ${iife}
                   backgroundColor: role.color
                 }
               }),
-              onPress: () => import_react_native45.Alert.alert("Delete " + role.name + "?", "", [
+              onPress: () => import_react_native44.Alert.alert("Delete " + role.name + "?", "", [
                 {
                   text: "Cancel",
                   style: "cancel"
@@ -72573,7 +72545,7 @@ ${iife}
     var me = findByStoreName("UserStore")?.getCurrentUser?.()?.id;
     var guilds = Object.values(findByStoreName("GuildStore")?.getGuilds?.() ?? {}).filter((guild) => guild && guild.ownerId !== me);
     if (!guilds.length) {
-      import_react_native45.Alert.alert("Leave all servers", "No servers to leave. Servers you own are skipped.");
+      import_react_native44.Alert.alert("Leave all servers", "No servers to leave. Servers you own are skipped.");
       return;
     }
     var run = () => _async_to_generator(function* () {
@@ -72615,7 +72587,7 @@ ${iife}
       }
       showToast("Left " + left + " of " + guilds.length + " servers.");
     })();
-    import_react_native45.Alert.alert("Leave all servers?", "You will leave " + guilds.length + " servers. Servers you own are skipped. You'll need new invites to rejoin.", [
+    import_react_native44.Alert.alert("Leave all servers?", "You will leave " + guilds.length + " servers. Servers you own are skipped. You'll need new invites to rejoin.", [
       {
         text: "Cancel",
         style: "cancel"
@@ -72623,7 +72595,7 @@ ${iife}
       {
         text: "Leave all",
         style: "destructive",
-        onPress: () => import_react_native45.Alert.alert("Are you sure?", "Last chance to cancel.", [
+        onPress: () => import_react_native44.Alert.alert("Are you sure?", "Last chance to cancel.", [
           {
             text: "Cancel",
             style: "cancel"
@@ -72638,7 +72610,7 @@ ${iife}
     ]);
   }
   function confirmResetCloudCordProfile(onDone) {
-    import_react_native45.Alert.alert("Reset CloudCord?", "Deletes your custom profile, badges, other-profile edits and Nitro & tools settings on this device, like a fresh install. Your Discord account is not touched.", [
+    import_react_native44.Alert.alert("Reset CloudCord?", "Deletes your custom profile, badges, other-profile edits and Nitro & tools settings on this device, like a fresh install. Your Discord account is not touched.", [
       {
         text: "Cancel",
         style: "cancel"
@@ -72679,7 +72651,7 @@ ${iife}
     return /* @__PURE__ */ jsx(K2.Section, {
       title: "All your fake conversations (" + list.length + ")",
       description: "Delete one to remove its messages (and its DM, if it made one) from this device.",
-      children: list.map((item) => /* @__PURE__ */ jsxs(import_react_native45.View, {
+      children: list.map((item) => /* @__PURE__ */ jsxs(import_react_native44.View, {
         style: {
           flexDirection: "row",
           alignItems: "center",
@@ -72896,7 +72868,7 @@ ${iife}
           size: "sm",
           onPress: addFromInput
         }),
-        draft.lines.map((line, index) => /* @__PURE__ */ jsxs(import_react_native45.View, {
+        draft.lines.map((line, index) => /* @__PURE__ */ jsxs(import_react_native44.View, {
           style: {
             gap: 6
           },
@@ -72928,7 +72900,7 @@ ${iife}
                 })
               })
             }),
-            /* @__PURE__ */ jsxs(import_react_native45.View, {
+            /* @__PURE__ */ jsxs(import_react_native44.View, {
               style: {
                 flexDirection: "row",
                 gap: 8,
@@ -72966,7 +72938,7 @@ ${iife}
             })
           ]
         }, line.key)),
-        /* @__PURE__ */ jsxs(import_react_native45.View, {
+        /* @__PURE__ */ jsxs(import_react_native44.View, {
           style: {
             flexDirection: "row",
             flexWrap: "wrap",
@@ -73098,7 +73070,7 @@ ${iife}
             placeholderTextColor: "#777"
           })
         }),
-        /* @__PURE__ */ jsx(import_react_native45.View, {
+        /* @__PURE__ */ jsx(import_react_native44.View, {
           style: {
             flexDirection: "row",
             flexWrap: "wrap",
@@ -73149,7 +73121,7 @@ ${iife}
       applyFakeNitro();
       force();
     };
-    return /* @__PURE__ */ jsx(import_react_native45.View, {
+    return /* @__PURE__ */ jsx(import_react_native44.View, {
       style: {
         padding: 16,
         gap: 24
@@ -73245,7 +73217,7 @@ ${iife}
                 selectable: true,
                 children: link
               }) : null,
-              /* @__PURE__ */ jsxs(import_react_native45.View, {
+              /* @__PURE__ */ jsxs(import_react_native44.View, {
                 style: {
                   flexDirection: "row",
                   flexWrap: "wrap",
@@ -73271,7 +73243,7 @@ ${iife}
                         findByProps("setString", "getString")?.setString?.(link);
                         showToast("Copied gift link.");
                       } catch (e) {
-                        import_react_native45.Alert.alert("Gift link", link);
+                        import_react_native44.Alert.alert("Gift link", link);
                       }
                     }
                   }) : null,
@@ -73309,7 +73281,7 @@ ${iife}
                   placeholderTextColor: "#777"
                 }, inputKey)
               }),
-              /* @__PURE__ */ jsxs(import_react_native45.View, {
+              /* @__PURE__ */ jsxs(import_react_native44.View, {
                 style: {
                   flexDirection: "row",
                   flexWrap: "wrap",
@@ -73365,7 +73337,7 @@ ${iife}
           !tool || tool === "serverClone" ? /* @__PURE__ */ jsx(ServerCloneSection, {}) : null,
           tool !== "serverClone" ? /* @__PURE__ */ jsx(K2.Section, {
             title: "Account tools",
-            children: /* @__PURE__ */ jsxs(import_react_native45.View, {
+            children: /* @__PURE__ */ jsxs(import_react_native44.View, {
               style: {
                 flexDirection: "row",
                 flexWrap: "wrap",
@@ -73392,7 +73364,7 @@ ${iife}
     });
   }
   function ExtrasPage({ section }) {
-    return /* @__PURE__ */ jsxs(import_react_native45.ScrollView, {
+    return /* @__PURE__ */ jsxs(import_react_native44.ScrollView, {
       keyboardShouldPersistTaps: "handled",
       keyboardDismissMode: "on-drag",
       automaticallyAdjustKeyboardInsets: true,
@@ -73426,7 +73398,7 @@ ${iife}
   function ProfilePluginExtras({ tool }) {
     var K2 = (init_ProfileStudio(), __toCommonJS(ProfileStudio_exports));
     var section = tool === "serverClone" || tool === "leaveServers" || tool === "reset" ? "tools" : "previews";
-    return /* @__PURE__ */ jsx(import_react_native45.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native44.ScrollView, {
       style: {
         flex: 1
       },
@@ -73664,27 +73636,36 @@ ${iife}
         }
         restoreKeptTheme();
         connectRealProfileMenu();
-        yield pullOwnSharedProfile();
+        var initialPull = pullOwnSharedProfile();
         void refreshPublishedBadges(true);
-        import_react_native45.AppState.addEventListener("change", (state2) => {
-          if (state2 !== "active")
-            return;
-          void refreshPublishedBadges(true);
+        import_react_native44.AppState.addEventListener("change", (state2) => {
+          if (state2 === "active")
+            void refreshPublishedBadges(import_react_native44.Platform.OS !== "android");
         });
         if (!sharedSyncTimer)
           sharedSyncTimer = setInterval(() => {
-            if (import_react_native45.AppState.currentState !== "active")
+            if (import_react_native44.AppState.currentState !== "active")
               return;
             void pullOwnSharedProfile().catch((error) => {
               diagnostics.last = error?.message || "Could not refresh Fake Profile";
             });
             refreshSharedProfiles();
-            if (import_react_native45.AppState.currentState === "active")
+            if (import_react_native44.AppState.currentState === "active")
               void refreshPublishedBadges();
-          }, 15e3);
-        if (preview.enabled) {
-          refreshPreview();
-          queueSharedPublish();
+          }, import_react_native44.Platform.OS === "android" ? 3e4 : 15e3);
+        var finishInitialPull = () => {
+          if (preview.enabled) {
+            refreshPreview();
+            queueSharedPublish();
+          }
+        };
+        if (import_react_native44.Platform.OS === "android") {
+          void initialPull.then(finishInitialPull).catch((error) => {
+            diagnostics.last = error?.message || "Could not refresh Fake Profile";
+          });
+        } else {
+          yield initialPull;
+          finishInitialPull();
         }
       } catch (error) {
         diagnostics.last = error?.message || "Could not restore Fake Profile";
@@ -73701,7 +73682,7 @@ ${iife}
           height: Number(asset.height)
         };
       return yield withTimeout(new Promise((resolve, reject) => {
-        import_react_native45.Image.getSize(uri, (width, height) => resolve({
+        import_react_native44.Image.getSize(uri, (width, height) => resolve({
           width,
           height
         }), reject);
@@ -73902,7 +73883,7 @@ ${iife}
     var [url2, setUrl] = (0, import_react16.useState)("");
     var [error, setError] = (0, import_react16.useState)("");
     var tags = availableServerTags(safeStore("UserStore")?.getUsers?.());
-    return /* @__PURE__ */ jsxs(import_react_native45.ScrollView, {
+    return /* @__PURE__ */ jsxs(import_react_native44.ScrollView, {
       contentContainerStyle: {
         padding: 16,
         gap: 16
@@ -73957,7 +73938,7 @@ ${iife}
   }
   function localFamily(style) {
     var id = style?.fontId ?? style?.font_id;
-    if (import_react_native45.Platform.OS !== "android" || !id || id === 11)
+    if (import_react_native44.Platform.OS !== "android" || !id || id === 11)
       return;
     if (!fontFamilies.size)
       for (var choice of nativeNameStyleOptions("fontId")) {
@@ -74024,7 +74005,7 @@ ${iife}
         0.0722
       ][i] * (c2 <= 0.04045 ? c2 / 12.92 : ((c2 + 0.055) / 1.055) ** 2.4);
     }, 0);
-    return /* @__PURE__ */ jsxs(import_react_native45.View, {
+    return /* @__PURE__ */ jsxs(import_react_native44.View, {
       style: {
         padding: 16,
         borderRadius: 12,
@@ -74036,7 +74017,7 @@ ${iife}
           color: "text-muted",
           children: "PREVIEW"
         }),
-        /* @__PURE__ */ jsx(import_react_native45.View, {
+        /* @__PURE__ */ jsx(import_react_native44.View, {
           style: {
             backgroundColor: lum > 0.179 ? "#000000" : "#ffffff",
             padding: 14,
@@ -74047,7 +74028,7 @@ ${iife}
             children: localFamily(styles2) ? /* @__PURE__ */ jsx(Text, {
               color: "text-normal",
               variant: "heading-xl/bold",
-              children: /* @__PURE__ */ jsx(import_react_native45.Text, {
+              children: /* @__PURE__ */ jsx(import_react_native44.Text, {
                 style: {
                   fontFamily: localFamily(styles2),
                   color: "#" + ink.toString(16).padStart(6, "0"),
@@ -74080,6 +74061,40 @@ ${iife}
         /* @__PURE__ */ jsx(Text, {
           variant: "text-xs/normal",
           color: "text-muted",
+          children: nativeNameStyleOptions("fontId").find((o) => o.value === (styles2?.fontId ?? 11))?.label || "Default"
+        }),
+        /* @__PURE__ */ jsx(import_react_native44.View, {
+          style: {
+            flexDirection: "row",
+            flexWrap: "wrap",
+            gap: 10
+          },
+          children: (styles2?.colors?.length ? styles2.colors : [
+            ink
+          ]).map((c2, i) => {
+            var hex2 = "#" + (c2 & 16777215).toString(16).padStart(6, "0");
+            return /* @__PURE__ */ jsx(import_react_native44.View, {
+              style: {
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 5
+              },
+              children: /* @__PURE__ */ jsx(import_react_native44.View, {
+                style: {
+                  width: 22,
+                  height: 22,
+                  borderRadius: 11,
+                  backgroundColor: hex2,
+                  borderWidth: 1,
+                  borderColor: "#939cac"
+                }
+              })
+            }, i);
+          })
+        }),
+        /* @__PURE__ */ jsx(Text, {
+          variant: "text-xs/normal",
+          color: "text-muted",
           children: "Shown in profiles and message author names."
         })
       ]
@@ -74099,7 +74114,7 @@ ${iife}
     var options = nativeNameStyleOptions(field).filter((option) => option.label.toLowerCase().includes(query.trim().toLowerCase()));
     var NativeName = findByProps("AVERAGE_FONT_WIDTH_RATIO")?.default;
     var name = preview.displayName || preview.username || realCurrentUser?.globalName || realCurrentUser?.username || "Your name";
-    return /* @__PURE__ */ jsxs(import_react_native45.ScrollView, {
+    return /* @__PURE__ */ jsxs(import_react_native44.ScrollView, {
       keyboardShouldPersistTaps: "handled",
       contentContainerStyle: {
         padding: 16,
@@ -74147,7 +74162,7 @@ ${iife}
             ...selected,
             [field]: option.value
           };
-          return /* @__PURE__ */ jsx(import_react_native45.View, {
+          return /* @__PURE__ */ jsx(import_react_native44.View, {
             style: {
               borderRadius: 12,
               borderWidth: selected[field] === option.value ? 2 : 0,
@@ -74164,7 +74179,7 @@ ${iife}
                 color: "text-normal",
                 variant: "text-lg/normal",
                 numberOfLines: 1,
-                children: /* @__PURE__ */ jsx(import_react_native45.Text, {
+                children: /* @__PURE__ */ jsx(import_react_native44.Text, {
                   style: {
                     fontFamily: localFamily(style),
                     fontSize: 18
@@ -74385,7 +74400,7 @@ ${iife}
         yield task();
       } catch (error) {
         if (ownerId === currentUserId)
-          import_react_native45.Alert.alert("Templates", /not found/i.test(String(error?.message)) ? "That template doesn't exist or is private." : error?.message || "Something went wrong.");
+          import_react_native44.Alert.alert("Templates", /not found/i.test(String(error?.message)) ? "That template doesn't exist or is private." : error?.message || "Something went wrong.");
       } finally {
         setBusy(false);
       }
@@ -74468,7 +74483,7 @@ ${iife}
       showToast(pubVisibility === "public" ? "Published to templates" : "Template link created");
     })());
     var codeId = shareCodeFrom(code);
-    var pill = (label2, on, onPress) => /* @__PURE__ */ jsx(import_react_native45.Pressable, {
+    var pill = (label2, on, onPress) => /* @__PURE__ */ jsx(import_react_native44.Pressable, {
       onPress,
       style: {
         paddingHorizontal: 12,
@@ -74485,7 +74500,7 @@ ${iife}
         children: label2
       })
     }, label2);
-    return /* @__PURE__ */ jsxs(import_react_native45.View, {
+    return /* @__PURE__ */ jsxs(import_react_native44.View, {
       style: {
         gap: 20
       },
@@ -74494,7 +74509,7 @@ ${iife}
           children: /* @__PURE__ */ jsx(S2.Section, {
             title: "Previewing \u201C" + previewing.name + "\u201D",
             description: "Your profile shows this template right now, only for you. Nothing is saved or synced until you choose Use.",
-            children: /* @__PURE__ */ jsxs(import_react_native45.View, {
+            children: /* @__PURE__ */ jsxs(import_react_native44.View, {
               style: {
                 flexDirection: "row",
                 gap: 8
@@ -74533,7 +74548,7 @@ ${iife}
                   onChangeText: setQuery
                 })
               }),
-              /* @__PURE__ */ jsxs(import_react_native45.View, {
+              /* @__PURE__ */ jsxs(import_react_native44.View, {
                 style: {
                   flexDirection: "row",
                   flexWrap: "wrap",
@@ -74544,7 +74559,7 @@ ${iife}
                   pill("New", sort === "new", () => setSort("new"))
                 ]
               }),
-              /* @__PURE__ */ jsx(import_react_native45.View, {
+              /* @__PURE__ */ jsx(import_react_native44.View, {
                 style: {
                   flexDirection: "row",
                   flexWrap: "wrap",
@@ -74569,7 +74584,7 @@ ${iife}
         }) : null,
         (items || []).map((template) => {
           var p = template.preview || {};
-          return /* @__PURE__ */ jsxs(import_react_native45.View, {
+          return /* @__PURE__ */ jsxs(import_react_native44.View, {
             style: {
               gap: 8
             },
@@ -74584,14 +74599,14 @@ ${iife}
                 bio: template.description || p.bio || void 0,
                 badges: []
               }),
-              /* @__PURE__ */ jsxs(import_react_native45.View, {
+              /* @__PURE__ */ jsxs(import_react_native44.View, {
                 style: {
                   flexDirection: "row",
                   alignItems: "center",
                   gap: 8
                 },
                 children: [
-                  /* @__PURE__ */ jsxs(import_react_native45.View, {
+                  /* @__PURE__ */ jsxs(import_react_native44.View, {
                     style: {
                       flex: 1
                     },
@@ -74645,7 +74660,7 @@ ${iife}
                   onChangeText: setCode
                 })
               }),
-              /* @__PURE__ */ jsxs(import_react_native45.View, {
+              /* @__PURE__ */ jsxs(import_react_native44.View, {
                 style: {
                   flexDirection: "row",
                   gap: 8
@@ -74692,7 +74707,7 @@ ${iife}
                   onChangeText: setPubDescription
                 })
               }),
-              /* @__PURE__ */ jsx(import_react_native45.View, {
+              /* @__PURE__ */ jsx(import_react_native44.View, {
                 style: {
                   flexDirection: "row",
                   flexWrap: "wrap",
@@ -74700,7 +74715,7 @@ ${iife}
                 },
                 children: TEMPLATE_CATEGORIES.map((name) => pill(name, pubCategory === name, () => setPubCategory(name)))
               }),
-              /* @__PURE__ */ jsx(import_react_native45.View, {
+              /* @__PURE__ */ jsx(import_react_native44.View, {
                 style: {
                   flexDirection: "row",
                   flexWrap: "wrap",
@@ -74815,7 +74830,7 @@ ${iife}
         yield task();
       } catch (error) {
         if (ownerId === currentUserId)
-          import_react_native45.Alert.alert(title, error?.message || "Something went wrong.");
+          import_react_native44.Alert.alert(title, error?.message || "Something went wrong.");
       } finally {
         setBusy(false);
       }
@@ -74910,7 +74925,7 @@ ${iife}
       } catch (e) {
       }
     };
-    var remove = (item) => import_react_native45.Alert.alert("Delete \u201C" + item.name + "\u201D?", "This saved copy is removed. Your current profile stays as it is.", [
+    var remove = (item) => import_react_native44.Alert.alert("Delete \u201C" + item.name + "\u201D?", "This saved copy is removed. Your current profile stays as it is.", [
       {
         text: "Cancel",
         style: "cancel"
@@ -74953,7 +74968,7 @@ ${iife}
       } : item));
       setRenaming(null);
     };
-    return /* @__PURE__ */ jsxs(import_react_native45.View, {
+    return /* @__PURE__ */ jsxs(import_react_native44.View, {
       style: {
         gap: 20
       },
@@ -75056,7 +75071,7 @@ ${iife}
           var active = JSON.stringify(savedSnapshot(data)) === currentJson;
           var appearance = studioPreviewAppearance(data, realUser);
           var badges = studioBadgeIcons(data, ownerId ?? "");
-          return /* @__PURE__ */ jsxs(import_react_native45.View, {
+          return /* @__PURE__ */ jsxs(import_react_native44.View, {
             style: {
               gap: 10
             },
@@ -75075,7 +75090,7 @@ ${iife}
                   details: data.customActivity.details
                 } : null
               }),
-              /* @__PURE__ */ jsxs(import_react_native45.View, {
+              /* @__PURE__ */ jsxs(import_react_native44.View, {
                 style: {
                   flexDirection: "row",
                   alignItems: "center",
@@ -75083,7 +75098,7 @@ ${iife}
                   paddingHorizontal: 2
                 },
                 children: [
-                  /* @__PURE__ */ jsxs(import_react_native45.View, {
+                  /* @__PURE__ */ jsxs(import_react_native44.View, {
                     style: {
                       flex: 1,
                       gap: 2
@@ -75138,7 +75153,7 @@ ${iife}
                   }) : null
                 ]
               }),
-              /* @__PURE__ */ jsxs(import_react_native45.View, {
+              /* @__PURE__ */ jsxs(import_react_native44.View, {
                 style: {
                   flexDirection: "row",
                   gap: 8
@@ -75169,7 +75184,7 @@ ${iife}
               }),
               expanded2 === item.id ? /* @__PURE__ */ jsxs(Fragment, {
                 children: [
-                  /* @__PURE__ */ jsxs(import_react_native45.View, {
+                  /* @__PURE__ */ jsxs(import_react_native44.View, {
                     style: {
                       flexDirection: "row",
                       flexWrap: "wrap",
@@ -75201,7 +75216,7 @@ ${iife}
                       })
                     ]
                   }),
-                  /* @__PURE__ */ jsxs(import_react_native45.View, {
+                  /* @__PURE__ */ jsxs(import_react_native44.View, {
                     style: {
                       flexDirection: "row",
                       flexWrap: "wrap",
@@ -75224,7 +75239,7 @@ ${iife}
                       })
                     ]
                   }),
-                  sharing === item.id ? /* @__PURE__ */ jsxs(import_react_native45.View, {
+                  sharing === item.id ? /* @__PURE__ */ jsxs(import_react_native44.View, {
                     style: {
                       gap: 8
                     },
@@ -75248,7 +75263,7 @@ ${iife}
                           item.share.id
                         ]
                       }) : null,
-                      /* @__PURE__ */ jsxs(import_react_native45.View, {
+                      /* @__PURE__ */ jsxs(import_react_native44.View, {
                         style: {
                           flexDirection: "row",
                           gap: 8
@@ -75522,68 +75537,212 @@ ${iife}
       onPress
     });
   }
+  function hsvToHex(hue, saturation, brightness) {
+    var s = saturation / 100;
+    var v1 = brightness / 100;
+    var chroma5 = v1 * s;
+    var x2 = chroma5 * (1 - Math.abs(hue / 60 % 2 - 1));
+    var match = v1 - chroma5;
+    var [r, g2, b3] = hue < 60 ? [
+      chroma5,
+      x2,
+      0
+    ] : hue < 120 ? [
+      x2,
+      chroma5,
+      0
+    ] : hue < 180 ? [
+      0,
+      chroma5,
+      x2
+    ] : hue < 240 ? [
+      0,
+      x2,
+      chroma5
+    ] : hue < 300 ? [
+      x2,
+      0,
+      chroma5
+    ] : [
+      chroma5,
+      0,
+      x2
+    ];
+    return `#${[
+      r,
+      g2,
+      b3
+    ].map((channel) => Math.round((channel + match) * 255).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+  }
+  function hexToHsv(value) {
+    var number = colorNumber(value) ?? 5793266;
+    var r = (number >> 16 & 255) / 255;
+    var g2 = (number >> 8 & 255) / 255;
+    var b3 = (number & 255) / 255;
+    var max = Math.max(r, g2, b3), min = Math.min(r, g2, b3), delta = max - min;
+    var hue = 0;
+    if (delta)
+      hue = max === r ? 60 * ((g2 - b3) / delta % 6) : max === g2 ? 60 * ((b3 - r) / delta + 2) : 60 * ((r - g2) / delta + 4);
+    if (hue < 0)
+      hue += 360;
+    return {
+      hue,
+      saturation: max ? delta / max * 100 : 0,
+      brightness: max * 100
+    };
+  }
   function ColorPickerRow({ label: label2, value, onOpen }) {
     return /* @__PURE__ */ jsx(TableRow3, {
       arrow: true,
       label: label2,
-      subLabel: "Choose a preset or enter an exact hex color",
-      trailing: /* @__PURE__ */ jsx(TableRow3.TrailingText, {
-        text: value.toUpperCase()
+      trailing: /* @__PURE__ */ jsx(import_react_native44.View, {
+        style: {
+          width: 32,
+          height: 32,
+          borderRadius: 10,
+          borderWidth: 1,
+          borderColor: "#939cac",
+          backgroundColor: hsvToHex(...Object.values(hexToHsv(value)))
+        }
       }),
       onPress: onOpen
     });
   }
   function CustomColorPicker({ title, initialColor, onApply }) {
-    var [color, setColor] = (0, import_react16.useState)(initialColor);
-    return /* @__PURE__ */ jsxs(import_react_native45.ScrollView, {
+    var [tone, setTone] = (0, import_react16.useState)(() => hexToHsv(initialColor));
+    var widths = (0, import_react16.useRef)({});
+    var paint = (t) => hsvToHex(t.hue, t.saturation, t.brightness);
+    var color = paint(tone);
+    return /* @__PURE__ */ jsxs(import_react_native44.ScrollView, {
       contentContainerStyle: {
-        padding: 12,
+        padding: 16,
         paddingBottom: 48,
-        gap: 24
+        gap: 16
       },
-      keyboardShouldPersistTaps: "handled",
       children: [
-        /* @__PURE__ */ jsx(Card2, {
-          children: /* @__PURE__ */ jsxs(import_react_native45.View, {
+        /* @__PURE__ */ jsx(Text, {
+          variant: "heading-md/semibold",
+          children: title
+        }),
+        /* @__PURE__ */ jsx(import_react_native44.View, {
+          style: {
+            height: 72,
+            borderRadius: 14,
+            backgroundColor: color
+          }
+        }),
+        /* @__PURE__ */ jsx(import_react_native44.View, {
+          style: {
+            flexDirection: "row",
+            flexWrap: "wrap",
+            gap: 8
+          },
+          children: PROFILE_COLORS.map((c2) => /* @__PURE__ */ jsx(import_react_native44.Pressable, {
+            accessibilityRole: "button",
+            accessibilityLabel: "Preset " + c2,
+            onPress: () => setTone(hexToHsv(c2)),
             style: {
-              padding: 16,
-              gap: 12
+              backgroundColor: c2,
+              width: 40,
+              height: 40,
+              borderRadius: 20,
+              borderWidth: c2 === color ? 4 : 1,
+              borderColor: "#929ab2"
+            }
+          }, c2))
+        }),
+        [
+          "hue",
+          "saturation",
+          "brightness"
+        ].map((key) => {
+          var max = key === "hue" ? 359 : 100;
+          var adjust = (v1) => setTone((t) => ({
+            ...t,
+            [key]: Math.min(max, Math.max(0, Math.round(v1)))
+          }));
+          var touch = (e) => {
+            if (widths.current[key])
+              adjust(max * e.nativeEvent.locationX / widths.current[key]);
+          };
+          return /* @__PURE__ */ jsxs(import_react_native44.View, {
+            style: {
+              gap: 8
             },
             children: [
               /* @__PURE__ */ jsx(Text, {
-                variant: "heading-md/semibold",
-                children: title
+                variant: "text-md/medium",
+                children: key[0].toUpperCase() + key.slice(1)
               }),
-              /* @__PURE__ */ jsx(TextInput5, {
-                accessibilityLabel: "Exact hex color",
-                value: color,
-                placeholder: "#5865F2",
-                autoCapitalize: "characters",
-                autoCorrect: false,
-                maxLength: 7,
-                onChangeText: setColor
-              }),
-              /* @__PURE__ */ jsx(Button2, {
-                text: "Apply color",
-                variant: "secondary",
-                disabled: colorNumber(color) == null,
-                onPress: () => onApply(color.toUpperCase())
+              /* @__PURE__ */ jsx(import_react_native44.View, {
+                accessible: true,
+                accessibilityRole: "adjustable",
+                accessibilityLabel: key,
+                accessibilityValue: {
+                  min: 0,
+                  max,
+                  now: Math.round(tone[key])
+                },
+                accessibilityActions: [
+                  {
+                    name: "increment"
+                  },
+                  {
+                    name: "decrement"
+                  }
+                ],
+                onAccessibilityAction: (e) => adjust(tone[key] + (e.nativeEvent.actionName === "increment" ? 1 : -1)),
+                onLayout: (e) => {
+                  widths.current[key] = e.nativeEvent.layout.width;
+                },
+                onStartShouldSetResponder: () => true,
+                onResponderGrant: touch,
+                onResponderMove: touch,
+                style: {
+                  height: 44
+                },
+                children: /* @__PURE__ */ jsxs(import_react_native44.View, {
+                  pointerEvents: "none",
+                  style: {
+                    flexDirection: "row",
+                    height: 40,
+                    borderRadius: 10,
+                    overflow: "hidden"
+                  },
+                  children: [
+                    Array.from({
+                      length: 36
+                    }, (_2, i) => /* @__PURE__ */ jsx(import_react_native44.View, {
+                      style: {
+                        flex: 1,
+                        backgroundColor: key === "hue" ? hsvToHex(i * 10, 100, 100) : paint({
+                          ...tone,
+                          [key]: max * i / 35
+                        })
+                      }
+                    }, i)),
+                    /* @__PURE__ */ jsx(import_react_native44.View, {
+                      style: {
+                        position: "absolute",
+                        left: tone[key] / max * 96 + "%",
+                        width: "4%",
+                        height: 40,
+                        borderWidth: 3,
+                        borderColor: "white",
+                        backgroundColor: "#0003",
+                        borderRadius: 6
+                      }
+                    })
+                  ]
+                })
               })
             ]
-          })
+          }, key);
         }),
-        /* @__PURE__ */ jsx(TableRadioGroup2, {
-          title: "Presets",
-          value: color.toUpperCase(),
-          onChange: setColor,
-          hasIcons: true,
-          children: PROFILE_COLORS.map((preset) => /* @__PURE__ */ jsx(TableRadioRow2, {
-            label: preset,
-            icon: /* @__PURE__ */ jsx(TableRow3.Icon, {
-              source: (init_assets(), __toCommonJS(assets_exports)).findAssetId("PaintPaletteIcon") || (init_assets(), __toCommonJS(assets_exports)).findAssetId("SettingsIcon")
-            }),
-            value: preset
-          }, preset))
+        /* @__PURE__ */ jsx(Button2, {
+          text: "Apply color",
+          variant: "primary",
+          onPress: () => onApply(color)
         })
       ]
     });
@@ -75668,7 +75827,7 @@ ${iife}
       } catch (error) {
         diagnostics.last = error?.message || "Could not open the picker.";
         redraw();
-        import_react_native45.Alert.alert("FakeProfile", diagnostics.last);
+        import_react_native44.Alert.alert("FakeProfile", diagnostics.last);
       }
     })();
     var clearMedia = (field) => {
@@ -75764,7 +75923,7 @@ ${iife}
           ]
         });
       } catch (error) {
-        import_react_native45.Alert.alert("Couldn't open badges", error?.message || "Try opening the editor again.");
+        import_react_native44.Alert.alert("Couldn't open badges", error?.message || "Try opening the editor again.");
       }
     };
     var chooseGiftBadge = () => {
@@ -75800,7 +75959,7 @@ ${iife}
     };
     var MediaEditor = ({ label: label2, field, banner = false }) => {
       var value = preview[field];
-      return /* @__PURE__ */ jsxs(import_react_native45.View, {
+      return /* @__PURE__ */ jsxs(import_react_native44.View, {
         style: {
           width: "100%",
           gap: 9,
@@ -75821,7 +75980,7 @@ ${iife}
             },
             children: "Choose an image up to 5 MB. For animated GIFs, select the original file."
           }),
-          /* @__PURE__ */ jsxs(import_react_native45.View, {
+          /* @__PURE__ */ jsxs(import_react_native44.View, {
             style: {
               width: "100%",
               gap: 8
@@ -75840,7 +75999,7 @@ ${iife}
                 label: "Upload on website",
                 muted: true,
                 onPress: () => {
-                  void require_react_native().Linking.openURL("https://getcloudcord.com/upload").catch(() => import_react_native45.Alert.alert("Couldn't open uploads", "Open getcloudcord.com/upload in your browser."));
+                  void require_react_native().Linking.openURL("https://getcloudcord.com/upload").catch(() => import_react_native44.Alert.alert("Couldn't open uploads", "Open getcloudcord.com/upload in your browser."));
                 }
               }),
               /* @__PURE__ */ jsx(ActionButton, {
@@ -75855,13 +76014,13 @@ ${iife}
                     refreshPreview();
                     redraw();
                   } catch (error) {
-                    import_react_native45.Alert.alert("Couldn't refresh", error?.message || "Try again later.");
+                    import_react_native44.Alert.alert("Couldn't refresh", error?.message || "Try again later.");
                   }
                 })())()
               })
             ]
           }),
-          value?.uri && /* @__PURE__ */ jsxs(import_react_native45.View, {
+          value?.uri && /* @__PURE__ */ jsxs(import_react_native44.View, {
             style: {
               width: "100%",
               borderRadius: 12,
@@ -75869,7 +76028,7 @@ ${iife}
               backgroundColor: "#1e1f22"
             },
             children: [
-              /* @__PURE__ */ jsx(import_react_native45.View, {
+              /* @__PURE__ */ jsx(import_react_native44.View, {
                 style: banner ? {
                   width: "100%",
                   aspectRatio: 2.5,
@@ -75882,7 +76041,7 @@ ${iife}
                   alignSelf: "center",
                   marginVertical: 12
                 },
-                children: /* @__PURE__ */ jsx(import_react_native45.Image, {
+                children: /* @__PURE__ */ jsx(import_react_native44.Image, {
                   source: {
                     uri: value.uri
                   },
@@ -75893,7 +76052,7 @@ ${iife}
                   }
                 })
               }),
-              /* @__PURE__ */ jsxs(import_react_native45.View, {
+              /* @__PURE__ */ jsxs(import_react_native44.View, {
                 style: {
                   flexDirection: "row",
                   alignItems: "center",
@@ -76012,13 +76171,13 @@ ${iife}
     var appearance = studioPreviewAppearance(preview, realCurrentUser);
     var syncLabel = profileSyncLabel();
     var canSync = Boolean(currentUserId && preview.enabled && !Reflect.get(rootSettings, "fakeProfilePreviewBackup") && syncLabel !== "Syncing\u2026" && syncLabel !== "Retry scheduled");
-    return /* @__PURE__ */ jsxs(import_react_native45.View, {
+    return /* @__PURE__ */ jsxs(import_react_native44.View, {
       style: {
         flex: 1
       },
       children: [
         /* @__PURE__ */ jsx(K2.CloudSky, {}),
-        /* @__PURE__ */ jsx(import_react_native45.ScrollView, {
+        /* @__PURE__ */ jsx(import_react_native44.ScrollView, {
           style: {
             flex: 1,
             width: "100%"
@@ -76032,7 +76191,7 @@ ${iife}
             paddingBottom: 48
           },
           keyboardShouldPersistTaps: "handled",
-          children: /* @__PURE__ */ jsxs(import_react_native45.View, {
+          children: /* @__PURE__ */ jsxs(import_react_native44.View, {
             style: {
               width: "100%",
               gap: 14
@@ -76049,7 +76208,7 @@ ${iife}
                 onQuickLook: () => setShowPreview(!showPreview)
               }),
               showPreview ? /* @__PURE__ */ jsx(Card2, {
-                children: /* @__PURE__ */ jsx(import_react_native45.View, {
+                children: /* @__PURE__ */ jsx(import_react_native44.View, {
                   style: {
                     padding: 16
                   },
@@ -76070,7 +76229,7 @@ ${iife}
               }) : null,
               /* @__PURE__ */ jsx(Card2, {
                 border: "strong",
-                children: /* @__PURE__ */ jsxs(import_react_native45.View, {
+                children: /* @__PURE__ */ jsxs(import_react_native44.View, {
                   style: {
                     padding: 16,
                     gap: 24
@@ -76108,7 +76267,7 @@ ${iife}
                       description: "Font, effect and colors for your display name.",
                       children: [
                         /* @__PURE__ */ jsx(NameStylePreview, {}),
-                        /* @__PURE__ */ jsxs(import_react_native45.View, {
+                        /* @__PURE__ */ jsxs(import_react_native44.View, {
                           style: {
                             borderRadius: 16,
                             overflow: "hidden"
@@ -76222,7 +76381,7 @@ ${iife}
                                 placeholderTextColor: "#777"
                               })
                             }),
-                            /* @__PURE__ */ jsx(import_react_native45.View, {
+                            /* @__PURE__ */ jsx(import_react_native44.View, {
                               style: {
                                 borderRadius: 16,
                                 overflow: "hidden"
@@ -76287,7 +76446,7 @@ ${iife}
                               }
                             }
                             if (!uri) {
-                              import_react_native45.Alert.alert("No profile picture", "Set a profile picture first.");
+                              import_react_native44.Alert.alert("No profile picture", "Set a profile picture first.");
                               return;
                             }
                             update("bannerMedia", {
@@ -76420,7 +76579,7 @@ ${iife}
                           onPress: () => _async_to_generator(function* () {
                             var target = resolveCopyTarget(copyId);
                             if (!target) {
-                              import_react_native45.Alert.alert("Couldn't find that person", "Use their user ID (long-press them \u2192 Copy User ID), or the username of someone you share a server with.");
+                              import_react_native44.Alert.alert("Couldn't find that person", "Use their user ID (long-press them \u2192 Copy User ID), or the username of someone you share a server with.");
                               return;
                             }
                             setCopying(true);
@@ -76440,7 +76599,7 @@ ${iife}
                               redraw();
                               showToast("Copied " + (copied.displayName || copied.username || "their profile"));
                             } catch (error) {
-                              import_react_native45.Alert.alert("Couldn't copy", error?.message || "Try again.");
+                              import_react_native44.Alert.alert("Couldn't copy", error?.message || "Try again.");
                             } finally {
                               setCopying(false);
                             }
@@ -76459,7 +76618,7 @@ ${iife}
               }),
               activeTab === "cosmetics" ? /* @__PURE__ */ jsx(Card2, {
                 border: "strong",
-                children: /* @__PURE__ */ jsxs(import_react_native45.View, {
+                children: /* @__PURE__ */ jsxs(import_react_native44.View, {
                   style: {
                     padding: 16,
                     gap: 24
@@ -76600,7 +76759,7 @@ ${iife}
               }) : null,
               /* @__PURE__ */ jsx(Card2, {
                 border: "strong",
-                children: /* @__PURE__ */ jsxs(import_react_native45.View, {
+                children: /* @__PURE__ */ jsxs(import_react_native44.View, {
                   style: {
                     padding: 16,
                     gap: 24
@@ -76747,7 +76906,7 @@ ${iife}
               }),
               /* @__PURE__ */ jsx(Card2, {
                 border: "strong",
-                children: /* @__PURE__ */ jsx(import_react_native45.View, {
+                children: /* @__PURE__ */ jsx(import_react_native44.View, {
                   style: {
                     padding: 16,
                     gap: 24
@@ -76772,7 +76931,7 @@ ${iife}
               }),
               /* @__PURE__ */ jsx(Card2, {
                 border: "strong",
-                children: /* @__PURE__ */ jsxs(import_react_native45.View, {
+                children: /* @__PURE__ */ jsxs(import_react_native44.View, {
                   style: {
                     padding: 16,
                     gap: 24
@@ -76834,18 +76993,18 @@ ${iife}
                               ...change
                             }
                           }));
-                          return /* @__PURE__ */ jsxs(import_react_native45.View, {
+                          return /* @__PURE__ */ jsxs(import_react_native44.View, {
                             style: {
                               gap: 12
                             },
                             children: [
-                              /* @__PURE__ */ jsx(import_react_native45.ScrollView, {
+                              /* @__PURE__ */ jsx(import_react_native44.ScrollView, {
                                 horizontal: true,
                                 keyboardShouldPersistTaps: "handled",
                                 contentContainerStyle: {
                                   gap: 8
                                 },
-                                children: picks.map(([id, name, , uri]) => /* @__PURE__ */ jsx(import_react_native45.Pressable, {
+                                children: picks.map(([id, name, , uri]) => /* @__PURE__ */ jsx(import_react_native44.Pressable, {
                                   accessibilityLabel: name,
                                   accessibilityRole: "button",
                                   accessibilityState: {
@@ -76857,7 +77016,7 @@ ${iife}
                                     borderRadius: 12,
                                     backgroundColor: id === key ? "#5865f24a" : "#8899aa1a"
                                   },
-                                  children: /* @__PURE__ */ jsx(import_react_native45.Image, {
+                                  children: /* @__PURE__ */ jsx(import_react_native44.Image, {
                                     source: {
                                       uri
                                     },
@@ -76868,7 +77027,7 @@ ${iife}
                                   })
                                 }, id))
                               }),
-                              /* @__PURE__ */ jsxs(import_react_native45.View, {
+                              /* @__PURE__ */ jsxs(import_react_native44.View, {
                                 style: {
                                   borderRadius: 16,
                                   padding: 16,
@@ -76936,7 +77095,7 @@ ${iife}
                             ]
                           }, key);
                         })(),
-                        preview.selectedBadges?.oldname ? /* @__PURE__ */ jsxs(import_react_native45.View, {
+                        preview.selectedBadges?.oldname ? /* @__PURE__ */ jsxs(import_react_native44.View, {
                           style: {
                             gap: 8,
                             marginTop: 4
@@ -76991,7 +77150,7 @@ ${iife}
                             }))
                           ]
                         }),
-                        preview.nitroEnabled ? /* @__PURE__ */ jsxs(import_react_native45.View, {
+                        preview.nitroEnabled ? /* @__PURE__ */ jsxs(import_react_native44.View, {
                           style: {
                             gap: 8
                           },
@@ -77076,7 +77235,7 @@ ${iife}
                         var badge = ACTIVITY_BADGES.find((item) => item.key === group.id);
                         var tierIndex = picked && badge ? badge.tiers.findIndex(([name]) => name === picked.name) : -1;
                         var unit = group.id === "account_age" ? "Years" : group.id === "game_variety" ? "Games played" : "Hours";
-                        return /* @__PURE__ */ jsxs(import_react_native45.View, {
+                        return /* @__PURE__ */ jsxs(import_react_native44.View, {
                           style: {
                             gap: 8
                           },
@@ -77106,7 +77265,7 @@ ${iife}
                                 }
                               })
                             }),
-                            badge && preview.activityAmounts?.[group.id] != null ? /* @__PURE__ */ jsxs(import_react_native45.View, {
+                            badge && preview.activityAmounts?.[group.id] != null ? /* @__PURE__ */ jsxs(import_react_native44.View, {
                               style: {
                                 gap: 8,
                                 padding: 12,
@@ -77164,7 +77323,7 @@ ${iife}
                       title: "Badge order",
                       description: "Top to bottom is the order on your profile.",
                       children: [
-                        editableBadgeRows().map((badge, index, rows) => /* @__PURE__ */ jsxs(import_react_native45.View, {
+                        editableBadgeRows().map((badge, index, rows) => /* @__PURE__ */ jsxs(import_react_native44.View, {
                           style: {
                             flexDirection: "row",
                             alignItems: "center",
@@ -77172,7 +77331,7 @@ ${iife}
                             paddingVertical: 6
                           },
                           children: [
-                            /* @__PURE__ */ jsx(import_react_native45.Image, {
+                            /* @__PURE__ */ jsx(import_react_native44.Image, {
                               source: badge.source || {
                                 uri: badge.iconSrc || (/^[a-f0-9]{32}$/i.test(badge.icon || "") ? `https://cdn.discordapp.com/badge-icons/${badge.icon}.png` : badge.icon)
                               },
@@ -77186,7 +77345,7 @@ ${iife}
                               },
                               resizeMode: "contain"
                             }),
-                            /* @__PURE__ */ jsx(import_react_native45.View, {
+                            /* @__PURE__ */ jsx(import_react_native44.View, {
                               style: {
                                 flex: 1
                               },
@@ -77198,7 +77357,7 @@ ${iife}
                                 children: badge.description || badge.id.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase())
                               })
                             }),
-                            /* @__PURE__ */ jsx(import_react_native45.Pressable, {
+                            /* @__PURE__ */ jsx(import_react_native44.Pressable, {
                               accessibilityRole: "button",
                               accessibilityLabel: preview.hiddenBadgeIds.includes(badge.id) ? "Show badge" : "Hide badge",
                               onPress: () => update("hiddenBadgeIds", preview.hiddenBadgeIds.includes(badge.id) ? preview.hiddenBadgeIds.filter((id) => id !== badge.id) : [
@@ -77219,7 +77378,7 @@ ${iife}
                             [
                               -1,
                               1
-                            ].map((direction) => /* @__PURE__ */ jsx(import_react_native45.Pressable, {
+                            ].map((direction) => /* @__PURE__ */ jsx(import_react_native44.Pressable, {
                               accessibilityRole: "button",
                               accessibilityLabel: direction === -1 ? "Move badge up" : "Move badge down",
                               disabled: direction === -1 ? index === 0 : index === rows.length - 1,
@@ -77253,7 +77412,7 @@ ${iife}
               }),
               /* @__PURE__ */ jsx(Card2, {
                 border: "strong",
-                children: /* @__PURE__ */ jsx(import_react_native45.View, {
+                children: /* @__PURE__ */ jsx(import_react_native44.View, {
                   style: {
                     padding: 16,
                     gap: 12
@@ -77386,7 +77545,7 @@ ${iife}
               }),
               expanded2.custom ? /* @__PURE__ */ jsx(Card2, {
                 border: "strong",
-                children: /* @__PURE__ */ jsx(import_react_native45.View, {
+                children: /* @__PURE__ */ jsx(import_react_native44.View, {
                   style: {
                     padding: 16
                   },
@@ -77521,7 +77680,7 @@ ${iife}
               }) : null,
               /* @__PURE__ */ jsx(Card2, {
                 border: "strong",
-                children: /* @__PURE__ */ jsxs(import_react_native45.View, {
+                children: /* @__PURE__ */ jsxs(import_react_native44.View, {
                   style: {
                     padding: 16,
                     gap: 12
@@ -77582,12 +77741,12 @@ ${iife}
                         try {
                           var confirmed = yield publishSharedProfile();
                           if (confirmed && currentUserId === ownerId && profileSyncLabel() === "Synced")
-                            import_react_native45.Alert.alert("Profile synced", "CloudCord accepted the current profile for sharing.");
+                            import_react_native44.Alert.alert("Profile synced", "CloudCord accepted the current profile for sharing.");
                         } catch (error) {
                           if (currentUserId !== ownerId || rootSettings.fakeProfileLocalOnly)
                             return;
                           diagnostics.last = error?.message || "Could not sync this profile";
-                          import_react_native45.Alert.alert("FakeProfile", diagnostics.last);
+                          import_react_native44.Alert.alert("FakeProfile", diagnostics.last);
                         }
                         redraw();
                       })())()
@@ -77602,7 +77761,7 @@ ${iife}
               }),
               showDetails ? /* @__PURE__ */ jsx(Card2, {
                 border: "strong",
-                children: /* @__PURE__ */ jsxs(import_react_native45.View, {
+                children: /* @__PURE__ */ jsxs(import_react_native44.View, {
                   style: {
                     padding: 14,
                     gap: 5
@@ -77732,7 +77891,7 @@ ${iife}
             return ActionButton;
           },
           get Alert() {
-            return import_react_native45.Alert;
+            return import_react_native44.Alert;
           },
           get BADGES() {
             return BADGES;
@@ -77774,7 +77933,7 @@ ${iife}
             return GIFT_LEVELS;
           },
           get Image() {
-            return import_react_native45.Image;
+            return import_react_native44.Image;
           },
           get LocalProfiles() {
             return LocalProfiles2;
@@ -77801,7 +77960,7 @@ ${iife}
             return PRESENCE_STATUSES;
           },
           get Pressable() {
-            return import_react_native45.Pressable;
+            return import_react_native44.Pressable;
           },
           get ProfileTemplates() {
             return ProfileTemplates;
@@ -77813,7 +77972,7 @@ ${iife}
             return SavedProfiles;
           },
           get ScrollView() {
-            return import_react_native45.ScrollView;
+            return import_react_native44.ScrollView;
           },
           get ServerTagPicker() {
             return ServerTagPicker;
@@ -77828,7 +77987,7 @@ ${iife}
             return ToggleRow;
           },
           get View() {
-            return import_react_native45.View;
+            return import_react_native44.View;
           },
           get applyFakeNitro() {
             return applyFakeNitro;
@@ -78040,7 +78199,7 @@ ${iife}
               setBuiltInEnabled("gift", value);
           },
           get Alert() {
-            return import_react_native45.Alert;
+            return import_react_native44.Alert;
           },
           get Button() {
             return Button2;
@@ -78052,13 +78211,13 @@ ${iife}
             return GIFT_STYLES;
           },
           get ScrollView() {
-            return import_react_native45.ScrollView;
+            return import_react_native44.ScrollView;
           },
           get Text() {
             return Text;
           },
           get View() {
-            return import_react_native45.View;
+            return import_react_native44.View;
           },
           get addFakeFriendRequest() {
             return addFakeFriendRequest;
@@ -78101,13 +78260,13 @@ ${iife}
               setBuiltInEnabled("nitro", value);
           },
           get ScrollView() {
-            return import_react_native45.ScrollView;
+            return import_react_native44.ScrollView;
           },
           get ToggleRow() {
             return ToggleRow;
           },
           get View() {
-            return import_react_native45.View;
+            return import_react_native44.View;
           },
           get addFakeFriendRequest() {
             return addFakeFriendRequest;
@@ -78140,10 +78299,10 @@ ${iife}
             return Button2;
           },
           get Pressable() {
-            return import_react_native45.Pressable;
+            return import_react_native44.Pressable;
           },
           get ScrollView() {
-            return import_react_native45.ScrollView;
+            return import_react_native44.ScrollView;
           },
           get Text() {
             return Text;
@@ -78155,7 +78314,7 @@ ${iife}
             return ToggleRow;
           },
           get View() {
-            return import_react_native45.View;
+            return import_react_native44.View;
           },
           get VisualRolesEditor() {
             return VisualRolesEditor;
@@ -78206,10 +78365,10 @@ ${iife}
             return Button2;
           },
           get Pressable() {
-            return import_react_native45.Pressable;
+            return import_react_native44.Pressable;
           },
           get ScrollView() {
-            return import_react_native45.ScrollView;
+            return import_react_native44.ScrollView;
           },
           get Text() {
             return Text;
@@ -78221,7 +78380,7 @@ ${iife}
             return ToggleRow;
           },
           get View() {
-            return import_react_native45.View;
+            return import_react_native44.View;
           },
           get VisualRolesEditor() {
             return VisualRolesEditor;
@@ -78272,10 +78431,10 @@ ${iife}
             return Button2;
           },
           get Pressable() {
-            return import_react_native45.Pressable;
+            return import_react_native44.Pressable;
           },
           get ScrollView() {
-            return import_react_native45.ScrollView;
+            return import_react_native44.ScrollView;
           },
           get Text() {
             return Text;
@@ -78287,7 +78446,7 @@ ${iife}
             return ToggleRow;
           },
           get View() {
-            return import_react_native45.View;
+            return import_react_native44.View;
           },
           get VisualRolesEditor() {
             return VisualRolesEditor;
@@ -78338,13 +78497,13 @@ ${iife}
             return Button2;
           },
           get ScrollView() {
-            return import_react_native45.ScrollView;
+            return import_react_native44.ScrollView;
           },
           get Text() {
             return Text;
           },
           get View() {
-            return import_react_native45.View;
+            return import_react_native44.View;
           },
           get addFakeFriendRequest() {
             return addFakeFriendRequest;
@@ -78395,7 +78554,7 @@ ${iife}
             return MAX_FAKE_PEOPLE;
           },
           get ScrollView() {
-            return import_react_native45.ScrollView;
+            return import_react_native44.ScrollView;
           },
           get Text() {
             return Text;
@@ -78404,7 +78563,7 @@ ${iife}
             return TextInput5;
           },
           get View() {
-            return import_react_native45.View;
+            return import_react_native44.View;
           },
           get addFakeFriendRequest() {
             return addFakeFriendRequest;
@@ -78464,13 +78623,13 @@ ${iife}
             return Button2;
           },
           get ScrollView() {
-            return import_react_native45.ScrollView;
+            return import_react_native44.ScrollView;
           },
           get Text() {
             return Text;
           },
           get View() {
-            return import_react_native45.View;
+            return import_react_native44.View;
           },
           get addFakeFriendRequest() {
             return addFakeFriendRequest;
@@ -78512,7 +78671,7 @@ ${iife}
             return Button2;
           },
           get ScrollView() {
-            return import_react_native45.ScrollView;
+            return import_react_native44.ScrollView;
           },
           get Text() {
             return Text;
@@ -78521,7 +78680,7 @@ ${iife}
             return TextInput5;
           },
           get View() {
-            return import_react_native45.View;
+            return import_react_native44.View;
           },
           get addFakeFriendRequest() {
             return addFakeFriendRequest;
@@ -78571,7 +78730,7 @@ ${iife}
         };
     }
   }
-  var import_react16, import_react_native45, EXPERIMENTAL_BADGE_GROUPS, EVENT_BADGES, EXTRA_BADGES, BADGES, GIFT_LEVELS, CLOUDCORD_BADGE_ICON, CLOUDCORD_STAFF_ROLES, useBadgesModule2, useUserProfileModule, useDisplayProfileModule, badgeRenderProps, simpleSheets, LinearGradient, NITRO_DURATIONS, BOOST_DURATIONS, NITRO_ICONS, NITRO_LABELS, BOOST_ICONS, BOOST_ICON_BY_MONTHS, rootSettings, defaultPreview, preview, configReady, initPromise, realCordSyncTimer, realCordManagedPlugins, realCordConfigFingerprint, REALCORD_NITRO_MONTHS, diagnostics, initialized, currentUserId, realCurrentUser, readNativeProfile, readNativePresence, userCache, profileCache, SHARED_PROFILE_API, sharedProfiles, sharedProfileFetchedAt, sharedRequests, publishTimer, sharedSyncTimer, fakeProfileEditorOpen, suppressOwnPullUntil, mediaSelections, REPLACE_BADGES_SYNC_ID, activeMobileTemplate, profileSyncFeedback, profileSyncRetry, profileSyncListeners, sharedProfileSeenAt, SHARED_RECENT_PROFILE_LIMIT, SHARED_PROFILE_CACHE_LIMIT, sharedRenderTimer, realProfileMenuConnected, checkingPrivacy, mergedOverrides, sharedUserPresentation, sharedDecorations, collectiblesCatalog, collectiblesRequest, collectiblesGeneration, decorationRequest, publishedBadges, publishedBadgeRequest, publishedBadgeFetchedAt, nativeBadgeRows, NATIVE_BADGE_IDS, DIRECTORY_BADGE_IDS, BOOST_MONTHS, DIRECTORY_ONLY_BADGES, shortDate, ACTIVITY_BADGES, ACTIVITY_ICON_HASHES, originalProfileBadges, restoredProfileBadges, KNOWN_BADGE_INFO, nativeBadgeDirectories, badgeDirectoryReplays, queuedBadgeDirectoryReplays, nativeBadgeHooksInstalled, identityRefreshers, identityRenderers, socialRenderers, socialWrapperTypes, EXTRAS_KEY, NITRO_APP_ID, NITRO_SKU, NITRO_BASIC_SKU, GIFT_PLANS, GIFT_STYLES, fakeRequestIds, localRequestActions, ownedNitroOverride, shopPaused, shopResumeTimer, resumeAfterShop, pauseForShop, rememberTheme, themeTimer, restoreKeptTheme, fakeNitroActive, currentUserNitroHooked, giftHookInstalled, activeGiftCode, rawUser, guildOverlays, overlaySet, featureCache, boostHooksInstalled, orbHooked, fakeOrbCount, orbPreviews, orbSearches, switcherHooked, switcherSearches, fakeMemberCache, listCache, ownerRowCache, countCache, hexNumber, visualRoleCache, visualRoleLists, roleHooksInstalled, leavingServers, fakeMessages, NamePreviewBoundary, androidNameFonts, fontFamilies, SHARE_VISIBILITIES, shareLink, shareCodeFrom, TEMPLATE_CATEGORIES, countTemplateUse, DISCORD_BADGE_FLAGS, PROFILE_COLORS;
+  var import_react16, import_react_native44, EXPERIMENTAL_BADGE_GROUPS, EVENT_BADGES, EXTRA_BADGES, BADGES, GIFT_LEVELS, CLOUDCORD_BADGE_ICON, CLOUDCORD_STAFF_ROLES, useBadgesModule2, useUserProfileModule, useDisplayProfileModule, badgeRenderProps, simpleSheets, LinearGradient, NITRO_DURATIONS, BOOST_DURATIONS, NITRO_ICONS, NITRO_LABELS, BOOST_ICONS, BOOST_ICON_BY_MONTHS, rootSettings, defaultPreview, preview, configReady, initPromise, realCordSyncTimer, realCordManagedPlugins, realCordConfigFingerprint, REALCORD_NITRO_MONTHS, diagnostics, initialized, currentUserId, realCurrentUser, readNativeProfile, readNativePresence, userCache, profileCache, SHARED_PROFILE_API, sharedProfiles, sharedProfileFetchedAt, sharedRequests, publishTimer, sharedSyncTimer, fakeProfileEditorOpen, suppressOwnPullUntil, mediaSelections, REPLACE_BADGES_SYNC_ID, activeMobileTemplate, profileSyncFeedback, profileSyncRetry, profileSyncListeners, sharedProfileSeenAt, SHARED_RECENT_PROFILE_LIMIT, SHARED_PROFILE_CACHE_LIMIT, sharedRenderTimer, realProfileMenuConnected, checkingPrivacy, mergedOverrides, sharedUserPresentation, sharedDecorations, collectiblesCatalog, collectiblesRequest, collectiblesGeneration, decorationRequest, publishedBadges, publishedBadgeRequest, publishedBadgeFetchedAt, nativeBadgeRows, NATIVE_BADGE_IDS, DIRECTORY_BADGE_IDS, BOOST_MONTHS, DIRECTORY_ONLY_BADGES, shortDate, ACTIVITY_BADGES, ACTIVITY_ICON_HASHES, originalProfileBadges, restoredProfileBadges, KNOWN_BADGE_INFO, nativeBadgeDirectories, badgeDirectoryReplays, queuedBadgeDirectoryReplays, nativeBadgeHooksInstalled, identityRefreshers, identityRenderers, socialRenderers, socialWrapperTypes, EXTRAS_KEY, NITRO_APP_ID, NITRO_SKU, NITRO_BASIC_SKU, GIFT_PLANS, GIFT_STYLES, fakeRequestIds, localRequestActions, ownedNitroOverride, shopPaused, shopResumeTimer, resumeAfterShop, pauseForShop, rememberTheme, themeTimer, restoreKeptTheme, fakeNitroActive, currentUserNitroHooked, giftHookInstalled, activeGiftCode, rawUser, guildOverlays, overlaySet, featureCache, boostHooksInstalled, orbHooked, fakeOrbCount, orbPreviews, orbSearches, switcherHooked, switcherSearches, fakeMemberCache, listCache, ownerRowCache, countCache, hexNumber, visualRoleCache, visualRoleLists, roleHooksInstalled, leavingServers, fakeMessages, NamePreviewBoundary, androidNameFonts, fontFamilies, SHARE_VISIBILITIES, shareLink, shareCodeFrom, TEMPLATE_CATEGORIES, countTemplateUse, DISCORD_BADGE_FLAGS, PROFILE_COLORS;
   var init_FakeProfile = __esm({
     "src/core/ui/settings/pages/FakeProfile/index.tsx"() {
       "use strict";
@@ -78607,7 +78766,7 @@ ${iife}
       init_common();
       init_components();
       import_react16 = __toESM(require_react());
-      import_react_native45 = __toESM(require_react_native());
+      import_react_native44 = __toESM(require_react_native());
       TableRow3.Icon = function TableRowIcon2(props) {
         var S2 = (init_ProfileStudio(), __toCommonJS(ProfileStudio_exports));
         return /* @__PURE__ */ jsx(S2.RowIcon, {
@@ -79829,7 +79988,7 @@ ${iife}
           {
             key: "render",
             value: function render2() {
-              return this.state.failed ? /* @__PURE__ */ jsxs(import_react_native45.View, {
+              return this.state.failed ? /* @__PURE__ */ jsxs(import_react_native44.View, {
                 children: [
                   /* @__PURE__ */ jsx(Text, {
                     variant: "heading-lg/bold",
@@ -80005,7 +80164,7 @@ ${iife}
         })
       ]
     });
-    return /* @__PURE__ */ jsx(import_react_native46.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native45.ScrollView, {
       keyboardShouldPersistTaps: "handled",
       contentContainerStyle: {
         padding: 16,
@@ -80054,7 +80213,7 @@ ${iife}
                 ]
               }),
               field("Exact error or blocker", review.error, review.setError, 3e3),
-              /* @__PURE__ */ jsxs(import_react_native46.View, {
+              /* @__PURE__ */ jsxs(import_react_native45.View, {
                 style: {
                   flexDirection: "row",
                   flexWrap: "wrap",
@@ -80084,7 +80243,7 @@ ${iife}
                   })
                 ]
               }),
-              /* @__PURE__ */ jsxs(import_react_native46.View, {
+              /* @__PURE__ */ jsxs(import_react_native45.View, {
                 style: {
                   flexDirection: "row",
                   gap: 8
@@ -80136,7 +80295,7 @@ ${iife}
       assignment
     }, assignment.userId) : null;
   }
-  var import_react_native46;
+  var import_react_native45;
   var init_TestingPlugins = __esm({
     "src/core/ui/settings/pages/TestingPlugins/index.tsx"() {
       "use strict";
@@ -80151,7 +80310,7 @@ ${iife}
       init_pluginTesting();
       init_common();
       init_components();
-      import_react_native46 = __toESM(require_react_native());
+      import_react_native45 = __toESM(require_react_native());
     }
   });
 
@@ -80176,7 +80335,7 @@ ${iife}
           default: (yield Promise.resolve().then(() => (init_FakeProfile(), FakeProfile_exports))).AccountToolsPage
         };
       })(), "Account Tools", void 0, "push"),
-      sync: wrapOnPress(void 0, navigation2, () => Promise.resolve().then(() => (init_StoreCloud(), StoreCloud_exports)), "CloudSync", void 0, "push"),
+      sync: wrapOnPress(void 0, navigation2, () => Promise.resolve().then(() => (init_StoreCloud(), StoreCloud_exports)), "Sync", void 0, "push"),
       bot: wrapOnPress(void 0, navigation2, () => Promise.resolve().then(() => (init_BotCord(), BotCord_exports)), "Botcord", void 0, "push"),
       testing: wrapOnPress(void 0, navigation2, () => Promise.resolve().then(() => (init_TestingPlugins(), TestingPlugins_exports)), "Testing Plugins", void 0, "push"),
       diagnostics: wrapOnPress(void 0, navigation2, () => Promise.resolve().then(() => (init_Diagnostics(), Diagnostics_exports)), "Diagnostics", void 0, "push")
@@ -80200,7 +80359,7 @@ ${iife}
       },
       {
         key: "STORE_CLOUD",
-        label: "CloudSync",
+        label: "Sync",
         description: "Manage cloud sync",
         icon: "CloudIcon",
         action: actions.sync
@@ -80234,7 +80393,7 @@ ${iife}
       index
     ]));
     var visible = tools.filter((item) => item.visible !== false && !hidden.includes(item.key)).sort((a, b3) => (order.get(a.key) ?? Infinity) - (order.get(b3.key) ?? Infinity));
-    return /* @__PURE__ */ jsx(import_react_native47.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native46.ScrollView, {
       contentContainerStyle: {
         paddingBottom: 38
       },
@@ -80266,7 +80425,7 @@ ${iife}
       })
     });
   }
-  var import_react_native47;
+  var import_react_native46;
   var init_Tools = __esm({
     "src/core/ui/settings/pages/Tools/index.tsx"() {
       "use strict";
@@ -80282,7 +80441,7 @@ ${iife}
       init_shared();
       init_common();
       init_components();
-      import_react_native47 = __toESM(require_react_native());
+      import_react_native46 = __toESM(require_react_native());
     }
   });
 
@@ -80337,7 +80496,7 @@ ${iife}
       variant: displayable.has(asset.type) ? "default" : "danger",
       label: asset.name,
       subLabel: `Index: ${asset.id} Type: ${asset.type}`,
-      icon: displayable.has(asset.type) ? /* @__PURE__ */ jsx(import_react_native48.Image, {
+      icon: displayable.has(asset.type) ? /* @__PURE__ */ jsx(import_react_native47.Image, {
         source: asset.id,
         style: {
           width: 32,
@@ -80352,7 +80511,7 @@ ${iife}
         content: `Index: ${asset.id}
 Module ID: ${asset.moduleId}
 Type: ${asset.type}`,
-        extraContent: displayable.has(asset.type) ? /* @__PURE__ */ jsx(import_react_native48.Image, {
+        extraContent: displayable.has(asset.type) ? /* @__PURE__ */ jsx(import_react_native47.Image, {
           resizeMode: "contain",
           source: asset.id,
           style: {
@@ -80390,7 +80549,7 @@ Type: ${asset.type}`,
       }))
     });
   }
-  var import_react_native48, openAlert3, AlertModal4, AlertActionButton4, displayable, iconMap, copyToClipboard;
+  var import_react_native47, openAlert3, AlertModal4, AlertActionButton4, displayable, iconMap, copyToClipboard;
   var init_AssetDisplay = __esm({
     "src/core/ui/settings/pages/Developer/AssetDisplay.tsx"() {
       "use strict";
@@ -80403,7 +80562,7 @@ Type: ${asset.type}`,
       init_common();
       init_components();
       init_toasts();
-      import_react_native48 = __toESM(require_react_native());
+      import_react_native47 = __toESM(require_react_native());
       ({ openAlert: openAlert3 } = lazyDestructure(() => findByProps("openAlert", "dismissAlert")));
       ({ AlertModal: AlertModal4, AlertActionButton: AlertActionButton4 } = lazyDestructure(() => findByProps("AlertModal", "AlertActions")));
       displayable = /* @__PURE__ */ new Set([
@@ -80442,19 +80601,19 @@ Type: ${asset.type}`,
       showNonImages
     ]);
     return /* @__PURE__ */ jsx(ErrorBoundary, {
-      children: /* @__PURE__ */ jsxs(import_react_native49.View, {
+      children: /* @__PURE__ */ jsxs(import_react_native48.View, {
         style: {
           flex: 1
         },
         children: [
-          /* @__PURE__ */ jsxs(import_react_native49.View, {
+          /* @__PURE__ */ jsxs(import_react_native48.View, {
             style: {
               flexDirection: "row",
               alignItems: "center",
               margin: 10
             },
             children: [
-              /* @__PURE__ */ jsx(import_react_native49.View, {
+              /* @__PURE__ */ jsx(import_react_native48.View, {
                 style: {
                   flex: 1,
                   marginRight: 10
@@ -80463,7 +80622,7 @@ Type: ${asset.type}`,
                   onChangeText: (v2) => setSearch(v2)
                 })
               }),
-              /* @__PURE__ */ jsx(import_react_native49.TouchableOpacity, {
+              /* @__PURE__ */ jsx(import_react_native48.TouchableOpacity, {
                 style: {
                   padding: 12,
                   backgroundColor: showNonImages ? "#0f1013" : "#303139",
@@ -80474,7 +80633,7 @@ Type: ${asset.type}`,
                   minHeight: 44
                 },
                 onPress: () => setShowNonImages(!showNonImages),
-                children: /* @__PURE__ */ jsx(import_react_native49.Image, {
+                children: /* @__PURE__ */ jsx(import_react_native48.Image, {
                   style: {
                     width: 20,
                     height: 20
@@ -80484,8 +80643,8 @@ Type: ${asset.type}`,
               })
             ]
           }),
-          /* @__PURE__ */ jsx(import_react_native49.ScrollView, {
-            children: /* @__PURE__ */ jsxs(import_react_native49.View, {
+          /* @__PURE__ */ jsx(import_react_native48.ScrollView, {
+            children: /* @__PURE__ */ jsxs(import_react_native48.View, {
               style: {
                 flex: 1,
                 borderRadius: 16,
@@ -80502,7 +80661,7 @@ Type: ${asset.type}`,
                   },
                   children: "Some assets types cannot be displayed and will be marked in red."
                 }),
-                /* @__PURE__ */ jsx(import_react_native49.FlatList, {
+                /* @__PURE__ */ jsx(import_react_native48.FlatList, {
                   data: filteredData,
                   renderItem: ({ item }) => /* @__PURE__ */ jsx(AssetDisplay, {
                     asset: item,
@@ -80523,7 +80682,7 @@ Type: ${asset.type}`,
       })
     });
   }
-  var import_react18, import_react_native49, displayable2;
+  var import_react18, import_react_native48, displayable2;
   var init_AssetBrowser = __esm({
     "src/core/ui/settings/pages/Developer/AssetBrowser.tsx"() {
       "use strict";
@@ -80535,7 +80694,7 @@ Type: ${asset.type}`,
       init_components();
       init_components2();
       import_react18 = __toESM(require_react());
-      import_react_native49 = __toESM(require_react_native());
+      import_react_native48 = __toESM(require_react_native());
       displayable2 = /* @__PURE__ */ new Set([
         "png",
         "jpg",
@@ -80572,7 +80731,7 @@ Type: ${asset.type}`,
       }
     };
     return /* @__PURE__ */ jsx(ErrorBoundary, {
-      children: /* @__PURE__ */ jsx(import_react_native51.ScrollView, {
+      children: /* @__PURE__ */ jsx(import_react_native50.ScrollView, {
         style: {
           flex: 1
         },
@@ -80680,7 +80839,7 @@ Type: ${asset.type}`,
                         }
                         yield devTools.connectToDevTools({
                           host: settings.devToolsUrl.split(":")?.[0],
-                          resolveRNStyle: import_react_native51.StyleSheet.flatten
+                          resolveRNStyle: import_react_native50.StyleSheet.flatten
                         });
                       } catch (error) {
                         showToast("Invalid devTools URL!", findAssetId("Small"));
@@ -80749,7 +80908,7 @@ Type: ${asset.type}`,
                           /* @__PURE__ */ jsx(AlertActionButton5, {
                             text: Strings.RELOAD,
                             variant: "destructive",
-                            onPress: () => import_react_native50.NativeModules.BundleUpdaterManager.reload()
+                            onPress: () => import_react_native49.NativeModules.BundleUpdaterManager.reload()
                           }),
                           /* @__PURE__ */ jsx(AlertActionButton5, {
                             text: Strings.CANCEL,
@@ -80852,7 +81011,7 @@ Type: ${asset.type}`,
       })
     });
   }
-  var import_react_native50, import_react_native51, import_react19, hideActionSheet3, showSimpleActionSheet4, openAlert4, AlertModal5, AlertActionButton5, RDT_EMBED_LINK, useStyles4;
+  var import_react_native49, import_react_native50, import_react19, hideActionSheet3, showSimpleActionSheet4, openAlert4, AlertModal5, AlertActionButton5, RDT_EMBED_LINK, useStyles4;
   var init_Developer = __esm({
     "src/core/ui/settings/pages/Developer/index.tsx"() {
       "use strict";
@@ -80877,8 +81036,8 @@ Type: ${asset.type}`,
       init_color();
       init_components2();
       init_styles();
+      import_react_native49 = __toESM(require_react_native());
       import_react_native50 = __toESM(require_react_native());
-      import_react_native51 = __toESM(require_react_native());
       init_toasts();
       import_react19 = __toESM(require_react());
       ({ hideActionSheet: hideActionSheet3 } = lazyDestructure(() => findByProps("openLazy", "hideActionSheet")));
@@ -80957,7 +81116,7 @@ Type: ${asset.type}`,
         updating.current = false;
       }
     })();
-    return /* @__PURE__ */ jsx(import_react_native52.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native51.ScrollView, {
       style: {
         flex: 1
       },
@@ -81005,17 +81164,6 @@ Type: ${asset.type}`,
                 })
               }),
               /* @__PURE__ */ jsx(TableRow, {
-                label: "CloudCord version",
-                icon: /* @__PURE__ */ jsx(TableRow.Icon, {
-                  source: {
-                    uri: cloudcord_default
-                  }
-                }),
-                trailing: /* @__PURE__ */ jsx(TableRow.TrailingText, {
-                  text: "1.5"
-                })
-              }),
-              /* @__PURE__ */ jsx(TableRow, {
                 label: "Discord",
                 icon: /* @__PURE__ */ jsx(TableRow.Icon, {
                   source: findAssetId("Discord")
@@ -81055,12 +81203,12 @@ Type: ${asset.type}`,
                 })
               }),
               /* @__PURE__ */ jsx(TableRow, {
-                label: import_react_native52.Platform.OS === "ios" ? "iPhone and iPad guide" : "Android guide",
+                label: import_react_native51.Platform.OS === "ios" ? "iPhone and iPad guide" : "Android guide",
                 arrow: true,
                 subLabel: "Open the setup tutorial in CloudCord\u2019s Discord.",
                 onPress: () => {
-                  var thread = import_react_native52.Platform.OS === "ios" ? "1565695086623465563" : "1564239693317410866";
-                  import_react_native52.Linking.openURL("https://discord.com/channels/1517960356180529162/" + thread).catch(() => showToast("Open Tutorials in the CloudCord server."));
+                  var thread = import_react_native51.Platform.OS === "ios" ? "1565695086623465563" : "1564239693317410866";
+                  import_react_native51.Linking.openURL("https://discord.com/channels/1517960356180529162/" + thread).catch(() => showToast("Open Tutorials in the CloudCord server."));
                 }
               })
             ]
@@ -81074,7 +81222,7 @@ Type: ${asset.type}`,
                 icon: /* @__PURE__ */ jsx(TableRow.Icon, {
                   source: findAssetId("Discord")
                 }),
-                onPress: () => import_react_native52.Linking.openURL("https://discord.gg/EBEZJ84zBT")
+                onPress: () => import_react_native51.Linking.openURL("https://discord.gg/EBEZJ84zBT")
               }),
               /* @__PURE__ */ jsx(TableRow, {
                 arrow: true,
@@ -81082,7 +81230,7 @@ Type: ${asset.type}`,
                 icon: /* @__PURE__ */ jsx(TableRow.Icon, {
                   source: findAssetId("GlobeIcon") || findAssetId("CircleInformationIcon-primary")
                 }),
-                onPress: () => import_react_native52.Linking.openURL("https://getcloudcord.com")
+                onPress: () => import_react_native51.Linking.openURL("https://getcloudcord.com")
               }),
               /* @__PURE__ */ jsx(TableRow, {
                 arrow: true,
@@ -81090,7 +81238,7 @@ Type: ${asset.type}`,
                 icon: /* @__PURE__ */ jsx(TableRow.Icon, {
                   source: findAssetId("img_account_sync_github_white")
                 }),
-                onPress: () => import_react_native52.Linking.openURL(GITHUB)
+                onPress: () => import_react_native51.Linking.openURL(GITHUB)
               })
             ]
           }),
@@ -81233,7 +81381,7 @@ Type: ${asset.type}`,
       })
     });
   }
-  var import_react20, import_react_native52, offeredModePicker;
+  var import_react20, import_react_native51, offeredModePicker;
   var init_General = __esm({
     "src/core/ui/settings/pages/General/index.tsx"() {
       "use strict";
@@ -81244,7 +81392,6 @@ Type: ${asset.type}`,
       init_AddonsHero();
       init_safeMode();
       init_i18n();
-      init_settings3();
       init_About();
       init_storage();
       init_assets();
@@ -81258,7 +81405,7 @@ Type: ${asset.type}`,
       init_common();
       init_components();
       import_react20 = __toESM(require_react());
-      import_react_native52 = __toESM(require_react_native());
+      import_react_native51 = __toESM(require_react_native());
       offeredModePicker = false;
     }
   });
@@ -81281,23 +81428,23 @@ Type: ${asset.type}`,
   }
   function TitleComponent2({ theme }) {
     var { authors } = theme.data;
-    return /* @__PURE__ */ jsxs(import_react_native53.View, {
+    return /* @__PURE__ */ jsxs(import_react_native52.View, {
       style: {
         gap: 4
       },
       children: [
-        /* @__PURE__ */ jsx(import_react_native53.View, {
+        /* @__PURE__ */ jsx(import_react_native52.View, {
           children: /* @__PURE__ */ jsx(Text, {
             variant: "heading-xl/semibold",
             children: theme.data.name
           })
         }),
-        /* @__PURE__ */ jsx(import_react_native53.View, {
+        /* @__PURE__ */ jsx(import_react_native52.View, {
           style: {
             flexDirection: "row",
             flexShrink: 1
           },
-          children: authors && authors.length > 0 && /* @__PURE__ */ jsx(import_react_native53.TouchableOpacity, {
+          children: authors && authors.length > 0 && /* @__PURE__ */ jsx(import_react_native52.TouchableOpacity, {
             style: {
               flexDirection: "row",
               gap: 8,
@@ -81389,13 +81536,13 @@ Type: ${asset.type}`,
       }
     };
     return /* @__PURE__ */ jsx(ActionSheet, {
-      children: /* @__PURE__ */ jsxs(import_react_native53.ScrollView, {
+      children: /* @__PURE__ */ jsxs(import_react_native52.ScrollView, {
         contentContainerStyle: {
           gap: 12,
           marginBottom: 12
         },
         children: [
-          /* @__PURE__ */ jsx(import_react_native53.View, {
+          /* @__PURE__ */ jsx(import_react_native52.View, {
             style: {
               flexDirection: "row",
               alignItems: "center",
@@ -81408,7 +81555,7 @@ Type: ${asset.type}`,
               theme: themeState
             })
           }),
-          /* @__PURE__ */ jsxs(import_react_native53.View, {
+          /* @__PURE__ */ jsxs(import_react_native52.View, {
             style: {
               flexDirection: "row",
               justifyContent: "center",
@@ -81459,7 +81606,7 @@ Type: ${asset.type}`,
       })
     });
   }
-  var import_react21, import_react_native53;
+  var import_react21, import_react_native52;
   var init_ThemeInfoActionSheet = __esm({
     "src/core/ui/settings/pages/Themes/sheets/ThemeInfoActionSheet.tsx"() {
       "use strict";
@@ -81472,7 +81619,7 @@ Type: ${asset.type}`,
       init_components();
       init_common();
       import_react21 = __toESM(require_react());
-      import_react_native53 = __toESM(require_react_native());
+      import_react_native52 = __toESM(require_react_native());
       init_toasts();
       init_alerts2();
       init_themes();
@@ -81500,13 +81647,13 @@ Type: ${asset.type}`,
       headerLabel: theme.data.name,
       headerSublabel: authors ? `by ${authors.map((i) => i.name).join(", ")}` : "",
       descriptionLabel: theme.data.description ?? "No description.",
-      preview: swatches.length ? /* @__PURE__ */ jsx(import_react_native54.View, {
+      preview: swatches.length ? /* @__PURE__ */ jsx(import_react_native53.View, {
         accessibilityLabel: "Theme palette",
         style: {
           flexDirection: "row",
           gap: 4
         },
-        children: swatches.map((color, index) => /* @__PURE__ */ jsx(import_react_native54.View, {
+        children: swatches.map((color, index) => /* @__PURE__ */ jsx(import_react_native53.View, {
           style: {
             flex: 1,
             height: 20,
@@ -81543,7 +81690,7 @@ Type: ${asset.type}`,
       ]
     });
   }
-  var import_react_native54;
+  var import_react_native53;
   var init_ThemeCard = __esm({
     "src/core/ui/settings/pages/Themes/ThemeCard.tsx"() {
       "use strict";
@@ -81558,7 +81705,7 @@ Type: ${asset.type}`,
       init_toasts();
       init_sheets();
       init_common();
-      import_react_native54 = __toESM(require_react_native());
+      import_react_native53 = __toESM(require_react_native());
     }
   });
 
@@ -81634,7 +81781,7 @@ Type: ${asset.type}`,
             /* @__PURE__ */ jsx(BottomSheetTitleHeader, {
               title: "Options"
             }),
-            /* @__PURE__ */ jsxs(import_react_native55.View, {
+            /* @__PURE__ */ jsxs(import_react_native54.View, {
               style: {
                 paddingVertical: 20,
                 gap: 12
@@ -81718,7 +81865,7 @@ Type: ${asset.type}`,
       }
     });
   }
-  var import_react_native55;
+  var import_react_native54;
   var init_Themes = __esm({
     "src/core/ui/settings/pages/Themes/index.tsx"() {
       "use strict";
@@ -81738,7 +81885,7 @@ Type: ${asset.type}`,
       init_settings();
       init_storage2();
       init_components();
-      import_react_native55 = __toESM(require_react_native());
+      import_react_native54 = __toESM(require_react_native());
     }
   });
 
@@ -81932,7 +82079,7 @@ Type: ${asset.type}`,
     var themeFonts = currentTheme.fonts;
     var [fontName, setFontName] = (0, import_react22.useState)(guessFontName(Object.values(themeFonts)));
     var [error, setError] = (0, import_react22.useState)(void 0);
-    return /* @__PURE__ */ jsxs(import_react_native56.View, {
+    return /* @__PURE__ */ jsxs(import_react_native55.View, {
       style: {
         padding: 8,
         paddingBottom: 16,
@@ -81985,7 +82132,7 @@ Type: ${asset.type}`,
     var [fontLink, setFontLink] = (0, import_react22.useState)("");
     var [saving, setSaving] = (0, import_react22.useState)(false);
     var [error, setError] = (0, import_react22.useState)(void 0);
-    return /* @__PURE__ */ jsxs(import_react_native56.View, {
+    return /* @__PURE__ */ jsxs(import_react_native55.View, {
       style: {
         padding: 8,
         paddingBottom: 16,
@@ -82028,7 +82175,7 @@ Type: ${asset.type}`,
   function EntryEditorActionSheet(props) {
     var [familyName, setFamilyName] = (0, import_react22.useState)(props.name);
     var [fontUrl, setFontUrl] = (0, import_react22.useState)(props.fontEntries[props.name]);
-    return /* @__PURE__ */ jsxs(import_react_native56.View, {
+    return /* @__PURE__ */ jsxs(import_react_native55.View, {
       style: {
         padding: 8,
         paddingBottom: 16,
@@ -82086,14 +82233,14 @@ Type: ${asset.type}`,
     var urlRef = (0, import_react22.useRef)();
     var [nameSet, setNameSet] = (0, import_react22.useState)(false);
     var [error, setError] = (0, import_react22.useState)();
-    return /* @__PURE__ */ jsxs(import_react_native56.View, {
+    return /* @__PURE__ */ jsxs(import_react_native55.View, {
       style: {
         flexDirection: "row",
         gap: 8,
         justifyContent: "flex-start"
       },
       children: [
-        /* @__PURE__ */ jsx(import_react_native56.View, {
+        /* @__PURE__ */ jsx(import_react_native55.View, {
           style: {
             flex: 1
           },
@@ -82161,7 +82308,7 @@ Type: ${asset.type}`,
     var fontEntries = useProxy(memoEntry);
     var navigation2 = NavigationNative.useNavigation();
     var [, forceUpdate] = React.useReducer(() => ({}), 0);
-    return /* @__PURE__ */ jsx(import_react_native56.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native55.ScrollView, {
       style: {
         flex: 1
       },
@@ -82292,7 +82439,7 @@ Type: ${asset.type}`,
             color: "text-feedback-critical",
             children: "Some font entries cannot be imported. Please modify the entries and try again."
           }),
-          /* @__PURE__ */ jsx(import_react_native56.View, {
+          /* @__PURE__ */ jsx(import_react_native55.View, {
             style: {
               flexDirection: "row",
               justifyContent: "flex-end",
@@ -82335,7 +82482,7 @@ Type: ${asset.type}`,
       })
     });
   }
-  var import_react22, import_react_native56, actionSheet2, openAlert5, AlertModal6, AlertActionButton6;
+  var import_react22, import_react_native55, actionSheet2, openAlert5, AlertModal6, AlertActionButton6;
   var init_FontEditor = __esm({
     "src/core/ui/settings/pages/Fonts/FontEditor.tsx"() {
       "use strict";
@@ -82355,7 +82502,7 @@ Type: ${asset.type}`,
       init_wrappers();
       init_components2();
       import_react22 = __toESM(require_react());
-      import_react_native56 = __toESM(require_react_native());
+      import_react_native55 = __toESM(require_react_native());
       actionSheet2 = findByPropsLazy("hideActionSheet");
       ({ openAlert: openAlert5 } = lazyDestructure(() => findByProps("openAlert", "dismissAlert")));
       ({ AlertModal: AlertModal6, AlertActionButton: AlertActionButton6 } = lazyDestructure(() => findByProps("AlertModal", "AlertActions")));
@@ -82871,19 +83018,19 @@ Type: ${asset.type}`,
     return /* @__PURE__ */ jsx(Card, {
       children: /* @__PURE__ */ jsx(Stack, {
         spacing: 16,
-        children: /* @__PURE__ */ jsxs(import_react_native57.View, {
+        children: /* @__PURE__ */ jsxs(import_react_native56.View, {
           style: {
             gap: 12
           },
           children: [
-            /* @__PURE__ */ jsxs(import_react_native57.View, {
+            /* @__PURE__ */ jsxs(import_react_native56.View, {
               style: {
                 flexGrow: 1,
                 flexShrink: 1,
                 minWidth: 120
               },
               children: [
-                preview2 ? /* @__PURE__ */ jsx(import_react_native57.Image, {
+                preview2 ? /* @__PURE__ */ jsx(import_react_native56.Image, {
                   accessible: true,
                   accessibilityLabel: font.name,
                   source: {
@@ -82907,7 +83054,7 @@ Type: ${asset.type}`,
                 }) : null
               ]
             }),
-            /* @__PURE__ */ jsxs(import_react_native57.View, {
+            /* @__PURE__ */ jsxs(import_react_native56.View, {
               style: {
                 flexDirection: "row",
                 alignItems: "center",
@@ -82928,7 +83075,7 @@ Type: ${asset.type}`,
                   disabled: !canApply || !installed || selected || busy,
                   icon: findAssetId("WrenchIcon")
                 }),
-                /* @__PURE__ */ jsx(import_react_native57.View, {
+                /* @__PURE__ */ jsx(import_react_native56.View, {
                   style: {
                     flex: 1
                   },
@@ -82973,7 +83120,7 @@ Type: ${asset.type}`,
       })
     });
   }
-  var import_react23, import_react_native57, previews;
+  var import_react23, import_react_native56, previews;
   var init_FontCard = __esm({
     "src/core/ui/settings/pages/Fonts/FontCard.tsx"() {
       "use strict";
@@ -82991,7 +83138,7 @@ Type: ${asset.type}`,
       init_common();
       init_components();
       import_react23 = __toESM(require_react());
-      import_react_native57 = __toESM(require_react_native());
+      import_react_native56 = __toESM(require_react_native());
       init_FontEditor();
       init_fontPreviews();
       init_color();
@@ -83111,7 +83258,7 @@ Type: ${asset.type}`,
       navigation2
     ]);
     var hasThemes = isThemeSupported();
-    return /* @__PURE__ */ jsx(import_react_native58.ScrollView, {
+    return /* @__PURE__ */ jsx(import_react_native57.ScrollView, {
       contentContainerStyle: {
         paddingBottom: 38
       },
@@ -83154,7 +83301,7 @@ Type: ${asset.type}`,
       })
     });
   }
-  var import_react_native58;
+  var import_react_native57;
   var init_Addons = __esm({
     "src/core/ui/settings/pages/Addons/index.tsx"() {
       "use strict";
@@ -83163,7 +83310,7 @@ Type: ${asset.type}`,
       init_async_to_generator();
       init_jsxRuntime();
       init_AddonsHero();
-      import_react_native58 = __toESM(require_react_native());
+      import_react_native57 = __toESM(require_react_native());
       init_common();
       init_components();
       init_loader();
@@ -83363,7 +83510,7 @@ Type: ${asset.type}`,
         children: /* @__PURE__ */ jsxs(SafeAreaView, {
           style: styles2.container,
           children: [
-            /* @__PURE__ */ jsxs(import_react_native59.View, {
+            /* @__PURE__ */ jsxs(import_react_native58.View, {
               style: {
                 gap: 4
               },
@@ -83391,7 +83538,7 @@ Type: ${asset.type}`,
                 })
               ]
             }),
-            /* @__PURE__ */ jsxs(import_react_native59.ScrollView, {
+            /* @__PURE__ */ jsxs(import_react_native58.ScrollView, {
               fadingEdgeLength: 64,
               contentContainerStyle: {
                 gap: 12
@@ -83434,7 +83581,7 @@ Type: ${asset.type}`,
       })
     });
   }
-  var import_react_native59, useStyles5;
+  var import_react_native58, useStyles5;
   var init_ErrorBoundaryScreen = __esm({
     "src/core/ui/reporter/components/ErrorBoundaryScreen.tsx"() {
       "use strict";
@@ -83449,7 +83596,7 @@ Type: ${asset.type}`,
       init_styles();
       init_common();
       init_components();
-      import_react_native59 = __toESM(require_react_native());
+      import_react_native58 = __toESM(require_react_native());
       init_ErrorComponentStackCard();
       init_ErrorStackCard();
       useStyles5 = createStyles({
@@ -83538,7 +83685,7 @@ Type: ${asset.type}`,
   });
 
   // src/core/vendetta/api.tsx
-  var import_react24, import_react_native60, makeIcon, CompatRow, CompatSwitchRow, CompatSection, PatchedFormRow, PatchedFormSwitchRow, PatchedFormSection, PatchedForms, initVendettaObject;
+  var import_react24, import_react_native59, makeIcon, CompatRow, CompatSwitchRow, CompatSection, PatchedFormRow, PatchedFormSwitchRow, PatchedFormSection, PatchedForms, initVendettaObject;
   var init_api3 = __esm({
     "src/core/vendetta/api.tsx"() {
       "use strict";
@@ -83569,7 +83716,7 @@ Type: ${asset.type}`,
       init_toasts();
       init_dist();
       import_react24 = __toESM(require_react());
-      import_react_native60 = __toESM(require_react_native());
+      import_react_native59 = __toESM(require_react_native());
       init_plugins();
       makeIcon = (leading) => leading;
       CompatRow = TableRow ?? Forms.FormRow ?? ReactNative.View;
@@ -83634,7 +83781,7 @@ Type: ${asset.type}`,
                     ActionSheetTitleHeader: module.BottomSheetTitleHeader,
                     ActionSheetContentContainer: ({ children }) => {
                       (0, import_react24.useEffect)(() => console.warn("Discord has removed 'ActionSheetContentContainer', please move into something else. This has been temporarily replaced with View"), []);
-                      return /* @__PURE__ */ (0, import_react24.createElement)(import_react_native60.View, null, children);
+                      return /* @__PURE__ */ (0, import_react24.createElement)(import_react_native59.View, null, children);
                     }
                   };
                 }
@@ -83821,7 +83968,7 @@ Type: ${asset.type}`,
   // src/lib/api/native/legacyRuntimeRefresh.ts
   function invokeLegacyReload() {
     return _async_to_generator(function* () {
-      var reader = import_react_native61.NativeModules.FileReaderModule ?? import_react_native61.NativeModules.RCTFileReaderModule;
+      var reader = import_react_native60.NativeModules.FileReaderModule ?? import_react_native60.NativeModules.RCTFileReaderModule;
       if (typeof reader?.readAsDataURL !== "function")
         return false;
       yield reader.readAsDataURL({
@@ -83858,7 +84005,7 @@ Type: ${asset.type}`,
       }
     })();
   }
-  var import_react_native61, CURRENT_RUNTIME_URL;
+  var import_react_native60, CURRENT_RUNTIME_URL;
   var init_legacyRuntimeRefresh = __esm({
     "src/lib/api/native/legacyRuntimeRefresh.ts"() {
       "use strict";
@@ -83867,7 +84014,7 @@ Type: ${asset.type}`,
       init_async_to_generator();
       init_storage();
       init_settings();
-      import_react_native61 = __toESM(require_react_native());
+      import_react_native60 = __toESM(require_react_native());
       CURRENT_RUNTIME_URL = "https://getcloudcord.com/api/proxy/raw/dist/cc.js";
     }
   });
@@ -84125,7 +84272,7 @@ Type: ${asset.type}`,
   init_asyncIteratorSymbol();
   init_promiseAllSettled();
   init_async_to_generator();
-  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "a8c5da420d23d5d0192412eabf6fce79419e6d38";
+  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "cbdb0e556d6135d7e56aee2ca5497d9fc934b8f9";
   var root = globalThis;
   var rain = root.__RAIN_LOADER__;
   var existingLoader = root.__CLOUDCORD_LOADER__;
