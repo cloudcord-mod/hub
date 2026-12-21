@@ -90,6 +90,7 @@ const context = { React, module: { exports: {} }, exports: {}, require: name => 
     if (name === '@metro/common') return { NavigationNative: { useNavigation: () => nav, useRoute: () => route }, ReactNative: { View: 'View', Text: 'Text', Alert: { alert: (...args) => alerts.push(args) } } };
     if (name === '@lib/utils/asyncTimeout') return { withTimeout: promise => promise };
     if (name === '@metro/wrappers') return { findByPropsLazy: () => ({}) };
+    if (name === '@core/ui/components/CloudSky') return { CloudSky: 'Sky' };
     if (name === '@ui/components') return { ErrorBoundary: 'Boundary' };
     return {};
 }};
@@ -101,7 +102,11 @@ for (const value of [undefined, {}, { params: undefined }, { params: {} }]) {
 }
 const Page = () => null;
 route = { params: { render: Page, title: 'Profile' } };
-assert.equal(render().children[0].type, Page);
+const pageFrame = render().children[0];
+assert.equal(pageFrame.type, 'View');
+assert.equal(pageFrame.props.style.flex, 1);
+assert.equal(pageFrame.children[0].type, 'Sky');
+assert.equal(pageFrame.children[1].type, Page);
 effects.forEach(f => f());
 (async () => {
     const wrap = context.module.exports.wrapOnPress;

@@ -1,3 +1,4 @@
+import { CloudSky } from "@core/ui/components/CloudSky";
 import { NavigationNative, ReactNative } from "@metro/common";
 import { withTimeout } from "@lib/utils/asyncTimeout";
 import { findByPropsLazy } from "@metro/wrappers";
@@ -20,7 +21,7 @@ export const CustomPageRenderer = React.memo(() => {
         </ReactNative.View>;
     }
 
-    return <ErrorBoundary><PageComponent /></ErrorBoundary>;
+    return <ErrorBoundary><ReactNative.View style={{ flex: 1 }}><CloudSky /><PageComponent /></ReactNative.View></ErrorBoundary>;
 });
 
 export function wrapOnPress(

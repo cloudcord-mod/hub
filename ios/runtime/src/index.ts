@@ -61,14 +61,16 @@ export default async () => {
         runStartupTask("logging", () => patchLogHook()),
         runStartupTask("commands", () => patchCommands()),
         runStartupTask("components", () => patchJsx()),
-        runStartupTask("plugin API", () => initVendettaObject()),
+
         runStartupTask("translations", () => initFetchI18nStrings()),
         initSettings(),
         runStartupTask("account switcher", () => initBotCordSwitcher()),
         runStartupTask("compatibility fixes", () => initFixes()),
         runStartupTask("crash screen", () => patchErrorBoundary()),
-        runStartupTask("plugin updates", () => updatePlugins()),
-        runStartupTask("core plugins", () => initPlugins()),
+        Promise.all([
+            runStartupTask("plugin API", () => initVendettaObject()),
+            runStartupTask("plugin updates", () => updatePlugins()),
+        ]).then(() => runStartupTask("core plugins", () => initPlugins())),
         runStartupTask("installed plugins", () => VdPluginManager.initPlugins()),
     ]).then(
         u => u.forEach(f => f && lib.unload.push(f))

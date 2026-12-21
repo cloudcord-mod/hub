@@ -2,11 +2,11 @@ const fs=require("node:fs"),assert=require("node:assert/strict"),es=require("esb
 const read=p=>fs.readFileSync(p,"utf8"), root=process.argv[2];
 const data={}, noop=()=>{}, repo="https://raw.githubusercontent.com/cloudcord-mod/plugins/main/";
 const React={createElement:(type,props,child)=>({type,props,child})};
-const mocks={createStorage:k=>data[k]??={},updateStorage:(k,v)=>data[k]=v,getPreloadedStorage:k=>data[k],preloadStorageIfExists:k=>data[k],writeFile:(k,v)=>data[k]=v,readFile:k=>data[k],purgeStorage:k=>delete data[k],removeFile:k=>delete data[k],
+const mocks={settings:{},getCorePlugins:()=>({}),Platform:{OS:'android'},awaitStorage:noop,createStorage:k=>data[k]??={},updateStorage:(k,v)=>data[k]=v,getPreloadedStorage:k=>data[k],preloadStorageIfExists:k=>!!data[k],writeFile:(k,v)=>data[k]=v,readFile:k=>data[k],purgeStorage:k=>delete data[k],removeFile:k=>delete data[k],
 safeFetch:async url=>{assert(String(url).startsWith(repo));const text=()=>read(root+"/"+String(url).slice(repo.length));return {text,json:()=>JSON.parse(text())}},
 createBunnyPluginApi:()=>({disposers:[],object:{metro:{common:{React}},plugin:{cloudCordTools:()=>({setEnabled:noop})}}})};
 const m={};
-new Function("module","require","globalEvalWithSourceUrl",es.transformSync(read("ios/runtime/src/lib/addons/plugins/index.ts"),{loader:"ts",format:"cjs"}).code)(m,()=>mocks,code=>eval(code));
+new Function("module","require","globalEvalWithSourceUrl",es.transformSync(read("ios/runtime/src/lib/addons/plugins/index.ts"),{loader:"ts",format:"cjs"}).code)(m,()=>mocks,undefined);
 const api=m.exports;
 (async()=>{
  await api.updateRepository(repo);
@@ -23,6 +23,15 @@ const api=m.exports;
  await api.uninstallPlugin(id);
  assert(!api.isPluginInstalled(id));
  }
+ const id="cloudcord.fakeprofile";
+ await api.installPlugin(id,true);
+ api.pluginInstances.clear();
+ api.registeredPlugins.clear();
+ const cancel=await api.updatePlugins();
+ cancel();
+ await api.initPlugins();
+ await new Promise(r=>setImmediate(r));
+ assert.equal(typeof api.getPluginSettingsComponent(id)().type,"function");
  const wf=read(".github/workflows/cloudcord.yml");
  const hook="const applyFamily = "+wf.split("const applyFamily = ")[1].split("if (styledName)")[0]+";return applyFamily";
  for(const color of ["#181818","#fafafa"]){

@@ -258,7 +258,10 @@ export async function installPlugin(id: string, start: boolean) {
     await updateAndWritePlugin(manifest.parentRepository, id, true);
 
     pluginSettings[id] = { enabled: true };
-    if (start) await startPlugin(id);
+    if (start) {
+        try { await startPlugin(id); }
+        catch (error) { pluginSettings[id]!.enabled = false; throw error; }
+    }
 }
 
 /**
@@ -300,10 +303,12 @@ export async function startPlugin(id: string, { throwIfDisabled = false, disable
         try {
             // jsPath should always exists when the plugin is installed, unless the storage is corrupted
             const iife = await readFile(manifest.jsPath!!);
-            var instantiator = globalEvalWithSourceUrl(
-                `(bunny,definePlugin)=>{${iife};return plugin?.default ?? plugin;}`,
-                `bunny-plugin/${id}-${manifest.version}`
-            ) as PluginInstantiator;
+            const source = `(bunny,definePlugin)=>{
+${iife}
+;return plugin?.default ?? plugin;}`;
+            var instantiator: PluginInstantiator = typeof globalEvalWithSourceUrl === "function"
+                ? globalEvalWithSourceUrl(source, `bunny-plugin/${id}-${manifest.version}`)
+                : (0, eval)(source);
         } catch (error) {
             throw new Error("An error occured while parsing plugin's code, possibly a syntax error?", { cause: error });
         }
@@ -397,6 +402,18 @@ export async function updatePlugins() {
 
     if (settings.safeMode?.enabled) return;
 
+    await Promise.all(Object.keys(pluginSettings).filter(id => !registeredPlugins.has(id)).map(async id => {
+        try {
+            const path = `plugins/manifests/${id}.json`;
+            if (!await preloadStorageIfExists(path)) return;
+            const manifest = getPreloadedStorage<t.BunnyPluginManifestInternal>(path);
+            if (manifest?.id === id && manifest.jsPath === `plugins/scripts/${id}.js` && pluginRepositories[manifest.parentRepository]?.[id])
+                registeredPlugins.set(id, manifest);
+        } catch (error) {
+            console.warn("Cannot restore plugin", id, error);
+        }
+    }));
+
     // The installed catalog is already in storage. Give Android's first
     // screen time to settle before refreshing remote manifests.
     if (Platform.OS !== "android") {
@@ -419,7 +436,7 @@ export async function initPlugins() {
     // Now, start all enabled plugins...
     Promise.allSettled([...registeredPlugins.keys()].map(async id => {
         if (isPluginEnabled(id)) {
-            startPlugin(id);
+            await startPlugin(id);
         }
     }));
 }
