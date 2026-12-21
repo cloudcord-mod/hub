@@ -1,3 +1,4 @@
+export { CloudSky } from "@core/ui/components/CloudSky";
 // CloudCord Profile Studio: the mobile Custom Profile editor UI.
 // Everything here is drawn from plain React Native views so it looks the same on
 // every Discord build: a hero header, a scrolling section bar, panels, fields,
@@ -16,8 +17,8 @@ import { findByStoreName } from "@metro";
 function isLightTheme() {
     try { return String((findByStoreName("ThemeStore") as any)?.theme ?? "").toLowerCase() === "light"; } catch { return false; }
 }
-const DARK = { page: "#1E1F22", panel: "#2B2D31", raised: "#313338", line: "rgba(255,255,255,0.08)", text: "#F2F3F5", muted: "#B5BAC1", brandSoft: "rgba(88,101,242,0.22)", brandText: "#C9CDFB", off: "#4E5058" };
-const LIGHT = { page: "#E3E5E8", panel: "#F2F3F5", raised: "#FFFFFF", line: "rgba(0,0,0,0.10)", text: "#060607", muted: "#5C5E66", brandSoft: "rgba(88,101,242,0.14)", brandText: "#4752C4", off: "#80848E" };
+const DARK = { page: "#101A2A", panel: "#141F33DB", raised: "#24354ECC", line: "rgba(255,255,255,0.08)", text: "#F0F5FF", muted: "#BBCBE2", brandSoft: "rgba(88,101,242,0.22)", brandText: "#B9D5FF", off: "#4E5058" };
+const LIGHT = { page: "#EDF5FF", panel: "#F0F5FF", raised: "#FFFFFF", line: "rgba(0,0,0,0.10)", text: "#172843", muted: "#384E6F", brandSoft: "rgba(88,101,242,0.14)", brandText: "#234A82", off: "#80848E" };
 const palette = () => isLightTheme() ? LIGHT : DARK;
 const C = {
     page: () => palette().page,
@@ -151,8 +152,8 @@ export function StudioHero({ name, username, avatar, fallbackAvatar, banner, fal
 function Action({ label, onPress, primary, danger, disabled, grow, selected }: { label: string; onPress: () => void; primary?: boolean; danger?: boolean; disabled?: boolean; grow?: boolean; selected?: boolean }) {
     const wrap = grow && selected === undefined;
     return <Pressable accessibilityRole={selected === undefined ? "button" : "tab"} accessibilityState={{ disabled: !!disabled, selected }} disabled={disabled} onPress={onPress}
-        style={({ pressed }) => ({ flex: grow && !wrap ? 1 : undefined, flexGrow: wrap ? 1 : undefined, flexBasis: wrap ? "40%" : undefined, minWidth: wrap ? 132 : undefined, alignItems: "center", justifyContent: "center", minHeight: 44, paddingHorizontal: selected === undefined ? GAP.lg : GAP.xs, paddingVertical: GAP.xs, borderRadius: R.sm, backgroundColor: danger ? C.red : primary ? C.brand : C.raised(), opacity: disabled ? 0.45 : pressed ? 0.8 : 1 })}>
-        <Text variant="text-sm/bold" style={{ color: primary || danger ? "#FFFFFF" : C.text(), textAlign: "center" }}>{label}</Text>
+        style={({ pressed }) => ({ flex: grow && !wrap ? 1 : undefined, flexGrow: wrap ? 1 : undefined, flexBasis: wrap ? "40%" : undefined, minWidth: wrap ? 132 : undefined, alignItems: "center", justifyContent: "center", minHeight: 44, paddingHorizontal: selected === undefined ? GAP.lg : GAP.xs, paddingVertical: GAP.xs, borderRadius: 24, backgroundColor: danger ? C.red : primary ? (isLightTheme() ? "#234A82" : "#B9D5FF") : C.raised(), opacity: disabled ? 0.45 : pressed ? 0.8 : 1 })}>
+        <Text variant="text-sm/bold" style={{ color: danger ? "#FFFFFF" : primary ? (isLightTheme() ? "#F4F7FF" : "#152542") : C.text(), textAlign: "center" }}>{label}</Text>
     </Pressable>;
 }
 export { Action as Button };

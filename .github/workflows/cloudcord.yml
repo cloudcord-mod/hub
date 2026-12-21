@@ -144,6 +144,7 @@ jobs:
           cp "../ios/runtime/src/lib/utils/profileSyncNetwork.ts" "src/lib/utils/profileSyncNetwork.ts"
           cp "../ios/runtime/src/core/ui/settings/components/FakeProfileGlass.tsx" "src/core/ui/settings/components/FakeProfileGlass.tsx"
           cp "../ios/runtime/src/core/ui/settings/components/ProfileEditorKit.tsx" "src/core/ui/settings/components/ProfileEditorKit.tsx"
+          cp "../ios/runtime/src/core/ui/components/CloudSky.tsx" "src/core/ui/components/CloudSky.tsx"
           cp "../ios/runtime/src/core/ui/settings/components/ProfileStudio.tsx" "src/core/ui/settings/components/ProfileStudio.tsx"
           cp "../ios/runtime/src/core/ui/settings/components/CustomSocial.tsx" "src/core/ui/settings/components/CustomSocial.tsx"
           cp "../ios/runtime/src/core/ui/settings/components/CustomBadgeBeta.tsx" "src/core/ui/settings/components/CustomBadgeBeta.tsx"
@@ -5617,14 +5618,15 @@ jobs:
               const canSync = Boolean(currentUserId && preview.enabled && !Reflect.get(rootSettings, "fakeProfilePreviewBackup")
                   && syncLabel !== "Syncing…" && syncLabel !== "Retry scheduled");
               return (
-                  <ScrollView style={{ flex: 1, width: "100%" }} contentContainerStyle={{ width: "100%", maxWidth: 960, alignSelf: "center", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+                  <View style={{ flex: 1 }}><K.CloudSky />
+                  <ScrollView key={activeTab} style={{ flex: 1, width: "100%" }} contentContainerStyle={{ width: "100%", maxWidth: 960, alignSelf: "center", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
                       <View style={{ width: "100%", gap: 24 }}>
-                          {activeTab === "overview" ? <K.StudioHero {...appearance} accent={appearance.bannerColor}
+                          {activeTab === "overview" || (!developerMode && activeTab === "profile") ? <K.StudioHero {...appearance} accent={appearance.bannerColor}
                               enabled={preview.enabled} onToggle={() => update("enabled", !preview.enabled, true)} syncLabel={syncLabel}
                               onPreview={openPreview} quickLook={showPreview} onQuickLook={() => setShowPreview(!showPreview)} /> : null}
-                          {!developerMode && activeTab === "profile" ? <K.Toggle label="Custom profile" value={preview.enabled} onPress={() => update("enabled", !preview.enabled, true)} /> : null}
-                          <View style={{ flexDirection: "row", gap: 8 }}>
-                              <K.Button label="Preview profile" grow onPress={openPreview} />
+                          {!developerMode && activeTab === "profile" ? <K.PickRow label="Name &amp; tag" subLabel="Font, color and effects" onPress={() => setActiveTab("name")} /> : null}
+                          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                              <K.Button label="Preview profile" primary grow onPress={openPreview} />
                               <K.Button label="Saved looks" grow onPress={() => setActiveTab("saved")} />
                           </View>
                           {showPreview ? <Card><View style={{ padding: 16 }}>
@@ -5980,6 +5982,7 @@ jobs:
                           </Card> : null}
                       </View>
                   </ScrollView>
+                  </View>
               );
           }
           TSX

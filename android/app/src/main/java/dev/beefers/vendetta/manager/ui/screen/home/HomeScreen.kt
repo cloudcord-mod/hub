@@ -101,6 +101,7 @@ class HomeScreen : Screen {
         // == Screen == //
 
         Scaffold(
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
             topBar = { TitleBar() },
         ) { pv ->
             BoxWithConstraints(Modifier.padding(pv).fillMaxSize().padding(12.dp)) {
@@ -174,7 +175,7 @@ class HomeScreen : Screen {
     ) {
         ElevatedCard(
             colors = CardDefaults.elevatedCardColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer
+                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.86f)
             ),
             modifier = Modifier.fillMaxWidth()
         ) {

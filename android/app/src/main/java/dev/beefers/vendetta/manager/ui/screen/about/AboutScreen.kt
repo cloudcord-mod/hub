@@ -75,6 +75,7 @@ class AboutScreen : Screen {
         }
 
         Scaffold(
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
             topBar = { TitleBar(scrollBehavior) },
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             modifier = Modifier

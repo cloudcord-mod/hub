@@ -1,3 +1,4 @@
+import { skyPanel } from "@core/ui/components/CloudSky";
 import { showConfirmationAlert } from "@core/vendetta/alerts";
 import { AddonSwitch, CardWrapper, RecommendedTag } from "@core/ui/components/AddonCard";
 import { UnifiedPluginModel } from "@core/ui/settings/pages/Plugins/models";
@@ -6,7 +7,6 @@ import { findAssetId } from "@lib/api/assets";
 import { showToast } from "@lib/ui/toasts";
 import { NavigationNative, tokens } from "@metro/common";
 import {
-  Card,
   IconButton,
   Stack,
   Text,
@@ -147,7 +147,7 @@ export function PluginCardFrame({ heading, toggle, description, actions }: {
     description: ReactNode;
     actions: ReactNode;
 }) {
-    return <Card>
+    return <View style={skyPanel()}>
         <Stack spacing={12}>
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
                 <View style={{ flex: 1, minWidth: 0 }}>{heading}</View>
@@ -158,7 +158,7 @@ export function PluginCardFrame({ heading, toggle, description, actions }: {
             </View>
             {description}
         </Stack>
-    </Card>;
+    </View>;
 }
 
 export function BuiltInPluginCard({ name, icon, description, author = "CloudCord", recommended, value, onChange, onConfigure }: {

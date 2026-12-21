@@ -45,6 +45,7 @@ class AdvancedSettings: Screen {
         val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
         Scaffold(
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
             topBar = { TitleBar(scrollBehavior) },
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection)

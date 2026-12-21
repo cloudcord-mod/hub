@@ -1,3 +1,4 @@
+import { CloudSky } from "./CloudSky";
 import AddonsHero, { CatalogFilters, PixelLabel } from "@core/ui/components/AddonsHero";
 import { CardWrapper } from "@core/ui/components/AddonCard";
 import { findAssetId } from "@lib/api/assets";
@@ -271,6 +272,7 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
 
     return (
         <ErrorBoundary>
+            <View style={{ flex: 1 }}><CloudSky />
             <View style={{ flex: 1, alignSelf: "center", width: "100%", maxWidth: 840 }}>
             <FlashList
                 data={results}
@@ -313,6 +315,7 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
                         });
                     }} />
             </View>}
+            </View>
             </View>
         </ErrorBoundary>
     );

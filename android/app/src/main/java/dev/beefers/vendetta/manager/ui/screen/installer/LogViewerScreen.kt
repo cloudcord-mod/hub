@@ -64,6 +64,7 @@ class LogViewerScreen(
         }
 
         Scaffold(
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
             topBar = { Toolbar(scrollBehavior, viewModel) },
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             modifier = Modifier

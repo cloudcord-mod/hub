@@ -109,6 +109,7 @@ class InstallerScreen(
         }
 
         Scaffold(
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
             topBar = {
                 TitleBar(
                     viewModel = viewModel,

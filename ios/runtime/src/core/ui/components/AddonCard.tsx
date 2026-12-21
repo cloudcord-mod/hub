@@ -1,6 +1,7 @@
+import { skyPanel } from "@core/ui/components/CloudSky";
 import { findAssetId } from "@lib/api/assets";
 import { lazyDestructure } from "@lib/utils/lazy";
-import { Card, FormRadio, IconButton, LegacyFormRow, Stack, Text } from "@metro/common/components";
+import { FormRadio, IconButton, LegacyFormRow, Stack, Text } from "@metro/common/components";
 import { findByProps } from "@metro/wrappers";
 import { semanticColors } from "@ui/color";
 import { createStyles, TextStyleSheet } from "@ui/styles";
@@ -97,7 +98,7 @@ export default function AddonCard(props: CardProps) {
     const styles = useStyles();
 
     return (
-        <Card>
+        <View style={skyPanel()}>
             <Stack spacing={12}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                     <View style={styles.headerLeading}>
@@ -165,6 +166,6 @@ export default function AddonCard(props: CardProps) {
                     {props.descriptionLabel}
                 </Text>}
             </Stack>
-        </Card >
+        </View>
     );
 }
