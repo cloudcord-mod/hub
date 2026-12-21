@@ -49,6 +49,7 @@ export function createBunnyPluginApi(id: string) {
         },
         // Added something in here? Make sure to also update BunnyPluginProperty in ./types
         plugin: {
+            cloudCordTools: () => cloudCordTools(id),
             createStorage: <T extends object = any>() => createStorage<T>(`plugins/storage/${id}.json`),
             manifest: registeredPlugins.get(id),
             logger
@@ -59,4 +60,26 @@ export function createBunnyPluginApi(id: string) {
         object,
         disposers,
     };
+}
+
+function cloudCordTools(id: string) {
+    const manifest = registeredPlugins.get(id);
+    if (!manifest || !("parentRepository" in manifest) || manifest.parentRepository !== "https://raw.githubusercontent.com/cloudcord-mod/plugins/main/") return;
+    switch (id) {
+        case "cloudcord.fakeprofile": return require("@core/ui/settings/pages/FakeProfile").cloudCordToolBindings(id);
+        case "cloudcord.fakegift": return require("@core/ui/settings/pages/FakeProfile").cloudCordToolBindings(id);
+        case "cloudcord.fakenitro": return require("@core/ui/settings/pages/FakeProfile").cloudCordToolBindings(id);
+        case "cloudcord.fakeboosts": return require("@core/ui/settings/pages/FakeProfile").cloudCordToolBindings(id);
+        case "cloudcord.fakeserver": return require("@core/ui/settings/pages/FakeProfile").cloudCordToolBindings(id);
+        case "cloudcord.fakeroles": return require("@core/ui/settings/pages/FakeProfile").cloudCordToolBindings(id);
+        case "cloudcord.biostudio": return require("@core/ui/settings/pages/Plugins").cloudCordToolBindings(id);
+        case "cloudcord.profilepalette": return require("@core/ui/settings/pages/Plugins").cloudCordToolBindings(id);
+        case "cloudcord.fakefriends": return require("@core/ui/settings/pages/Plugins").cloudCordToolBindings(id);
+        case "cloudcord.fakefriendrequests": return require("@core/ui/settings/pages/FakeProfile").cloudCordToolBindings(id);
+        case "cloudcord.fakemessages": return require("@core/ui/settings/pages/FakeProfile").cloudCordToolBindings(id);
+        case "cloudcord.fakeconversations": return require("@core/ui/settings/pages/FakeProfile").cloudCordToolBindings(id);
+        case "cloudcord.serverclone": return require("@core/ui/settings/pages/FakeProfile").cloudCordToolBindings(id);
+        case "cloudcord.cloudsync": return require("@core/ui/settings/pages/StoreCloud").cloudCordToolBindings(id);
+        case "cloudcord.botcord": return require("@core/ui/settings/pages/BotCord").cloudCordToolBindings(id);
+    }
 }

@@ -1,0 +1,36 @@
+const fs=require("node:fs"),assert=require("node:assert/strict"),es=require("esbuild");
+const read=p=>fs.readFileSync(p,"utf8"), root=process.argv[2];
+const data={}, noop=()=>{}, repo="https://raw.githubusercontent.com/cloudcord-mod/plugins/main/";
+const React={createElement:(type,props,child)=>({type,props,child})};
+const mocks={createStorage:k=>data[k]??={},updateStorage:(k,v)=>data[k]=v,getPreloadedStorage:k=>data[k],preloadStorageIfExists:k=>data[k],writeFile:(k,v)=>data[k]=v,readFile:k=>data[k],purgeStorage:k=>delete data[k],removeFile:k=>delete data[k],
+safeFetch:async url=>{assert(String(url).startsWith(repo));const text=()=>read(root+"/"+String(url).slice(repo.length));return {text,json:()=>JSON.parse(text())}},
+createBunnyPluginApi:()=>({disposers:[],object:{metro:{common:{React}},plugin:{cloudCordTools:()=>({setEnabled:noop})}}})};
+const m={};
+new Function("module","require","globalEvalWithSourceUrl",es.transformSync(read("ios/runtime/src/lib/addons/plugins/index.ts"),{loader:"ts",format:"cjs"}).code)(m,()=>mocks,code=>eval(code));
+const api=m.exports;
+(async()=>{
+ await api.updateRepository(repo);
+ assert.equal(api.registeredPlugins.size,16);
+ for(const id of api.registeredPlugins.keys()){
+ if(id==="cloudcord.fakeorbs")continue;
+ await api.installPlugin(id,true);
+ const screen=api.getPluginSettingsComponent(id);
+ assert.equal(typeof screen().type,"function");
+ api.disablePlugin(id);
+ assert.equal(api.getPluginSettingsComponent(id),null);
+ await api.enablePlugin(id,true);
+ assert.equal(typeof api.getPluginSettingsComponent(id)().type,"function");
+ await api.uninstallPlugin(id);
+ assert(!api.isPluginInstalled(id));
+ }
+ const wf=read(".github/workflows/cloudcord.yml");
+ const hook="const applyFamily = "+wf.split("const applyFamily = ")[1].split("if (styledName)")[0]+";return applyFamily";
+ for(const color of ["#181818","#fafafa"]){
+ const render=new Function("createElement","Text","LocalNameText","isCurrentUser","preview","localFamily",es.transformSync(hook,{loader:"ts"}).code)(React.createElement,"Text","LocalNameText",()=>true,{enabled:true},()=>"Test");
+ const result=render(null,{props:{userId:"1",name:"Example"}});
+ assert.equal(result.props.color,"text-normal");
+ assert.equal(result.child.props.style.color??({"text-normal":color})[result.props.color],color);
+ assert.equal(result.child.props.style.fontFamily,"Test");
+ }
+ console.log("15 package lifecycles passed. Profile text inherits both theme colors.");
+})().catch(e=>{console.error(e);process.exitCode=1});

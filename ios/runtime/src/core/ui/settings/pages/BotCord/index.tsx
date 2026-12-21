@@ -529,3 +529,9 @@ export default function BotCord() {
         </Stack>
     </ScrollView>;
 }
+
+export function cloudCordToolBindings(id: string) {
+    switch (id) {
+        case "cloudcord.botcord": return { get BotClient() { return BotClient; }, get Button() { return Button; }, get Panel() { return Panel; }, get ScrollView() { return ScrollView; }, get Section() { return Section; }, get Stack() { return Stack; }, get TableRow() { return TableRow; }, get TableRowGroup() { return TableRowGroup; }, get Text() { return Text; }, get TextInput() { return TextInput; }, get View() { return View; }, get addBotAccount() { return addBotAccount; }, get findAssetId() { return findAssetId; }, get removeBotAccount() { return removeBotAccount; }, get setActiveBotAccount() { return setActiveBotAccount; }, get useBotCordState() { return useBotCordState; }, get useMemo() { return useMemo; }, get useState() { return useState; }, modules: {} };
+    }
+}

@@ -258,7 +258,7 @@ export async function installPlugin(id: string, start: boolean) {
     await updateAndWritePlugin(manifest.parentRepository, id, true);
 
     pluginSettings[id] = { enabled: true };
-    if (start) startPlugin(id);
+    if (start) await startPlugin(id);
 }
 
 /**

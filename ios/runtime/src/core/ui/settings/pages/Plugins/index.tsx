@@ -11,10 +11,9 @@ import { AddonActions, CxAddonCard, useAddonReview } from "@core/ui/settings/pag
 import PluginCard, { BuiltInPluginCard } from "@core/ui/settings/pages/Plugins/components/PluginCard";
 import { VdPluginManager } from "@core/vendetta/plugins";
 import { useProxy } from "@core/vendetta/storage";
-import { isCorePlugin, isPluginInstalled, pluginSettings, registeredPlugins, corePluginInstances } from "@lib/addons/plugins";
+import { installPlugin, updateRepository, isCorePlugin, isPluginInstalled, pluginSettings, registeredPlugins, corePluginInstances } from "@lib/addons/plugins";
 import { Author } from "@lib/addons/types";
 import { findAssetId } from "@lib/api/assets";
-import { useMobileTestingAssignment } from "@lib/api/pluginTesting";
 import { settings } from "@lib/api/settings";
 import { CX_CATALOG_CATEGORIES, searchCxCatalog } from "@lib/api/cx";
 import { useObservable } from "@lib/api/storage";
@@ -151,7 +150,6 @@ const cloudCordTools = [
   { name: "ServerClone", description: "Copy a server you have permission to clone.", icon: "CopyIcon", tool: "serverClone" },
   { name: "CloudSync", author: "nexpid", toggle: "sync", description: "Manage CloudCord sync.", icon: "SyncIcon", load: () => require("@core/ui/settings/pages/StoreCloud").default },
   { name: "BotCord", description: "Configure BotCord.", icon: "RobotIcon", load: () => require("@core/ui/settings/pages/BotCord").default },
-  { name: "TestingPlugins", description: "Review assigned plugin tests.", icon: "PuzzlePieceIcon", gate: "testing", load: () => require("@core/ui/settings/pages/TestingPlugins").default },
   { name: "SettingsVisibility", description: "Manage which CloudCord tabs appear.", icon: "EyeIcon", gate: "developer", load: () => require("@core/ui/settings/pages/Customization").default },
   { name: "Recovery", description: "Open runtime recovery controls.", icon: "ResetIcon", gate: "developer", load: () => require("@core/ui/settings/pages/Recovery").default },
   { name: "Diagnostics", description: "Capture and inspect runtime diagnostics.", toggle: "diagnostics", icon: "WrenchIcon", gate: "diagnostics", load: () => require("@core/ui/settings/pages/Diagnostics").default },
@@ -161,14 +159,46 @@ const cloudCordTools = [
 
 type ToolView = { query: string; status: "All" | "Enabled" | "Disabled"; filter: string; hasResults: boolean };
 
+const packageRepo = "https://raw.githubusercontent.com/cloudcord-mod/plugins/main/";
+
+function PackageList() {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState("");
+  useObservable([pluginSettings]);
+  return <Stack spacing={12}>
+    <Button variant="secondary" text={open ? "Close catalog" : "Install CloudCord plugins"} onPress={() => setOpen(!open)} />
+    {open && cloudCordTools.filter(entry => !("gate" in entry)).map(entry => {
+      const id = "cloudcord." + entry.name.toLowerCase();
+      const installed = isPluginInstalled(id);
+      return <Card key={id}><Stack spacing={8}>
+        <Text variant="heading-md/semibold">{entry.name}</Text>
+        <Text color="text-muted">{entry.description}</Text>
+        <Button text={installed ? "Installed" : busy === id ? "Installing..." : "Install and enable"}
+          disabled={installed || !!busy || !!settings.safeMode?.enabled}
+          onPress={async () => {
+            setBusy(id);
+            try {
+              if (!registeredPlugins.has(id)) await updateRepository(packageRepo);
+              const manifest = registeredPlugins.get(id);
+              if (!manifest || manifest.id !== id || !("parentRepository" in manifest) || manifest.parentRepository !== packageRepo) throw Error("Package unavailable");
+              await installPlugin(id, true);
+              showToast(entry.name + " installed");
+            } catch (error) { showToast(error instanceof Error ? error.message : "Installation failed"); }
+            finally { setBusy(""); }
+          }} />
+      </Stack></Card>;
+    })}
+  </Stack>;
+}
+
 function CloudCordPlugins({ query, status, filter, hasResults }: ToolView) {
   const navigation = NavigationNative.useNavigation();
   const preferences = useProxy(settings);
-  const assignment = useMobileTestingAssignment();
   const syncPlugin = useProxy(VdPluginManager.plugins)[CLOUD_SYNC_PLUGIN];
-  const visible = cloudCordTools.filter(entry => !("gate" in entry) || (entry.gate === "testing" ? !!assignment : entry.gate === "diagnostics" ? (preferences.cloudcordDiagnosticsEnabled === true || preferences.customProfileDeveloperMode === true) : preferences.customProfileDeveloperMode === true));
+  const visible = cloudCordTools.filter(entry => !("gate" in entry) || (entry.gate === "diagnostics" ? (preferences.cloudcordDiagnosticsEnabled === true || preferences.customProfileDeveloperMode === true) : preferences.customProfileDeveloperMode === true));
   const words = query.toLowerCase().split(/ +/).filter(Boolean);
   const cards = visible.map(entry => {
+      if (isPluginInstalled("cloudcord." + entry.name.toLowerCase())) return null;
       if (filter || query.startsWith("/")) return null;
       const aliases = entry.name === "FakeProfile" ? "custom profile pfp avatar banner badges bio display name" : "";
       const haystack = [entry.name, entry.description, aliases, "author" in entry ? entry.author : "CloudCord"].join(" ").toLowerCase();
@@ -250,6 +280,7 @@ function PluginSetup({ items, ...view }: ToolView & { items: PluginRow[] }) {
         } });
     }} />
     </>}
+    <PackageList />
     <CloudCordPlugins {...view} />
   </Stack>;
 }
@@ -382,4 +413,12 @@ export default function Plugins() {
       }}
     />
   );
+}
+
+export function cloudCordToolBindings(id: string) {
+    switch (id) {
+        case "cloudcord.biostudio": return { get Button() { return Button; }, get Card() { return Card; }, get ScrollView() { return ScrollView; }, get Stack() { return Stack; }, get Text() { return Text; }, get TextInput() { return TextInput; }, get clipboard() { return clipboard; }, get showToast() { return showToast; }, get useState() { return useState; }, modules: {} };
+        case "cloudcord.profilepalette": return { get Button() { return Button; }, get ScrollView() { return ScrollView; }, get Stack() { return Stack; }, get Text() { return Text; }, get TextInput() { return TextInput; }, get View() { return View; }, get clipboard() { return clipboard; }, get showToast() { return showToast; }, get useState() { return useState; }, modules: {} };
+        case "cloudcord.fakefriends": return { get Button() { return Button; }, get Card() { return Card; }, get ScrollView() { return ScrollView; }, get Stack() { return Stack; }, get Text() { return Text; }, get TextInput() { return TextInput; }, get useState() { return useState; }, modules: {} };
+    }
 }
