@@ -5465,6 +5465,9 @@ jobs:
               const [archiveAssets] = useState(() => new Set((Array.isArray(bundledDecorationCatalog) ? bundledDecorationCatalog : []).map(item => decorationAsset(String(item.url || ""))).filter(Boolean)));
               const [badgeNotes, setBadgeNotes] = useState<Record<string, { date?: string; note?: string }>>({});
               const [detailBadge, setDetailBadge] = useState("");
+              const lightPanel = safeStore("ThemeStore")?.theme === "light";
+              const ink = lightPanel ? "#172843" : "#F0F5FF";
+              const mutedInk = lightPanel ? "#384E6F" : "#BBCBE2";
               const [contact, setContact] = useState({ email: "", phone: "" });
               const [showDetails, setShowDetails] = useState(false);
               useProxy(settings);
@@ -5602,8 +5605,8 @@ jobs:
                   const value = preview[field];
                   return (
                       <View style={{ width: "100%", gap: 9, marginBottom: 16 }}>
-                          <Text variant="heading-sm/semibold" color="text-normal">{label}</Text>
-                          <Text variant="text-xs/medium" color="text-muted">Choose an image up to 5 MB. For animated GIFs, select the original file.</Text>
+                          <Text variant="heading-sm/semibold" style={{ color: ink }}>{label}</Text>
+                          <Text variant="text-xs/medium" style={{ color: mutedInk }}>Choose an image up to 5 MB. For animated GIFs, select the original file.</Text>
                           <View style={{ width: "100%", gap: 8 }}>
                               <ActionButton label="Choose photo" onPress={() => void choose(field, "photo")} />
                               <ActionButton label="Choose file or GIF" muted onPress={() => void choose(field, "file")} />
@@ -5850,30 +5853,30 @@ jobs:
                                               {picks.map(([id, name, , uri]) => <Pressable key={id} accessibilityLabel={name} accessibilityRole="button" accessibilityState={{ selected: key === id }} onPress={() => setDetailBadge(id)} style={{ padding: 10, borderRadius: 12, backgroundColor: id === key ? "#5865f24a" : "#8899aa1a" }}><Image source={{ uri }} style={{ width: 24, height: 24 }} /></Pressable>)}
                                           </ScrollView>
                                           <View style={{ borderRadius: 16, padding: 16, gap: 8, backgroundColor: "#8899aa20" }}>
-                                              <Text variant="text-xs/bold" color="text-muted">{legacy ? "CUSTOM PREVIEW  •  LEGACY" : "CUSTOM PREVIEW"}</Text>
-                                              <Text variant="heading-md/semibold" color="text-normal">{label}</Text>
-                                              <Text color="text-normal">{entry.note || descriptions[key] || "Custom profile badge"}</Text>
-                                              {entry.date ? <Text color="text-muted">{entry.date}</Text> : null}
-                                              <Text variant="text-xs/normal" color="text-muted">Only visible in this editor. Changes clear when you leave.</Text>
+                                              <Text variant="text-xs/bold" style={{ color: mutedInk }}>{legacy ? "CUSTOM PREVIEW  •  LEGACY" : "CUSTOM PREVIEW"}</Text>
+                                              <Text variant="heading-md/semibold" style={{ color: ink }}>{label}</Text>
+                                              <Text style={{ color: ink }}>{entry.note || descriptions[key] || "Custom profile badge"}</Text>
+                                              {entry.date ? <Text style={{ color: mutedInk }}>{entry.date}</Text> : null}
+                                              <Text variant="text-xs/normal" style={{ color: mutedInk }}>Only visible in this editor. Changes clear when you leave.</Text>
                                           </View>
                                           <K.Field label="Badge description"><TextInput maxLength={180} value={entry.note || ""} placeholder={descriptions[key] || label} onChangeText={note => edit({ note })} /></K.Field>
                                           <K.Field label="Display date"><TextInput maxLength={36} value={entry.date || ""} placeholder="October 10, 2018" onChangeText={date => edit({ date })} /></K.Field>
                                       </View>;
                                   })()}
                                       {preview.selectedBadges?.oldname ? <View style={{ gap: 8, marginTop: 4 }}>
-                                      <Text variant="text-sm/bold" color="text-normal">Previous username displayed in tooltip</Text>
+                                      <Text variant="text-sm/bold" style={{ color: ink }}>Previous username displayed in tooltip</Text>
                                       <TextInput defaultValue={preview.oldName} placeholder="OldUser#0000" placeholderTextColor="#777" autoCapitalize="none" autoCorrect={false} onChangeText={value => update("oldName", value, true)} style={{ color: "#fff", backgroundColor: "#1e1f22", borderRadius: 9, padding: 12 }} />
                                       </View> : null}
                                   </K.Section>
                                   <K.Section title="Nitro badge" description="Changes with how long you've had Nitro.">
                                       <K.BadgeGrid items={[{ key: "none", label: "None", active: !preview.nitroEnabled, onPress: () => update("nitroEnabled", false, true) }, ...NITRO_DURATIONS.map(months => ({ key: String(months), label: NITRO_LABELS.get(months) || durationLabel(months), icon: milestoneIcon(months, NITRO_ICONS), active: preview.nitroEnabled && preview.nitroMonths === months, onPress: () => { update("nitroEnabled", true, true); update("nitroMonths", months, true); } }))]} />
                                       {preview.nitroEnabled ? <View style={{ gap: 8 }}>
-                                          <Text variant="text-sm/bold" color="text-normal">Cosmetic subscriber date</Text>
+                                          <Text variant="text-sm/bold" style={{ color: ink }}>Cosmetic subscriber date</Text>
                                           <TextInput key={preview.nitroMonths} accessibilityLabel="Cosmetic subscriber date" defaultValue={preview.nitroSince ?? ""} placeholder="YYYY-MM-DD" placeholderTextColor="#777" autoCorrect={false} maxLength={10} keyboardType="numbers-and-punctuation" onEndEditing={event => {
                                               const value = event.nativeEvent.text.trim();
                                               if (value !== (preview.nitroSince ?? "")) update("nitroSince", value, true);
                                           }} style={{ color: "#fff", backgroundColor: "#1e1f22", borderRadius: 9, padding: 12 }} />
-                                          <Text variant="text-sm/normal" color="text-muted">Subscriber since {shortDate(nitroSinceFor(preview.nitroMonths, preview.nitroSince))}</Text>
+                                          <Text variant="text-sm/normal" style={{ color: mutedInk }}>Subscriber since {shortDate(nitroSinceFor(preview.nitroMonths, preview.nitroSince))}</Text>
                                       </View> : null}
                                   </K.Section>
                                   <K.Section title="Server booster">
@@ -5895,9 +5898,9 @@ jobs:
                                                       onChangeText={(text: string) => { const next = { ...(preview.activityAmounts || {}) }; const clean = text.replace(/[^0-9]/g, ""); if (clean) next[group.id] = Math.min(Number(clean), 1000000); else delete next[group.id]; update("activityAmounts", next, true); }} />
                                       </K.Field>
                                       {badge && preview.activityAmounts?.[group.id] != null ? <View style={{ gap: 8, padding: 12, borderRadius: 14, backgroundColor: "#8494b821" }}>
-                                          <Text variant="text-xs/medium" color="text-muted">BADGE PREVIEW</Text>
-                                          <Text variant="heading-md/semibold" color="text-normal">{badge.label(Number(preview.activityAmounts[group.id]))}</Text>
-                                          <Text color="text-muted">{picked?.name || "No tier selected"}</Text>
+                                          <Text variant="text-xs/medium" style={{ color: mutedInk }}>BADGE PREVIEW</Text>
+                                          <Text variant="heading-md/semibold" style={{ color: ink }}>{badge.label(Number(preview.activityAmounts[group.id]))}</Text>
+                                          <Text style={{ color: mutedInk }}>{picked?.name || "No tier selected"}</Text>
                                           <ActionButton label="Match tier to amount" muted onPress={() => {
                                               const amount = Number(preview.activityAmounts?.[group.id]);
                                               const match = [...badge.tiers].reverse().find(([, minimum]) => amount >= Number(minimum));
@@ -5916,9 +5919,9 @@ jobs:
                                       {editableBadgeRows().map((badge, index, rows) => (
                                       <View key={badge.id} style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 6 }}>
                                       <Image source={badge.source || { uri: badge.iconSrc || (/^[a-f0-9]{32}$/i.test(badge.icon || "") ? `https://cdn.discordapp.com/badge-icons/${badge.icon}.png` : badge.icon) }} style={{ width: 22, height: 22, opacity: preview.hiddenBadgeIds.includes(badge.id) ? 0.4 : 1, ...(badge.id.startsWith("cloudcord-official-") ? { tintColor: safeStore("ThemeStore")?.theme === "light" ? "#000000" : "#ffffff" } : {}) }} resizeMode="contain" />
-                                      <View style={{ flex: 1 }}><Text variant="text-sm/semibold" color="text-normal">{badge.description || badge.id}</Text></View>
-                                      <Pressable accessibilityRole="button" accessibilityLabel={preview.hiddenBadgeIds.includes(badge.id) ? "Show badge" : "Hide badge"} onPress={() => update("hiddenBadgeIds", preview.hiddenBadgeIds.includes(badge.id) ? preview.hiddenBadgeIds.filter(id => id !== badge.id) : [...preview.hiddenBadgeIds, badge.id], true)} style={{ padding: 8 }}><Text variant="text-sm/medium" color="text-normal">{preview.hiddenBadgeIds.includes(badge.id) ? "Show" : "Hide"}</Text></Pressable>
-                                      {([-1, 1] as const).map(direction => <Pressable key={direction} accessibilityRole="button" accessibilityLabel={direction === -1 ? "Move badge up" : "Move badge down"} disabled={direction === -1 ? index === 0 : index === rows.length - 1} onPress={() => update("badgeOrder", moveBadgeOrder(editableBadgeRows().map(row => row.id), badge.id, direction), true)} style={{ padding: 8, opacity: (direction === -1 ? index === 0 : index === rows.length - 1) ? 0.3 : 1 }}><Text variant="heading-md/semibold" color="text-normal">{direction === -1 ? "↑" : "↓"}</Text></Pressable>)}
+                                      <View style={{ flex: 1 }}><Text variant="text-sm/semibold" style={{ color: ink }}>{badge.description || badge.id.replace(/_/g, " ").replace(/\b\w/g, (letter: string) => letter.toUpperCase())}</Text></View>
+                                      <Pressable accessibilityRole="button" accessibilityLabel={preview.hiddenBadgeIds.includes(badge.id) ? "Show badge" : "Hide badge"} onPress={() => update("hiddenBadgeIds", preview.hiddenBadgeIds.includes(badge.id) ? preview.hiddenBadgeIds.filter(id => id !== badge.id) : [...preview.hiddenBadgeIds, badge.id], true)} style={{ padding: 8 }}><Text variant="text-sm/medium" style={{ color: ink }}>{preview.hiddenBadgeIds.includes(badge.id) ? "Show" : "Hide"}</Text></Pressable>
+                                      {([-1, 1] as const).map(direction => <Pressable key={direction} accessibilityRole="button" accessibilityLabel={direction === -1 ? "Move badge up" : "Move badge down"} disabled={direction === -1 ? index === 0 : index === rows.length - 1} onPress={() => update("badgeOrder", moveBadgeOrder(editableBadgeRows().map(row => row.id), badge.id, direction), true)} style={{ padding: 8, opacity: (direction === -1 ? index === 0 : index === rows.length - 1) ? 0.3 : 1 }}><Text variant="heading-md/semibold" style={{ color: ink }}>{direction === -1 ? "↑" : "↓"}</Text></Pressable>)}
                                       </View>
                                       ))}
                                       <ActionButton muted label="Reset Badge Layout" onPress={() => { update("hiddenBadgeIds", [], true); update("badgeOrder", [], true); }} />
@@ -5929,7 +5932,7 @@ jobs:
                               <K.Section title="Contact preview" description="Only visible here. Clears when you close the editor.">
                                   <K.Field label="Email"><TextInput value={contact.email} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" placeholder="name@example.com" maxLength={254} onChangeText={email => setContact(old => ({ ...old, email }))} /></K.Field>
                                   <K.Field label="Phone"><TextInput value={contact.phone} keyboardType="phone-pad" placeholder="+1 555 0100" maxLength={32} onChangeText={phone => setContact(old => ({ ...old, phone }))} /></K.Field>
-                                  <Text color="text-normal">{contact.email || "No email"}{" • "}{contact.phone || "No phone"}</Text>
+                                  <Text style={{ color: ink }}>{contact.email || "No email"}{" • "}{contact.phone || "No phone"}</Text>
                                   <ActionButton label="Clear contact preview" muted onPress={() => setContact({ email: "", phone: "" })} />
                               </K.Section>
                           </View></Card>
@@ -6009,7 +6012,7 @@ jobs:
                                       if (!value) queueSharedPublish();
                                       redraw();
                                   }} />
-                                  <Text variant="text-sm/normal" color="text-muted">Device only stops profile uploads and downloads here. A previously shared profile remains shared until replaced.</Text>
+                                  <Text variant="text-sm/normal" style={{ color: mutedInk }}>Device only stops profile uploads and downloads here. A previously shared profile remains shared until replaced.</Text>
                                   <ActionButton label="Use this profile on all devices" disabled={!canSync} onPress={() => void (async () => {
                                       const ownerId = currentUserId;
                                       if (!ownerId || !canSync) return;
@@ -6037,16 +6040,16 @@ jobs:
                           <ActionButton label={showDetails ? "Hide connection details" : "Connection details"} muted onPress={() => setShowDetails(!showDetails)} />
                           {showDetails ? <Card border="strong">
                               <View style={{ padding: 14, gap: 5 }}>
-                                  <Text variant="text-sm/bold" color="text-normal">Diagnostics</Text>
-                                  <Text variant="text-xs/medium" color="text-muted">Preview hooks: {diagnostics.patches}</Text>
-                                  <Text variant="text-xs/medium" color="text-muted">User source: {diagnostics.userStore ? "Connected" : "Unavailable"}</Text>
-                                  <Text variant="text-xs/medium" color="text-muted">Profile source: {diagnostics.profileStore ? "Connected" : "Unavailable"}</Text>
-                                  <Text variant="text-xs/medium" color="text-muted">Identity renders: {diagnostics.identityMatches}</Text>
-                                  <Text variant="text-xs/medium" color="text-muted">Last identity user: {diagnostics.identityUser}</Text>
-                                  <Text variant="text-xs/medium" color="text-muted">Synced names: {diagnostics.identityData ? "Available" : "Not received"}</Text>
-                                  <Text variant="text-xs/medium" color="text-muted">Profile picture resolver: {diagnostics.avatarResolver ? "Connected" : "Unavailable"}</Text>
-                                  <Text variant="text-xs/medium" color="text-muted">Banner resolver: {diagnostics.bannerResolver ? "Connected" : "Unavailable"}</Text>
-                                  <Text variant="text-xs/medium" color="text-muted">Last action: {diagnostics.last}</Text>
+                                  <Text variant="text-sm/bold" style={{ color: ink }}>Diagnostics</Text>
+                                  <Text variant="text-xs/medium" style={{ color: mutedInk }}>Preview hooks: {diagnostics.patches}</Text>
+                                  <Text variant="text-xs/medium" style={{ color: mutedInk }}>User source: {diagnostics.userStore ? "Connected" : "Unavailable"}</Text>
+                                  <Text variant="text-xs/medium" style={{ color: mutedInk }}>Profile source: {diagnostics.profileStore ? "Connected" : "Unavailable"}</Text>
+                                  <Text variant="text-xs/medium" style={{ color: mutedInk }}>Identity renders: {diagnostics.identityMatches}</Text>
+                                  <Text variant="text-xs/medium" style={{ color: mutedInk }}>Last identity user: {diagnostics.identityUser}</Text>
+                                  <Text variant="text-xs/medium" style={{ color: mutedInk }}>Synced names: {diagnostics.identityData ? "Available" : "Not received"}</Text>
+                                  <Text variant="text-xs/medium" style={{ color: mutedInk }}>Profile picture resolver: {diagnostics.avatarResolver ? "Connected" : "Unavailable"}</Text>
+                                  <Text variant="text-xs/medium" style={{ color: mutedInk }}>Banner resolver: {diagnostics.bannerResolver ? "Connected" : "Unavailable"}</Text>
+                                  <Text variant="text-xs/medium" style={{ color: mutedInk }}>Last action: {diagnostics.last}</Text>
                               </View>
                           </Card> : null}
                       </View>

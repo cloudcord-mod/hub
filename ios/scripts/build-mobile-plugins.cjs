@@ -63,7 +63,7 @@ for(const line of tools.split("\n")){
  routes[id]=page;
  const folder=path.join(target,"builds",id);fs.mkdirSync(folder,{recursive:true});
  const toggle=["FakeProfile","FakeGift","FakeNitro"].includes(name)?name.slice(4).toLowerCase():null;
- const manifest={id,version:name==="FakeProfile"?"1.1.0":"1.0.0",spec:3,type:"plugin",main:"index.js",display:{name,description:desc+" Requires the CloudCord mobile plugin API.",authors:[{name:name==="CloudSync"?"nexpid":"CloudCord"}]}};
+ const manifest={id,version:name==="FakeProfile"?"1.1.1":"1.0.0",spec:3,type:"plugin",main:"index.js",display:{name,description:desc+" Requires the CloudCord mobile plugin API.",authors:[{name:name==="CloudSync"?"nexpid":"CloudCord"}]}};
  const output="const { React } = bunny.metro.common;\nlet host;\n"+gen(ast).code+"\nvar plugin = definePlugin({\n    start() {\n        host = bunny.plugin.cloudCordTools?.();\n        if (!host) throw new Error('Update CloudCord Mobile before enabling "+name+".');\n"+(toggle?'        host.setEnabled(true);\n':'')+"    },\n    SettingsComponent() { return host ? React.createElement("+component+") : null; },\n    stop() { "+(toggle?"host?.setEnabled(false); ":"")+"host = undefined; }\n});\n";
  write(path.join(folder,"index.js"),output);write(path.join(folder,"manifest.json"),JSON.stringify(manifest,null,2)+"\n");repo[id]={version:manifest.version};
  console.log(name,output.length);
