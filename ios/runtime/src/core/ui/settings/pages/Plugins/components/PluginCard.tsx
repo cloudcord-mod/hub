@@ -15,7 +15,7 @@ import { showSheet } from "@ui/sheets";
 import chroma from "chroma-js";
 import { type ReactNode, createContext, useContext, useMemo, useState } from "react";
 import { Image, View } from "react-native";
-import { isCorePlugin } from "@lib/addons/plugins";
+import { canRestoreEditor, restoreEditor, isCorePlugin } from "@lib/addons/plugins";
 
 const CardContext = createContext<{
   plugin: UnifiedPluginModel;
@@ -116,13 +116,17 @@ const Actions = () => {
         variant="secondary"
         accessibilityLabel="Configure plugin"
         icon={findAssetId("WrenchIcon")}
-        disabled={!plugin.getPluginSettingsComponent()}
-        onPress={() =>
-          navigation.push("PUPU_CUSTOM_PAGE", {
-            title: plugin.name,
-            render: plugin.getPluginSettingsComponent(),
-          })
-        }
+        disabled={!plugin.getPluginSettingsComponent() && !canRestoreEditor(plugin.id)}
+        onPress={async () => {
+          try {
+            if (!plugin.getPluginSettingsComponent()) await restoreEditor(plugin.id);
+            const render = plugin.getPluginSettingsComponent();
+            if (!render) return showToast("Enable the plugin to open settings.");
+            if (navigation.isFocused?.() !== false) navigation.push("PUPU_CUSTOM_PAGE", { title: plugin.name, render });
+          } catch (error) {
+            showToast(error instanceof Error ? error.message : "Could not load plugin settings.");
+          }
+        }}
       />
       <IconButton
         size="sm"

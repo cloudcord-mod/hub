@@ -187,6 +187,7 @@ export async function updateRepository(repoUrl: string) {
         }
 
         registeredPlugins.set(id, manifest);
+        if (canRestoreEditor(id)) void restoreEditor(id).catch(error => console.warn("Plugin restore failed", id, error));
     }
 
     return updated;
@@ -296,6 +297,7 @@ export async function startPlugin(id: string, { throwIfDisabled = false, disable
 
     await preloadStorageIfExists(`plugins/storage/${id}.json`);
 
+    if (throwIfDisabled && !isPluginEnabled(id)) return;
     let pluginInstance: t.PluginInstanceInternal;
 
     if (isExternalPlugin(manifest)) {
@@ -324,6 +326,7 @@ ${iife}
 
             if (!pluginInstance) throw new Error(`Plugin '${id}' does not export a valid plugin instance`);
 
+            if (throwIfDisabled && !isPluginEnabled(id)) { api.disposers.forEach(dispose => dispose()); return; }
             apiObjects.set(id, api);
             pluginInstances.set(id, pluginInstance);
         } catch (error) {
@@ -430,13 +433,31 @@ export async function updatePlugins() {
 /**
  * @internal
  */
+const pendingEditors = new Map<string, Promise<void>>();
+
+export function canRestoreEditor(id: string) {
+    const manifest = registeredPlugins.get(id);
+    return !settings.safeMode?.enabled && isPluginEnabled(id) && id.startsWith("cloudcord.") &&
+        !!manifest && isExternalPlugin(manifest) && manifest.parentRepository === "https://raw.githubusercontent.com/cloudcord-mod/plugins/main/";
+}
+
+export async function restoreEditor(id: string) {
+    if (!canRestoreEditor(id) || pluginInstances.has(id)) return;
+    const current = pendingEditors.get(id);
+    if (current) return current;
+    const task = startPlugin(id, { throwIfDisabled: true, disableWhenThrown: false });
+    pendingEditors.set(id, task);
+    try { await task; } finally { pendingEditors.delete(id); }
+}
+
 export async function initPlugins() {
     await awaitStorage(pluginRepositories, pluginSettings);
 
     // Now, start all enabled plugins...
-    Promise.allSettled([...registeredPlugins.keys()].map(async id => {
+    await Promise.allSettled([...registeredPlugins.keys()].map(async id => {
         if (isPluginEnabled(id)) {
-            await startPlugin(id);
+            if (canRestoreEditor(id)) await restoreEditor(id);
+            else await startPlugin(id);
         }
     }));
 }

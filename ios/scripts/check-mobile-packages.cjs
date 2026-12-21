@@ -32,6 +32,17 @@ const api=m.exports;
  await api.initPlugins();
  await new Promise(r=>setImmediate(r));
  assert.equal(typeof api.getPluginSettingsComponent(id)().type,"function");
+ api.pluginInstances.clear();
+ assert.equal(api.canRestoreEditor(id),true);
+ mocks.settings.safeMode={enabled:true};
+ await api.restoreEditor(id);
+ assert.equal(api.getPluginSettingsComponent(id),null);
+ mocks.settings.safeMode.enabled=false;
+ await Promise.all([api.restoreEditor(id),api.restoreEditor(id)]);
+ assert.equal(typeof api.getPluginSettingsComponent(id)().type,"function");
+ api.disablePlugin(id);
+ await api.restoreEditor(id);
+ assert.equal(api.getPluginSettingsComponent(id),null);
  const wf=read(".github/workflows/cloudcord.yml");
  const hook="const applyFamily = "+wf.split("const applyFamily = ")[1].split("if (styledName)")[0]+";return applyFamily";
  for(const color of ["#181818","#fafafa"]){
