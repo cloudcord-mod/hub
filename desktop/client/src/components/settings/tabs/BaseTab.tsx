@@ -64,7 +64,6 @@ export function wrapTab(component: ComponentType<any>, tab: string) {
         onError: handleSettingsTabError,
     });
 
-    if (!["Profile", "Overview", "Plugins", "Themes", "Fonts", "Tools", "Add-ons"].includes(tab)) return wrapped;
     const Page = wrapped;
     function CloudCordPage(props: any) {
         return <div className="cc-sky-page"><Page {...props} /></div>;

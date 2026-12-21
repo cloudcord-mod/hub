@@ -187,7 +187,7 @@
     min-height: 100%;
     padding: clamp(14px, 2vw, 28px);
     border-radius: 16px;
-    background: linear-gradient(155deg, #0b224455, #07172bcc 64%), url("./cloudcord-sky.webp") center / cover;
+    background: linear-gradient(#101d31ad, #101d31ad), url("./cloudcord-sky.webp") center / cover;
     color: #f5f9ff;
     --text-normal: #edf5ff;
     --text-muted: #c2d2e6;
@@ -202,13 +202,21 @@
     padding: 0;
     background: transparent;
 }
-.cc-sky-page :is(.cc-simple-group,.cc-addons-seg,.cc-addons-card) {
-    background: #0c203de8;
-    border: 1px solid #c4e1ff30;
-    border-radius: 14px;
+.cc-sky-page :is(.cc-simple-group,.cc-addons-seg,.cc-addons-card,.cc-store-store-card,.vc-addon-card,.vc-plugins-card) {
+    background: #141f33db;
+    border: 1px solid #b3d0fc36;
+    border-radius: 22px;
 }
 .cc-sky-page .cc-simple-row { color: #f4f8ff; }
 .cc-sky-page .cc-simple-link:hover { background: #214575; }
 .cc-sky-page .cc-settings-hero { margin: 0 0 18px; background: #0b2344ba; }
 .cc-sky-page .cc-addons-seg { margin: 0 0 16px; }
 .cc-sky-page .cc-addons-list { gap: 12px; }
+
+.cc-sky-page .cc-simple-row { padding: 16px; gap: 16px; flex-wrap: wrap; }
+.cc-sky-page .cc-simple-group { overflow: hidden; }
+.cc-sky-page :is(.cc-store-store,.vc-plugins-grid,.vc-addons-grid) { gap: 14px; }
+.cc-sky-page :is(.vc-addon-card,.cc-store-store-card) { padding: 16px; min-width: 0; }
+.cc-sky-page.cc-sky-dialog { min-height: 0; background-color: #101a2a; scrollbar-width: thin; }
+.cc-sky-dialog > header { padding-bottom: 16px; border-bottom: 1px solid #b3d0fc36; }
+.cc-sky-dialog .cc-sky-page { min-height: 0; }
