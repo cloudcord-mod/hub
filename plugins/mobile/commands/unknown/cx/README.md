@@ -90,7 +90,6 @@
 - [Format Spoiler](../../../../../examples/cx/catalog/plugins/format-spoiler.cx) · Unknown
 - [Forum Title Check](../../../../../examples/cx/catalog/plugins/forum-title-check.cx) · Unknown
 - [Frame Shutter](../../../../../examples/cx/catalog/plugins/frame-shutter.cx) · Unknown
-- [FriendInvites](../../../../../examples/cx/catalog/plugins/friend-invites.cx) · Unknown
 - [Gain To Decibels](../../../../../examples/cx/catalog/plugins/gain-to-decibels.cx) · Unknown
 - [Goal ETA](../../../../../examples/cx/catalog/plugins/goal-eta.cx) · Unknown
 - [Grayscale Preview](../../../../../examples/cx/catalog/plugins/grayscale-preview.cx) · Unknown

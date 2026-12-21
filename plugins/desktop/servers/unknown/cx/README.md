@@ -25,7 +25,6 @@
 - [HideMemberListButton](../../../../../examples/cx/catalog/plugins/hide-member-list-button.cx) · Unknown
 - [HideServerBanner](../../../../../examples/cx/catalog/plugins/hide-server-banner.cx) · Unknown
 - [HideServerBanners](../../../../../examples/cx/catalog/plugins/hide-server-banners.cx) · Unknown
-- [HideSuggestedChannels](../../../../../examples/cx/catalog/plugins/hide-suggested-channels.cx) · Unknown
 - [LocalChannelNotes](../../../../../examples/cx/catalog/plugins/local-channel-notes.cx) · Unknown
 - [Member Retention](../../../../../examples/cx/catalog/plugins/member-retention.cx) · Unknown
 - [MutedChannelsFaded](../../../../../examples/cx/catalog/plugins/muted-channels-faded.cx) · Unknown

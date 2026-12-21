@@ -6,4 +6,3 @@
 - [JumpToTop](../../../../../examples/cx/catalog/plugins/jump-to-top.cx) · Unknown
 - [ReadAllNotificationsButton](../../../../../examples/cx/catalog/plugins/read-all-notifications-button.cx) · Unknown
 - [ScrollToLatest](../../../../../examples/cx/catalog/plugins/scroll-to-latest.cx) · Unknown
-- [foreignCopyHandler](../../../../../examples/cx/catalog/plugins/foreign-copy-handler.cx) · Unknown

@@ -32,7 +32,6 @@
 - [HideServerFeedMemberCount](../../../../../examples/cx/catalog/plugins/hide-server-feed-member-count.cx) · Unknown
 - [HideServerLiveNotice](../../../../../examples/cx/catalog/plugins/hide-server-live-notice.cx) · Unknown
 - [HideServerTagPromotion](../../../../../examples/cx/catalog/plugins/hide-server-tag-promotion.cx) · Unknown
-- [HideSuggestedChannels](../../../../../examples/cx/catalog/plugins/hide-suggested-channels.cx) · Unknown
 - [LocalChannelNotes](../../../../../examples/cx/catalog/plugins/local-channel-notes.cx) · Unknown
 - [Member Retention](../../../../../examples/cx/catalog/plugins/member-retention.cx) · Unknown
 - [MutedChannelsFaded](../../../../../examples/cx/catalog/plugins/muted-channels-faded.cx) · Unknown

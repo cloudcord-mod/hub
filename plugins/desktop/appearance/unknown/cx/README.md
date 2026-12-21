@@ -1,6 +1,5 @@
 # desktop / appearance / unknown / cx
 
-- [AlwaysAnimate](../../../../../examples/cx/catalog/plugins/always-animate.cx) · Unknown
 - [AmoledMode](../../../../../examples/cx/catalog/plugins/amoled-mode.cx) · Unknown
 - [BlurNSFW](../../../../../examples/cx/catalog/plugins/blur-nsfw.cx) · Unknown
 - [BoldUsernames](../../../../../examples/cx/catalog/plugins/bold-usernames.cx) · Unknown
@@ -11,15 +10,12 @@
 - [Color Converter](../../../../../examples/cx/catalog/plugins/color-converter.cx) · Unknown
 - [Color Mixer](../../../../../examples/cx/catalog/plugins/color-mixer.cx) · Unknown
 - [Color Tints](../../../../../examples/cx/catalog/plugins/color-tints.cx) · Unknown
-- [ColorText](../../../../../examples/cx/catalog/plugins/color-text.cx) · Unknown
 - [ColorfulMentions](../../../../../examples/cx/catalog/plugins/colorful-mentions.cx) · Unknown
 - [CompactCompose](../../../../../examples/cx/catalog/plugins/compact-compose.cx) · Unknown
 - [Complement Color](../../../../../examples/cx/catalog/plugins/complement-color.cx) · Unknown
 - [CopyRoleColor](../../../../../examples/cx/catalog/plugins/copy-role-color.cx) · Unknown
 - [CustomTimestamps](../../../../../examples/cx/catalog/plugins/custom-timestamps.cx) · Unknown
-- [Dashless](../../../../../examples/cx/catalog/plugins/dashless.cx) · Unknown
 - [Declutter](../../../../../examples/cx/catalog/plugins/declutter.cx) · Unknown
-- [DontRoundMyTimestamps](../../../../../examples/cx/catalog/plugins/dont-round-my-timestamps.cx) · Unknown
 - [FocusMode](../../../../../examples/cx/catalog/plugins/focus-mode.cx) · Unknown
 - [ForceOwnerCrown](../../../../../examples/cx/catalog/plugins/force-owner-crown.cx) · Unknown
 - [Gradient CSS](../../../../../examples/cx/catalog/plugins/gradient-css.cx) · Unknown
@@ -74,7 +70,6 @@
 - [HighlightMentions](../../../../../examples/cx/catalog/plugins/highlight-mentions.cx) · Unknown
 - [NoAnimations](../../../../../examples/cx/catalog/plugins/no-animations.cx) · Unknown
 - [NoMosaic](../../../../../examples/cx/catalog/plugins/no-mosaic.cx) · Unknown
-- [NoPendingCount](../../../../../examples/cx/catalog/plugins/no-pending-count.cx) · Unknown
 - [NoRoleHeaders](../../../../../examples/cx/catalog/plugins/no-role-headers.cx) · Unknown
 - [NoShadows](../../../../../examples/cx/catalog/plugins/no-shadows.cx) · Unknown
 - [PlainFolderIcon](../../../../../examples/cx/catalog/plugins/plain-folder-icon.cx) · Unknown

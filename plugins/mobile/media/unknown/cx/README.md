@@ -13,11 +13,9 @@
 - [DisableChatGifAutoplay](../../../../../examples/cx/catalog/plugins/disable-chat-gif-autoplay.cx) · Unknown
 - [DisableInlineAttachmentMedia](../../../../../examples/cx/catalog/plugins/disable-inline-attachment-media.cx) · Unknown
 - [DisableInlineEmbedMedia](../../../../../examples/cx/catalog/plugins/disable-inline-embed-media.cx) · Unknown
-- [FileNameRandomization](../../../../../examples/cx/catalog/plugins/file-name-randomization.cx) · Unknown
 - [Fit Image](../../../../../examples/cx/catalog/plugins/fit-image.cx) · Unknown
 - [FixFileExtensions](../../../../../examples/cx/catalog/plugins/fix-file-extensions.cx) · Unknown
 - [FixImagesQuality](../../../../../examples/cx/catalog/plugins/fix-images-quality.cx) · Unknown
-- [FollowVoiceUser](../../../../../examples/cx/catalog/plugins/follow-voice-user.cx) · Unknown
 - [GIF Loop Count](../../../../../examples/cx/catalog/plugins/gif-loop-count.cx) · Unknown
 - [HideGifButton](../../../../../examples/cx/catalog/plugins/hide-gif-button.cx) · Unknown
 - [HideGifFavoriteButton](../../../../../examples/cx/catalog/plugins/hide-gif-favorite-button.cx) · Unknown
@@ -42,7 +40,6 @@
 - [ImageLink](../../../../../examples/cx/catalog/plugins/image-link.cx) · Unknown
 - [Media Timecode](../../../../../examples/cx/catalog/plugins/media-timecode.cx) · Unknown
 - [Median Value](../../../../../examples/cx/catalog/plugins/median-value.cx) · Unknown
-- [OpenSteamLinksInApp](../../../../../examples/cx/catalog/plugins/open-steam-links-in-app.cx) · Unknown
 - [PCM Audio Size](../../../../../examples/cx/catalog/plugins/pcm-audio-size.cx) · Unknown
 - [ReverseImageSearch](../../../../../examples/cx/catalog/plugins/reverse-image-search.cx) · Unknown
 - [Slugify Text](../../../../../examples/cx/catalog/plugins/slugify-text.cx) · Unknown
@@ -56,4 +53,3 @@
 - [View Server Media](../../../../../examples/cx/catalog/plugins/view-server-media.cx) · Unknown
 - [ViewRoleIcon](../../../../../examples/cx/catalog/plugins/view-role-icon.cx) · Unknown
 - [VoiceCount](../../../../../examples/cx/catalog/plugins/voice-count.cx) · Unknown
-- [VoiceJoinMessages](../../../../../examples/cx/catalog/plugins/voice-join-messages.cx) · Unknown

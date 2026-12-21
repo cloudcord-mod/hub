@@ -8,5 +8,4 @@
 - [HideBlockedAndIgnoredMessages](../../../../../examples/cx/catalog/plugins/hide-blocked-and-ignored-messages.cx) · Unknown
 - [NoBlockedMessages](../../../../../examples/cx/catalog/plugins/no-blocked-messages.cx) · Unknown
 - [NoUnblockToJump](../../../../../examples/cx/catalog/plugins/no-unblock-to-jump.cx) · Unknown
-- [StickerBlocker](../../../../../examples/cx/catalog/plugins/sticker-blocker.cx) · Unknown
 - [Strip URL Tracking](../../../../../examples/cx/catalog/plugins/strip-url-tracking.cx) · Unknown

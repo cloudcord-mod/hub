@@ -26,6 +26,24 @@ def add(platform,name,author,kind,source,cat=""):
     if c=="utilities" and cat:c=slug(cat)
     groups[(platform,c,slug(author),kind)].append((name,author,source))
 
+def normalized(name):
+    return re.sub('[^a-z0-9]', '',name.lower())
+
+credits_by_name={}
+for notice in Path("examples/cx/catalog/plugins").glob("*.NOTICE.md"):
+    for line in notice.read_text(encoding="utf8").splitlines():
+        match=re.match(r'^- ([\w]+(?: and [\w]+)?) by ([\w, -]+?)(?:\.| (?:adapts|shows|follows|uses|hides|filters|matches|merges|adds|blocks|keeps|removes|changes|replaces|converts|is|allows|prevents) )',line)
+        if match:
+            for plugin in match[1].split(" and "):
+                credits_by_name[normalized(plugin)]=(match[2],notice.as_posix())
+    stem=notice.name.split('.')[0]
+    special={"copy-bios":"shipwr3ckd","dashless":"awesomegamergame","high-res-profile-images":"Z'ark Ashveil","hold-your-tongue":"Kaan","open-steam-links-in-app":"DevilBro"}
+    if stem in ["profile-media","hide-suggested-channels","quote-message","color-text"]:
+        special[stem]="rootpoi, kraethis, and ewlle"
+    if stem in special:
+        credits_by_name[normalized(stem)]=(special[stem],notice.as_posix())
+for plugin,author in [("foreignCopyHandler","foreignSeal"),("FileNameRandomization","Kaan")]:
+    credits_by_name[normalized(plugin)]=(author,"examples/cx/catalog/plugins/betterdiscord-menu-and-upload.NOTICE.md")
 catalog=Path("desktop/client/src/utils/cxCatalog.ts").read_text(encoding="utf8")
 imports=dict(re.findall(r'import (\w+) from "(?:\.\./)+(examples/[^"]+\.cx)"',catalog))
 for line in catalog.split("    plugins: [")[1].split("    themes: [")[0].splitlines():
@@ -38,7 +56,7 @@ for line in catalog.split("    plugins: [")[1].split("    themes: [")[0].splitli
     cat=re.search(r'categories: \["([^"]+)"',line)
     for platform in ["mobile","desktop"]:
         if ("mobileOnly: true" if platform=="desktop" else "desktopOnly: true") in line:continue
-        add(platform,name,author[1].strip('" ') if author else "Unknown","cx",path,cat[1] if cat else "")
+        add(platform,name,author[1].strip('" ') if author else credits_by_name.get(normalized(name),("Unknown",))[0],"cx",path,cat[1] if cat else "")
 for path in files:
     m=re.fullmatch(r'desktop/client/src/(?:cloudcord|endcord|equi?cord|sincord)?plugins/([^_/][^/]*)(?:/index)?\.tsx?',path)
     mobile=re.fullmatch(r'ios/runtime/src/core/plugins/([^_/][^/]*)/index\.tsx?',path)
@@ -65,6 +83,8 @@ for parts, rows in sorted(groups.items()):
     for name,author,source in sorted(rows):
         assert Path(source.split("#")[0]).exists(),source
         links.append(f"- [{name}](../../../../../{source.replace(' ','%20')}) · {author}")
+        credit=credits_by_name.get(normalized(name))
+        if credit and parts[-1]=="cx":links[-1]+=f" · [Original credits](../../../../../{credit[1]})"
     (folder/"README.md").write_text("# "+" / ".join(parts)+"\n\n"+"\n".join(links)+"\n",encoding="utf8")
 for platform in ["desktop","mobile"]:
     print(platform, {k:sum(len(rows) for parts,rows in groups.items() if parts[0]==platform and parts[-1]==k) for k in ["regular","cx"]})
