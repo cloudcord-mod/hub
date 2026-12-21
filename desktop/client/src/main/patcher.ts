@@ -119,6 +119,12 @@ if (!IS_VANILLA) {
             // work around discord unloading when in background
             options.webPreferences.backgroundThrottling = false;
 
+            if (process.platform === "win32" && isMainWindow && !transparent) {
+                options.movable = true;
+                options.resizable = true;
+                options.thickFrame = true;
+            }
+
             if (mainWindowFrameless && isMainWindow) {
                 options.frame = false;
             } else if (frameless) {

@@ -24,3 +24,17 @@ for (const desktop of [true, false]) for (const windows of [true, false]) {
     }
 }
 console.log('PASS native/frameless title-bar combinations on desktop and web');
+
+const patcher = fs.readFileSync('src/main/patcher.ts', 'utf8');
+const start = patcher.indexOf('if (process.platform === "win32" && isMainWindow && !transparent)');
+assert.ok(start >= 0);
+const setup = patcher.slice(start, patcher.indexOf('if (disableMinSize)', start));
+for (const platform of ['win32', 'darwin', 'linux']) for (const isMainWindow of [true, false]) {
+    for (const transparent of [true, false]) for (const frameless of [true, false]) {
+        const options = { movable: false, resizable: false, thickFrame: false };
+        vm.runInNewContext(setup, { process: { platform }, isMainWindow, transparent, options, frameless, mainWindowFrameless: false, winNativeTitleBar: false });
+        for (const prop of ['movable', 'resizable', 'thickFrame'])
+            assert.equal(options[prop], platform === 'win32' && isMainWindow && !transparent);
+    }
+}
+console.log('PASS Windows main window movement and resize flags');
