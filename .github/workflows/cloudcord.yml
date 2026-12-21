@@ -556,282 +556,282 @@ jobs:
 
           // Discord artwork archived at a pinned revision; tier IDs are shared across clients.
           const EXPERIMENTAL_BADGE_GROUPS = [
-              {
-                  "id": "account_age",
-                  "label": "Account Age",
-                  "tiers": [
-                      {
-                          "id": "account_age_1",
-                          "name": "Seed",
-                          "milestone": "1 years",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/account_age_seed.png"
-                      },
-                      {
-                          "id": "account_age_2",
-                          "name": "Sprout",
-                          "milestone": "2 years",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/account_age_sprout.png"
-                      },
-                      {
-                          "id": "account_age_3",
-                          "name": "Bud",
-                          "milestone": "3 years",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/account_age_bud.png"
-                      },
-                      {
-                          "id": "account_age_4",
-                          "name": "Sapling",
-                          "milestone": "4 years",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/account_age_sapling.png"
-                      },
-                      {
-                          "id": "account_age_5",
-                          "name": "Blossom",
-                          "milestone": "5 years",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/account_age_blossom.png"
-                      },
-                      {
-                          "id": "account_age_6",
-                          "name": "Redwood",
-                          "milestone": "6 years",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/account_age_redwood.png"
-                      },
-                      {
-                          "id": "account_age_7",
-                          "name": "Sequoia",
-                          "milestone": "7 years",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/account_age_sequoia.png"
-                      },
-                      {
-                          "id": "account_age_8",
-                          "name": "Bristlecone",
-                          "milestone": "8 years",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/account_age_bristlecone.png"
-                      },
-                      {
-                          "id": "account_age_9",
-                          "name": "Stromatolite",
-                          "milestone": "9 years",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/account_age_stromatolite.png"
-                      },
-                      {
-                          "id": "account_age_10",
-                          "name": "Primordial",
-                          "milestone": "10+ years",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/account_age_primordial.png"
-                      }
-                  ]
-              },
-              {
-                  "id": "streaming",
-                  "label": "Streaming",
-                  "tiers": [
-                      {
-                          "id": "streaming_1",
-                          "name": "Newcomer",
-                          "milestone": "1 hours",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/streaming_newcomer.png"
-                      },
-                      {
-                          "id": "streaming_2",
-                          "name": "Fledgling",
-                          "milestone": "5 hours",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/streaming_fledgling.png"
-                      },
-                      {
-                          "id": "streaming_3",
-                          "name": "Breakout",
-                          "milestone": "20 hours",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/streaming_breakout.png"
-                      },
-                      {
-                          "id": "streaming_4",
-                          "name": "Standout",
-                          "milestone": "75 hours",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/streaming_standout.png"
-                      },
-                      {
-                          "id": "streaming_5",
-                          "name": "Trendsetter",
-                          "milestone": "150 hours",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/streaming_trendsetter.png"
-                      },
-                      {
-                          "id": "streaming_6",
-                          "name": "Headliner",
-                          "milestone": "300 hours",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/streaming_headliner.png"
-                      },
-                      {
-                          "id": "streaming_7",
-                          "name": "Star",
-                          "milestone": "500 hours",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/streaming_star.png"
-                      },
-                      {
-                          "id": "streaming_8",
-                          "name": "Sensation",
-                          "milestone": "1000 hours",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/streaming_sensation.png"
-                      },
-                      {
-                          "id": "streaming_9",
-                          "name": "Visionary",
-                          "milestone": "2000 hours",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/streaming_visionary.png"
-                      },
-                      {
-                          "id": "streaming_10",
-                          "name": "Phenomenon",
-                          "milestone": "5000+ hours",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/streaming_phenomenon.png"
-                      }
-                  ]
-              },
-              {
-                  "id": "game_time",
-                  "label": "Game Time",
-                  "tiers": [
-                      {
-                          "id": "game_time_1",
-                          "name": "Casual",
-                          "milestone": "1 hours",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_time_casual.png"
-                      },
-                      {
-                          "id": "game_time_2",
-                          "name": "Recreational",
-                          "milestone": "5 hours",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_time_recreational.png"
-                      },
-                      {
-                          "id": "game_time_3",
-                          "name": "Dedicated",
-                          "milestone": "20 hours",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_time_dedicated.png"
-                      },
-                      {
-                          "id": "game_time_4",
-                          "name": "Committed",
-                          "milestone": "75 hours",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_time_committed.png"
-                      },
-                      {
-                          "id": "game_time_5",
-                          "name": "Serious",
-                          "milestone": "150 hours",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_time_serious.png"
-                      },
-                      {
-                          "id": "game_time_6",
-                          "name": "Devoted",
-                          "milestone": "300 hours",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_time_devoted.png"
-                      },
-                      {
-                          "id": "game_time_7",
-                          "name": "Seasoned",
-                          "milestone": "500 hours",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_time_seasoned.png"
-                      },
-                      {
-                          "id": "game_time_8",
-                          "name": "Ironclad",
-                          "milestone": "1000 hours",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_time_ironclad.png"
-                      },
-                      {
-                          "id": "game_time_9",
-                          "name": "Unshakeable",
-                          "milestone": "2000 hours",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_time_unshakeable.png"
-                      },
-                      {
-                          "id": "game_time_10",
-                          "name": "Eternal",
-                          "milestone": "5000+ hours",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_time_eternal.png"
-                      }
-                  ]
-              },
-              {
-                  "id": "game_variety",
-                  "label": "Game Variety",
-                  "tiers": [
-                      {
-                          "id": "game_variety_1",
-                          "name": "Sampler",
-                          "milestone": "2 games",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_variety_sampler.png"
-                      },
-                      {
-                          "id": "game_variety_2",
-                          "name": "Dabbler",
-                          "milestone": "5 games",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_variety_dabbler.png"
-                      },
-                      {
-                          "id": "game_variety_3",
-                          "name": "Enthusiast",
-                          "milestone": "10 games",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_variety_enthusiast.png"
-                      },
-                      {
-                          "id": "game_variety_4",
-                          "name": "Ranger",
-                          "milestone": "15 games",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_variety_ranger.png"
-                      },
-                      {
-                          "id": "game_variety_5",
-                          "name": "Explorer",
-                          "milestone": "20 games",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_variety_explorer.png"
-                      },
-                      {
-                          "id": "game_variety_6",
-                          "name": "Adventurer",
-                          "milestone": "30 games",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_variety_adventurer.png"
-                      },
-                      {
-                          "id": "game_variety_7",
-                          "name": "Voyager",
-                          "milestone": "40 games",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_variety_voyager.png"
-                      },
-                      {
-                          "id": "game_variety_8",
-                          "name": "Maverick",
-                          "milestone": "60 games",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_variety_maverick.png"
-                      },
-                      {
-                          "id": "game_variety_9",
-                          "name": "Polymath",
-                          "milestone": "80 games",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_variety_polymath.png"
-                      },
-                      {
-                          "id": "game_variety_10",
-                          "name": "Universalist",
-                          "milestone": "100+ games",
-                          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_variety_universalist.png"
-                      }
-                  ]
-              }
+          {
+          "id": "account_age",
+          "label": "Account Age",
+          "tiers": [
+          {
+          "id": "account_age_1",
+          "name": "Seed",
+          "milestone": "1 years",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/account_age_seed.png"
+          },
+          {
+          "id": "account_age_2",
+          "name": "Sprout",
+          "milestone": "2 years",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/account_age_sprout.png"
+          },
+          {
+          "id": "account_age_3",
+          "name": "Bud",
+          "milestone": "3 years",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/account_age_bud.png"
+          },
+          {
+          "id": "account_age_4",
+          "name": "Sapling",
+          "milestone": "4 years",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/account_age_sapling.png"
+          },
+          {
+          "id": "account_age_5",
+          "name": "Blossom",
+          "milestone": "5 years",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/account_age_blossom.png"
+          },
+          {
+          "id": "account_age_6",
+          "name": "Redwood",
+          "milestone": "6 years",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/account_age_redwood.png"
+          },
+          {
+          "id": "account_age_7",
+          "name": "Sequoia",
+          "milestone": "7 years",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/account_age_sequoia.png"
+          },
+          {
+          "id": "account_age_8",
+          "name": "Bristlecone",
+          "milestone": "8 years",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/account_age_bristlecone.png"
+          },
+          {
+          "id": "account_age_9",
+          "name": "Stromatolite",
+          "milestone": "9 years",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/account_age_stromatolite.png"
+          },
+          {
+          "id": "account_age_10",
+          "name": "Primordial",
+          "milestone": "10+ years",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/account_age_primordial.png"
+          }
+          ]
+          },
+          {
+          "id": "streaming",
+          "label": "Streaming",
+          "tiers": [
+          {
+          "id": "streaming_1",
+          "name": "Newcomer",
+          "milestone": "1 hours",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/streaming_newcomer.png"
+          },
+          {
+          "id": "streaming_2",
+          "name": "Fledgling",
+          "milestone": "5 hours",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/streaming_fledgling.png"
+          },
+          {
+          "id": "streaming_3",
+          "name": "Breakout",
+          "milestone": "20 hours",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/streaming_breakout.png"
+          },
+          {
+          "id": "streaming_4",
+          "name": "Standout",
+          "milestone": "75 hours",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/streaming_standout.png"
+          },
+          {
+          "id": "streaming_5",
+          "name": "Trendsetter",
+          "milestone": "150 hours",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/streaming_trendsetter.png"
+          },
+          {
+          "id": "streaming_6",
+          "name": "Headliner",
+          "milestone": "300 hours",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/streaming_headliner.png"
+          },
+          {
+          "id": "streaming_7",
+          "name": "Star",
+          "milestone": "500 hours",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/streaming_star.png"
+          },
+          {
+          "id": "streaming_8",
+          "name": "Sensation",
+          "milestone": "1000 hours",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/streaming_sensation.png"
+          },
+          {
+          "id": "streaming_9",
+          "name": "Visionary",
+          "milestone": "2000 hours",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/streaming_visionary.png"
+          },
+          {
+          "id": "streaming_10",
+          "name": "Phenomenon",
+          "milestone": "5000+ hours",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/streaming_phenomenon.png"
+          }
+          ]
+          },
+          {
+          "id": "game_time",
+          "label": "Game Time",
+          "tiers": [
+          {
+          "id": "game_time_1",
+          "name": "Casual",
+          "milestone": "1 hours",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_time_casual.png"
+          },
+          {
+          "id": "game_time_2",
+          "name": "Recreational",
+          "milestone": "5 hours",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_time_recreational.png"
+          },
+          {
+          "id": "game_time_3",
+          "name": "Dedicated",
+          "milestone": "20 hours",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_time_dedicated.png"
+          },
+          {
+          "id": "game_time_4",
+          "name": "Committed",
+          "milestone": "75 hours",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_time_committed.png"
+          },
+          {
+          "id": "game_time_5",
+          "name": "Serious",
+          "milestone": "150 hours",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_time_serious.png"
+          },
+          {
+          "id": "game_time_6",
+          "name": "Devoted",
+          "milestone": "300 hours",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_time_devoted.png"
+          },
+          {
+          "id": "game_time_7",
+          "name": "Seasoned",
+          "milestone": "500 hours",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_time_seasoned.png"
+          },
+          {
+          "id": "game_time_8",
+          "name": "Ironclad",
+          "milestone": "1000 hours",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_time_ironclad.png"
+          },
+          {
+          "id": "game_time_9",
+          "name": "Unshakeable",
+          "milestone": "2000 hours",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_time_unshakeable.png"
+          },
+          {
+          "id": "game_time_10",
+          "name": "Eternal",
+          "milestone": "5000+ hours",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_time_eternal.png"
+          }
+          ]
+          },
+          {
+          "id": "game_variety",
+          "label": "Game Variety",
+          "tiers": [
+          {
+          "id": "game_variety_1",
+          "name": "Sampler",
+          "milestone": "2 games",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_variety_sampler.png"
+          },
+          {
+          "id": "game_variety_2",
+          "name": "Dabbler",
+          "milestone": "5 games",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_variety_dabbler.png"
+          },
+          {
+          "id": "game_variety_3",
+          "name": "Enthusiast",
+          "milestone": "10 games",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_variety_enthusiast.png"
+          },
+          {
+          "id": "game_variety_4",
+          "name": "Ranger",
+          "milestone": "15 games",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_variety_ranger.png"
+          },
+          {
+          "id": "game_variety_5",
+          "name": "Explorer",
+          "milestone": "20 games",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_variety_explorer.png"
+          },
+          {
+          "id": "game_variety_6",
+          "name": "Adventurer",
+          "milestone": "30 games",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_variety_adventurer.png"
+          },
+          {
+          "id": "game_variety_7",
+          "name": "Voyager",
+          "milestone": "40 games",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_variety_voyager.png"
+          },
+          {
+          "id": "game_variety_8",
+          "name": "Maverick",
+          "milestone": "60 games",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_variety_maverick.png"
+          },
+          {
+          "id": "game_variety_9",
+          "name": "Polymath",
+          "milestone": "80 games",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_variety_polymath.png"
+          },
+          {
+          "id": "game_variety_10",
+          "name": "Universalist",
+          "milestone": "100+ games",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_variety_universalist.png"
+          }
+          ]
+          }
           ];
           const EVENT_BADGES = [
-              {
-                  "id": "last_meadow",
-                  "name": "Last Meadow Online",
-                  "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/last_meadow.png"
-              },
-              {
-                  "id": "clown",
-                  "name": "A Clown, for a Limited Time",
-                  "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/lootboxes.png"
-              }
+          {
+          "id": "last_meadow",
+          "name": "Last Meadow Online",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/last_meadow.png"
+          },
+          {
+          "id": "clown",
+          "name": "A Clown, for a Limited Time",
+          "icon": "https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/lootboxes.png"
+          }
           ];
           const EXTRA_BADGES = [
               ...EXPERIMENTAL_BADGE_GROUPS.flatMap(group => group.tiers.map(tier => ({ ...tier, label: tier.name }))),
@@ -4782,11 +4782,16 @@ jobs:
           function NameStylePreview({ styles = preview.displayNameStyles || null }: { styles?: PreviewSettings["displayNameStyles"] }) {
               const NativeName = (findByProps("AVERAGE_FONT_WIDTH_RATIO") as any)?.default;
               const name = preview.displayName || preview.username || realCurrentUser?.globalName || realCurrentUser?.username || "Your name";
+              const ink = (styles?.colors?.[0] ?? 0xffffff) & 0xffffff;
+              const lum = [16, 8, 0].reduce((sum, shift, i) => {
+                  const c = ((ink >> shift) & 255) / 255;
+                  return sum + [0.2126, 0.7152, 0.0722][i] * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+              }, 0);
               return <View style={{ padding: 16, borderRadius: 12, gap: 8 }}>
                   <Text variant="text-xs/bold" color="text-muted">PREVIEW</Text>
-                  <NamePreviewBoundary name={name} key={JSON.stringify(styles)}>
-                      {localFamily(styles) ? <Text color="text-normal" variant="heading-xl/bold"><LocalNameText style={{ fontFamily: localFamily(styles), fontSize: 24 }}>{name}</LocalNameText></Text> : NativeName ? <NativeName name={name} displayName={name} children={name} username={name} text={name} displayNameStyles={styles} fontId={styles?.fontId} effectId={styles?.effectId} colors={styles?.colors} style={{ fontSize: 24, lineHeight: 32, color: "#ffffff" }} /> : <Text variant="heading-lg/bold" color="text-normal">{name}</Text>}
-                  </NamePreviewBoundary>
+                  <View style={{ backgroundColor: lum > 0.179 ? "#000000" : "#ffffff", padding: 14, borderRadius: 12 }}><NamePreviewBoundary name={name} key={JSON.stringify(styles)}>
+                      {localFamily(styles) ? <Text color="text-normal" variant="heading-xl/bold"><LocalNameText style={{ fontFamily: localFamily(styles), color: "#" + ink.toString(16).padStart(6, "0"), fontSize: 24 }}>{name}</LocalNameText></Text> : NativeName ? <NativeName name={name} displayName={name} children={name} username={name} text={name} displayNameStyles={styles} fontId={styles?.fontId} effectId={styles?.effectId} colors={styles?.colors} style={{ fontSize: 24, lineHeight: 32, color: "#ffffff" }} /> : <Text variant="heading-lg/bold" color="text-normal">{name}</Text>}
+                  </NamePreviewBoundary></View>
                   <Text variant="text-xs/normal" color="text-muted">Shown in profiles and message author names.</Text>
               </View>;
           }
