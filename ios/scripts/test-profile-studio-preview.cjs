@@ -11,6 +11,7 @@ const react = { useRef: current => ({ current }), useState: initial => typeof in
     ? [avatarAttempt, value => { avatarAttempt = value; }]
     : [layout ?? initial, value => { layout = value; }] };
 const requireMock = name => {
+    if (name === "@core/ui/components/CloudSky") return load("ios/runtime/src/core/ui/components/CloudSky.tsx");
     if (name === "react/jsx-runtime") return { jsx, jsxs: jsx, Fragment: "Fragment" };
     if (name === "react") return react;
     if (name === "@webpack/common") return { React: react };
@@ -18,7 +19,7 @@ const requireMock = name => {
     if (name === "@metro") return { findByStoreName: () => ({ theme }) };
     if (name === "@lib/api/assets") return { findAssetId: () => undefined };
     if (name === "@metro/common/components") return { Text: "Text" };
-    if (name === "react-native") return { Image: "Image", Pressable: "Pressable", View: "View" };
+    if (name === "react-native") return { StyleSheet: { absoluteFill: {} }, Image: "Image", Pressable: "Pressable", View: "View" };
     throw new Error("Unexpected preview dependency " + name);
 };
 
@@ -129,9 +130,9 @@ assert.equal(selectTab(mobilePopout, "Popout").props.accessibilityState.selected
 assert.deepEqual(media(mobilePopout), [...mobileProfile.badges, mobileProfile.nameplate, mobileProfile.tagIcon]);
 const badgeIcons = Array.from({ length: 12 }, (_, i) => `https://cdn.example/badge-${i}.png`);
 assert.deepEqual(media(mobileRender({ ...mobileProfile, badges: badgeIcons })).slice(0, badgeIcons.length), badgeIcons);
-assert.equal(mobilePopout.find(node => node.props.children === mobileProfile.name).props.style.color, "#060607");
+assert.equal(mobilePopout.find(node => node.props.children === mobileProfile.name).props.style.color, "#172843");
 theme = "dark";
-assert.equal(mobileRender(mobileProfile).find(node => node.props.children === mobileProfile.name).props.style.color, "#F2F3F5");
+assert.equal(mobileRender(mobileProfile).find(node => node.props.children === mobileProfile.name).props.style.color, "#F0F5FF");
 selectTab(mobilePopout, "Chat").props.onPress();
 assert.deepEqual(media(mobileRender(mobileProfile)), [mobileProfile.tagIcon]);
 const decoration = "https://cdn.example/decoration.png";
