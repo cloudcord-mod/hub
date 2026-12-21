@@ -5,7 +5,7 @@ import { awaitStorage, createStorage, getPreloadedStorage, preloadStorageIfExist
 import { safeFetch } from "@lib/utils";
 import { OFFICIAL_PLUGINS_REPO_URL } from "@lib/utils/constants";
 import { semver } from "@metro/common";
-import { Platform } from "react-native";
+import { AppState, Platform } from "react-native";
 
 import { createBunnyPluginApi } from "./api";
 import * as t from "./types";
@@ -131,7 +131,38 @@ export async function refreshPlugin(id: string, repoUrl?: string) {
  * @param repoUrl Registered plugin repository url
  * @returns Whether there was any changes made from the update
  */
-export async function updateRepository(repoUrl: string) {
+const pendingRepositories = new Map<string, Promise<boolean>>();
+const refreshedAt = new Map<string, number>();
+let repositoryQueue = Promise.resolve();
+
+async function waitForForeground() {
+    if (Platform.OS !== "android" || AppState.currentState === "active") return;
+    await new Promise<void>(resolve => {
+        const listener = AppState.addEventListener("change", state => {
+            if (state !== "active") return;
+            listener.remove();
+            resolve();
+        });
+    });
+}
+
+export function updateRepository(repoUrl: string, automatic = false) {
+    const pending = pendingRepositories.get(repoUrl);
+    if (pending) return pending;
+    if (automatic && Date.now() - (refreshedAt.get(repoUrl) ?? 0) < 300000) return Promise.resolve(false);
+    const task = repositoryQueue.then(async () => {
+        await waitForForeground();
+        if (automatic && settings.safeMode?.enabled) return false;
+        const updated = await refreshRepository(repoUrl);
+        refreshedAt.set(repoUrl, Date.now());
+        return updated;
+    }).finally(() => pendingRepositories.delete(repoUrl));
+    pendingRepositories.set(repoUrl, task);
+    repositoryQueue = task.then(() => {}, () => {});
+    return task;
+}
+
+async function refreshRepository(repoUrl: string) {
     const repo: t.PluginRepo = await fetchJSON(repoUrl, "repo.json");
     const storedRepo = pluginRepositories[repoUrl];
 
@@ -171,7 +202,9 @@ export async function updateRepository(repoUrl: string) {
     // requests together while Discord is handling input.
     const batchSize = 8;
     for (let offset = 0; offset < pluginIds.length; offset += batchSize) {
-        await Promise.all(pluginIds.slice(offset, offset + batchSize).map(refreshManifest));
+        await waitForForeground();
+        const results = await Promise.allSettled(pluginIds.slice(offset, offset + batchSize).map(refreshManifest));
+        for (const result of results) if (result.status === "rejected") throw result.reason;
     }
 
     // Register plugins in this repository
@@ -363,16 +396,16 @@ export function stopPlugin(id: string) {
     pluginInstances.delete(id);
 }
 
-export async function updateAllRepository() {
+export async function updateAllRepository(automatic = false) {
     try {
-        await updateRepository(OFFICIAL_PLUGINS_REPO_URL);
+        await updateRepository(OFFICIAL_PLUGINS_REPO_URL, automatic);
     } catch (error) {
         console.error("Failed to update official plugins repository", error);
     }
 
     await Promise.allSettled(Object.keys(pluginRepositories).map(async repo => {
         if (repo !== OFFICIAL_PLUGINS_REPO_URL) {
-            await updateRepository(repo);
+            await updateRepository(repo, automatic);
         }
     }));
 }
@@ -425,7 +458,7 @@ export async function updatePlugins() {
     }
 
     const refreshTimer = setTimeout(() => {
-        if (!settings.safeMode?.enabled) void updateAllRepository();
+        if (!settings.safeMode?.enabled) void updateAllRepository(true);
     }, 2500);
     return () => clearTimeout(refreshTimer);
 }

@@ -235,7 +235,7 @@ assert.equal(nativeSave.storedData.syncRevision, undefined, 'device-only saves n
     const modal = testContext({ myId: 'old-account', activeUserId: () => 'new-account',
         setSaveError: message => { modalError = message; }, setSaving: () => modalWrites++,
         resetProfileAccount: () => modalWrites++ });
-    vm.runInContext(compile(block(desktop, '    async function save(useEverywhere', '    const [tab, setTab]')), modal);
+    vm.runInContext(compile(block(desktop, '    async function save(useEverywhere', '    function reveal(id: TabId)')), modal);
     await modal.save(true);
     assert.equal(modalWrites, 0, 'an editor opened on another account cannot save into the current account');
     assert(modalError.includes('account changed'));

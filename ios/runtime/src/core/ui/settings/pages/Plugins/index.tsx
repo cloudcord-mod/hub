@@ -41,27 +41,43 @@ const { AlertModal, AlertActions, AlertActionButton } = lazyDestructure(() =>
 type PluginRow = UnifiedPluginModel | (CxAddonRow & { alternate?: boolean });
 type PluginPageProps = Partial<ComponentProps<typeof AddonPage<PluginRow>>> & { useItems: () => PluginRow[]; };
 const isPluginRowEnabled = (item: PluginRow) => "source" in item ? item.active : item.isEnabled();
-const showDefaultRow = (item: PluginRow) => !("source" in item && item.alternate);
+// Catalog rows survive status and category changes. Scan each source only once.
+const commandKinds = new WeakMap<CxAddonRow, { source: string; only: boolean }>();
+function commandOnly(item: CxAddonRow) {
+  const cached = commandKinds.get(item);
+  const { source } = item;
+  if (cached && cached.source === source) return cached.only;
+  const only = /^  on command /m.test(source) && !/^  on (?!command )/m.test(source);
+  commandKinds.set(item, { source, only });
+  return only;
+}
+const showDefaultRow = (item: PluginRow) => !("source" in item && (item.alternate || (!item.active && commandOnly(item))));
 const getPluginRowKey = (item: PluginRow) => ("source" in item ? "cx:" : "native:") + item.id;
 const searchPluginCommands = (items: readonly PluginRow[], query: string) =>
   searchCxCatalog(items.filter((item): item is CxAddonRow => "source" in item), query);
 const pluginFilters = {
   ...Object.fromEntries(CX_CATALOG_CATEGORIES.filter(category => category !== "All" && category !== "Themes")
     .map(category => [category, (item: PluginRow) => "source" in item && item.categories?.includes(category) === true])),
+  Commands: (item: PluginRow) => "source" in item && !!item.commands?.length,
   "Private commands": (item: PluginRow) => "source" in item && item.privateCommands === true,
 };
 
-const recommended = ["Fake Profile", "Clean URLs", "PlatformIndicators", "ReplyPingControl", "GIF Categories", "Read All"];
+const recommended = ["FakeProfile", "FakeOrbs", "FakeGift", "FakeMessages", "FakeFriends", "FakeRoles", "FakeBoosts", "CloudSync", "BotCord", "BioStudio", "ProfilePalette", "Clean URLs", "PlatformIndicators", "ReplyPingControl", "GIF Categories", "Read All", "BetterPlusReacts", "Color Contrast", "Translate", "MessageLogger", "BetterFolders", "QuickReply", "SearchReply"];
 const normalizePluginName = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
-const recommendedNames = recommended.map(normalizePluginName);
+const recommendedNames = new Map(recommended.map((name, i) => [normalizePluginName(name), recommended.length + 12 - i] as const));
+const scores = new WeakMap<PluginRow, { name: string; description?: string; points: number }>();
 const utilityWords = /accessibility|contrast|search|notification|privacy|filter|shortcut|translate|caption|clipboard/i;
 
 function recommendationPoints(item: PluginRow) {
-  const rank = recommendedNames.indexOf(normalizePluginName(item.name));
-  const compatibilityPenalty = "source" in item && (item.needsReview || item.restoreFailed) ? 100 : 0;
-  return (rank === -1 ? 0 : 30 - rank)
-    + (utilityWords.test(item.name + " " + (item.description ?? "")) ? 10 : 0)
-    + (item.description ? 1 : 0) - compatibilityPenalty;
+  let score = scores.get(item);
+  if (!score || score.name !== item.name || score.description !== item.description) {
+    const { name, description } = item;
+    const points = (recommendedNames.get(normalizePluginName(name)) ?? 0)
+      + (utilityWords.test(name + " " + (description ?? "")) ? 10 : 0) + (description ? 1 : 0);
+    score = { name, description, points };
+    scores.set(item, score);
+  }
+  return score.points - ("source" in item && (item.needsReview || item.restoreFailed) ? 100 : 0);
 }
 
 function PluginListCard({ item, result }: CardWrapper<PluginRow>) {
@@ -148,7 +164,7 @@ const cloudCordTools = [
   { name: "FakeMessages", description: "Configure local message previews.", icon: "ChatIcon", tool: "messages" },
   { name: "FakeConversations", description: "Manage local conversation previews.", icon: "DirectMessageIcon", tool: "conversations" },
   { name: "ServerClone", description: "Copy a server you have permission to clone.", icon: "CopyIcon", tool: "serverClone" },
-  { name: "CloudSync", author: "nexpid", toggle: "sync", description: "Manage CloudCord sync.", icon: "SyncIcon", load: () => require("@core/ui/settings/pages/StoreCloud").default },
+  { name: "CloudSync", author: "nexpid", toggle: "sync", description: "Sync your settings with CloudSync by nexpid.", icon: "SyncIcon", load: () => require("@core/ui/settings/pages/StoreCloud").default },
   { name: "BotCord", description: "Configure BotCord.", icon: "RobotIcon", load: () => require("@core/ui/settings/pages/BotCord").default },
   { name: "SettingsVisibility", description: "Manage which CloudCord tabs appear.", icon: "EyeIcon", gate: "developer", load: () => require("@core/ui/settings/pages/Customization").default },
   { name: "Recovery", description: "Open runtime recovery controls.", icon: "ResetIcon", gate: "developer", load: () => require("@core/ui/settings/pages/Recovery").default },
@@ -161,28 +177,52 @@ type ToolView = { query: string; status: "All" | "Enabled" | "Disabled"; filter:
 
 const packageRepo = "https://raw.githubusercontent.com/cloudcord-mod/plugins/main/";
 
+let catalogTime = 0;
+let catalogFetch: Promise<void> | undefined;
+function refreshCatalog() {
+  return catalogFetch ??= updateRepository(packageRepo).then(() => {
+    catalogTime = Date.now();
+  }).finally(() => { catalogFetch = undefined; });
+}
+
 function PackageList() {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState("");
+  const [message, setMessage] = useState("");
   useObservable([pluginSettings]);
+  const refresh = async () => {
+    if (busy || settings.safeMode?.enabled) return;
+    setBusy("refresh");
+    try {
+      await refreshCatalog();
+      setMessage("Catalog updated");
+    } catch { setMessage("Couldn’t refresh. Showing saved plugins."); }
+    finally { setBusy(""); }
+  };
+  const entries = open ? [...registeredPlugins.values()].filter(m =>
+    "parentRepository" in m && m.parentRepository === packageRepo && m.id.startsWith("cloudcord.") && !isCorePlugin(m.id)
+  ) : [];
   return <Stack spacing={12}>
-    <Button variant="secondary" text={open ? "Close catalog" : "Install CloudCord plugins"} onPress={() => setOpen(!open)} />
-    {open && cloudCordTools.filter(entry => !("gate" in entry)).map(entry => {
-      const id = "cloudcord." + entry.name.toLowerCase();
+    <Button variant="secondary" text={open ? "Close catalog" : "Install CloudCord plugins"} onPress={() => {
+      setOpen(!open);
+      if (!open && Date.now() - catalogTime > 300000) void refresh();
+    }} />
+    {open && <Button variant="secondary" text={busy === "refresh" ? "Fetching plugins…" : "Refresh catalog"} disabled={!!busy || !!settings.safeMode?.enabled} onPress={refresh} />}
+    {open && !!message && <Text variant="text-sm/medium">{message}</Text>}
+    {entries.map(({id,display}) => {
       const installed = isPluginInstalled(id);
       return <Card key={id}><Stack spacing={8}>
-        <Text variant="heading-md/semibold">{entry.name}</Text>
-        <Text color="text-muted">{entry.description}</Text>
+        <Text variant="heading-md/semibold">{display.name}</Text>
+        <Text color="text-muted">{display.description}</Text>
         <Button text={installed ? "Installed" : busy === id ? "Installing..." : "Install and enable"}
           disabled={installed || !!busy || !!settings.safeMode?.enabled}
           onPress={async () => {
             setBusy(id);
             try {
-              if (!registeredPlugins.has(id)) await updateRepository(packageRepo);
-              const manifest = registeredPlugins.get(id);
-              if (!manifest || manifest.id !== id || !("parentRepository" in manifest) || manifest.parentRepository !== packageRepo) throw Error("Package unavailable");
+              const m = registeredPlugins.get(id);
+              if (!m || !("parentRepository" in m) || m.parentRepository !== packageRepo) throw Error("Package unavailable");
               await installPlugin(id, true);
-              showToast(entry.name + " installed");
+              showToast(display.name + " installed");
             } catch (error) { showToast(error instanceof Error ? error.message : "Installation failed"); }
             finally { setBusy(""); }
           }} />
@@ -194,7 +234,7 @@ function PackageList() {
 function CloudCordPlugins({ query, status, filter, hasResults }: ToolView) {
   const navigation = NavigationNative.useNavigation();
   const preferences = useProxy(settings);
-  const syncPlugin = useProxy(VdPluginManager.plugins)[CLOUD_SYNC_PLUGIN];
+
   const visible = cloudCordTools.filter(entry => !("gate" in entry) || (entry.gate === "diagnostics" ? (preferences.cloudcordDiagnosticsEnabled === true || preferences.customProfileDeveloperMode === true) : preferences.customProfileDeveloperMode === true));
   const words = query.toLowerCase().split(/ +/).filter(Boolean);
   const cards = visible.map(entry => {
@@ -205,10 +245,10 @@ function CloudCordPlugins({ query, status, filter, hasResults }: ToolView) {
       if (!words.every(word => haystack.includes(word))) return null;
       const feature = "toggle" in entry ? entry.toggle : null;
       const runtime = feature && feature !== "diagnostics" && feature !== "sync" ? require("@core/ui/settings/pages/FakeProfile") : null;
-      const enabled = feature === "diagnostics" ? preferences.cloudcordDiagnosticsCapture === true : feature === "sync" ? syncPlugin?.enabled === true : feature ? runtime.isBuiltInEnabled(feature) : undefined;
+      const enabled = feature === "diagnostics" ? preferences.cloudcordDiagnosticsCapture === true : feature === "sync" ? (preferences.cloudcordSyncEnabled ?? !!VdPluginManager.plugins[CLOUD_SYNC_PLUGIN]?.enabled) : feature ? runtime.isBuiltInEnabled(feature) : undefined;
       if (status !== "All" && enabled !== (status === "Enabled")) return null;
       return <BuiltInPluginCard key={entry.name} name={entry.name} icon={entry.icon}
-        description={entry.description} author={"author" in entry ? entry.author : undefined} recommended={cloudCordTools.indexOf(entry) < 3}
+        description={entry.description} author={"author" in entry ? entry.author : undefined} recommended={recommendedNames.has(normalizePluginName(entry.name))}
         value={enabled}
         onChange={feature ? async value => {
           try {
@@ -216,15 +256,15 @@ function CloudCordPlugins({ query, status, filter, hasResults }: ToolView) {
               if (value) require("@core/ui/settings/pages/Diagnostics").initializeDiagnosticsCapture();
               settings.cloudcordDiagnosticsCapture = value;
             } else if (feature === "sync") {
-              if (!value) await VdPluginManager.stopPlugin(CLOUD_SYNC_PLUGIN);
-              else if (VdPluginManager.plugins[CLOUD_SYNC_PLUGIN]) await VdPluginManager.startPlugin(CLOUD_SYNC_PLUGIN);
-              else await VdPluginManager.installPlugin(CLOUD_SYNC_PLUGIN, true);
+              if (!value && VdPluginManager.plugins[CLOUD_SYNC_PLUGIN]?.enabled) await VdPluginManager.stopPlugin(CLOUD_SYNC_PLUGIN);
+              settings.cloudcordSyncEnabled = value;
             } else runtime.setBuiltInEnabled(feature, value);
           }
           catch (error) { showToast(error instanceof Error ? error.message : String(error)); }
         } : undefined}
         onConfigure={() => {
-          navigation.push("PUPU_CUSTOM_PAGE", { title: entry.name === "FakeProfile" ? "Custom Profile" : entry.name, render: () => {
+          if (feature === "sync" && !enabled) settings.cloudcordSyncEnabled = true;
+          navigation.push("PUPU_CUSTOM_PAGE", { title: entry.name === "FakeProfile" ? "Custom Profile" : entry.name === "CloudSync" ? "Sync" : entry.name, render: () => {
             if ("load" in entry) { const Page = entry.load(); return <Page />; }
             const { default: Profile, ProfilePluginExtras } = require("@core/ui/settings/pages/FakeProfile");
             return "tool" in entry ? <ProfilePluginExtras tool={entry.tool} /> : <Profile initialTab={entry.tab} />;
@@ -232,13 +272,14 @@ function CloudCordPlugins({ query, status, filter, hasResults }: ToolView) {
         }} />;
     }).filter(Boolean);
   if (!cards.length && !hasResults) return <Text variant="text-md/normal">No plugins found. Try another name or clear the filters.</Text>;
-  return cards.length ? <Stack spacing={10} style={{ paddingBottom: 10 }}>{cards}</Stack> : null;
+  return cards.length ? <View style={{ gap: 12, paddingTop: 6, paddingBottom: hasResults ? 12 : 0 }}>{cards}</View> : null;
 }
 
 function PluginSetup({ items, ...view }: ToolView & { items: PluginRow[] }) {
   const [expanded, setExpanded] = useState(false);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
+  if (view.query.trim()) return <CloudCordPlugins {...view} />;
   const configurable = items.filter((item): item is UnifiedPluginModel => !("source" in item) && !isCorePlugin(item.id));
   return <Stack spacing={8}>
     <AddonActions kind="plugin" />
@@ -334,9 +375,14 @@ export default function Plugins() {
         useProxy(VdPluginManager.plugins);
         useObservable([pluginSettings]);
 
-            const corePlugins = [...registeredPlugins.values()].filter(p => isPluginInstalled(p.id) && isCorePlugin(p.id)).map(unifyBunnyPlugin);
+            const corePlugins: UnifiedPluginModel[] = [];
+            const bnPlugins: UnifiedPluginModel[] = [];
+            for (const plugin of registeredPlugins.values()) {
+              if (!isPluginInstalled(plugin.id)) continue;
+              const group = isCorePlugin(plugin.id) ? corePlugins : bnPlugins;
+              group.push(unifyBunnyPlugin(plugin));
+            }
             const vdPlugins = Object.values(VdPluginManager.plugins).map(unifyVdPlugin);
-            const bnPlugins = [...registeredPlugins.values()].filter(p => isPluginInstalled(p.id) && !isCorePlugin(p.id)).map(unifyBunnyPlugin);
             const catalog = useCxAddonRows("plugin");
             const native = [...corePlugins, ...vdPlugins, ...bnPlugins];
             const nativeNames = new Set(native.map(plugin => plugin.name.toLowerCase()));

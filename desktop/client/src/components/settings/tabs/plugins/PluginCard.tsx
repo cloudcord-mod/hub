@@ -7,25 +7,38 @@
 import { showNotice } from "@api/Notices";
 import { hasAnyVisibleSettings, isPluginEnabled, pluginRequiresRestart, startDependenciesRecursive, startPlugin, stopPlugin } from "@api/PluginManager";
 import { Settings } from "@api/Settings";
-import { CogWheel, InfoIcon } from "@components/Icons";
+import { InfoIcon } from "@components/Icons";
 import { AddonCard } from "@components/settings/AddonCard";
-import { classNameFactory } from "@utils/css";
 import { Logger } from "@utils/Logger";
 import { Plugin } from "@utils/types";
-import { React, showToast, Toasts } from "@webpack/common";
+import { SettingsModal } from "../../SettingsModal";
+import { openModal, React, showToast, Toasts } from "@webpack/common";
 
 import { PluginMeta } from "~plugins";
 
 import { openPluginModal } from "./PluginModal";
 
-const recommended = new Set(["fakeprofile", "cleanurls", "platformindicators", "replypingcontrol", "gifcategories", "readall"]);
+const recommended = new Set(["fakeprofile", "fakeorbs", "fakegift", "fakemessages", "fakefriends", "fakeroles", "fakeboosts", "cloudsync", "botcord", "biostudio", "profilepalette", "cleanurls", "platformindicators", "replypingcontrol", "gifcategories", "readall", "betterplusreacts", "colorcontrast", "translate", "messagelogger", "betterfolders", "quickreply", "searchreply", "tweaks"]);
 
 export function isRecommended(name: string) {
     return recommended.has(name.toLowerCase().replace(/[^a-z0-9]/g, ""));
 }
 
 const logger = new Logger("PluginCard");
-const cl = classNameFactory("vc-plugins-");
+export function PluginActions({ name, description, configure }: { name: string; description: string; configure?: () => void; }) {
+    return <>
+        <button type="button" className="cc-plugin-action" aria-label={"About " + name} title="Info"
+            onClick={() => openModal(props => <SettingsModal {...props} title={name} size="sm"><div className="cc-plugin-about">{description}</div></SettingsModal>)}>
+            <InfoIcon width={17} height={17} />
+        </button>
+        {configure && <button type="button" className="cc-plugin-action" aria-label={"Configure " + name} title="Configure" onClick={configure}>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M22 7a7 7 0 0 1-9 7L6 21a2.83 2.83 0 0 1-4-4l7-7a7 7 0 0 1 9-9l-5 5 1 4 4 1 4-4Z" />
+            </svg>
+        </button>}
+    </>;
+}
+
 interface PluginCardProps extends React.HTMLProps<HTMLDivElement> {
     plugin: Plugin;
     displayName?: string;
@@ -123,19 +136,9 @@ export function PluginCard({ plugin, displayName = plugin.name, featureIcon, onC
             disabled={disabled}
             onMouseEnter={onMouseEnter}
             onMouseLeave={onMouseLeave}
-            footer={footer ?? (isRecommended(displayName) && <span className={cl("recommendation")}>Recommended</span>)}
-            infoButton={
-                <button
-                    type="button"
-                    aria-label={configurable ? `Configure ${displayName}` : `About ${displayName}`}
-                    onClick={onConfigure ?? (() => openPluginModal(plugin, onRestartNeeded))}
-                    className={cl("info-button")}
-                >
-                    {configurable
-                        ? <CogWheel width={16} height={16} className={cl("info-icon")} />
-                        : <InfoIcon width={16} height={16} className={cl("info-icon")} />
-                    }
-                </button>
-            } />
+            footer={footer}
+            recommended={isRecommended(displayName)}
+            infoButton={<PluginActions name={displayName} description={[plugin.description, plugin.authors?.map(a => a.name).join(", ")].filter(Boolean).join("\n\n")}
+                configure={configurable ? onConfigure ?? (() => openPluginModal(plugin, onRestartNeeded)) : undefined} />} />
     );
 }

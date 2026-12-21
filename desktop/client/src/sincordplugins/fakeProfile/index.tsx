@@ -12,9 +12,10 @@ import type { CSSProperties } from "react";
 import { profileStorage, ProfileStorageKey } from "./storage";
 import "./style.css";
 import "./editor.css";
+import "./nameFonts.css";
 import decorationCatalog from "./decorations.json";
 import { CustomSocialEditor, openSocialDetail } from "./CustomSocial";
-import { ColorField, DiscordProfileCard, Grid2, ImageField, ProfilePreview, type ProfilePreviewSurface, Section, SelectField, Switch, TabId, TabList, TextField } from "./editorUi";
+import { ColorField, DiscordProfileCard, Grid2, ImageField, ProfilePreview, type ProfilePreviewSurface, Section, SelectField, Switch, TabId, TextField } from "./editorUi";
 import { Current, installPresenceHooks, installTagIconSwap, loadCatalog, NameplateEditor, PickerGrid, onCatalogLoaded, ProfileEffectEditor, profileEffectFor, ProfileFrameEditor, readNativePresenceStatus, refreshPresence, StatusEditor, TagIconEditor, uninstallPresenceHooks, uninstallTagIconSwap } from "./cosmetics";
 import { popNotice, showNotice } from "@api/Notices";
 import { installNativeSocialHooks } from "@utils/nativeSocialHooks";
@@ -27,8 +28,6 @@ import { decodePortableLook, duplicateSavedLook, encodePortableLook, profileMent
 import { CLOUDCORD_STAFF_ROLES, getCloudCordStaffBadgeIcon, ProfileBadge } from "@api/Badges";
 import { applyBadgeLayout, badgeLayoutKey, defaultBadgeOrder, moveBadgeOrder } from "@api/BadgeLayout";
 import { addContextMenuPatch, NavContextMenuPatchCallback, removeContextMenuPatch } from "@api/ContextMenu";
-import { addHeaderBarButton, HeaderBarButton, removeHeaderBarButton } from "@api/HeaderBar";
-import { useSettings } from "@api/Settings";
 import { DataStore } from "@api/index";
 import { localStorage } from "@utils/localStorage";
 import { isRealProfileView, setRealProfileView } from "@utils/realProfileView";
@@ -1426,9 +1425,6 @@ const textRewriter = new class {
 
     private rewrite(node: Text) {
         if (!isEnabled || !node.nodeValue) return;
-        // Discord owns the text and selection in Slate, search and form editors.
-        // Mutating their DOM bypasses editor state and can trap the caret/backspace.
-        if (node.parentElement?.closest('[contenteditable]:not([contenteditable="false"]), [role="textbox"], input, textarea, select, script, style, code, pre')) return;
         const source = this.originals.get(node) ?? node.nodeValue;
         const swaps: [string, string | undefined][] = [
             [_realUsername, storedData.username],
@@ -1443,6 +1439,10 @@ const textRewriter = new class {
         // Nitro milestone text is left to the badge component: storedData belongs to
         // the signed-in user and must never overwrite someone else's overlay.
         if (text === source || text === node.nodeValue) return;
+        // Only walk DOM ancestors for a text node that would actually change.
+        // Discord owns the text and selection in Slate, search and form editors.
+        // Mutating their DOM bypasses editor state and can trap the caret/backspace.
+        if (node.parentElement?.closest('[contenteditable]:not([contenteditable="false"]), [role="textbox"], input, textarea, select, script, style, code, pre')) return;
         if (!this.originals.has(node)) this.originals.set(node, source);
         node.nodeValue = text;
     }
@@ -1465,7 +1465,7 @@ const textRewriter = new class {
 
     start() {
         this.stop();
-        if (!isEnabled) return;
+        if (!isEnabled || !(storedData.username || storedData.globalName || storedData.createdAt)) return;
         this.rewriteTree(document.body);
         this.observer = new MutationObserver(records => {
             if (!isEnabled || records.length === 0) return;
@@ -1736,6 +1736,34 @@ function BadgeGroup({ title, hint, children, radio }: { title: string; hint?: st
     </div>;
 }
 
+function LocalDetails({ badges }: { badges: ProfileBadge[] }) {
+    const [email, setEmail] = React.useState("");
+    const [phone, setPhone] = React.useState("");
+    const [id, choose] = React.useState("");
+    const [notes, change] = React.useState<Record<string, { date?: string; note?: string }>>({});
+    const badge = badges.find(item => item.id === id) || badges[0];
+    const key = badge?.id || "";
+    const entry = notes[key] || {};
+    const edit = (field: string, value: string) => change(prev => ({ ...prev, [key]: { ...prev[key], [field]: value } }));
+    return <Section title="Local preview" description="Clears when you close the editor. Your Discord account stays unchanged.">
+        {badge && <>
+            <SelectField label="Badge" options={badges.map(b => ({ label: b.description || b.id, value: b.id }))} value={key} onChange={choose} />
+            <Grid2>
+                <TextField label="Unlock text" value={entry.note || ""} onChange={s => edit("note", s)} />
+                <TextField label="Date" value={entry.date || ""} onChange={s => edit("date", s)} />
+            </Grid2>
+            <div className="cc-name-sample"><b>{badge.description}</b> Custom preview {["early", "vdev", "mod"].includes(key) && " · Legacy"}
+                <div style={{ width: "100%" }}>{entry.note} {entry.date}</div>
+            </div>
+        </>}
+        <Grid2>
+            <TextField label="Sample email" value={email} onChange={setEmail} />
+            <TextField label="Sample phone" value={phone} onChange={setPhone} />
+        </Grid2>
+        {(email || phone) && <div className="cc-name-sample">{[email, phone].filter(Boolean).join(" · ")}</div>}
+    </Section>;
+}
+
 function BadgePicker({ selected, onChange, nitroType, onNitroType, giftLevel, onGiftLevel, boostLevel, onBoostLevel, customIds, onCustomIds, oldName, onOldName, replaceRealBadges, onReplaceRealBadges, activityAmounts = {}, onActivityAmounts }: {
     selected: number; onChange: (v: number) => void; nitroType: number; onNitroType: (v: number) => void;
     giftLevel: number; onGiftLevel: (v: number) => void;
@@ -1805,9 +1833,14 @@ function BadgePicker({ selected, onChange, nitroType, onNitroType, giftLevel, on
                         options={[{ value: "", label: "None" }, ...group.tiers.map(tier => ({ value: tier.id, label: `${tier.name} · ${tier.milestone}` }))]}
                         value={picked?.id || ""}
                         onChange={value => onCustomIds([...customIds.filter(id => !group.tiers.some(tier => tier.id === id)), ...(value ? [value] : [])])} />
-                    {picked && onActivityAmounts && <TextField label={`${unit} shown on the badge`} type="number" value={activityAmounts[group.id] != null ? String(activityAmounts[group.id]) : ""}
+                    {onActivityAmounts && <TextField label={`${unit} shown on the badge`} type="number" value={activityAmounts[group.id] != null ? String(activityAmounts[group.id]) : ""}
                         placeholder={tierIndex >= 0 && badge ? String(badge.tiers[tierIndex][1]) : ""} hint="Empty uses the tier's amount."
                         onChange={text => { const next = { ...activityAmounts }; const value = Math.floor(Number(text)); if (text.trim() && Number.isFinite(value) && value >= 0) next[group.id] = Math.min(value, 1_000_000); else delete next[group.id]; onActivityAmounts(next); }} />}
+                        {badge && activityAmounts[group.id] != null && <button type="button" className="cpx-btn" onClick={() => {
+                            const match = [...badge.tiers].reverse().find(([, min]) => activityAmounts[group.id] >= Number(min));
+                            const tier = group.tiers.find(t => t.name === match?.[0]);
+                            onCustomIds([...customIds.filter(id => !group.tiers.some(t => t.id === id)), ...(tier ? [tier.id] : [])]);
+                        }}>Match tier to amount</button>}
                 </div>;
             })}
         </div>}
@@ -1904,7 +1937,8 @@ function CustomProfileModal({ rootProps }: { rootProps: any; }) {
     const [decorationSearch, setDecorationSearch] = React.useState("");
     const [liveDecorations, setLiveDecorations] = React.useState<typeof ALL_DECORATIONS>([]);
     React.useEffect(() => { loadCatalog().then(result => setLiveDecorations(result.decorations), () => { }); }, []);
-    const decorations = [...ALL_DECORATIONS, ...liveDecorations.filter(live => !ALL_DECORATIONS.some(item => item.id === live.id))]
+    const [archive, setArchive] = React.useState(false);
+    const decorations = (archive ? ALL_DECORATIONS : [...ALL_DECORATIONS, ...liveDecorations.filter(live => !ALL_DECORATIONS.some(item => item.id === live.id))])
         .filter(item => item.label.toLowerCase().includes(decorationSearch.toLowerCase()));
     const nitroLevel = data.nitroLevel ?? -1;
     const boostLevel = data.boostMonths ?? -1;
@@ -1983,7 +2017,14 @@ function CustomProfileModal({ rootProps }: { rootProps: any; }) {
         rootProps.onClose();
     }
 
-    const [tab, setTab] = React.useState<TabId>("profile");
+    function reveal(id: TabId) {
+        setPreviewExpanded(false);
+        requestAnimationFrame(() => {
+            const part = document.getElementById("cpx-part-" + id);
+            if (part instanceof HTMLDetailsElement) part.open = true;
+            part?.scrollIntoView({ block: "start" });
+        });
+    }
     const [catalogData, setCatalogData] = React.useState<Catalog | null>(null);
     React.useEffect(() => { loadCatalog().then(setCatalogData, () => { }); }, []);
     const [confirmReset, setConfirmReset] = React.useState(false);
@@ -1999,6 +2040,12 @@ function CustomProfileModal({ rootProps }: { rootProps: any; }) {
     const nameColors = [0, 1, 2].map(index => nameStyle.colors[index] ?? nameStyle.colors[0] ?? 0xffffff);
     const knownTags = availableServerTags(UserStore.getUsers());
 
+    const fontLabel = fonts.find(f => f.value === nameStyle.fontId)?.label || "Default";
+    const swatches = [...new Set(nameColors.map(c => "#" + (c & 0xffffff).toString(16).padStart(6, "0")))];
+    const luminance = [16, 8, 0].reduce((sum, shift, i) => {
+        const c = ((nameColors[0] >> shift) & 255) / 255;
+        return sum + [0.2126, 0.7152, 0.0722][i] * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    }, 0);
     const panels: Record<TabId, React.ReactNode> = {
         profile: <>
             <CopyProfileSection onCopy={copied => setData(previous => ({ ...previous, ...copied }))} />
@@ -2043,6 +2090,13 @@ function CustomProfileModal({ rootProps }: { rootProps: any; }) {
                 </Grid2>
             </Section>
             <Section title="Name style" description="Font, effect and colors for your display name.">
+                <div className="cc-name-sample">
+                    <strong style={{ fontFamily: data.displayNameStyles ? "cc" + fontLabel.toLowerCase().replace(/[^a-z]/g, "") + ", var(--font-display)" : "var(--font-display)", color: swatches[0], background: luminance > 0.179 ? "#000" : "#fff" }}>
+                        {data.globalName || selectedUser?.globalName || data.username || selectedUser?.username || "Your name"}
+                    </strong>
+                    {data.displayNameStyles ? fontLabel : "Default"}
+                    {swatches.map(hex => <span key={hex}><i style={{ background: hex, width: 22, height: 22 }} /></span>)}
+                </div>
                 <Switch label="Custom name style" checked={data.displayNameStyles != null} onChange={value => set("displayNameStyles", value ? nameStyle : null)} />
                 {data.displayNameStyles != null && (fonts.length || effects.length ? <>
                     <Grid2>
@@ -2075,6 +2129,7 @@ function CustomProfileModal({ rootProps }: { rootProps: any; }) {
         cosmetics: <>
             <Section title="Avatar decoration" description="The frame around your profile picture.">
                 <Current label={currentDecoration?.label || (data.decorationAsset ? "Decoration" : null)} image={currentDecoration?.url} onRemove={() => { set("decorationAsset", undefined); set("decorationSkuId", undefined); }} />
+                <Switch label="Decoration archive" description="Browse bundled designs, including older releases." checked={archive} onChange={setArchive} />
                 <PickerGrid items={decorations} label="decorations" keyOf={item => item.id} textOf={item => item.label} renderImage={item => item.url}
                     isSelected={item => data.decorationAsset === item.id} onPick={item => { set("decorationAsset", item.id); set("decorationSkuId", item.skuId); }}
                     noneLabel="No decoration" noneSelected={!data.decorationAsset} onNone={() => { set("decorationAsset", undefined); set("decorationSkuId", undefined); }} />
@@ -2095,7 +2150,7 @@ function CustomProfileModal({ rootProps }: { rootProps: any; }) {
                 <BadgeLayoutEditor data={data} userId={selectedAccountId} onChange={layout => setData(previous => ({ ...previous, ...layout }))} />
             </Section>
         </>,
-        others: <OtherProfilesPanel />,
+        others: <><LocalDetails badges={profilePreviewBadges(data, selectedAccountId)} /><OtherProfilesPanel /></>,
         templates: <TemplatesPanel ownerId={selectedAccountId} current={data} onApply={value => setData(current => loadSavedLook(current, value))} />,
         saved: <SavedProfilesPanel key={selectedAccountId} current={data} userId={selectedAccountId} onLoad={setData} fallbackName={selectedUser?.globalName || selectedUser?.username || "You"} fallbackUsername={selectedUser?.username || "username"} fallbackAvatar={fallbackAvatar} fallbackSurface={fallbackSurface}
             fallbackDecoration={nativePreviewDecoration(selectedUser, nativeProfile)} decorationFor={asset => (decorations.find(item => item.id === asset) || ALL_DECORATIONS.find(item => item.id === asset) || liveDecorations.find(item => item.id === asset))?.url}
@@ -2144,12 +2199,14 @@ function CustomProfileModal({ rootProps }: { rootProps: any; }) {
 
         <ModalContent className="cpx-content" scrollerClassName="cpx-scroller">
             <div className={previewExpanded ? "cpx-layout cpx-layout-preview" : "cpx-layout"}>
-                <TabList value={tab} onChange={value => { setTab(value); setPreviewExpanded(false); }} />
-                <div className="cpx-panel" id="cpx-panel" role="tabpanel" aria-labelledby={`cpx-tab-${tab}`} key={`${selectedAccountId}:${tab}`}>{panels[tab]}</div>
+                <div className="cpx-panel" id="cpx-panel" key={selectedAccountId}>
+                    {(["name", ...Object.keys(panels).filter(id => id !== "name")] as TabId[]).map(id =>
+                        <div key={id} className="cc-profile-part" id={"cpx-part-" + id}>{panels[id]}</div>)}
+                </div>
                 <ProfilePreview data={data} fallbackName={selectedUser?.globalName || selectedUser?.username || "You"} fallbackUsername={selectedUser?.username || "username"} fallbackAvatar={fallbackAvatar} fallbackSurface={fallbackSurface}
                     badges={profilePreviewBadges(data, selectedAccountId)}
-                    onBadges={() => { setTab("badges"); setPreviewExpanded(false); }}
-                    onSaved={() => { setTab("saved"); setPreviewExpanded(false); }}
+                    onBadges={() => { reveal("badges"); }}
+                    onSaved={() => { reveal("saved"); }}
                     decorationUrl={data.decorationAsset ? currentDecoration?.url || getDecorationUrl(data.decorationAsset) : undefined}
                     fallbackDecoration={nativePreviewDecoration(selectedUser, nativeProfile)}
                     nameplateUrl={data.nameplate ? nameplateAssetURL(data.nameplate.asset) : undefined}
@@ -2175,13 +2232,7 @@ function CustomProfileModal({ rootProps }: { rootProps: any; }) {
 }
 
 const openProfileEditor = () => openModal(props => <CustomProfileModal rootProps={props} />);
-const HeaderEditIcon = () => <EditIcon size={18} />;
 
-function CustomProfileButton() {
-    const { plugins: { ProfileSpoofer } } = useSettings(["plugins.ProfileSpoofer.showHeaderButton"]);
-    if (ProfileSpoofer.showHeaderButton === false) return null;
-    return <HeaderBarButton tooltip="Custom Profile" icon={HeaderEditIcon} onClick={openProfileEditor} />;
-}
 
 const splitOnce = (text: string, separator: string): [string, string | undefined] => {
     const at = text.indexOf(separator);
@@ -2232,13 +2283,8 @@ export default definePlugin({
     enabledByDefault: true,
     description: "Updating / experimental — visually customize your profile. Some options may currently contain errors.",
     authors: [Devs.Xohus, SincordDevs.nobody],
-    dependencies: ["HeaderBarAPI", "ContextMenuAPI", "ProfileSectionsAPI"],
+    dependencies: ["ContextMenuAPI", "ProfileSectionsAPI"],
     options: {
-        showHeaderButton: {
-            type: OptionType.BOOLEAN,
-            default: true,
-            description: "Show the Custom Profile pencil in the Discord header."
-        },
         sendDeviceId: {
             type: OptionType.BOOLEAN,
             default: true,
@@ -2565,7 +2611,6 @@ export default definePlugin({
             const original = resolver.getAvatarDecorationURL;
             resolver.getAvatarDecorationURL = (input: any, ...args: unknown[]) => this.patchDecorationUrl(input) || original.call(resolver, input, ...args);
         }
-        addHeaderBarButton("profile-spoofer-btn", () => <CustomProfileButton />, 10);
         addContextMenuPatch("user-context", userContextMenuPatch);
         addContextMenuPatch(["user-profile-actions", "user-profile-overflow-menu"], profileOverflowPatch);
         FluxDispatcher.subscribe("CONNECTION_OPEN", onAccountSwitch);
@@ -2661,7 +2706,7 @@ export default definePlugin({
         this._nativeSocial?.stop(); this._nativeSocial = null;
         this._connectionSettings?.(); this._connectionSettings = null;
         window.removeEventListener("focus", refreshBadgesOnFocus);
-        removeHeaderBarButton("profile-spoofer-btn"); removeContextMenuPatch("user-context", userContextMenuPatch); removeContextMenuPatch(["user-profile-actions", "user-profile-overflow-menu"], profileOverflowPatch);
+        removeContextMenuPatch("user-context", userContextMenuPatch); removeContextMenuPatch(["user-profile-actions", "user-profile-overflow-menu"], profileOverflowPatch);
         stopTemplatePreview();
         stopExtras();
         FluxDispatcher.unsubscribe("CONNECTION_OPEN", onAccountSwitch); FluxDispatcher.unsubscribe("USER_PROFILE_SETTINGS_SET_PENDING_CHANGES", onPendingProfileChange); stopDomObserver();

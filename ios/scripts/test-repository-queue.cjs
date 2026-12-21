@@ -1,0 +1,34 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const ts = require("typescript");
+const src = fs.readFileSync(__dirname+"/../runtime/src/lib/addons/plugins/index.ts","utf8");
+const code = src.slice(src.indexOf("const pendingRepositories"),src.indexOf("async function refreshRepository"));
+const events = new Set();
+const app = {currentState:"background",addEventListener(_,cb){events.add(cb);return {remove:()=>events.delete(cb)}}};
+let running=0;
+const calls=[];
+const tick=()=>new Promise(resolve=>setImmediate(resolve));
+const update = Function("exports","Platform","AppState","settings","refreshRepository",ts.transpile(code,{target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.CommonJS})+";return updateRepository")({}, {OS:"android"},app,{},async url=>{
+  assert.equal(++running,1);
+  calls.push(url);
+  await tick();
+  running--;
+  if(url==="fail")throw Error("offline");
+  return true;
+});
+(async()=>{
+  const a=update("a",true);
+  assert.equal(a,update("a"));
+  const b=update("b");
+  await tick();
+  assert.deepEqual(calls,[]);
+  app.currentState="active";
+  events.forEach(cb=>cb("active"));
+  assert.deepEqual(await Promise.all([a,b]),[true,true]);
+  assert.equal(events.size,0);
+  assert.equal(await update("a",true),false);
+  await assert.rejects(update("fail"),/offline/);
+  await update("a");
+  assert.deepEqual(calls,["a","b","fail","a"]);
+  console.log("PASS foreground, dedupe, serialization, cooldown, error recovery and manual refresh");
+})();

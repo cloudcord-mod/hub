@@ -20,7 +20,7 @@ export default function Tools() {
         account: wrapOnPress(undefined, navigation, async () => ({
             default: (await import("@core/ui/settings/pages/FakeProfile")).AccountToolsPage,
         }), "Account Tools", undefined, "push"),
-        sync: wrapOnPress(undefined, navigation, () => import("@core/ui/settings/pages/StoreCloud"), "CloudSync", undefined, "push"),
+        sync: wrapOnPress(undefined, navigation, () => import("@core/ui/settings/pages/StoreCloud"), "Sync", undefined, "push"),
         bot: wrapOnPress(undefined, navigation, () => import("@core/ui/settings/pages/BotCord"), "Botcord", undefined, "push"),
         testing: wrapOnPress(undefined, navigation, () => import("@core/ui/settings/pages/TestingPlugins"), "Testing Plugins", undefined, "push"),
         diagnostics: wrapOnPress(undefined, navigation, () => import("@core/ui/settings/pages/Diagnostics"), "Diagnostics", undefined, "push"),
@@ -28,7 +28,7 @@ export default function Tools() {
     const tools = [
         { key: "CLOUDCORD_PREVIEWS", label: "Profile & Visuals", description: "Preview profile and visual changes", icon: "ImageIcon", action: actions.previews },
         { key: "CLOUDCORD_ACCOUNT_TOOLS", label: "Account Tools", description: "Manage account options", icon: "UserIcon", action: actions.account },
-        { key: "STORE_CLOUD", label: "CloudSync", description: "Manage cloud sync", icon: "CloudIcon", action: actions.sync },
+        { key: "STORE_CLOUD", label: "Sync", description: "Manage cloud sync", icon: "CloudIcon", action: actions.sync },
         { key: "BOTCORD", label: "Botcord", description: "Open Botcord tools", icon: "RobotIcon", action: actions.bot },
         { key: "CLOUDCORD_TESTING_PLUGINS", label: "Testing Plugins", description: "Review assigned plugins", icon: "PuzzlePieceIcon", action: actions.testing, visible: Boolean(assigned) },
         { key: "CLOUDCORD_DIAGNOSTICS", label: "Diagnostics", description: "View runtime diagnostics", icon: "WrenchIcon", action: actions.diagnostics, visible: preferences.cloudcordDiagnosticsEnabled === true },

@@ -10,7 +10,7 @@
     --bc-muted: var(--text-muted, #949ba4);
     --bc-header: var(--header-primary, #f2f3f5);
     --bc-channel: var(--channels-default, #949ba4);
-    --bc-brand: var(--brand-500, #5865f2);
+    --bc-brand: #3873a4;
     --bc-line: var(--background-modifier-accent, rgb(78 80 88 / 48%));
 
     position: fixed;

@@ -25,7 +25,7 @@ import { promptToRestart } from "@utils/promptToRestart";
 import type { PluginNative } from "@utils/types";
 import { Alerts, showToast, useEffect, useMemo, useRef, useState } from "@webpack/common";
 
-import { isRecommended, PluginCard } from "../plugins/PluginCard";
+import { isRecommended, PluginActions, PluginCard } from "../plugins/PluginCard";
 import ThemesTab from "../../../ThemeSettings/ThemesTab";
 
 const cl = classNameFactory("cc-store-");
@@ -63,7 +63,7 @@ function toggleCxAddon(kind: CxAddonKind, entry: CxAddonRow, on: boolean) {
 }
 
 type Sort = "name" | "enabled";
-type PluginFilter = "all" | "private" | "review";
+type PluginFilter = "all" | "commands" | "private" | "review";
 
 const ListIcon = () => (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="4" width="18" height="6" rx="1.5" /><rect x="3" y="14" width="18" height="6" rx="1.5" /></svg>
@@ -148,6 +148,7 @@ export function PluginsPage({ simple = false }: { simple?: boolean; } = {}) {
     const allCxRows = cxAddons().useCxAddonRows("plugin", "");
     const cxSearchRows = useMemo(() => allCxRows.map(extension => ({
         ...extension,
+        commandOnly: typeof extension.source === "string" && !!extension.commands?.length && /^  on command /m.test(extension.source) && !/^  on (?!command )/m.test(extension.source),
         plugin: undefined,
         extension,
     })), [allCxRows]);
@@ -157,26 +158,29 @@ export function PluginsPage({ simple = false }: { simple?: boolean; } = {}) {
 
     const search = query.trim();
     const commandSearch = search.startsWith("/");
-    const nativeMatches = useMemo(() => searchCxCatalog(nativeSearchRows, query), [nativeSearchRows, query]);
-    const shownNative = filter === "all" && !commandSearch ? nativeMatches
-        .filter(({ plugin }) => !cxByName.get(plugin.name.toLowerCase())?.active || isPluginEnabled(plugin.name)) : [];
+    const includeNative = filter === "all" && !commandSearch;
+    const nativeMatches = useMemo(() => includeNative ? searchCxCatalog(nativeSearchRows, query) : [], [includeNative, nativeSearchRows, query]);
+    const shownNative = nativeMatches
+        .filter(({ plugin }) => !cxByName.get(plugin.name.toLowerCase())?.active || isPluginEnabled(plugin.name));
     const shownNames = new Set(shownNative.map(row => row.plugin.name.toLowerCase()));
     const eligible = [
         ...shownNative,
         ...cxRows.filter(entry => {
+            if (filter === "commands") return !!entry.commands?.length;
             if (filter === "private") return entry.privateCommands;
             if (filter === "review") return entry.needsReview;
             if (commandSearch) return true;
+            if (!entry.active && entry.commandOnly) return false;
             const name = entry.name.toLowerCase();
             const native = nativeByName.get(name);
             return entry.active || (!shownNames.has(name) && (!native || !isPluginEnabled(native.name)));
         }),
     ];
-    const ranked = search && !commandSearch ? searchCxCatalog(eligible, query) : eligible;
-    const shown = ranked.map(row => ({ ...row, active: row.plugin ? isPluginEnabled(row.plugin.name) : row.extension.active }))
+    const ranked = search && shownNative.length && eligible.length > shownNative.length ? searchCxCatalog(eligible, query) : eligible;
+    const shown = ranked.map(row => ({ ...row, recommended: !search && isRecommended(row.name), active: row.plugin ? isPluginEnabled(row.plugin.name) : row.extension.active }))
         .filter(row => status === "All" || row.active === (status === "Enabled"))
         .sort((a, b) => (sort === "enabled" ? Number(b.active) - Number(a.active) : 0)
-        || (search ? 0 : Number(isRecommended(b.name)) - Number(isRecommended(a.name)) || a.name.localeCompare(b.name)));
+        || (search ? 0 : Number(b.recommended) - Number(a.recommended) || a.name.localeCompare(b.name)));
 
     const onRestartNeeded = () => promptToRestart("reload", { subtitle: "Reload Discord to finish turning this plugin on or off." });
     const toolCards = simple && status === "All" && filter === "all" ? searchCxCatalog([
@@ -228,6 +232,7 @@ export function PluginsPage({ simple = false }: { simple?: boolean; } = {}) {
                     <label className={cl("select")}>
                         <select aria-label="Filter plugins" value={filter} onChange={event => setFilter(event.currentTarget.value as PluginFilter)}>
                             <option value="all">All plugins</option>
+                            <option value="commands">Commands</option>
                             <option value="private">Private commands</option>
                             <option value="review">Updates to approve</option>
                         </select>
@@ -249,13 +254,10 @@ export function PluginsPage({ simple = false }: { simple?: boolean; } = {}) {
             {shown.length === 0 && toolCards.length === 0
                 ? <div className={cl("empty")}>{search ? `No plugins match “${search}”.` : filter === "all" && status === "Enabled" ? "No plugins are enabled." : "No plugins match these filters."}</div>
                 : (
-                    <div className={cl("list", { grid })}>
+                    <div className={"cc-mobile-plugins " + cl("list", { grid })}>
                         {toolCards.map(({ name, description, Icon, configure }) => <AddonCard key={name}
-                            name={name} icon={<Icon width={18} height={18} />} description={description}
-                            infoButton={<button type="button" className="vc-plugins-info-button"
-                                aria-label={`Configure ${name}`} title={`Configure ${name}`} onClick={configure}>
-                                <CogWheel width={16} height={16} className="vc-plugins-info-icon" />
-                            </button>} />)}
+                            name={name} recommended={isRecommended(name)} icon={<Icon width={18} height={18} />} description={description}
+                            infoButton={<PluginActions name={name} description={description} configure={configure} />} />)}
                         {shown.slice(0, limit).map(({ name, plugin, extension }) => {
                             if (plugin) {
                                 const alternate = cxByName.get(plugin.name.toLowerCase());
@@ -269,12 +271,16 @@ export function PluginsPage({ simple = false }: { simple?: boolean; } = {}) {
                                     footer={alternate && !alternate.active && !isPluginEnabled(plugin.name)
                                         && <button className={cl("mode")} onClick={() => reviewAddon("plugin", alternate)}>{alternate.restoreFailed ? "Review startup failure" : alternate.needsReview ? "Review update" : "Catalog version"}</button>} />;
                             }
-                            return <AddonCard key={extension.id} name={extension.name} description={extension.description}
+                            return <AddonCard key={extension.id} name={extension.name} description={extension.description ?? ""}
                                 sourceBadge={shownNames.has(extension.name.toLowerCase()) ? <small>Catalog version</small> : undefined}
                                 enabled={extension.active} setEnabled={on => toggleCxAddon("plugin", extension, on)}
-                                infoButton={(extension.active || extension.needsReview) && <button className={cl("mode")} onClick={() => reviewAddon("plugin", extension)}>
-                                    {extension.restoreFailed ? "Review startup failure" : extension.needsReview ? "Review update" : "Options"}
-                                </button>} />;
+                                recommended={!extension.needsReview && !extension.restoreFailed && isRecommended(extension.name)}
+                                infoButton={extension.needsReview || extension.restoreFailed
+                                    ? <button className={cl("mode")} onClick={() => reviewAddon("plugin", extension)}>
+                                        {extension.restoreFailed ? "Review startup failure" : "Review update"}
+                                    </button>
+                                    : <PluginActions name={extension.name} description={extension.description ?? ""}
+                                    configure={extension.active ? () => reviewAddon("plugin", extension) : undefined} />} />;
                         })}
                     </div>
                 )}

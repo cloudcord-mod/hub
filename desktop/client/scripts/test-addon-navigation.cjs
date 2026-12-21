@@ -29,7 +29,7 @@ for (const enabled of [undefined, false, true, false]) {
 const mobile = fs.readFileSync('../../ios/runtime/src/core/ui/settings/index.ts', 'utf8');
 const mobileTools = fs.readFileSync('../../ios/runtime/src/core/ui/settings/pages/Tools/index.tsx', 'utf8');
 assert.match(mobileTools, /visible: preferences\.cloudcordDiagnosticsEnabled === true/);
-assert.match(mobileTools, /label: "CloudSync"[^\n]*icon: "CloudIcon"/);
+assert.match(mobileTools, /label: "Sync"[^\n]*icon: "CloudIcon"/);
 assert.doesNotMatch(mobileTools, /PupuIcon/);
 const mobileAddons = fs.readFileSync('../../ios/runtime/src/core/ui/settings/pages/Addons/index.tsx', 'utf8');
 assert.match(mobileAddons, /^ *<TableRow arrow label="Fonts"/m, 'Fonts has its own row beside Themes');

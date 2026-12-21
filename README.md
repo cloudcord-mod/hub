@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/cloudcord-mod/release-hub/main/assets/cloudcord-logo.png" width="300" alt="CloudCord logo">
+<img src="docs/cloudcord-header.svg" width="100%" alt="CloudCord">
 
 # CloudCord
 

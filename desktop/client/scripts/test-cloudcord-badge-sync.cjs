@@ -31,8 +31,10 @@ assert.equal(sections[0].match(/Component: Simple/g)?.length, 3);
 for (const title of ['Plugins', 'Themes', 'Fonts']) assert.ok(sections[0].includes(`title: "${title}"`));
 for (const title of ['Profile', 'Add-ons', 'Tools']) assert.ok(sections[1].includes(`title: "${title}"`));
 const tools = fs.readFileSync('src/components/settings/tabs/extras/index.tsx', 'utf8');
-for (const label of ['Botcord', 'CloudSync', 'Diagnostics']) {
+for (const label of ['Tweaks', 'LARP', 'Account', 'Sync', 'BotCord', 'System']) {
     assert.ok(tools.includes(`label: "${label}"`));
+}
+for (const label of ['Botcord', 'CloudSync', 'Diagnostics']) {
     assert.ok(!layout.includes(`title: "${label}"`));
 }
 assert.ok(!layout.includes('key: "cloudcord_plugins"'));

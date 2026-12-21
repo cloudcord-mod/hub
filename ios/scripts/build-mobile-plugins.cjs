@@ -7,7 +7,7 @@ const wf=".github/workflows/cloudcord.yml", pages="ios/runtime/src/core/ui/setti
 let workflow=read(wf);
 const repo=JSON.parse(read(path.join(target,"repo.json")));
 function src(page) {
- if(!["FakeProfile","StoreCloud"].includes(page))return read(pages+page+"/index.tsx");
+ if(!["FakeProfile"].includes(page))return read(pages+page+"/index.tsx");
  return workflow.split("cat > src/core/ui/settings/pages/"+page+"/index.tsx <<'TSX'\n")[1].split("\n          TSX")[0].replace(/^          /gm,"");
 }
 const tools=src("Plugins").split("const cloudCordTools = [")[1].split("] as const")[0];
@@ -63,7 +63,7 @@ for(const line of tools.split("\n")){
  routes[id]=page;
  const folder=path.join(target,"builds",id);fs.mkdirSync(folder,{recursive:true});
  const toggle=["FakeProfile","FakeGift","FakeNitro"].includes(name)?name.slice(4).toLowerCase():null;
- const manifest={id,version:name==="FakeProfile"?"1.1.1":"1.0.0",spec:3,type:"plugin",main:"index.js",display:{name,description:desc+" Requires the CloudCord mobile plugin API.",authors:[{name:name==="CloudSync"?"nexpid":"CloudCord"}]}};
+ const manifest={id,version:name==="FakeProfile"?"1.1.2":name==="CloudSync"?"1.0.1":"1.0.0",spec:3,type:"plugin",main:"index.js",display:{name,description:desc+" Requires the CloudCord mobile plugin API.",authors:[{name:name==="CloudSync"?"nexpid":"CloudCord"}]}};
  const output="const { React } = bunny.metro.common;\nlet host;\n"+gen(ast).code+"\nvar plugin = definePlugin({\n    start() {\n        host = bunny.plugin.cloudCordTools?.();\n        if (!host) throw new Error('Update CloudCord Mobile before enabling "+name+".');\n"+(toggle?'        host.setEnabled(true);\n':'')+"    },\n    SettingsComponent() { return host ? React.createElement("+component+") : null; },\n    stop() { "+(toggle?"host?.setEnabled(false); ":"")+"host = undefined; }\n});\n";
  write(path.join(folder,"index.js"),output);write(path.join(folder,"manifest.json"),JSON.stringify(manifest,null,2)+"\n");repo[id]={version:manifest.version};
  console.log(name,output.length);
@@ -73,7 +73,7 @@ for(const [page,entries] of Object.entries(host)){
  let api="\nexport function cloudCordToolBindings(id: string) {\n    switch (id) {\n        "+entries.join("\n        ")+"\n    }\n}\n";
  for(const t of ["profile","nitro","gift"])api=api.replace('case "cloudcord.fake'+t+'": return {','case "cloudcord.fake'+t+'": return { setEnabled: (value: boolean) => { if (isBuiltInEnabled("'+t+'") !== value) setBuiltInEnabled("'+t+'", value); },');
  const fresh=old.split("\nexport function cloudCordToolBindings(")[0].trimEnd()+"\n"+api;
- if(["FakeProfile","StoreCloud"].includes(page)){
+ if(["FakeProfile"].includes(page)){
  const marker="cat > src/core/ui/settings/pages/"+page+"/index.tsx <<'TSX'\n",start=workflow.indexOf(marker)+marker.length,end=workflow.indexOf("\n          TSX",start);
  workflow=workflow.slice(0,start)+fresh.trimEnd().split("\n").map(s=>s?"          "+s:"").join("\n")+workflow.slice(end);
  }else write(pages+page+"/index.tsx",fresh);

@@ -31,7 +31,7 @@ vm.runInNewContext(esbuild.transformSync(fs.readFileSync("src/components/setting
 const { default: Addons, setNextAddonsTab } = moduleObject.exports;
 
 const tabs = tree => tree?.props.children[0].props.children[0] ?? [];
-const labels = tree => Array.from(tabs(tree), button => button.props.children[1].props.text);
+const labels = tree => Array.from(tabs(tree), button => button.props.children[1]);
 assert.deepEqual(labels(Addons()), ["Plugins", "Themes", "Fonts"]);
 assert.deepEqual(Array.from(tabs(Addons()), button => button.props.children[0].type), ["PluginsIcon", "PaintbrushIcon", "FontIcon"]);
 assert.equal(imported.length, 0);
@@ -105,7 +105,7 @@ const countMocks = {
     "@utils/css": mocks["@utils/css"],
     "@webpack/common": commonHooks,
     "@components/settings/AddonCard": { AddonCard: "CatalogCard" },
-    "../plugins/PluginCard": { PluginCard: "NativeCard", isRecommended: () => false },
+    "../plugins/PluginCard": { PluginCard: "NativeCard", PluginActions: "PluginActions", isRecommended: () => false },
 };
 const addonSource = fs.readFileSync("src/components/settings/tabs/addons/AddonPage.tsx", "utf8");
 vm.runInNewContext(esbuild.transformSync(addonSource, { loader: "tsx", format: "cjs" }).code, {
@@ -156,7 +156,8 @@ states[0] = "";
 assert.ok(renderSimple().some(node => node.type === "NativeCard"
     && node.props.plugin.name === "ProfileSpoofer" && node.props.displayName === "FakeProfile" && node.props.onConfigure));
 assert.equal(renderSimple().filter(node => node.type === "NativeCard" && node.props.displayName === "FakeMessages").length, 1);
-const hasTool = (tree, name) => tree.some(node => node.props.infoButton?.props["aria-label"] === `Configure ${name}`);
+const hasTool = (tree, name) => tree.some(({ props: { infoButton } }) =>
+    infoButton?.type === "PluginActions" && infoButton.props.name === name && typeof infoButton.props.configure === "function");
 assert.ok(hasTool(renderSimple(), "FakeOrbs"));
 assert.equal(renderSimple().find(node => node.type === "CatalogCard" && node.props.name === "FakeOrbs").props.icon.type, "Orb");
 assert.equal(renderSimple().find(node => node.type === "CatalogCard" && node.props.name === "FakeGift").props.icon.type, "Gift");
@@ -194,7 +195,7 @@ const mobileModule = { exports: {} };
 let filterSheet;
 const mobileMocks = {
     react: { ...commonHooks, useCallback: callback => callback, useRef: value => ({ current: value }) },
-    "react-native": { View: "View", Image: "Image" },
+    "react-native": { View: "View", Image: "Image", Pressable: "Pressable" },
     "@lib/api/settings": { settings: {} },
     "@lib/api/assets": { findAssetId: () => 1 },
     "@lib/utils/lazy": { lazyDestructure: factory => factory() },
@@ -229,7 +230,7 @@ const mobilePage = () => {
 const mobileList = () => mobilePage().find(node => node.type === "FlashList");
 const mobileRows = () => Array.from(mobileList().props.data, entry => entry.obj.name);
 const selectMobileFilter = label => {
-    mobilePage().find(node => node.type === "Button" && node.props.text === label).props.onPress();
+    mobilePage().find(node => node.type === "Pressable" && node.props.children[0]?.props?.children[0] === label).props.onPress();
 };
 assert.deepEqual(mobileRows(), ["Native", "Changed"]);
 assert.equal(mobileList().props.keyExtractor(mobileList().props.data[1]), "Changed");
@@ -266,5 +267,5 @@ assert.deepEqual(mobileRows(), ["Native", "Changed"], "relevance restores defaul
 mobileItems.length = 0;
 assert.deepEqual(mobileRows(), [], "an empty filter must leave the filter controls available");
 selectMobileFilter("Default");
-assert.ok(mobilePage().find(node => node.type === "Button" && node.props.text === "Default"));
+assert.ok(mobilePage().find(node => node.type === "Pressable" && node.props.children[0]?.props?.children[0] === "Default"));
 console.log("PASS desktop and mobile Add-ons navigation, private command filtering and review visibility");

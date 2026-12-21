@@ -34,8 +34,8 @@
     background: var(--background-base-lower, var(--background-secondary));
     border: 1px solid transparent; transition: border-color .15s;
 }
-.cc-tweaks-item:hover { border-color: rgb(124 92 255 / 45%); }
-.cc-tweaks-item-on { border-color: #7c5cff; }
+.cc-tweaks-item:hover { border-color: rgb(171 217 255 / 45%); }
+.cc-tweaks-item-on { border-color: #abd9ff; }
 .cc-tweaks-text { display: flex; flex-direction: column; min-width: 0; }
 .cc-tweaks-name { font-size: 14px; font-weight: 600; color: var(--text-strong, var(--header-primary)); }
 .cc-tweaks-desc { font-size: 12px; color: var(--text-muted); }

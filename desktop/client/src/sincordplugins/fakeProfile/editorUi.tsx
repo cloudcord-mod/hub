@@ -75,21 +75,12 @@ export function SelectField<T extends string | number>({ label, options, value, 
 
 const hex = (value: number | undefined | null, fallback: string) => value == null ? fallback : `#${value.toString(16).padStart(6, "0")}`;
 
-export function ColorField({ label, value, onChange, fallback, optional }: { label: string; value: number | undefined | null; onChange: (value: number | undefined) => void; fallback: string; optional?: boolean; }) {
+export function ColorField({ label, value, onChange, fallback }: { label: string; value: number | undefined | null; onChange: (value: number | undefined) => void; fallback: string; optional?: boolean; }) {
     const id = useId("cpx-color");
-    const [text, setText] = React.useState(value == null ? "" : hex(value, fallback));
-    React.useEffect(() => { setText(value == null ? "" : hex(value, fallback)); }, [value]);
     return <div className="cpx-field">
         <label className="cpx-label" htmlFor={id}>{label}</label>
         <div className="cpx-inline">
-            <input type="color" aria-label={`${label} picker`} className="cpx-swatch" value={hex(value, fallback)} onChange={event => onChange(parseInt(event.target.value.slice(1), 16))} />
-            <input id={id} className="cpx-input" placeholder={optional ? `${fallback} (optional)` : fallback} value={text}
-                onChange={event => {
-                    const next = event.target.value; setText(next);
-                    const clean = next.replace("#", "");
-                    if (/^[0-9a-f]{6}$/i.test(clean)) onChange(parseInt(clean, 16));
-                    else if (!clean) onChange(undefined);
-                }} />
+            <input id={id} style={{ flex: 1, height: 40, cursor: "pointer" }} type="color" aria-label={`${label} picker`} className="cpx-swatch" value={hex(value, fallback)} onChange={event => onChange(parseInt(event.target.value.slice(1), 16))} />
             {value != null && <button type="button" className="cpx-btn cpx-btn-ghost" onClick={() => onChange(undefined)}>Clear</button>}
         </div>
     </div>;

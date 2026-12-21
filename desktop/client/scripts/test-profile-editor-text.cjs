@@ -18,6 +18,13 @@ for (const editor of ['contenteditable', 'textbox', 'textarea', 'input']) {
     context.rewriter.rewrite(text);
     assert.equal(text.nodeValue, 'realuse', 'backspace must not restore cached editor text');
 }
+context.rewriter.rewrite({ nodeValue: 'ordinary chat message', parentElement: {
+    closest: () => assert.fail('unmatched chat text must skip ancestor queries')
+} });
+context.storedData = {};
+context.rewriter.stop = () => {};
+context.rewriter.start(); // No DOM available. A profile without text changes must skip observation.
+context.storedData = { username: 'customuser' };
 const label = { nodeValue: 'realuser', parentElement: { closest: () => null } };
 context.rewriter.rewrite(label);
 assert.equal(label.nodeValue, 'customuser', 'visible profile labels still get rewritten');

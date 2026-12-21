@@ -181,7 +181,7 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
             : query
                 ? fuzzysort.go(query, items, { keys: props.searchKeywords })
                 : items.map(obj => ({ obj }));
-        return sortFn ? Array.from(matches).sort((a, b) => sortFn(a.obj, b.obj)) : matches;
+        return sortFn ? matches.sort((a, b) => sortFn(a.obj, b.obj)) : matches;
     }, [items, props.searchKeywords, sortFn, query, commandSearch]);
 
     const getItemKey = props.getItemKey;
@@ -260,8 +260,10 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
             {!props.wideFilters && props.filterOptions && <ScrollView horizontal showsHorizontalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 8 }}>
                 {["", ...Object.keys(props.filterOptions)].map(name => (
-                    <Button key={name || "default"} size="sm" text={name || "Default"}
-                        variant={filter === name ? "primary" : "secondary"} onPress={() => setFilter(name)} />
+                    <Pressable key={name || "default"} accessibilityRole="button" accessibilityState={{selected:filter===name}}
+                        style={{paddingHorizontal:12,paddingVertical:9,borderRadius:10,backgroundColor:filter===name?"#abd9ff":"#203957"}} onPress={()=>setFilter(name)}>
+                        <Text variant="text-sm/medium" style={{color:filter===name?"#102743":"#e2f2ff"}}>{name || "Default"}</Text>
+                    </Pressable>
                 ))}
             </ScrollView>}
             <Text variant="text-sm/medium" color="text-muted">

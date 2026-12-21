@@ -31,9 +31,10 @@ export default function unifyBunnyPlugin(
     usePluginState() {
       useObservable([pluginSettings]);
     },
-    toggle(start: boolean) {
+    async toggle(start: boolean) {
       try {
-        start ? enablePlugin(manifest.id, true) : disablePlugin(manifest.id);
+        if (start) await enablePlugin(manifest.id, true);
+        else await disablePlugin(manifest.id);
       } catch (e) {
         console.error(e);
         // showToast("Failed to toggle plugin " + e, findAssetId("Small"));

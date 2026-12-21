@@ -26,11 +26,11 @@ export function ToolsTab({ bot, sync, diagnostics }: { bot: boolean; sync: boole
     });
     const tools = [
         { id: "tweaks", label: "Tweaks", Icon: CogWheel },
-        { id: "previews", label: "Previews", Icon: ImageIcon },
-        { id: "account", label: "Account Tools", Icon: IDIcon },
-        { id: "sync", label: "CloudSync", Icon: CloudIcon, visible: sync },
-        { id: "bot", label: "Botcord", Icon: PluginIcon, visible: bot },
-        { id: "diagnostics", label: "Diagnostics", Icon: InfoIcon, visible: diagnostics },
+        { id: "previews", label: "LARP", Icon: ImageIcon },
+        { id: "account", label: "Account", Icon: IDIcon },
+        { id: "sync", label: "Sync", Icon: CloudIcon, visible: sync },
+        { id: "bot", label: "BotCord", Icon: PluginIcon, visible: bot },
+        { id: "diagnostics", label: "System", Icon: InfoIcon, visible: diagnostics },
     ].filter(tool => tool.visible !== false) as { id: Tool; label: string; Icon: typeof CloudIcon; }[];
     const section = tools.some(tool => tool.id === selected) ? selected : "tweaks";
     let content: React.ReactNode;
@@ -57,7 +57,7 @@ export function ToolsTab({ bot, sync, diagnostics }: { bot: boolean; sync: boole
             content = <Page />;
         }
     }
-    return <>
+    return <div className="cc-tools">
         <nav className="cc-addons-seg" role="tablist" aria-label="Tools">
             {tools.map(({ id, label, Icon }, index) => <button key={id} id={`cloudcord-tool-${id}`}
                 type="button" role="tab" aria-selected={section === id} aria-controls="cloudcord-tools-panel"
@@ -77,8 +77,8 @@ export function ToolsTab({ bot, sync, diagnostics }: { bot: boolean; sync: boole
             </button>)}
         </nav>
         <div id="cloudcord-tools-panel" key={section} role="tabpanel"
-            aria-labelledby={`cloudcord-tool-${section}`} className="cpx-root cpx-page cc-addons-page">
+            aria-labelledby={`cloudcord-tool-${section}`} className="cpx-root cpx-page cc-addons-page" data-section={section}>
             {content}
         </div>
-    </>;
+    </div>;
 }

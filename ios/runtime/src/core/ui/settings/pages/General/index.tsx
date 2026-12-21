@@ -92,8 +92,6 @@ export default function General() {
                         })} />
                     <TableRow label="Layout mode" subLabel={advanced ? "Switch to Simple to manage tools from Plugins." : "Switch to Developer for advanced tabs and tools."} arrow onPress={() => openModePicker(setAdvanced)}
                         trailing={<TableRow.TrailingText text={advanced ? "Developer" : "Simple"} />} />
-                    <TableRow label="CloudCord version" icon={<TableRow.Icon source={{ uri: PupuIcon }} />}
-                        trailing={<TableRow.TrailingText text="1.5" />} />
                     <TableRow
                         label={"Discord"}
                         icon={<TableRow.Icon source={findAssetId("Discord")!} />}

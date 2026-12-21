@@ -37,14 +37,9 @@ export function PixelLabel({ text, scale = 0.45 }: { text: string; scale?: numbe
 }
 
 export function SettingsHero({ title, artwork, children }: PropsWithChildren<{ title: string; artwork?: string; }>) {
-    return <header className={title === "NimBack" ? "cc-settings-hero cc-nimback-hero" : "cc-settings-hero"}>
+    return <header className="cc-settings-hero">
         <div className="cc-settings-hero-content"><h2 aria-label={title}><PixelLabel text={title} scale={0.8} /></h2>{children}</div>
-        {title === "NimBack" ? <svg aria-hidden="true" className="cc-nimback-mark" viewBox="0 0 48 48">
-            <rect x="2" y="2" width="44" height="44" rx="9" fill="#40266d" />
-            <path d="M10 29h4v-6h5v-5h10v5h5v6h4v7H10z" fill="#c8a8ff" />
-            <path d="M22 33v-8h-4l6-6 6 6h-4v8z" fill="#40266d" />
-            <path d="M35 10v8m-4-4h8" stroke="#eddcff" strokeWidth="2" />
-        </svg> : artwork ? <img className="cc-settings-hero-artwork" src={artwork} alt="" />
+        {artwork ? <img className="cc-settings-hero-artwork" src={artwork} alt="" />
             : <span className="cc-settings-nim" aria-hidden="true" />}
     </header>;
 }

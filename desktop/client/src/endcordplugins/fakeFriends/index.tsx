@@ -9,7 +9,8 @@ import { RelationshipType } from "@vencord/discord-types/enums";
 import { Devs } from "@utils/constants";
 import { t } from "@utils/i18n";
 import { Modals, openModal } from "@utils/modal";
-import definePlugin from "@utils/types";
+import definePlugin, { OptionType } from "@utils/types";
+import { definePluginSettings } from "@api/Settings";
 import { findByPropsLazy, findStoreLazy } from "@webpack";
 import { ChannelStore, FluxDispatcher, GuildMemberStore, Menu, React, RelationshipStore, UserStore, UserUtils } from "@webpack/common";
 import { showToast } from "@utils/endcordCompat";
@@ -578,10 +579,58 @@ const guildContextPatch: NavContextMenuPatchCallback = (children, props) => {
 };
 
 // ── Plugin ─────────────────────────────────────────────────────────────────────
+function FriendById() {
+    const [input, setInput] = React.useState("");
+    const [message, setMessage] = React.useState("");
+    const [busy, setBusy] = React.useState(false);
+
+    async function add() {
+        if (busy) return;
+        const id = input.trim();
+        if (!/^\d{17,20}$/.test(id)) return setMessage("Enter a Discord user ID using digits only.");
+        if (id === UserStore.getCurrentUser()?.id) return setMessage("Choose someone other than yourself.");
+        if (!origGetRelType) return setMessage("Enable FakeFriends first.");
+        setBusy(true);
+        setMessage("Looking up user…");
+        try {
+            const user = await loadUser(id);
+            if (!user || user.id !== id || isBot(user)) return setMessage("Couldn't find that user. Check the ID and try again.");
+            if (!origGetRelType) return setMessage("Enable FakeFriends first.");
+            if (fakeState.has(id) || RelationshipStore.getRelationshipType(id) !== RelationshipType.NONE)
+                return setMessage("This user already has a relationship or request.");
+            await addDirectFriend(user);
+            setInput("");
+            setMessage("Added @" + user.username + " locally for this session.");
+        } catch {
+            setMessage("Couldn't add this user. Try again.");
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    return <div style={{ display: "grid", gap: 10, color: "var(--text-normal)" }}>
+        <label htmlFor="cc-fakefriend-id">Discord user ID</label>
+        <input id="cc-fakefriend-id" className="cpx-input" inputMode="numeric" value={input}
+            style={{ padding: 12, borderRadius: 14, background: "#101a2a", color: "#f0f5ff" }}
+            disabled={busy} placeholder="Paste a user ID" onChange={e => { setInput(e.currentTarget.value); setMessage(""); }}
+            onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); void add(); } }} />
+        <button type="button" disabled={busy || !input.trim()} onClick={add}
+            style={{ padding: 11, background: "#b9d5ff", color: "#152542", borderRadius: 14, fontWeight: 700 }}>
+            {busy ? "Looking up…" : "Add locally"}
+        </button>
+        <span role="status">{message || "No friend request is sent. Clears on restart."}</span>
+    </div>;
+}
+
+const settings = definePluginSettings({
+    addById: { type: OptionType.COMPONENT, component: FriendById }
+});
+
 export default definePlugin({
     name: "FakeFriends",
+    settings,
     enabledByDefault: false,
-    description: "Locally simulates Discord friends and requests. Persistent between reloads.",
+    description: "Add a local friend by user ID or preview a friend request for this session.",
     authors: [Devs.vpg],
     dependencies: ["ContextMenuAPI"],
 

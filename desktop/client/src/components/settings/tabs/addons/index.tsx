@@ -14,7 +14,7 @@ import { IconProps } from "@utils/types";
 import { React } from "@webpack/common";
 import type { ComponentType } from "react";
 
-import { PixelLabel, wrapTab } from "../BaseTab";
+import { wrapTab } from "../BaseTab";
 import { PluginsPage, ThemesPage } from "./AddonPage";
 import FontsPage from "./FontsPage";
 
@@ -72,7 +72,7 @@ function Addons() {
                         }}
                     >
                         <Icon width={16} height={16} className={cl("seg-icon")} />
-                        <PixelLabel text={name} />
+                        {name}
                     </button>
                 ))}
             </nav>

@@ -47,3 +47,9 @@ export default function StoreCloud() {
         </Panel>
     </ScrollView>;
 }
+
+export function cloudCordToolBindings(id: string) {
+    switch (id) {
+        case "cloudcord.cloudsync": return { get Button() { return Button; }, get NavigationNative() { return NavigationNative; }, get PLUGIN_URL() { return PLUGIN_URL; }, get Panel() { return Panel; }, get ScrollView() { return ScrollView; }, get Section() { return Section; }, get Text() { return Text; }, get VdPluginManager() { return VdPluginManager; }, get findAssetId() { return findAssetId; }, get showToast() { return showToast; }, get useProxy() { return useProxy; }, get useState() { return useState; }, modules: {} };
+    }
+}

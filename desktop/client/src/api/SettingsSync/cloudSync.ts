@@ -142,7 +142,7 @@ async function applyDownloads(downloads: SyncResponse["downloads"]) {
 function handleAuthFailure() {
     showNotification({
         title: "StoreCloud",
-        body: "StoreCloud was disabled because this account is not connected. Reconnect in StoreCloud settings.",
+        body: "StoreCloud was disabled because this account is not connected. Reconnect from the Sync tab.",
         color: "var(--yellow-360)",
         onClick: () => SettingsRouter.openUserSettings("cloudcord_cloud_sync"),
     });
@@ -216,6 +216,14 @@ async function putV2(manual?: boolean) {
     for (const err of response.errors)
         logger.error(`Sync error for ${err.key}: ${err.error}`);
 
+    if (response.errors.length) {
+        showNotification({
+            title: "Sync incomplete",
+            body: "Some settings could not be saved. Please retry before restoring on another device.",
+            color: "var(--red-360)"
+        });
+        return;
+    }
     const hadDownloads = await applyDownloads(response.downloads);
     await saveLocalManifest(response.server_manifest);
 

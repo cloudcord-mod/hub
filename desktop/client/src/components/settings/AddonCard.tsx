@@ -35,6 +35,7 @@ interface Props {
     setEnabled?: (enabled: boolean) => void;
     disabled?: boolean;
     isNew?: boolean;
+    recommended?: boolean;
     sourceBadge?: ReactNode;
     tooltip?: string;
     onMouseEnter?: MouseEventHandler<HTMLDivElement>;
@@ -45,7 +46,7 @@ interface Props {
     author?: ReactNode;
 }
 
-export function AddonCard({ disabled, isNew, sourceBadge, tooltip, name, icon, infoButton, footer, author, enabled, setEnabled, description, onMouseEnter, onMouseLeave }: Props) {
+export function AddonCard({ disabled, isNew, recommended, sourceBadge, tooltip, name, icon, infoButton, footer, author, enabled, setEnabled, description, onMouseEnter, onMouseLeave }: Props) {
     const titleRef = useRef<HTMLDivElement>(null);
     const titleContainerRef = useRef<HTMLDivElement>(null);
 
@@ -74,6 +75,7 @@ export function AddonCard({ disabled, isNew, sourceBadge, tooltip, name, icon, i
                                 {name}
                             </div>
                         </div>
+                        {recommended && <span className="cc-plugin-pick">Recommended</span>}
                         {isNew && <Badge text="NEW" variant="danger" />}
                     </BaseText>
 

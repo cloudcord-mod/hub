@@ -5,7 +5,7 @@
  *
  * Plugins, Themes and theme store pages (layout follows BetterDiscord's addon list).
  */
-:root { --cc-accent: #7c5cff; --cc-accent-soft: rgb(124 92 255 / 16%); }
+:root { --cc-accent: #abd9ff; --cc-accent-soft: rgb(171 217 255 / 16%); }
 
 /* Addons pages, BetterDiscord addon-list layout */
 .cc-store-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
@@ -55,3 +55,5 @@
 .cc-store-store-list .cc-store-store-card { flex-direction: row; }
 .cc-store-store-list .cc-store-thumb { width: 200px; flex: none; }
 .cc-store-more { display: flex; justify-content: center; padding-block: 10px; }
+
+.cc-store-count, .cc-store-view-on, .cc-store-view-on:hover, .cc-store-mode-on, .cc-store-install:not(.cc-store-installed) { color:#102743; }

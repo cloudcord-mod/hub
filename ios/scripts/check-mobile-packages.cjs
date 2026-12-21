@@ -2,7 +2,7 @@ const fs=require("node:fs"),assert=require("node:assert/strict"),es=require("esb
 const read=p=>fs.readFileSync(p,"utf8"), root=process.argv[2];
 const data={}, noop=()=>{}, repo="https://raw.githubusercontent.com/cloudcord-mod/plugins/main/";
 const React={createElement:(type,props,child)=>({type,props,child})};
-const mocks={settings:{},getCorePlugins:()=>({}),Platform:{OS:'android'},awaitStorage:noop,createStorage:k=>data[k]??={},updateStorage:(k,v)=>data[k]=v,getPreloadedStorage:k=>data[k],preloadStorageIfExists:k=>!!data[k],writeFile:(k,v)=>data[k]=v,readFile:k=>data[k],purgeStorage:k=>delete data[k],removeFile:k=>delete data[k],
+const mocks={AppState:{currentState:"active"},settings:{},getCorePlugins:()=>({}),Platform:{OS:'android'},awaitStorage:noop,createStorage:k=>data[k]??={},updateStorage:(k,v)=>data[k]=v,getPreloadedStorage:k=>data[k],preloadStorageIfExists:k=>!!data[k],writeFile:(k,v)=>data[k]=v,readFile:k=>data[k],purgeStorage:k=>delete data[k],removeFile:k=>delete data[k],
 safeFetch:async url=>{assert(String(url).startsWith(repo));const text=()=>read(root+"/"+String(url).slice(repo.length));return {text,json:()=>JSON.parse(text())}},
 createBunnyPluginApi:()=>({disposers:[],object:{metro:{common:{React}},plugin:{cloudCordTools:()=>({setEnabled:noop})}}})};
 const m={};
