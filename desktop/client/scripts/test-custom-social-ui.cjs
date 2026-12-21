@@ -53,7 +53,7 @@ for(const tab of ['profile','name','cosmetics','status','badges','connections'])
 assert.ok(!desktopEditor.includes('renderProfileSection:'),'custom friend actions are not registered on real profiles');
 assert.ok(!workflow.includes('addPatch("getState", friendsStore'),'mobile friend store hooks are removed');
 assert.ok(!fs.readFileSync('ios/runtime/src/core/ui/settings/components/CustomSocial.tsx','utf8').includes('text="Add friend"'));
-assert.match(workflow,/activeTab === "social" \? <Card><CustomSocialEditor/,'mobile social editor has its own settings tab');
+assert.match(workflow,/expanded\.social \? <Card><CustomSocialEditor/,'mobile social editor appears in its expandable section');
 assert.match(workflow, /name: Publish runtime to main\s+if: github\.ref == 'refs\/heads\/main'/, 'branch test builds cannot overwrite the public runtime');
 const page=workflow.split("cat > src/core/ui/settings/pages/FakeProfile/index.tsx <<'TSX'")[1].split('\n          TSX')[0].replace(/^          /gm,'');
 esbuild.transformSync(page,{loader:'tsx'});
