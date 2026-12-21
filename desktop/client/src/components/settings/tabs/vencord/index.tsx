@@ -37,7 +37,7 @@ import type { ComponentType } from "react";
 
 import { DonateButtonComponent } from "./DonateButton";
 import cloudcordHeader from "./cloudcord-header.webp";
-import { OverviewHome, UpdatePill } from "./OverviewHome";
+import { UpdatePill } from "./OverviewHome";
 import { MacOSVibrancySettings } from "./MacVibrancySettings";
 import { NotificationSection } from "./NotificationSettings";
 import { WindowsMaterialSettings } from "./WindowsMaterialSettings";
@@ -247,7 +247,7 @@ function ClientSettings() {
 }
 
 const OVERVIEW_TABS: [string, ComponentType][] = [
-    ["Home", OverviewHome],
+    ["Home", SimpleOverview],
     ["Settings", ClientSettings],
     ["Customize", CustomizeSettings],
 ];
@@ -273,7 +273,11 @@ function openLayoutPicker() {
     });
 }
 
-function SimpleOverview({ changeLayout }: { changeLayout: React.ReactNode; }) {
+function SimpleOverview() {
+    const { layoutMode } = cloudCordSettings.use(["layoutMode"]);
+    const changeLayout = <Button variant="secondary" onClick={openLayoutPicker} aria-label="Change layout mode">
+        {layoutMode === "simple" ? "Simple" : "Developer"}
+    </Button>;
     return <SettingsTab>
         <SettingsHero title="CloudCord" artwork={cloudcordHeader}>
             <span className="cc-simple-build">Build {gitHashShort}</span>
@@ -327,18 +331,11 @@ function CloudCordSettings() {
         openLayoutPicker();
     }, [layoutMode]);
 
-    const changeLayout = <Button variant="secondary" onClick={openLayoutPicker}>
-        Layout mode · {layoutMode === "simple" ? "Simple" : "Developer"}
-    </Button>;
-
-    if (layoutMode === "simple") return <SimpleOverview changeLayout={
-        <Button variant="secondary" onClick={openLayoutPicker} aria-label="Change layout mode">Simple</Button>
-    } />;
+    if (layoutMode === "simple") return <SimpleOverview />;
 
     const Tab = OVERVIEW_TABS.find(t => t[0] === current)![1];
     return (
         <>
-            {changeLayout}
             <nav className="cc-addons-seg" role="tablist">
                 {OVERVIEW_TABS.map(([name]) => (
                     <button
