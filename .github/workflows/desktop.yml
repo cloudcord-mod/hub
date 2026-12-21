@@ -14,6 +14,7 @@ on:
       - "ios/scripts/test-cx.cjs"
       - "ios/scripts/test-cx-testing.cjs"
       - "ios/scripts/test-custom-social-render.cjs"
+      - "ios/scripts/test-staff-roster.cjs"
       - "ios/scripts/test-profile-studio-preview.cjs"
       - ".github/workflows/desktop.yml"
 
