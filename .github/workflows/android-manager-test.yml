@@ -121,8 +121,7 @@ jobs:
             adb install "$RUNNER_TEMP/cloudcord-manager-public.apk"
             adb install -r android/app/build/outputs/apk/release/app-release.apk
             adb shell dumpsys package com.getcloudcord.manager | grep 'versionCode=1029 '
-            adb shell monkey -p com.getcloudcord.manager -c android.intent.category.LAUNCHER 1
-            sleep 8
-            adb shell pidof com.getcloudcord.manager
-            adb shell uiautomator dump /sdcard/manager.xml
-            adb shell cat /sdcard/manager.xml | grep 'package="com.getcloudcord.manager"'
+            adb shell input keyevent KEYCODE_WAKEUP
+            adb shell wm dismiss-keyguard
+            adb shell am start -W -n com.getcloudcord.manager/dev.beefers.vendetta.manager.ui.activity.MainActivity
+            bash android/scripts/verify-manager-ui.sh
