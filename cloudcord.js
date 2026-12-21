@@ -75602,6 +75602,9 @@ ${iife}
     var [archiveAssets] = (0, import_react16.useState)(() => new Set((Array.isArray(cloudcord_decorations_default) ? cloudcord_decorations_default : []).map((item) => decorationAsset(String(item.url || ""))).filter(Boolean)));
     var [badgeNotes, setBadgeNotes] = (0, import_react16.useState)({});
     var [detailBadge, setDetailBadge] = (0, import_react16.useState)("");
+    var lightPanel = safeStore("ThemeStore")?.theme === "light";
+    var ink = lightPanel ? "#172843" : "#F0F5FF";
+    var mutedInk = lightPanel ? "#384E6F" : "#BBCBE2";
     var [contact, setContact] = (0, import_react16.useState)({
       email: "",
       phone: ""
@@ -75806,12 +75809,16 @@ ${iife}
         children: [
           /* @__PURE__ */ jsx(Text, {
             variant: "heading-sm/semibold",
-            color: "text-normal",
+            style: {
+              color: ink
+            },
             children: label2
           }),
           /* @__PURE__ */ jsx(Text, {
             variant: "text-xs/medium",
-            color: "text-muted",
+            style: {
+              color: mutedInk
+            },
             children: "Choose an image up to 5 MB. For animated GIFs, select the original file."
           }),
           /* @__PURE__ */ jsxs(import_react_native45.View, {
@@ -76871,25 +76878,35 @@ ${iife}
                                 children: [
                                   /* @__PURE__ */ jsx(Text, {
                                     variant: "text-xs/bold",
-                                    color: "text-muted",
+                                    style: {
+                                      color: mutedInk
+                                    },
                                     children: legacy ? "CUSTOM PREVIEW  \u2022  LEGACY" : "CUSTOM PREVIEW"
                                   }),
                                   /* @__PURE__ */ jsx(Text, {
                                     variant: "heading-md/semibold",
-                                    color: "text-normal",
+                                    style: {
+                                      color: ink
+                                    },
                                     children: label2
                                   }),
                                   /* @__PURE__ */ jsx(Text, {
-                                    color: "text-normal",
+                                    style: {
+                                      color: ink
+                                    },
                                     children: entry.note || descriptions[key] || "Custom profile badge"
                                   }),
                                   entry.date ? /* @__PURE__ */ jsx(Text, {
-                                    color: "text-muted",
+                                    style: {
+                                      color: mutedInk
+                                    },
                                     children: entry.date
                                   }) : null,
                                   /* @__PURE__ */ jsx(Text, {
                                     variant: "text-xs/normal",
-                                    color: "text-muted",
+                                    style: {
+                                      color: mutedInk
+                                    },
                                     children: "Only visible in this editor. Changes clear when you leave."
                                   })
                                 ]
@@ -76927,7 +76944,9 @@ ${iife}
                           children: [
                             /* @__PURE__ */ jsx(Text, {
                               variant: "text-sm/bold",
-                              color: "text-normal",
+                              style: {
+                                color: ink
+                              },
                               children: "Previous username displayed in tooltip"
                             }),
                             /* @__PURE__ */ jsx(TextInput5, {
@@ -76979,7 +76998,9 @@ ${iife}
                           children: [
                             /* @__PURE__ */ jsx(Text, {
                               variant: "text-sm/bold",
-                              color: "text-normal",
+                              style: {
+                                color: ink
+                              },
                               children: "Cosmetic subscriber date"
                             }),
                             /* @__PURE__ */ jsx(TextInput5, {
@@ -77004,7 +77025,9 @@ ${iife}
                             }, preview.nitroMonths),
                             /* @__PURE__ */ jsxs(Text, {
                               variant: "text-sm/normal",
-                              color: "text-muted",
+                              style: {
+                                color: mutedInk
+                              },
                               children: [
                                 "Subscriber since ",
                                 shortDate(nitroSinceFor(preview.nitroMonths, preview.nitroSince))
@@ -77093,16 +77116,22 @@ ${iife}
                               children: [
                                 /* @__PURE__ */ jsx(Text, {
                                   variant: "text-xs/medium",
-                                  color: "text-muted",
+                                  style: {
+                                    color: mutedInk
+                                  },
                                   children: "BADGE PREVIEW"
                                 }),
                                 /* @__PURE__ */ jsx(Text, {
                                   variant: "heading-md/semibold",
-                                  color: "text-normal",
+                                  style: {
+                                    color: ink
+                                  },
                                   children: badge.label(Number(preview.activityAmounts[group.id]))
                                 }),
                                 /* @__PURE__ */ jsx(Text, {
-                                  color: "text-muted",
+                                  style: {
+                                    color: mutedInk
+                                  },
                                   children: picked?.name || "No tier selected"
                                 }),
                                 /* @__PURE__ */ jsx(ActionButton, {
@@ -77163,8 +77192,10 @@ ${iife}
                               },
                               children: /* @__PURE__ */ jsx(Text, {
                                 variant: "text-sm/semibold",
-                                color: "text-normal",
-                                children: badge.description || badge.id
+                                style: {
+                                  color: ink
+                                },
+                                children: badge.description || badge.id.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase())
                               })
                             }),
                             /* @__PURE__ */ jsx(import_react_native45.Pressable, {
@@ -77179,7 +77210,9 @@ ${iife}
                               },
                               children: /* @__PURE__ */ jsx(Text, {
                                 variant: "text-sm/medium",
-                                color: "text-normal",
+                                style: {
+                                  color: ink
+                                },
                                 children: preview.hiddenBadgeIds.includes(badge.id) ? "Show" : "Hide"
                               })
                             }),
@@ -77197,7 +77230,9 @@ ${iife}
                               },
                               children: /* @__PURE__ */ jsx(Text, {
                                 variant: "heading-md/semibold",
-                                color: "text-normal",
+                                style: {
+                                  color: ink
+                                },
                                 children: direction === -1 ? "\u2191" : "\u2193"
                               })
                             }, direction))
@@ -77256,7 +77291,9 @@ ${iife}
                         })
                       }),
                       /* @__PURE__ */ jsxs(Text, {
-                        color: "text-normal",
+                        style: {
+                          color: ink
+                        },
                         children: [
                           contact.email || "No email",
                           " \u2022 ",
@@ -77515,7 +77552,9 @@ ${iife}
                     }),
                     /* @__PURE__ */ jsx(Text, {
                       variant: "text-sm/normal",
-                      color: "text-muted",
+                      style: {
+                        color: mutedInk
+                      },
                       children: "Device only stops profile uploads and downloads here. A previously shared profile remains shared until replaced."
                     }),
                     /* @__PURE__ */ jsx(ActionButton, {
@@ -77571,12 +77610,16 @@ ${iife}
                   children: [
                     /* @__PURE__ */ jsx(Text, {
                       variant: "text-sm/bold",
-                      color: "text-normal",
+                      style: {
+                        color: ink
+                      },
                       children: "Diagnostics"
                     }),
                     /* @__PURE__ */ jsxs(Text, {
                       variant: "text-xs/medium",
-                      color: "text-muted",
+                      style: {
+                        color: mutedInk
+                      },
                       children: [
                         "Preview hooks: ",
                         diagnostics.patches
@@ -77584,7 +77627,9 @@ ${iife}
                     }),
                     /* @__PURE__ */ jsxs(Text, {
                       variant: "text-xs/medium",
-                      color: "text-muted",
+                      style: {
+                        color: mutedInk
+                      },
                       children: [
                         "User source: ",
                         diagnostics.userStore ? "Connected" : "Unavailable"
@@ -77592,7 +77637,9 @@ ${iife}
                     }),
                     /* @__PURE__ */ jsxs(Text, {
                       variant: "text-xs/medium",
-                      color: "text-muted",
+                      style: {
+                        color: mutedInk
+                      },
                       children: [
                         "Profile source: ",
                         diagnostics.profileStore ? "Connected" : "Unavailable"
@@ -77600,7 +77647,9 @@ ${iife}
                     }),
                     /* @__PURE__ */ jsxs(Text, {
                       variant: "text-xs/medium",
-                      color: "text-muted",
+                      style: {
+                        color: mutedInk
+                      },
                       children: [
                         "Identity renders: ",
                         diagnostics.identityMatches
@@ -77608,7 +77657,9 @@ ${iife}
                     }),
                     /* @__PURE__ */ jsxs(Text, {
                       variant: "text-xs/medium",
-                      color: "text-muted",
+                      style: {
+                        color: mutedInk
+                      },
                       children: [
                         "Last identity user: ",
                         diagnostics.identityUser
@@ -77616,7 +77667,9 @@ ${iife}
                     }),
                     /* @__PURE__ */ jsxs(Text, {
                       variant: "text-xs/medium",
-                      color: "text-muted",
+                      style: {
+                        color: mutedInk
+                      },
                       children: [
                         "Synced names: ",
                         diagnostics.identityData ? "Available" : "Not received"
@@ -77624,7 +77677,9 @@ ${iife}
                     }),
                     /* @__PURE__ */ jsxs(Text, {
                       variant: "text-xs/medium",
-                      color: "text-muted",
+                      style: {
+                        color: mutedInk
+                      },
                       children: [
                         "Profile picture resolver: ",
                         diagnostics.avatarResolver ? "Connected" : "Unavailable"
@@ -77632,7 +77687,9 @@ ${iife}
                     }),
                     /* @__PURE__ */ jsxs(Text, {
                       variant: "text-xs/medium",
-                      color: "text-muted",
+                      style: {
+                        color: mutedInk
+                      },
                       children: [
                         "Banner resolver: ",
                         diagnostics.bannerResolver ? "Connected" : "Unavailable"
@@ -77640,7 +77697,9 @@ ${iife}
                     }),
                     /* @__PURE__ */ jsxs(Text, {
                       variant: "text-xs/medium",
-                      color: "text-muted",
+                      style: {
+                        color: mutedInk
+                      },
                       children: [
                         "Last action: ",
                         diagnostics.last
@@ -84066,7 +84125,7 @@ Type: ${asset.type}`,
   init_asyncIteratorSymbol();
   init_promiseAllSettled();
   init_async_to_generator();
-  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "355e67f7758d7c4a36c408c178686e5734cce247";
+  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "a8c5da420d23d5d0192412eabf6fce79419e6d38";
   var root = globalThis;
   var rain = root.__RAIN_LOADER__;
   var existingLoader = root.__CLOUDCORD_LOADER__;
