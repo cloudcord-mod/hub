@@ -179,3 +179,17 @@
     outline: 2px solid var(--focus-primary);
     outline-offset: -2px;
 }
+
+:is(.cc-addons-page, .cc-simple-overview):not(.cc-addons-page *) {
+    box-sizing: border-box;
+    background: linear-gradient(155deg, #081e415e, #081a34e8 410px), url("./cloudcord-sky.webp") center top / 100% auto no-repeat, #081a34;
+    padding: clamp(12px, 2vw, 24px);
+    border-radius: 16px;
+    color: #f4f8ff;
+}
+.cc-simple-overview .cc-simple-group {
+    background: #0b203ee8;
+    border: 1px solid #bfdeff30;
+}
+.cc-simple-overview .cc-simple-row { color: #f4f8ff; }
+.cc-simple-overview .cc-simple-link:hover { background: #214575; }

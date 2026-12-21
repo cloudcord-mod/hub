@@ -113,6 +113,20 @@
   .card h2 { font-size: 22px; letter-spacing: -.01em; }
   .card p { color: var(--muted); margin: 8px 0 22px; white-space: pre-wrap; user-select: text; }
   .card .primary { width: 140px; }
+  :root {
+    --bg: #0a1930; --text: #f6faff; --muted: #c0d4ed; --faint: #a9bed8;
+    --line: #badbff35; --line-strong: #badbff68; --panel: #0d2342dc;
+  }
+  body { background: linear-gradient(110deg,#10295522,#06163399),url("./cloudcord-sky.webp") center/cover; }
+  .bar { background: #071932ec; }
+  .side { background: linear-gradient(#10326922,#0b224477); }
+  main { background: #081a34e6; }
+  .primary { background: #bedcff; color: #082653; }
+  .primary:hover:not(:disabled) { background: #e1efff; }
+  .ghost:hover,.bar button:not(.x):hover { background: #214575; color: white; }
+  .sheet { background: #081b36fa; }
+  button:focus-visible { outline: 2px solid #95ccff; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .cloud,.cloud *,.shadow { animation: none !important; } }
 </style>
 </head>
 <body>

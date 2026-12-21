@@ -505,7 +505,7 @@ jobs:
               return <S.Row label={label} icon={icon} selected={selected} onPress={onPress} />;
           }
           import { Component, cloneElement, createElement, isValidElement, useEffect, useReducer, useRef, useState } from "react";
-          import { Alert, AppState, FlatList, Image, Linking, NativeModules, Platform, Pressable, ScrollView, View } from "react-native";
+          import { Alert, AppState, FlatList, Image, Linking, NativeModules, Platform, Pressable, ScrollView, Text as LocalNameText, View } from "react-native";
 
           type MediaValue = { uri: string; name: string; type: string; width?: number; height?: number; normalized?: boolean } | null;
           type PreviewSettings = {
@@ -3056,6 +3056,23 @@ jobs:
           }
 
           function connectIdentityRenderer() {
+              if (Platform.OS === "android") {
+                  const styledName = (findByProps("AVERAGE_FONT_WIDTH_RATIO") as any)?.default;
+                  const applyFamily = (_: any, element: any) => {
+                      const p = element?.props;
+                      const name = p?.name ?? p?.displayName ?? p?.text ?? p?.children;
+                      if (typeof name !== "string" || !name) return;
+                      const id = p.userId ?? p.user?.id;
+                      const own = id ? isCurrentUser(id) : name === (preview.displayName || realCurrentUser?.globalName || realCurrentUser?.username);
+                      const style = own && preview.enabled ? preview.displayNameStyles : p.displayNameStyles;
+                      const family = localFamily(style);
+                      if (!family) return;
+                      return createElement(LocalNameText, { key: element.key, numberOfLines: 1, onPress: p.onPress,
+                          style: [{ color: "#ffffff", fontSize: 20 }, p.style, { fontFamily: family, fontWeight: "normal" }] }, name);
+                  };
+                  if (styledName) onJsxCreate(styledName, applyFamily);
+                  onJsxCreate("UsernameWithEffects", applyFamily);
+              }
               // Social entries now flow through Discord's native profile data.
               connectNativeSocialRenderer();
               // Keep shared identity overrides at the profile UI boundary.
@@ -4707,6 +4724,23 @@ jobs:
               </ScrollView>;
           }
 
+          const androidNameFonts: Record<string, string> = {
+              bangers: "CCBangers", biorhyme: "CCBioRhyme", cherrybomb: "CCCherryBombOne",
+              cherrybombone: "CCCherryBombOne", chicle: "CCChicle", museomoderno: "CCMuseoModerno",
+              pixelify: "CCPixelifySans", pixelifysans: "CCPixelifySans", zillaslab: "CCZillaSlab",
+              playpensans: "CCPlaypenSans", orbitron: "CCOrbitron", newrocker: "CCNewRocker", kalam: "CCKalam"
+          };
+          const fontFamilies = new Map<number, string>();
+          function localFamily(style: any) {
+              const id = style?.fontId ?? style?.font_id;
+              if (Platform.OS !== "android" || !id || id === 11) return;
+              if (!fontFamilies.size) for (const choice of nativeNameStyleOptions("fontId")) {
+                  const family = androidNameFonts[choice.label.toLowerCase().replace(/[^a-z]/g, "")];
+                  if (family) fontFamilies.set(choice.value, family);
+              }
+              return fontFamilies.get(id);
+          }
+
           function nativeNameStyleOptions(field: "fontId" | "effectId") {
               const isFont = field === "fontId";
               const enumKey = isFont ? "DisplayNameFont" : "DisplayNameEffect";
@@ -4743,7 +4777,7 @@ jobs:
               return <View style={{ padding: 16, borderRadius: 12, gap: 8 }}>
                   <Text variant="text-xs/bold" color="text-muted">PREVIEW</Text>
                   <NamePreviewBoundary name={name} key={JSON.stringify(styles)}>
-                      {NativeName ? <NativeName name={name} displayName={name} children={name} username={name} text={name} displayNameStyles={styles} fontId={styles?.fontId} effectId={styles?.effectId} colors={styles?.colors} style={{ fontSize: 24, lineHeight: 32, color: "#ffffff" }} /> : <Text variant="heading-lg/bold" color="text-normal">{name}</Text>}
+                      {localFamily(styles) ? <LocalNameText style={{ fontFamily: localFamily(styles), fontSize: 24, color: "#fff" }}>{name}</LocalNameText> : NativeName ? <NativeName name={name} displayName={name} children={name} username={name} text={name} displayNameStyles={styles} fontId={styles?.fontId} effectId={styles?.effectId} colors={styles?.colors} style={{ fontSize: 24, lineHeight: 32, color: "#ffffff" }} /> : <Text variant="heading-lg/bold" color="text-normal">{name}</Text>}
                   </NamePreviewBoundary>
                   <Text variant="text-xs/normal" color="text-muted">Shown in profiles and message author names.</Text>
               </View>;
@@ -4770,7 +4804,7 @@ jobs:
                   {options.map(option => {
                       const style = { fontId: 11, effectId: 1, colors: [0xffffff], ...selected, [field]: option.value };
                       return <View key={option.value} style={{ borderRadius: 12, borderWidth: selected[field] === option.value ? 2 : 0, borderColor: "#5865f2", overflow: "hidden" }}>
-                          <TableRow label={option.label} onPress={() => { setSelected(style); onSelect(style); }} trailing={NativeName ? <NamePreviewBoundary name={name} key={JSON.stringify(style)}><NativeName name={name} displayName={name} children={name} username={name} text={name} displayNameStyles={style} fontId={style.fontId} effectId={style.effectId} colors={style.colors} /></NamePreviewBoundary> : undefined} />
+                          <TableRow label={option.label} onPress={() => { setSelected(style); onSelect(style); }} trailing={NativeName && localFamily(style) ? <LocalNameText style={{ fontFamily: localFamily(style), color: "#fff", fontSize: 18 }} numberOfLines={1}>{name}</LocalNameText> : NativeName ? <NamePreviewBoundary name={name} key={JSON.stringify(style)}><NativeName name={name} displayName={name} children={name} username={name} text={name} displayNameStyles={style} fontId={style.fontId} effectId={style.effectId} colors={style.colors} /></NamePreviewBoundary> : undefined} />
                       </View>;
                   })}
               </ScrollView>;

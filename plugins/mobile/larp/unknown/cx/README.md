@@ -1,0 +1,51 @@
+# mobile / larp / unknown / cx
+
+- [CopyProfileColors](../../../../../examples/cx/catalog/plugins/copy-profile-colors.cx) · Unknown
+- [CopyProfileNames](../../../../../examples/cx/catalog/plugins/copy-profile-names.cx) · Unknown
+- [CopyServerProfileBannerLink](../../../../../examples/cx/catalog/plugins/copy-server-profile-banner-link.cx) · Unknown
+- [FakeProfileThemes](../../../../../examples/cx/catalog/plugins/fake-profile-themes.cx) · Unknown
+- [Hide Profile Banner Images](../../../../../examples/cx/catalog/plugins/hide-profile-banner-images.cx) · Unknown
+- [HideAvatarDecorations](../../../../../examples/cx/catalog/plugins/hide-avatar-decorations.cx) · Unknown
+- [HideBadgeCustomizationTip](../../../../../examples/cx/catalog/plugins/hide-badge-customization-tip.cx) · Unknown
+- [HideBadges](../../../../../examples/cx/catalog/plugins/hide-badges.cx) · Unknown
+- [HideDismissibleProfileUpsells](../../../../../examples/cx/catalog/plugins/hide-dismissible-profile-upsells.cx) · Unknown
+- [HideFriendRequestsBadge](../../../../../examples/cx/catalog/plugins/hide-friend-requests-badge.cx) · Unknown
+- [HideGiftBadgeProgress](../../../../../examples/cx/catalog/plugins/hide-gift-badge-progress.cx) · Unknown
+- [HideMentionBadges](../../../../../examples/cx/catalog/plugins/hide-mention-badges.cx) · Unknown
+- [HideNameplates](../../../../../examples/cx/catalog/plugins/hide-nameplates.cx) · Unknown
+- [HideNewChannelBadge](../../../../../examples/cx/catalog/plugins/hide-new-channel-badge.cx) · Unknown
+- [HideProfileAboutMe](../../../../../examples/cx/catalog/plugins/hide-profile-about-me.cx) · Unknown
+- [HideProfileActivityBadges](../../../../../examples/cx/catalog/plugins/hide-profile-activity-badges.cx) · Unknown
+- [HideProfileActivityCardBadges](../../../../../examples/cx/catalog/plugins/hide-profile-activity-card-badges.cx) · Unknown
+- [HideProfileActivityTimebar](../../../../../examples/cx/catalog/plugins/hide-profile-activity-timebar.cx) · Unknown
+- [HideProfileAppWidgets](../../../../../examples/cx/catalog/plugins/hide-profile-app-widgets.cx) · Unknown
+- [HideProfileBanner](../../../../../examples/cx/catalog/plugins/hide-profile-banner.cx) · Unknown
+- [HideProfileConnections](../../../../../examples/cx/catalog/plugins/hide-profile-connections.cx) · Unknown
+- [HideProfileEffects](../../../../../examples/cx/catalog/plugins/hide-profile-effects.cx) · Unknown
+- [HideProfileFixedBackdrop](../../../../../examples/cx/catalog/plugins/hide-profile-fixed-backdrop.cx) · Unknown
+- [HideProfileFriendRequestBanner](../../../../../examples/cx/catalog/plugins/hide-profile-friend-request-banner.cx) · Unknown
+- [HideProfileGameFriends](../../../../../examples/cx/catalog/plugins/hide-profile-game-friends.cx) · Unknown
+- [HideProfileMutuals](../../../../../examples/cx/catalog/plugins/hide-profile-mutuals.cx) · Unknown
+- [HideProfileNitroCard](../../../../../examples/cx/catalog/plugins/hide-profile-nitro-card.cx) · Unknown
+- [HideProfileNotes](../../../../../examples/cx/catalog/plugins/hide-profile-notes.cx) · Unknown
+- [HideProfileOverscrollBanner](../../../../../examples/cx/catalog/plugins/hide-profile-overscroll-banner.cx) · Unknown
+- [HideProfilePersonalWidgets](../../../../../examples/cx/catalog/plugins/hide-profile-personal-widgets.cx) · Unknown
+- [HideProfileRolesCard](../../../../../examples/cx/catalog/plugins/hide-profile-roles-card.cx) · Unknown
+- [HideProfileUpsellCard](../../../../../examples/cx/catalog/plugins/hide-profile-upsell-card.cx) · Unknown
+- [HideProfileWishlistSuggestions](../../../../../examples/cx/catalog/plugins/hide-profile-wishlist-suggestions.cx) · Unknown
+- [HideProfileWishlistTip](../../../../../examples/cx/catalog/plugins/hide-profile-wishlist-tip.cx) · Unknown
+- [HideProfileYourFriendsCard](../../../../../examples/cx/catalog/plugins/hide-profile-your-friends-card.cx) · Unknown
+- [HideRecapEntryBadges](../../../../../examples/cx/catalog/plugins/hide-recap-entry-badges.cx) · Unknown
+- [HideSettingsGiftBadgeProgress](../../../../../examples/cx/catalog/plugins/hide-settings-gift-badge-progress.cx) · Unknown
+- [HideSettingsPremiumNewBadge](../../../../../examples/cx/catalog/plugins/hide-settings-premium-new-badge.cx) · Unknown
+- [HideShopLimitedTimeBadges](../../../../../examples/cx/catalog/plugins/hide-shop-limited-time-badges.cx) · Unknown
+- [HideShopOrbsTip](../../../../../examples/cx/catalog/plugins/hide-shop-orbs-tip.cx) · Unknown
+- [HideTypingIndicatorProfileTip](../../../../../examples/cx/catalog/plugins/hide-typing-indicator-profile-tip.cx) · Unknown
+- [HideYouBannerDecorations](../../../../../examples/cx/catalog/plugins/hide-you-banner-decorations.cx) · Unknown
+- [High-Res Profile Images](../../../../../examples/cx/catalog/plugins/high-res-profile-images.cx) · Unknown
+- [NoProfileThemes](../../../../../examples/cx/catalog/plugins/no-profile-themes.cx) · Unknown
+- [Profile Accent](../../../../../examples/cx/catalog/plugins/profile-accent.cx) · Unknown
+- [Profile Initials](../../../../../examples/cx/catalog/plugins/profile-initials.cx) · Unknown
+- [Profile Interests](../../../../../examples/cx/catalog/plugins/profile-interests.cx) · Unknown
+- [Profile Swatches](../../../../../examples/cx/catalog/plugins/profile-swatches.cx) · Unknown
+- [ProfileMedia](../../../../../examples/cx/catalog/plugins/profile-media.cx) · Unknown

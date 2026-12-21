@@ -1,0 +1,36 @@
+# desktop / servers / unknown / cx
+
+- [BiggerServerIcons](../../../../../examples/cx/catalog/plugins/bigger-server-icons.cx) · Unknown
+- [Channel Slowmode Capacity](../../../../../examples/cx/catalog/plugins/channel-slowmode-capacity.cx) · Unknown
+- [Channel Slug](../../../../../examples/cx/catalog/plugins/channel-slug.cx) · Unknown
+- [Channel Tree](../../../../../examples/cx/catalog/plugins/channel-tree.cx) · Unknown
+- [CleanChannelName](../../../../../examples/cx/catalog/plugins/clean-channel-name.cx) · Unknown
+- [CompactMemberList](../../../../../examples/cx/catalog/plugins/compact-member-list.cx) · Unknown
+- [CompactServerList](../../../../../examples/cx/catalog/plugins/compact-server-list.cx) · Unknown
+- [Copy Server Creation Timestamp](../../../../../examples/cx/catalog/plugins/copy-server-creation-timestamp.cx) · Unknown
+- [Copy Server Details](../../../../../examples/cx/catalog/plugins/copy-server-details.cx) · Unknown
+- [Copy Server Splash Links](../../../../../examples/cx/catalog/plugins/copy-server-splash-links.cx) · Unknown
+- [CopyChannelCreationTimestamp](../../../../../examples/cx/catalog/plugins/copy-channel-creation-timestamp.cx) · Unknown
+- [CopyChannelTopic](../../../../../examples/cx/catalog/plugins/copy-channel-topic.cx) · Unknown
+- [CopyServerAvatarLink](../../../../../examples/cx/catalog/plugins/copy-server-avatar-link.cx) · Unknown
+- [CopyServerBio](../../../../../examples/cx/catalog/plugins/copy-server-bio.cx) · Unknown
+- [CopyServerJoinTimestamp](../../../../../examples/cx/catalog/plugins/copy-server-join-timestamp.cx) · Unknown
+- [CopyServerNickname](../../../../../examples/cx/catalog/plugins/copy-server-nickname.cx) · Unknown
+- [DimInactiveChannels](../../../../../examples/cx/catalog/plugins/dim-inactive-channels.cx) · Unknown
+- [Extract Channels](../../../../../examples/cx/catalog/plugins/extract-channels.cx) · Unknown
+- [HideAddServerButton](../../../../../examples/cx/catalog/plugins/hide-add-server-button.cx) · Unknown
+- [HideChannelTopic](../../../../../examples/cx/catalog/plugins/hide-channel-topic.cx) · Unknown
+- [HideGuildBoostTag](../../../../../examples/cx/catalog/plugins/hide-guild-boost-tag.cx) · Unknown
+- [HideMemberActivities](../../../../../examples/cx/catalog/plugins/hide-member-activities.cx) · Unknown
+- [HideMemberListButton](../../../../../examples/cx/catalog/plugins/hide-member-list-button.cx) · Unknown
+- [HideServerBanner](../../../../../examples/cx/catalog/plugins/hide-server-banner.cx) · Unknown
+- [HideServerBanners](../../../../../examples/cx/catalog/plugins/hide-server-banners.cx) · Unknown
+- [HideSuggestedChannels](../../../../../examples/cx/catalog/plugins/hide-suggested-channels.cx) · Unknown
+- [LocalChannelNotes](../../../../../examples/cx/catalog/plugins/local-channel-notes.cx) · Unknown
+- [Member Retention](../../../../../examples/cx/catalog/plugins/member-retention.cx) · Unknown
+- [MutedChannelsFaded](../../../../../examples/cx/catalog/plugins/muted-channels-faded.cx) · Unknown
+- [NarrowChannelList](../../../../../examples/cx/catalog/plugins/narrow-channel-list.cx) · Unknown
+- [Net Member Change](../../../../../examples/cx/catalog/plugins/net-member-change.cx) · Unknown
+- [RoundServerIcons](../../../../../examples/cx/catalog/plugins/round-server-icons.cx) · Unknown
+- [Server Growth Rate](../../../../../examples/cx/catalog/plugins/server-growth-rate.cx) · Unknown
+- [WiderChannelList](../../../../../examples/cx/catalog/plugins/wider-channel-list.cx) · Unknown

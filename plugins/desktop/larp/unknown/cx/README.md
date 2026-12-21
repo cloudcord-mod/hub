@@ -1,0 +1,26 @@
+# desktop / larp / unknown / cx
+
+- [CopyProfileColors](../../../../../examples/cx/catalog/plugins/copy-profile-colors.cx) · Unknown
+- [CopyProfileNames](../../../../../examples/cx/catalog/plugins/copy-profile-names.cx) · Unknown
+- [CopyServerProfileBannerLink](../../../../../examples/cx/catalog/plugins/copy-server-profile-banner-link.cx) · Unknown
+- [FakeProfileThemes](../../../../../examples/cx/catalog/plugins/fake-profile-themes.cx) · Unknown
+- [Hide Profile Banner Images](../../../../../examples/cx/catalog/plugins/hide-profile-banner-images.cx) · Unknown
+- [HideAvatarDecorations](../../../../../examples/cx/catalog/plugins/hide-avatar-decorations.cx) · Unknown
+- [HideBadges](../../../../../examples/cx/catalog/plugins/hide-badges.cx) · Unknown
+- [HideFriendRequestsBadge](../../../../../examples/cx/catalog/plugins/hide-friend-requests-badge.cx) · Unknown
+- [HideMentionBadges](../../../../../examples/cx/catalog/plugins/hide-mention-badges.cx) · Unknown
+- [HideNameplates](../../../../../examples/cx/catalog/plugins/hide-nameplates.cx) · Unknown
+- [HideProfileAboutMe](../../../../../examples/cx/catalog/plugins/hide-profile-about-me.cx) · Unknown
+- [HideProfileBanner](../../../../../examples/cx/catalog/plugins/hide-profile-banner.cx) · Unknown
+- [HideProfileConnections](../../../../../examples/cx/catalog/plugins/hide-profile-connections.cx) · Unknown
+- [HideProfileEffects](../../../../../examples/cx/catalog/plugins/hide-profile-effects.cx) · Unknown
+- [HideProfileFriendRequestBanner](../../../../../examples/cx/catalog/plugins/hide-profile-friend-request-banner.cx) · Unknown
+- [HideProfileMutuals](../../../../../examples/cx/catalog/plugins/hide-profile-mutuals.cx) · Unknown
+- [HideProfileNotes](../../../../../examples/cx/catalog/plugins/hide-profile-notes.cx) · Unknown
+- [High-Res Profile Images](../../../../../examples/cx/catalog/plugins/high-res-profile-images.cx) · Unknown
+- [NoProfileThemes](../../../../../examples/cx/catalog/plugins/no-profile-themes.cx) · Unknown
+- [Profile Accent](../../../../../examples/cx/catalog/plugins/profile-accent.cx) · Unknown
+- [Profile Initials](../../../../../examples/cx/catalog/plugins/profile-initials.cx) · Unknown
+- [Profile Interests](../../../../../examples/cx/catalog/plugins/profile-interests.cx) · Unknown
+- [Profile Swatches](../../../../../examples/cx/catalog/plugins/profile-swatches.cx) · Unknown
+- [ProfileMedia](../../../../../examples/cx/catalog/plugins/profile-media.cx) · Unknown

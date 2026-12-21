@@ -15,6 +15,7 @@ import org.koin.core.component.inject
  */
 class PatchManifestsStep : Step() {
 
+    private val context: android.content.Context by inject()
     private val preferences: PreferenceManager by inject()
 
     override val group = StepGroup.PATCHING
@@ -54,6 +55,14 @@ class PatchManifestsStep : Step() {
 
                 runner.logger.i("Adding patched AndroidManifest.xml in ${apk.name}")
                 zip.writeEntry("AndroidManifest.xml", patchedManifestBytes)
+                if (apk == baseApk) {
+                    for (file in context.assets.list("namefonts").orEmpty()) {
+                        val folder = if (file.endsWith(".ttf")) "fonts" else "namefont-licenses"
+                        context.assets.open("namefonts/$file").use {
+                            zip.writeEntry("assets/$folder/$file", it.readBytes())
+                        }
+                    }
+                }
             }
         }
         runner.logger.i("Patching result: patched ${apks.size} manifest(s)")

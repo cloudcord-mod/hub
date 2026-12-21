@@ -1,0 +1,22 @@
+# desktop / utilities / vpg / regular
+
+- [AntiMoveDeco](../../../../../desktop/client/src/cloudcordplugins/antiMoveDeco/index.tsx) · vpg
+- [AntiNickname](../../../../../desktop/client/src/cloudcordplugins/antiNickname/index.tsx) · vpg
+- [AntiNickname](../../../../../desktop/client/src/endcordplugins/antiNickname/index.tsx) · vpg
+- [AutoDisconnectAndAutoMute](../../../../../desktop/client/src/cloudcordplugins/AutoDisconnect/index.tsx) · vpg
+- [AutoDisconnectAndAutoMute](../../../../../desktop/client/src/endcordplugins/AutoDisconnect/index.tsx) · vpg
+- [CleanerDiscord](../../../../../desktop/client/src/cloudcordplugins/cleanerDiscord/index.tsx) · vpg
+- [CleanerDiscord](../../../../../desktop/client/src/endcordplugins/cleanerDiscord/index.tsx) · vpg
+- [EventLogs](../../../../../desktop/client/src/cloudcordplugins/eventLogs/index.tsx) · vpg
+- [EventLogs](../../../../../desktop/client/src/endcordplugins/eventLogs/index.tsx) · vpg
+- [ExportDM](../../../../../desktop/client/src/cloudcordplugins/exportDM/index.tsx) · vpg
+- [ExportDM](../../../../../desktop/client/src/endcordplugins/exportDM/index.tsx) · vpg
+- [FollowUser](../../../../../desktop/client/src/endcordplugins/FollowUser/index.tsx) · vpg
+- [HypeSquadSwitcher](../../../../../desktop/client/src/cloudcordplugins/Hypesquad/index.tsx) · vpg
+- [HypeSquadSwitcher](../../../../../desktop/client/src/endcordplugins/Hypesquad/index.tsx) · vpg
+- [SelfDestruct](../../../../../desktop/client/src/endcordplugins/selfDestruct/index.tsx) · vpg
+- [SharePerms](../../../../../desktop/client/src/cloudcordplugins/sharePerms/index.tsx) · vpg
+- [SharePerms](../../../../../desktop/client/src/endcordplugins/sharePerms/index.tsx) · vpg
+- [SilentDelete](../../../../../desktop/client/src/cloudcordplugins/silentDelete/index.tsx) · vpg
+- [SmoothUI](../../../../../desktop/client/src/cloudcordplugins/smoothUi/index.tsx) · vpg
+- [SmoothUI](../../../../../desktop/client/src/endcordplugins/smoothUi/index.tsx) · vpg

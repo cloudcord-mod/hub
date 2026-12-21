@@ -1,0 +1,127 @@
+# mobile / appearance / unknown / cx
+
+- [AlwaysAnimate](../../../../../examples/cx/catalog/plugins/always-animate.cx) · Unknown
+- [AmoledMode](../../../../../examples/cx/catalog/plugins/amoled-mode.cx) · Unknown
+- [BlurNSFW](../../../../../examples/cx/catalog/plugins/blur-nsfw.cx) · Unknown
+- [CSS Minifier](../../../../../examples/cx/catalog/plugins/css-minifier.cx) · Unknown
+- [CloudCordAccent](../../../../../examples/cx/catalog/plugins/cloud-cord-accent.cx) · Unknown
+- [Color Channels](../../../../../examples/cx/catalog/plugins/color-channels.cx) · Unknown
+- [Color Contrast](../../../../../examples/cx/catalog/plugins/color-contrast.cx) · Unknown
+- [Color Converter](../../../../../examples/cx/catalog/plugins/color-converter.cx) · Unknown
+- [Color Mixer](../../../../../examples/cx/catalog/plugins/color-mixer.cx) · Unknown
+- [Color Tints](../../../../../examples/cx/catalog/plugins/color-tints.cx) · Unknown
+- [ColorText](../../../../../examples/cx/catalog/plugins/color-text.cx) · Unknown
+- [ColorfulMentions](../../../../../examples/cx/catalog/plugins/colorful-mentions.cx) · Unknown
+- [Complement Color](../../../../../examples/cx/catalog/plugins/complement-color.cx) · Unknown
+- [CopyRoleColor](../../../../../examples/cx/catalog/plugins/copy-role-color.cx) · Unknown
+- [CustomTimestamps](../../../../../examples/cx/catalog/plugins/custom-timestamps.cx) · Unknown
+- [Dashless](../../../../../examples/cx/catalog/plugins/dashless.cx) · Unknown
+- [Declutter](../../../../../examples/cx/catalog/plugins/declutter.cx) · Unknown
+- [DontRoundMyTimestamps](../../../../../examples/cx/catalog/plugins/dont-round-my-timestamps.cx) · Unknown
+- [ForceOwnerCrown](../../../../../examples/cx/catalog/plugins/force-owner-crown.cx) · Unknown
+- [Gradient CSS](../../../../../examples/cx/catalog/plugins/gradient-css.cx) · Unknown
+- [HSL Color Converter](../../../../../examples/cx/catalog/plugins/hsl-color-converter.cx) · Unknown
+- [HideActiveNow](../../../../../examples/cx/catalog/plugins/hide-active-now.cx) · Unknown
+- [HideActivityCards](../../../../../examples/cx/catalog/plugins/hide-activity-cards.cx) · Unknown
+- [HideActivityPreviewBackdrop](../../../../../examples/cx/catalog/plugins/hide-activity-preview-backdrop.cx) · Unknown
+- [HideActivityShelfArtwork](../../../../../examples/cx/catalog/plugins/hide-activity-shelf-artwork.cx) · Unknown
+- [HideAppLauncherButtonAnimation](../../../../../examples/cx/catalog/plugins/hide-app-launcher-button-animation.cx) · Unknown
+- [HideAppLauncherIntro](../../../../../examples/cx/catalog/plugins/hide-app-launcher-intro.cx) · Unknown
+- [HideAppLauncherRecommendations](../../../../../examples/cx/catalog/plugins/hide-app-launcher-recommendations.cx) · Unknown
+- [HideAppRecommendationRows](../../../../../examples/cx/catalog/plugins/hide-app-recommendation-rows.cx) · Unknown
+- [HideAppSearchIntro](../../../../../examples/cx/catalog/plugins/hide-app-search-intro.cx) · Unknown
+- [HideAppearancePreviewGradient](../../../../../examples/cx/catalog/plugins/hide-appearance-preview-gradient.cx) · Unknown
+- [HideAppsButton](../../../../../examples/cx/catalog/plugins/hide-apps-button.cx) · Unknown
+- [HideBoostGoal](../../../../../examples/cx/catalog/plugins/hide-boost-goal.cx) · Unknown
+- [HideBoostPerkCards](../../../../../examples/cx/catalog/plugins/hide-boost-perk-cards.cx) · Unknown
+- [HideBoostProgressTip](../../../../../examples/cx/catalog/plugins/hide-boost-progress-tip.cx) · Unknown
+- [HideBoostRecognitionCards](../../../../../examples/cx/catalog/plugins/hide-boost-recognition-cards.cx) · Unknown
+- [HideBoostTierCards](../../../../../examples/cx/catalog/plugins/hide-boost-tier-cards.cx) · Unknown
+- [HideBotTags](../../../../../examples/cx/catalog/plugins/hide-bot-tags.cx) · Unknown
+- [HideBountiesBannerArt](../../../../../examples/cx/catalog/plugins/hide-bounties-banner-art.cx) · Unknown
+- [HideBountiesPromoHeader](../../../../../examples/cx/catalog/plugins/hide-bounties-promo-header.cx) · Unknown
+- [HideBountiesScrollPrompt](../../../../../examples/cx/catalog/plugins/hide-bounties-scroll-prompt.cx) · Unknown
+- [HideCallActivitiesTip](../../../../../examples/cx/catalog/plugins/hide-call-activities-tip.cx) · Unknown
+- [HideCallButtons](../../../../../examples/cx/catalog/plugins/hide-call-buttons.cx) · Unknown
+- [HideChannelListStylePromo](../../../../../examples/cx/catalog/plugins/hide-channel-list-style-promo.cx) · Unknown
+- [HideCharacterCount](../../../../../examples/cx/catalog/plugins/hide-character-count.cx) · Unknown
+- [HideChatRoleNameColors](../../../../../examples/cx/catalog/plugins/hide-chat-role-name-colors.cx) · Unknown
+- [HideClanTags](../../../../../examples/cx/catalog/plugins/hide-clan-tags.cx) · Unknown
+- [HideCustomStatuses](../../../../../examples/cx/catalog/plugins/hide-custom-statuses.cx) · Unknown
+- [HideDisplayNameStylesTip](../../../../../examples/cx/catalog/plugins/hide-display-name-styles-tip.cx) · Unknown
+- [HideDmAddFriendsWidget](../../../../../examples/cx/catalog/plugins/hide-dm-add-friends-widget.cx) · Unknown
+- [HideDmFriendSuggestions](../../../../../examples/cx/catalog/plugins/hide-dm-friend-suggestions.cx) · Unknown
+- [HideDmSearch](../../../../../examples/cx/catalog/plugins/hide-dm-search.cx) · Unknown
+- [HideDmWaveButton](../../../../../examples/cx/catalog/plugins/hide-dm-wave-button.cx) · Unknown
+- [HideEditedLabel](../../../../../examples/cx/catalog/plugins/hide-edited-label.cx) · Unknown
+- [HideEmbeds](../../../../../examples/cx/catalog/plugins/hide-embeds.cx) · Unknown
+- [HideEmptyFolders](../../../../../examples/cx/catalog/plugins/hide-empty-folders.cx) · Unknown
+- [HideGameClaimCard](../../../../../examples/cx/catalog/plugins/hide-game-claim-card.cx) · Unknown
+- [HideGameCommunityPromo](../../../../../examples/cx/catalog/plugins/hide-game-community-promo.cx) · Unknown
+- [HideHelpButton](../../../../../examples/cx/catalog/plugins/hide-help-button.cx) · Unknown
+- [HideHomeDrawerMentionSubtitle](../../../../../examples/cx/catalog/plugins/hide-home-drawer-mention-subtitle.cx) · Unknown
+- [HideHomeDrawerUnreadSubtitle](../../../../../examples/cx/catalog/plugins/hide-home-drawer-unread-subtitle.cx) · Unknown
+- [HideInboxButton](../../../../../examples/cx/catalog/plugins/hide-inbox-button.cx) · Unknown
+- [HideJumpToPresent](../../../../../examples/cx/catalog/plugins/hide-jump-to-present.cx) · Unknown
+- [HideLauncherActivitiesIntro](../../../../../examples/cx/catalog/plugins/hide-launcher-activities-intro.cx) · Unknown
+- [HideLauncherAppsIntro](../../../../../examples/cx/catalog/plugins/hide-launcher-apps-intro.cx) · Unknown
+- [HideLauncherBotsIntro](../../../../../examples/cx/catalog/plugins/hide-launcher-bots-intro.cx) · Unknown
+- [HideLiveStageCards](../../../../../examples/cx/catalog/plugins/hide-live-stage-cards.cx) · Unknown
+- [HideMobileHeaderGradient](../../../../../examples/cx/catalog/plugins/hide-mobile-header-gradient.cx) · Unknown
+- [HideNitroTab](../../../../../examples/cx/catalog/plugins/hide-nitro-tab.cx) · Unknown
+- [HideNitroTenureTip](../../../../../examples/cx/catalog/plugins/hide-nitro-tenure-tip.cx) · Unknown
+- [HideNotificationBell](../../../../../examples/cx/catalog/plugins/hide-notification-bell.cx) · Unknown
+- [HideOrbOnboardingPill](../../../../../examples/cx/catalog/plugins/hide-orb-onboarding-pill.cx) · Unknown
+- [HideOutboundPromotionCards](../../../../../examples/cx/catalog/plugins/hide-outbound-promotion-cards.cx) · Unknown
+- [HidePinsButton](../../../../../examples/cx/catalog/plugins/hide-pins-button.cx) · Unknown
+- [HidePowerupUnlockTip](../../../../../examples/cx/catalog/plugins/hide-powerup-unlock-tip.cx) · Unknown
+- [HidePremiumFeaturesBackground](../../../../../examples/cx/catalog/plugins/hide-premium-features-background.cx) · Unknown
+- [HidePremiumMarketingBanner](../../../../../examples/cx/catalog/plugins/hide-premium-marketing-banner.cx) · Unknown
+- [HidePremiumOfferDivider](../../../../../examples/cx/catalog/plugins/hide-premium-offer-divider.cx) · Unknown
+- [HidePremiumUpsellGradient](../../../../../examples/cx/catalog/plugins/hide-premium-upsell-gradient.cx) · Unknown
+- [HideQuestDockBackdrop](../../../../../examples/cx/catalog/plugins/hide-quest-dock-backdrop.cx) · Unknown
+- [HideQuestDockPromoBackdrop](../../../../../examples/cx/catalog/plugins/hide-quest-dock-promo-backdrop.cx) · Unknown
+- [HideQuestModalClouds](../../../../../examples/cx/catalog/plugins/hide-quest-modal-clouds.cx) · Unknown
+- [HideQuestOrbMultiplierPill](../../../../../examples/cx/catalog/plugins/hide-quest-orb-multiplier-pill.cx) · Unknown
+- [HideQuestsTab](../../../../../examples/cx/catalog/plugins/hide-quests-tab.cx) · Unknown
+- [HideRecapCustomStatus](../../../../../examples/cx/catalog/plugins/hide-recap-custom-status.cx) · Unknown
+- [HideRecapGamingActivity](../../../../../examples/cx/catalog/plugins/hide-recap-gaming-activity.cx) · Unknown
+- [HideRecapNewContentPill](../../../../../examples/cx/catalog/plugins/hide-recap-new-content-pill.cx) · Unknown
+- [HideRecapShortcut](../../../../../examples/cx/catalog/plugins/hide-recap-shortcut.cx) · Unknown
+- [HideRoleIcons](../../../../../examples/cx/catalog/plugins/hide-role-icons.cx) · Unknown
+- [HideScrollbars](../../../../../examples/cx/catalog/plugins/hide-scrollbars.cx) · Unknown
+- [HideSendButton](../../../../../examples/cx/catalog/plugins/hide-send-button.cx) · Unknown
+- [HideServerThemeTip](../../../../../examples/cx/catalog/plugins/hide-server-theme-tip.cx) · Unknown
+- [HideShopButtonTip](../../../../../examples/cx/catalog/plugins/hide-shop-button-tip.cx) · Unknown
+- [HideShopFeaturedCollections](../../../../../examples/cx/catalog/plugins/hide-shop-featured-collections.cx) · Unknown
+- [HideShopNitroCoinArt](../../../../../examples/cx/catalog/plugins/hide-shop-nitro-coin-art.cx) · Unknown
+- [HideShopNitroUnlockButton](../../../../../examples/cx/catalog/plugins/hide-shop-nitro-unlock-button.cx) · Unknown
+- [HideShopTab](../../../../../examples/cx/catalog/plugins/hide-shop-tab.cx) · Unknown
+- [HideShopThisLookTip](../../../../../examples/cx/catalog/plugins/hide-shop-this-look-tip.cx) · Unknown
+- [HideShopWishlistTip](../../../../../examples/cx/catalog/plugins/hide-shop-wishlist-tip.cx) · Unknown
+- [HideSpoilerWarnings](../../../../../examples/cx/catalog/plugins/hide-spoiler-warnings.cx) · Unknown
+- [HideStageBackdrop](../../../../../examples/cx/catalog/plugins/hide-stage-backdrop.cx) · Unknown
+- [HideStageBoostPromo](../../../../../examples/cx/catalog/plugins/hide-stage-boost-promo.cx) · Unknown
+- [HideStickerButton](../../../../../examples/cx/catalog/plugins/hide-sticker-button.cx) · Unknown
+- [HideStickerPackBanner](../../../../../examples/cx/catalog/plugins/hide-sticker-pack-banner.cx) · Unknown
+- [HideStickers](../../../../../examples/cx/catalog/plugins/hide-stickers.cx) · Unknown
+- [HideThreadsButton](../../../../../examples/cx/catalog/plugins/hide-threads-button.cx) · Unknown
+- [HideTimestamps](../../../../../examples/cx/catalog/plugins/hide-timestamps.cx) · Unknown
+- [HideUnreadPills](../../../../../examples/cx/catalog/plugins/hide-unread-pills.cx) · Unknown
+- [HideUpcomingEventCards](../../../../../examples/cx/catalog/plugins/hide-upcoming-event-cards.cx) · Unknown
+- [HideUploadButton](../../../../../examples/cx/catalog/plugins/hide-upload-button.cx) · Unknown
+- [HideYouTrialOffer](../../../../../examples/cx/catalog/plugins/hide-you-trial-offer.cx) · Unknown
+- [HighContrastText](../../../../../examples/cx/catalog/plugins/high-contrast-text.cx) · Unknown
+- [HighlightLinks](../../../../../examples/cx/catalog/plugins/highlight-links.cx) · Unknown
+- [HighlightMentions](../../../../../examples/cx/catalog/plugins/highlight-mentions.cx) · Unknown
+- [NoAnimations](../../../../../examples/cx/catalog/plugins/no-animations.cx) · Unknown
+- [NoMosaic](../../../../../examples/cx/catalog/plugins/no-mosaic.cx) · Unknown
+- [NoPendingCount](../../../../../examples/cx/catalog/plugins/no-pending-count.cx) · Unknown
+- [NoRoleHeaders](../../../../../examples/cx/catalog/plugins/no-role-headers.cx) · Unknown
+- [ReadableLineLength](../../../../../examples/cx/catalog/plugins/readable-line-length.cx) · Unknown
+- [ReadableSpoilers](../../../../../examples/cx/catalog/plugins/readable-spoilers.cx) · Unknown
+- [RealtimeTimestamps](../../../../../examples/cx/catalog/plugins/realtime-timestamps.cx) · Unknown
+- [ShowSongName](../../../../../examples/cx/catalog/plugins/show-song-name.cx) · Unknown
+- [Theme Starter](../../../../../examples/cx/catalog/plugins/theme-starter.cx) · Unknown
+- [Theme Variables](../../../../../examples/cx/catalog/plugins/theme-variables.cx) · Unknown
+- [Timestamp Styles](../../../../../examples/cx/catalog/plugins/timestamp-styles.cx) · Unknown
