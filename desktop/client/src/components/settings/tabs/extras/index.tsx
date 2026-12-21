@@ -7,18 +7,18 @@
 import "@sincordplugins/fakeProfile/editor.css";
 import "../addons/styles.css";
 
-import { CloudIcon, CogWheel, IDIcon, ImageIcon, InfoIcon, NotesIcon, PluginIcon } from "@components/Icons";
+import { CloudIcon, CogWheel, IDIcon, ImageIcon, InfoIcon, PluginIcon } from "@components/Icons";
 import { ExtrasPanel } from "@sincordplugins/fakeProfile/extras";
 import { React } from "@webpack/common";
 
-type Tool = "previews" | "account" | "tweaks" | "bot" | "sync" | "testing" | "diagnostics";
+type Tool = "previews" | "account" | "tweaks" | "bot" | "sync" | "diagnostics";
 let nextTool: Tool | undefined;
 
 export function setNextTool(tool: Tool) {
     nextTool = tool;
 }
 
-export function ToolsTab({ bot, sync, testing, diagnostics }: { bot: boolean; sync: boolean; testing: boolean; diagnostics: boolean; }) {
+export function ToolsTab({ bot, sync, diagnostics }: { bot: boolean; sync: boolean; diagnostics: boolean; }) {
     const [selected, setSelected] = React.useState<Tool>(() => {
         const tool = nextTool ?? "tweaks";
         nextTool = undefined;
@@ -30,7 +30,6 @@ export function ToolsTab({ bot, sync, testing, diagnostics }: { bot: boolean; sy
         { id: "account", label: "Account Tools", Icon: IDIcon },
         { id: "sync", label: "CloudSync", Icon: CloudIcon, visible: sync },
         { id: "bot", label: "Botcord", Icon: PluginIcon, visible: bot },
-        { id: "testing", label: "Testing Plugins", Icon: NotesIcon, visible: testing },
         { id: "diagnostics", label: "Diagnostics", Icon: InfoIcon, visible: diagnostics },
     ].filter(tool => tool.visible !== false) as { id: Tool; label: string; Icon: typeof CloudIcon; }[];
     const section = tools.some(tool => tool.id === selected) ? selected : "tweaks";
@@ -45,11 +44,6 @@ export function ToolsTab({ bot, sync, testing, diagnostics }: { bot: boolean; sy
         }
         case "sync": {
             const Page = require("@components/settings/tabs/sync/CloudTab").default;
-            content = <Page />;
-            break;
-        }
-        case "testing": {
-            const Page = require("@components/settings/tabs/addons/TestingPlugins").default;
             content = <Page />;
             break;
         }

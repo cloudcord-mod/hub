@@ -263,7 +263,7 @@ export function PluginsPage({ simple = false }: { simple?: boolean; } = {}) {
                                     featureIcon={simple && (plugin.name === "ProfileSpoofer" ? <IDIcon width={18} height={18} />
                                         : plugin.name === "FakeMessages" ? <ReplyIcon width={18} height={18} /> : undefined)}
                                     onConfigure={simple && plugin.name === "ProfileSpoofer"
-                                        ? () => openSettingsTabModal(require("@components/settings").FakeProfileTab)
+                                        ? () => (plugins.ProfileSpoofer?.toolboxActions as Record<string, () => void> | undefined)?.["Open Profile Spoofer"]?.()
                                         : simple && plugin.name === "FakeMessages"
                                             ? () => renderExtras("FakeMessages", "messages") : undefined}
                                     footer={alternate && !alternate.active && !isPluginEnabled(plugin.name)

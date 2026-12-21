@@ -409,3 +409,30 @@ textarea.cpx-input { min-height: 96px; resize: vertical; line-height: 1.45; }
     font-size: 12px;
     margin-top: 3px;
 }
+
+.cpx-root:has(.cpx-layout) {
+    --cpx-bg: #091d38e8;
+    --cpx-surface: #102948da;
+    --cpx-border: #bfddff2b;
+    --cpx-text: #f4f9ff;
+    --cpx-muted: #c0d2e8;
+    background: linear-gradient(135deg, #0b234551, #06142cb3), url("../../components/settings/tabs/vencord/cloudcord-sky.webp") center / cover !important;
+    border: 1px solid var(--cpx-border);
+    border-radius: 18px;
+    overflow: hidden;
+    color-scheme: dark;
+}
+.cpx-root .cpx-layout { min-height: 0; height: min(690px, calc(100dvh - 190px)); }
+.cpx-root .cpx-tabs { gap: 6px; padding: 16px 10px; }
+.cpx-root .cpx-tab.cpx-on { background: #badaff; color: #0a2445; }
+.cpx-root .cpx-panel { padding: clamp(16px, 2vw, 28px); background: #081b34ca; min-width: 0; }
+.cpx-root :is(.cpx-panel, .cpx-tabs, .cpx-preview) { scrollbar-width: thin; scrollbar-color: #91b7e077 transparent; }
+.cpx-root .cpx-preview { background: #091d38bf; padding: 18px 16px; }
+.cpx-root .cpx-header, .cpx-root .cpx-footer { gap: 12px; padding: 14px 20px !important; }
+.cpx-root .cpx-panel .cpx-section { gap: 14px; }
+.cpx-root .cpx-panel :is(input:not([type="checkbox"],[type="color"],[type="range"]),textarea) {
+    background: #051326a8;
+    color: #f6fbff;
+    border-radius: 9px;
+}
+.cpx-root .cpx-panel :is(input,textarea):focus-visible { outline: 2px solid #97caff; }

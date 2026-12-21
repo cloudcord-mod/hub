@@ -64,7 +64,13 @@ export function wrapTab(component: ComponentType<any>, tab: string) {
         onError: handleSettingsTabError,
     });
 
-    return wrapped;
+    if (!["Profile", "Overview", "Plugins", "Themes", "Fonts", "Tools", "Add-ons"].includes(tab)) return wrapped;
+    const Page = wrapped;
+    function CloudCordPage(props: any) {
+        return <div className="cc-sky-page"><Page {...props} /></div>;
+    }
+    CloudCordPage.displayName = tab;
+    return CloudCordPage;
 }
 
 export function openSettingsTabModal(Tab: ComponentType<any>) {

@@ -19,7 +19,6 @@ import {
     VencordTab,
     wrapTab,
 } from "@components/settings";
-import { currentAssignment } from "@components/settings/tabs/addons/testingAccess";
 import { CloudCordDeveloperControls } from "@components/settings/tabs/customization";
 import { PluginsPage, ThemesPage } from "@components/settings/tabs/addons/AddonPage";
 import FontsPage from "@components/settings/tabs/addons/FontsPage";
@@ -41,7 +40,7 @@ const CloudCordMark = ({ width, height }: IconProps) => (
 const ToolsTab = wrapTab(() => {
     const { ToolsTab: Page } = require("@components/settings/tabs/extras");
     const { showBotCordTab, showCloudSyncTab, diagnosticsMode } = settings.use(["showBotCordTab", "showCloudSyncTab", "diagnosticsMode"]);
-    return <Page bot={showBotCordTab} sync={showCloudSyncTab} diagnostics={diagnosticsMode === true} testing={Boolean(currentAssignment())} />;
+    return <Page bot={showBotCordTab} sync={showCloudSyncTab} diagnostics={diagnosticsMode === true} />;
 }, "Tools");
 
 let LayoutTypes = {
