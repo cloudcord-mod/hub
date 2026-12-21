@@ -13,11 +13,11 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "gg.xohus.cloudcord.manager"
+        applicationId = if (providers.gradleProperty("managerPublic").orNull == "true") "com.getcloudcord.manager" else "gg.xohus.cloudcord.manager"
         minSdk = 28
         targetSdk = 36
-        versionCode = 100
-        versionName = "0.1.0"
+        versionCode = 1029
+        versionName = "v1.0.20"
 
         buildConfigField("String", "GIT_BRANCH", "\"${getCurrentBranch()}\"")
         buildConfigField("String", "GIT_COMMIT", "\"${getLatestCommit()}\"")
@@ -30,6 +30,20 @@ android {
         }
     }
 
+    signingConfigs {
+        create("release") {
+            storeType = "PKCS12"
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
+            enableV4Signing = true
+            keyAlias = System.getenv("SIGNING_KEY_ALIAS")
+            keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+            storeFile = System.getenv("SIGNING_STORE_FILE")?.let(::File)
+            storePassword = System.getenv("SIGNING_STORE_PASSWORD")
+        }
+    }
+
     buildTypes {
         named("debug") {
             if (providers.gradleProperty("cloudcordQa").orNull == "true") {
@@ -38,6 +52,9 @@ android {
             }
         }
         named("release") {
+            if (providers.gradleProperty("managerPublic").orNull == "true") {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isCrunchPngs = true
             isMinifyEnabled = true
             isShrinkResources = true

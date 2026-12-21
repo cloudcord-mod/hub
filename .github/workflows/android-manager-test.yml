@@ -1,0 +1,128 @@
+name: CloudCord Manager Preview
+# Isolated tester build; never publishes over the production Android release.
+on:
+  push:
+    branches: [xohus/manager-1029-build]
+    paths: ['android/**', '.github/workflows/android-manager-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Restore persistent Manager signing identity
+        env:
+          KEYSTORE_BASE64: ${{ secrets.CLOUDCORD_MANAGER_KEYSTORE }}
+        run: |
+          python3 - <<'PY'
+          import base64, os
+          from pathlib import Path
+          value = os.environ.get("KEYSTORE_BASE64", "")
+          if not value:
+              raise SystemExit("Persistent Manager signing key is missing; refusing to publish with a random debug key")
+          target = Path(os.environ["RUNNER_TEMP"]) / "cloudcord-manager.p12"
+          target.write_bytes(base64.b64decode(value, validate=True))
+          target.chmod(0o600)
+          PY
+      - name: Download the verified Android loader
+        uses: actions/download-artifact@v4
+        with:
+          name: CloudCord-Android-loader
+          run-id: 50814211881
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/cloudcord-loader
+      - name: Download the matched runtime
+        uses: actions/download-artifact@v4
+        with:
+          name: cloudcord-mobile-shared-runtime
+          run-id: 50814068128
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/cloudcord-runtime
+      - name: Prepare CloudCord branding and pinned module
+        run: |
+          set -euo pipefail
+          module="$RUNNER_TEMP/cloudcord-loader/cloudcord-module.apk"
+          test -s "$module"
+          unzip -p "$module" assets/cloudcord-build.json | python3 -c 'import json,sys; assert json.load(sys.stdin)["run_id"] == "50814211881"'
+          cmp "$RUNNER_TEMP/cloudcord-runtime/dist/cc.js" <(unzip -p "$module" assets/revenge.bundle)
+          mkdir -p android/app/src/main/assets
+          unzip -p "$module" assets/xposed_init > "$RUNNER_TEMP/cloudcord-xposed-init"
+          test -s "$RUNNER_TEMP/cloudcord-xposed-init"
+          cp "$module" android/app/src/main/assets/cloudcord-module.apk
+      - name: Build experimental Manager
+        working-directory: android
+        env:
+          SIGNING_STORE_FILE: ${{ runner.temp }}/cloudcord-manager.p12
+          SIGNING_STORE_PASSWORD: ${{ secrets.CLOUDCORD_MANAGER_KEY_PASSWORD }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.CLOUDCORD_MANAGER_KEY_PASSWORD }}
+          SIGNING_KEY_ALIAS: cloudcord-manager
+        run: |
+          chmod +x gradlew
+          ./gradlew -PmanagerPublic=true :app:testDebugUnitTest :app:assembleRelease --stacktrace
+      - name: Verify persistent signing certificate
+        run: |
+          set -euo pipefail
+          apk="$(find android/app/build/outputs/apk/release -name '*.apk' -type f | head -n 1)"
+          unzip -t "$apk" >/dev/null
+          test "$(unzip -Z1 "$apk" | grep -c '^assets/namefonts/.*[.]ttf$')" -eq 11
+          cmp "$RUNNER_TEMP/cloudcord-loader/cloudcord-module.apk" <(unzip -p "$apk" assets/cloudcord-module.apk)
+          signer="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          "$signer" verify --verbose --print-certs "$apk" | tee "$RUNNER_TEMP/manager-signature.txt"
+          grep -Eq '^(Signer #[0-9]+|V[0-9.]+ Signer):? certificate SHA-256 digest: 6838080fe39db6c2506b8cc25bd8f488be2cf45f62a52766d334f0fe908666e7$' "$RUNNER_TEMP/manager-signature.txt"
+          "$(dirname "$signer")/aapt" dump badging "$apk" | tee "$RUNNER_TEMP/manager-package.txt"
+          grep -q "^package: name='com.getcloudcord.manager' " "$RUNNER_TEMP/manager-package.txt"
+      - name: Upload regression test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CloudCordManager-test-results
+          path: android/app/build/test-results/testDebugUnitTest/*.xml
+          if-no-files-found: warn
+      - name: Upload tester APK and source notices
+        uses: actions/upload-artifact@v4
+        with:
+          name: CloudCordManager-test
+          if-no-files-found: error
+          path: |
+            android/app/build/outputs/apk/release/*.apk
+            android/LICENSE
+            android/app/src/main/assets/namefonts/*.txt
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Download the current public Manager for upgrade testing
+        run: |
+          set -euo pipefail
+          apk="$RUNNER_TEMP/cloudcord-manager-public.apk"
+          curl --fail --location --retry 3 --output "$apk" \
+            "https://github.com/cloudcord-mod/hub/releases/download/manager-1028/CloudCordManager.apk"
+          echo "e3a80bfba4cdd3b05d1a1f93e19090f7f9f79d04a03cbea798f2e06567d5d768  $apk" | sha256sum --check
+      - name: Verify public Manager upgrade and launch on Android 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          ram-size: 4096M
+          heap-size: 1024M
+          disk-size: 8G
+          disable-animations: true
+          script: |
+            adb install "$RUNNER_TEMP/cloudcord-manager-public.apk"
+            adb install -r android/app/build/outputs/apk/release/app-release.apk
+            adb shell dumpsys package com.getcloudcord.manager | grep 'versionCode=1029 '
+            adb shell monkey -p com.getcloudcord.manager -c android.intent.category.LAUNCHER 1
+            sleep 8
+            adb shell pidof com.getcloudcord.manager
+            adb shell uiautomator dump /sdcard/manager.xml
+            adb shell cat /sdcard/manager.xml | grep 'package="com.getcloudcord.manager"'
