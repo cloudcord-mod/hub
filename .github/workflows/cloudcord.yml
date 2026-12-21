@@ -3021,7 +3021,7 @@ jobs:
                   const id = String(renderedUserId(props) || "");
                   if (id && !isCurrentUser(id)) requestSharedProfile(id);
                   const original = id ? safeStore("UserStore")?.getUser?.(id) : null;
-                  const data = id ? getProfileOverride(id) : null;
+                  const data = id && isCurrentUser(id) ? (preview.enabled ? preview : null) : id ? getProfileOverride(id) : null;
                   diagnostics.identityUser = id || "Missing user ID";
                   diagnostics.identityData = !!(data?.username || data?.globalName || data?.displayName);
                   const currentProps = { ...props };
@@ -3313,7 +3313,8 @@ jobs:
                   const result = original(...args);
                   const user = args.find(value => value?.id && typeof value.username === "string")
                       || args.map(value => typeof value === "string" ? safeStore("UserStore")?.getUser?.(value) : value?.user).find(value => value?.id);
-                  const id = String(user?.id ?? args.find(value => value?.userId)?.userId ?? "");
+                  const id = String(user?.id ?? args.find(value => value?.userId)?.userId
+                      ?? args.find(value => value?.user_id)?.user_id ?? args.find(value => value?.user?.id)?.user?.id ?? "");
                   if (!/^\d{15,22}$/.test(id)) return result;
                   if (!isCurrentUser(id)) requestSharedProfile(id);
                   const data = isCurrentUser(id) ? (preview.enabled ? preview : null) : getProfileOverride(id);
@@ -4613,6 +4614,13 @@ jobs:
                   }
               }
 
+              if (animated && /^(content|file):/i.test(uri)) {
+                  const encoded = await shareableMedia(key, { [key]: { uri } } as PreviewSettings);
+                  if (!encoded || !/^data:image\/gif;base64,R0lGOD[ld]h/i.test(encoded))
+                      throw new Error("Could not save this GIF. Choose the original GIF from Files.");
+                  uri = encoded;
+              }
+
               const label = key === "bannerMedia" ? "Banner" : "Profile picture";
               diagnostics.last = animated
                   ? `${label} animation preserved and fitted in preview`
@@ -4735,7 +4743,7 @@ jobs:
               return <View style={{ padding: 16, borderRadius: 12, gap: 8 }}>
                   <Text variant="text-xs/bold" color="text-muted">PREVIEW</Text>
                   <NamePreviewBoundary name={name} key={JSON.stringify(styles)}>
-                      {NativeName ? <NativeName username={name} text={name} displayNameStyles={styles} fontId={styles?.fontId} effectId={styles?.effectId} colors={styles?.colors} style={{ fontSize: 24 }} /> : <Text variant="heading-lg/bold" color="text-normal">{name}</Text>}
+                      {NativeName ? <NativeName name={name} displayName={name} children={name} username={name} text={name} displayNameStyles={styles} fontId={styles?.fontId} effectId={styles?.effectId} colors={styles?.colors} style={{ fontSize: 24, lineHeight: 32, color: "#ffffff" }} /> : <Text variant="heading-lg/bold" color="text-normal">{name}</Text>}
                   </NamePreviewBoundary>
                   <Text variant="text-xs/normal" color="text-muted">Shown in profiles and message author names.</Text>
               </View>;
@@ -4762,7 +4770,7 @@ jobs:
                   {options.map(option => {
                       const style = { fontId: 11, effectId: 1, colors: [0xffffff], ...selected, [field]: option.value };
                       return <View key={option.value} style={{ borderRadius: 12, borderWidth: selected[field] === option.value ? 2 : 0, borderColor: "#5865f2", overflow: "hidden" }}>
-                          <TableRow label={option.label} onPress={() => { setSelected(style); onSelect(style); }} trailing={NativeName ? <NamePreviewBoundary name={name} key={JSON.stringify(style)}><NativeName username={name} text={name} displayNameStyles={style} fontId={style.fontId} effectId={style.effectId} colors={style.colors} /></NamePreviewBoundary> : undefined} />
+                          <TableRow label={option.label} onPress={() => { setSelected(style); onSelect(style); }} trailing={NativeName ? <NamePreviewBoundary name={name} key={JSON.stringify(style)}><NativeName name={name} displayName={name} children={name} username={name} text={name} displayNameStyles={style} fontId={style.fontId} effectId={style.effectId} colors={style.colors} /></NamePreviewBoundary> : undefined} />
                       </View>;
                   })}
               </ScrollView>;
@@ -5626,7 +5634,7 @@ jobs:
                               onPreview={openPreview} quickLook={showPreview} onQuickLook={() => setShowPreview(!showPreview)} /> : null}
                           {!developerMode && activeTab === "profile" ? <K.PickRow label="Name &amp; tag" subLabel="Font, color and effects" onPress={() => setActiveTab("name")} /> : null}
                           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-                              <K.Button label="Preview profile" primary grow onPress={openPreview} />
+                              {activeTab !== "overview" && (developerMode || activeTab !== "profile") ? <K.Button label="Preview profile" primary grow onPress={openPreview} /> : null}
                               <K.Button label="Saved looks" grow onPress={() => setActiveTab("saved")} />
                           </View>
                           {showPreview ? <Card><View style={{ padding: 16 }}>

@@ -50,6 +50,15 @@ vm.runInContext(compile(block('async function ownSharedProfile(', 'async functio
     };
     const banner = {bannerMedia: {uri: "file://animated.gif"}};
     assert.equal(await media.shareableMedia("bannerMedia", banner), "data:image/gif;base64,R0lGODlhAA==");
+    media.getImageSize = async () => ({width: 600, height: 240});
+    media.diagnostics = {};
+    vm.runInContext(compile(block("async function normalizeMedia(", "function beginMediaSelection(")), media);
+    const asset = {uri: "content://temporary/1", type: "image/gif", name: "motion.gif"};
+    const saved = JSON.parse(JSON.stringify(await media.normalizeMedia("bannerMedia", asset)));
+    assert.equal(saved.uri, "data:image/gif;base64,R0lGODlhAA==");
+    media.fetch = async () => { throw Error("permission expired"); };
+    assert.equal(await media.shareableMedia("bannerMedia", { bannerMedia: saved }), saved.uri);
+    await assert.rejects(media.normalizeMedia("bannerMedia", asset), /Could not save/);
     media.fetch = async () => ({ blob: async () => ({size: 5 * 1024 * 1024 + 1}) });
     assert.equal(await media.shareableMedia("bannerMedia", banner), null);
     console.log('PASS consistent media/profile snapshots, stale serialization rebuilding and bounded native file reads');
