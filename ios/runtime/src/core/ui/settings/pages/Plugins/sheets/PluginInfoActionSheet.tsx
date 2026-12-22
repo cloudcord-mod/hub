@@ -1,3 +1,4 @@
+import { registeredPlugins, updateAndWritePlugin, isPluginInstalled } from "@lib/addons/plugins";
 import { hideSheet } from "@lib/ui/sheets";
 import { ActionSheet, Card, IconButton, Text } from "@metro/common/components";
 import { clipboard } from "@metro/common";
@@ -64,9 +65,11 @@ export default function PluginInfoActionSheet({
         if (vdPlugin.enabled) await VdPluginManager.startPlugin(plugin.id);
         showToast("Plugin refreshed successfully");
       } else {
-        // For Bunny plugins
-        // If you have a refreshPlugin function, call it here
-        showToast("Plugin refreshed successfully");
+        const manifest = registeredPlugins.get(plugin.id);
+        if (!manifest || !("parentRepository" in manifest) || !manifest.parentRepository || !isPluginInstalled(plugin.id))
+          throw new Error("No installed catalog plugin");
+        await updateAndWritePlugin(manifest.parentRepository, plugin.id, true);
+        showToast("Plugin downloaded. Restart Discord to apply.");
       }
     } catch (e) {
       showToast("Failed to refresh plugin");
