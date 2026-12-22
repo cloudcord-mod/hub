@@ -59692,7 +59692,11 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             yield VdPluginManager.startPlugin(plugin2.id);
           showToast("Plugin refreshed successfully");
         } else {
-          showToast("Plugin refreshed successfully");
+          var manifest = registeredPlugins.get(plugin2.id);
+          if (!manifest || !("parentRepository" in manifest) || !manifest.parentRepository || !isPluginInstalled(plugin2.id))
+            throw new Error("No installed catalog plugin");
+          yield updateAndWritePlugin(manifest.parentRepository, plugin2.id, true);
+          showToast("Plugin downloaded. Restart Discord to apply.");
         }
       } catch (e) {
         showToast("Failed to refresh plugin");
@@ -59838,6 +59842,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       init_promiseAllSettled();
       init_async_to_generator();
       init_jsxRuntime();
+      init_plugins4();
       init_sheets();
       init_components();
       init_common();
@@ -84545,7 +84550,7 @@ Type: ${asset.type}`,
   init_asyncIteratorSymbol();
   init_promiseAllSettled();
   init_async_to_generator();
-  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "49c89680a536af773ab38d3ced4bc3d94e015ff1";
+  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "9498313ffc2d993fba7e5ec2e86c40b8c1563f32";
   var root2 = globalThis;
   var rain = root2.__RAIN_LOADER__;
   var existingLoader = root2.__CLOUDCORD_LOADER__;
