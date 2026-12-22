@@ -13,7 +13,9 @@ for (const dir of fs.readdirSync(path.join(root, res)).filter(dir => dir.startsW
 }
 assert.deepEqual(fs.readFileSync(path.join(root, res, 'drawable-nodpi/cloudcord_mark_source.png')), fs.readFileSync(path.join(root, '../cloudcord-favicon.png')), 'reuse the canonical CloudCord logo without density-upscaling its memory footprint');
 assert.match(read('app/src/main/AndroidManifest.xml'), /android:icon="@drawable\/ic_cloudcord_launcher"/);
-assert.match(read(res + 'values/themes.xml'), /windowSplashScreenAnimatedIcon">@drawable\/cloudcord_launcher_foreground/);
+assert.match(read(res + 'values/themes.xml'), /windowSplashScreenAnimatedIcon">@drawable\/cloudcord_splash/);
+assert.match(read(res + "drawable/cloudcord_splash.xml"), /@drawable\/cloudcord_nim/);
+assert.deepEqual(fs.readFileSync(path.join(root, res, "drawable-nodpi/cloudcord_nim.png")), fs.readFileSync(path.join(root, "../ios/runtime/src/assets/icons/cloudcord-nim.png")));
 assert.match(read(res + 'drawable/cloudcord_brand_mark.xml'), /android:tint="#FFFFFFFF"/);
 assert.match(read(res + 'drawable-v26/ic_cloudcord_launcher.xml'), /monochrome android:drawable="@drawable\/cloudcord_launcher_foreground"/);
 const home = read(java + 'ui/screen/home/HomeScreen.kt');

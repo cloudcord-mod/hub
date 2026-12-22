@@ -4631,20 +4631,19 @@ jobs:
           }
 
           function NameStylePreview({ compact, styles = preview.displayNameStyles || null }: { compact?: boolean; styles?: PreviewSettings["displayNameStyles"] }) {
-              const NativeName = (findByProps("AVERAGE_FONT_WIDTH_RATIO") as any)?.default;
               const name = preview.displayName || preview.username || realCurrentUser?.globalName || realCurrentUser?.username || "Your name";
               const ink = (styles?.colors?.[0] ?? 0xffffff) & 0xffffff;
               const lum = [16, 8, 0].reduce((sum, shift, i) => {
                   const c = ((ink >> shift) & 255) / 255;
                   return sum + [0.2126, 0.7152, 0.0722][i] * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
               }, 0);
-              const sample = <NamePreviewBoundary name={name} key={JSON.stringify(styles)}>
-                      {localFamily(styles) ? <Text color="text-normal" variant="heading-xl/bold"><LocalNameText numberOfLines={1} style={{ fontFamily: localFamily(styles), color: "#" + ink.toString(16).padStart(6, "0"), fontSize: 24 }}>{name}</LocalNameText></Text> : NativeName ? <NativeName name={name} displayName={name} children={name} username={name} text={name} displayNameStyles={styles} fontId={styles?.fontId} effectId={styles?.effectId} colors={styles?.colors} style={{ fontSize: 24, lineHeight: 32, color: "#" + ink.toString(16).padStart(6, "0") }} /> : <Text variant="heading-lg/bold" numberOfLines={1} style={{color: "#" + ink.toString(16).padStart(6, "0")}}>{name}</Text>}
-                  </NamePreviewBoundary>;
-              if (compact && styles) return <View style={{flexShrink:1,overflow:"hidden"}}>{sample}</View>;
+              const family = localFamily(styles);
+              const color = "#" + ink.toString(16).padStart(6, "0");
+              const sample = <LocalNameText numberOfLines={1} style={{fontFamily: family || undefined,fontWeight:"normal",fontSize:compact?19:24,lineHeight:compact?26:34,color}}>{name}</LocalNameText>;
+              if (compact && styles) return <View style={{alignSelf:"flex-start",flexShrink:1,borderRadius:8,paddingHorizontal:6,backgroundColor:lum > 0.179 ? "#101D30" : "#F6FAFF"}}>{sample}</View>;
               const font = nativeNameStyleOptions("fontId").find(o => o.value === (styles?.fontId ?? 11))?.label || "Default";
               return <View style={{gap:6}}>
-                  <Text variant="text-xs/medium" color="text-muted">Name preview · {font}</Text>
+                  <Text variant="text-xs/medium" color="text-muted">Name preview · {font}{!family && styles?.fontId && styles.fontId !== 11 ? " (system preview)" : ""}</Text>
                   <View style={{backgroundColor:lum > 0.179 ? "#101D30" : "#F6FAFF",padding:12,borderRadius:12}}>{sample}</View>
               </View>;
           }
@@ -5359,7 +5358,23 @@ jobs:
               });
               const sections = [["profile","Name & colors"],["pictures","Pictures & bio"],["cosmetics","Decorations & effects"],["activity","Status & activity"],["badges","Badges & dates"],["social","Connections"],["saved","Saved looks & templates"],["sync","Profile sync"]];
               const section = sections.find(([id])=>id===activeTab) || sections[0];
-              const [choosing, setChoosing] = useState(false);
+              const { Animated, AccessibilityInfo } = require("react-native");
+              const [transition] = useState(() => new Animated.Value(1));
+              const reduced = useRef(true);
+              useEffect(() => {
+                  let active = true;
+                  const change = (value: boolean) => { if (active) reduced.current = value; };
+                  AccessibilityInfo.isReduceMotionEnabled().then(change).catch(() => {});
+                  const sub = AccessibilityInfo.addEventListener("reduceMotionChanged", change);
+                  return () => { active = false; sub?.remove(); transition.stopAnimation(); };
+              }, []);
+              const animate = () => {
+                  if (reduced.current) return;
+                  transition.stopAnimation();
+                  transition.setValue(0);
+                  Animated.timing(transition, {toValue:1, duration:185, useNativeDriver:true}).start();
+              };
+              const labels = ["Name","Photos","Effects","Status","Badges","Social","Saved","Sync"];
               const [expanded, setExpanded] = useState<Record<string, boolean>>({ [initialTab]: true, social: initialTab !== "others", saved: true });
               const flip = (key: string) => setExpanded(old => ({ ...old, [key]: !old[key] }));
               const [archivedOnly, setArchivedOnly] = useState(false);
@@ -5596,17 +5611,19 @@ jobs:
                                   frame={preview.profileFrame ? catalog?.frames.find(item => item.skuId === preview.profileFrame?.skuId)?.label || "Selected" : undefined}
                                   effect={preview.profileEffect ? catalog?.effects.find(item => item.skuId === preview.profileEffect?.skuId)?.title || "Selected" : undefined} />
                           </View> : null}
-                          <View style={{gap:6}}>
-                              <Pressable accessibilityRole="button" accessibilityState={{expanded:choosing}} accessibilityLabel={"Change section, "+section[1]} onPress={()=>setChoosing(!choosing)} style={{backgroundColor:"#BBDFFF",borderRadius:16,padding:15,flexDirection:"row",alignItems:"center",gap:10}}>
-                                  <Text variant="heading-md/semibold" style={{color:"#122D48",flex:1}}>{section[1]}</Text>
-                                  <Text variant="text-sm/semibold" style={{color:"#163956"}}>{choosing?"Close  ▲":"Change  ▼"}</Text>
-                              </Pressable>
-                              {choosing ? <View style={{backgroundColor:"#122840",borderRadius:16,padding:6}}>
-                                  {sections.map(([id,label])=><Pressable key={id} accessibilityRole="button" accessibilityState={{selected:section[0]===id}} onPress={()=>{ setActiveTab(id); setChoosing(false); }} style={{backgroundColor:section[0]===id?"#254C70":"transparent",borderRadius:12,padding:14}}>
-                                      <Text variant="text-md/semibold" style={{color:"#EBF6FF"}}>{label}{section[0]===id?"   ✓":""}</Text>
-                                  </Pressable>)}
-                              </View> : null}
+                          <View style={{backgroundColor:"#101F34",borderRadius:18,padding:6,gap:5}}>
+                              {[0,4].map(offset=><View key={offset} style={{flexDirection:"row",gap:5}}>
+                                  {sections.slice(offset,offset+4).map(([id,label],i)=>{
+                                      const selected = section[0] === id;
+                                      return <Pressable key={id} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{selected}}
+                                          onPress={()=>{ if (!selected) { setActiveTab(id); animate(); } }}
+                                          style={({pressed}:any)=>({flex:1,minHeight:44,paddingVertical:8,paddingHorizontal:2,justifyContent:"center",alignItems:"center",borderRadius:12,backgroundColor:selected?"#BBDFFF":pressed?"#315778":"#1B314C",transform:[{scale:pressed && !reduced.current?0.96:1}]})}>
+                                          <Text variant="text-sm/semibold" style={{textAlign:"center",color:selected?"#102A45":"#D9EBFF"}}>{labels[i+offset]}</Text>
+                                      </Pressable>;
+                                  })}
+                              </View>)}
                           </View>
+                          <Animated.View style={{gap:12,opacity:transition.interpolate({inputRange:[0,1],outputRange:[0.45,1]}),transform:[{translateY:transition.interpolate({inputRange:[0,1],outputRange:[9,0]})}]}}>
                           {section[0] === "profile" ? <>
                           <Card border="strong">
                               <View style={{ padding: 0, gap: 18 }}>
@@ -5990,6 +6007,7 @@ jobs:
                               </View>
                           </Card> : null}
                           </> : null}
+                          </Animated.View>
                       </View>
                   </ScrollView>
                   </View>
