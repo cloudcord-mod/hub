@@ -4639,11 +4639,16 @@ jobs:
               }, 0);
               const family = localFamily(styles);
               const color = "#" + ink.toString(16).padStart(6, "0");
-              const sample = <LocalNameText numberOfLines={1} style={{fontFamily: family || undefined,fontWeight:"normal",fontSize:compact?19:24,lineHeight:compact?26:34,color}}>{name}</LocalNameText>;
+              const effect = nativeNameStyleOptions("effectId").find(o=>o.value===styles?.effectId)?.label || "Solid";
+              const palette = (styles?.colors || []).map((v:number)=>"#"+(v&0xffffff).toString(16).padStart(6,"0"));
+              const chars = Array.from(String(name));
+              const gradient = /gradient|rainbow/i.test(effect) && palette.length > 1;
+              const glow = /neon|glow/i.test(effect) ? {textShadowColor:palette[1] || color,textShadowRadius:6,textShadowOffset:{width:0,height:0}} : {};
+              const sample = <LocalNameText numberOfLines={1} style={{fontFamily: family || undefined,fontWeight:"normal",fontSize:compact?19:24,lineHeight:compact?26:34,color,...glow}}>{gradient ? chars.map((ch,i)=><LocalNameText key={i} style={{color:palette[Math.round(i*(palette.length-1)/Math.max(1,chars.length-1))]}}>{ch}</LocalNameText>) : name}</LocalNameText>;
               if (compact && styles) return <View style={{alignSelf:"flex-start",flexShrink:1,borderRadius:8,paddingHorizontal:6,backgroundColor:lum > 0.179 ? "#101D30" : "#F6FAFF"}}>{sample}</View>;
               const font = nativeNameStyleOptions("fontId").find(o => o.value === (styles?.fontId ?? 11))?.label || "Default";
               return <View style={{gap:6}}>
-                  <Text variant="text-xs/medium" color="text-muted">Name preview · {font}{!family && styles?.fontId && styles.fontId !== 11 ? " (system preview)" : ""}</Text>
+                  <Text variant="text-xs/medium" color="text-muted">Preview · {font} · {effect}{!family && styles?.fontId && styles.fontId !== 11 ? " (system preview)" : ""}</Text>
                   <View style={{backgroundColor:lum > 0.179 ? "#101D30" : "#F6FAFF",padding:12,borderRadius:12}}>{sample}</View>
               </View>;
           }
@@ -5263,35 +5268,45 @@ jobs:
 
           function CustomColorPicker({ title, initialColor, onApply }: { title: string; initialColor: string; onApply: (color: string) => void }) {
               const [tone, setTone] = useState(() => hexToHsv(initialColor));
-              const widths = useRef<Record<string,number>>({});
-              const paint = (t: typeof tone) => hsvToHex(t.hue, t.saturation, t.brightness);
-              const color = paint(tone);
-              return <ScrollView contentContainerStyle={{ padding:16, paddingBottom:48, gap:16 }}>
-                  <Text variant="heading-md/semibold">{title}</Text>
-                  <View style={{ height:72, borderRadius:14, backgroundColor:color }} />
-                  <View style={{ flexDirection:"row", flexWrap:"wrap", gap:8 }}>
-                      {PROFILE_COLORS.map(c => <Pressable key={c} accessibilityRole="button" accessibilityLabel={"Preset "+c}
-                          onPress={() => setTone(hexToHsv(c))} style={{ backgroundColor:c,width:40,height:40,borderRadius:20,borderWidth:c===color?4:1,borderColor:"#929ab2" }} />)}
+              const bounds = useRef({width:0,height:0,hue:0});
+              const clamp = (x:number)=>Math.max(0,Math.min(1,x));
+              const color = hsvToHex(tone.hue,tone.saturation,tone.brightness);
+              const pad = (e:any) => {
+                  const {width,height}=bounds.current;
+                  if (!width || !height) return;
+                  const saturation=clamp(e.nativeEvent.locationX/width)*100, brightness=(1-clamp(e.nativeEvent.locationY/height))*100;
+                  setTone(old=>({...old,saturation,brightness}));
+              };
+              const hue = (e:any) => {
+                  if (!bounds.current.hue) return;
+                  const h=clamp(e.nativeEvent.locationX/bounds.current.hue)*359;
+                  setTone(old=>({...old,hue:h}));
+              };
+              // Stretch white and black alpha ramps over the selected hue without mounting individual color cells.
+              const [layers] = useState(()=> <View pointerEvents="none" style={{position:"absolute",top:0,bottom:0,left:0,right:0}}>
+                  <Image source={{uri:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAABCAYAAAAxWXB3AAAAGElEQVR4nGP8////fwYGhlE8ikcxw8jDABiMAg5RjpwnAAAAAElFTkSuQmCC"}} resizeMode="stretch" style={{position:"absolute",width:"100%",height:"100%",borderRadius:12}} />
+                  <Image source={{uri:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAEACAYAAAByPhyYAAABrElEQVR4nBXEYxgVBgAAwJdtW1u2bQ7Ztm3bdgvLtm3btm27vvtxFyQQCASCoKAKpuAKoZAKpdAKo7AKp/CKoIiKpMiKoqiKpuiKoZiKpdiKo7iKp/hKoIRKpMRKoqRKpj/0p5IrhVIqlVIrjdIqndIrgzIqkzIri7Iqm7Irh3Iql3Irj/Iqn/KrgAqqkAqriIqqmIqrhEqqlP7S3/pH/6q0yqisyqm8KqiiKqmyqqiqqqm6aqimaqm26qiu6qm+GqihGqmxmqipmqm5WqilWqm12qit2qm9OqijOqmzuqiruqm7eqineqm3+qiv+qm/BmigBmmwhmiohmm4RmikRmm0xmisxmm8JmiiJmmypug/TdU0TdcM/a+ZmqXZmqO5mqf5WqCFWqTFWqKlWqblWqGVWqXVWqO1Wqf12qCN2qTN2qKt2qbt2qGd2qXd2qO92qf9OqCDOqTDOqKjOqbjOqGTOqXTOqOzOqfzuqCLuqTLuqKruqbruqGbuqXbuqO7uqf7eqCHeqTHeqKneqbneqGXeqXXeqO3eqf3+qCP+qTP+qKv+qbv+qGf+vUb6nuAgeaigT4AAAAASUVORK5CYII="}} resizeMode="stretch" style={{position:"absolute",width:"100%",height:"100%",borderRadius:12}} />
+              </View>);
+              const [spectrum] = useState(()=> <Image source={{uri:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAAABCAYAAADzaTTzAAAAX0lEQVR4nLVTQQoAIAwyqP8/uKCg7dAhKnEdxia6kKzUgY4MzCreXzCjfdlnecFvg1X1vsMnbodv+yzP+jvx8oWFYPb84IDZQNWA1AAJ/xHpqq/ht74sc8wPVvW/sc0D6Zi1BOWhcIIAAAAASUVORK5CYII="}} resizeMode="stretch" style={{position:"absolute",width:"100%",height:"100%",borderRadius:12}} />);
+              const cursor={position:"absolute" as const,borderColor:"white",borderWidth:3,backgroundColor:color,width:22,height:22,borderRadius:11,marginLeft:-11,marginTop:-11,elevation:3};
+              return <ScrollView contentContainerStyle={{paddingHorizontal:18,paddingVertical:14,gap:14,maxWidth:650,width:"100%",alignSelf:"center"}}>
+                  <View style={{flexDirection:"row",alignItems:"center",gap:12}}>
+                      <View style={{backgroundColor:color,width:44,height:44,borderRadius:12,borderWidth:1,borderColor:"#90A6BA"}} />
+                      <View style={{flex:1}}><Text variant="text-md/semibold">{title}</Text></View>
+                      <Button text="Apply color" variant="primary" onPress={()=>onApply(color)} />
                   </View>
-                  {(["hue","saturation","brightness"] as const).map(key => {
-                      const max = key === "hue" ? 359 : 100;
-                      const adjust = (v:number) => setTone(t => ({...t,[key]:Math.min(max,Math.max(0,Math.round(v)))}));
-                      const touch = (e:any) => { if(widths.current[key]) adjust(max * e.nativeEvent.locationX / widths.current[key]); };
-                      return <View key={key} style={{gap:8}}>
-                          <Text variant="text-md/medium">{key[0].toUpperCase()+key.slice(1)}</Text>
-                          <View accessible accessibilityRole="adjustable" accessibilityLabel={key} accessibilityValue={{min:0,max,now:Math.round(tone[key])}}
-                              accessibilityActions={[{name:"increment"},{name:"decrement"}]}
-                              onAccessibilityAction={e=>adjust(tone[key]+(e.nativeEvent.actionName==="increment"?1:-1))}
-                              onLayout={e=>{widths.current[key]=e.nativeEvent.layout.width;}} onStartShouldSetResponder={()=>true}
-                              onResponderGrant={touch} onResponderMove={touch} style={{height:44}}>
-                              <View pointerEvents="none" style={{flexDirection:"row",height:40,borderRadius:10,overflow:"hidden"}}>
-                                  {Array.from({length:36},(_,i)=><View key={i} style={{flex:1,backgroundColor:key==="hue"?hsvToHex(i*10,100,100):paint({...tone,[key]:max*i/35})}} />)}
-                                  <View style={{position:"absolute",left:(tone[key]/max*96)+"%",width:"4%",height:40,borderWidth:3,borderColor:"white",backgroundColor:"#0003",borderRadius:6}} />
-                              </View>
-                          </View>
-                      </View>;
-                  })}
-                  <Button text="Apply color" variant="primary" onPress={() => onApply(color)} />
+                  <View style={{height:168,borderRadius:12,backgroundColor:hsvToHex(tone.hue,100,100)}}
+                      onLayout={e=>Object.assign(bounds.current,e.nativeEvent.layout)} onStartShouldSetResponder={()=>true} onResponderTerminationRequest={()=>false} onResponderGrant={pad} onResponderMove={pad}>
+                      {layers}
+                      <View pointerEvents="none" style={{...cursor,left:(tone.saturation+"%") as any,top:((100-tone.brightness)+"%") as any}} />
+                  </View>
+                  <View accessible accessibilityLabel="Hue" accessibilityRole="adjustable" accessibilityActions={[{name:"increment"},{name:"decrement"}]}
+                      onAccessibilityAction={e=>setTone(old=>({...old,hue:(old.hue+(e.nativeEvent.actionName==="increment"?5:355))%360}))}
+                      onLayout={e=>{bounds.current.hue=e.nativeEvent.layout.width;}} onStartShouldSetResponder={()=>true} onResponderTerminationRequest={()=>false} onResponderGrant={hue} onResponderMove={hue} style={{height:44,justifyContent:"center"}}>
+                      <View pointerEvents="none" style={{flexDirection:"row",height:24,borderRadius:12,overflow:"hidden"}}>{spectrum}</View>
+                      <View pointerEvents="none" style={{...cursor,left:(tone.hue/359*100+"%") as any,top:22,backgroundColor:hsvToHex(tone.hue,100,100)}} />
+                  </View>
+                  <View style={{flexDirection:"row",flexWrap:"wrap",gap:8}}>{PROFILE_COLORS.map(c=><Pressable key={c} accessibilityRole="button" accessibilityLabel={"Preset "+c} onPress={()=>setTone(hexToHsv(c))} style={{width:40,height:40,borderRadius:20,backgroundColor:c,borderWidth:c===color?3:1,borderColor:"#A4BAD4"}} />)}</View>
               </ScrollView>;
           }
 
@@ -5374,9 +5389,10 @@ jobs:
                   transition.setValue(0);
                   Animated.timing(transition, {toValue:1, duration:185, useNativeDriver:true}).start();
               };
-              const labels = ["Name","Photos","Effects","Status","Badges","Social","Saved","Sync"];
+              const labels = ["Profile","Avatar","Effects","Status","Badges","Connections","Saved","Sync"];
               const [expanded, setExpanded] = useState<Record<string, boolean>>({ [initialTab]: true, social: initialTab !== "others", saved: true });
               const flip = (key: string) => setExpanded(old => ({ ...old, [key]: !old[key] }));
+              const [gallery,setGallery] = useState(0);
               const [archivedOnly, setArchivedOnly] = useState(false);
               const [archiveAssets] = useState(() => new Set((Array.isArray(bundledDecorationCatalog) ? bundledDecorationCatalog : []).map(item => decorationAsset(String(item.url || ""))).filter(Boolean)));
               const [detailBadge, setDetailBadge] = useState("");
@@ -5585,6 +5601,7 @@ jobs:
               useEffect(() => {
                   if (activeTab !== "cosmetics") return;
                   if (!catalog) loadCatalog();
+                  if (decorations.length) return;
                   let active = true;
                   void findDecorationCatalog().then(result => { if (active) { setDecorations(result); setDecorationsLoading(false); } }, () => { if (active) setDecorationsLoading(false); });
                   return () => { active = false; };
@@ -5631,15 +5648,15 @@ jobs:
                                       <K.Field label="Display name"><TextInput defaultValue={preview.displayName} placeholder={realCurrentUser?.globalName || "Display name"} maxLength={32} onChangeText={value => update("displayName", value)} placeholderTextColor="#777" /></K.Field>
                                       <K.Field label="Username"><TextInput defaultValue={preview.username} placeholder={realCurrentUser?.username || "username"} maxLength={32} autoCapitalize="none" autoCorrect={false} onChangeText={value => update("username", value)} placeholderTextColor="#777" /></K.Field>
                                   </K.Section>
-                                  <K.Section title="Name style" description="Font, effect and colors for your display name.">
+                                  <K.Section title="Display Name Styles">
                                       <NameStylePreview />
-                                      <View style={{ borderRadius: 16, overflow: "hidden" }}>
+                                      <View style={{ gap: 12 }}>
                                           <K.PickRow label="Font" value={nativeNameStyleOptions("fontId").find(option => option.value === (preview.displayNameStyles?.fontId ?? 11))?.label || "Default"} onPress={() => chooseNameStyle("fontId")} />
                                           <K.PickRow label="Effect" value={nativeNameStyleOptions("effectId").find(option => option.value === (preview.displayNameStyles?.effectId ?? 0))?.label || "None"} onPress={() => chooseNameStyle("effectId")} />
                                           {[0, 1, 2].slice(0, Math.max(1, Math.min(3, Number((findByProps("getEffectColorCount") as any)?.getEffectColorCount?.(preview.displayNameStyles?.effectId ?? 0)) || 1))).map(index => {
                                           const value = `#${(preview.displayNameStyles?.colors[index] ?? 0xffffff).toString(16).padStart(6, "0")}`;
                                           const apply = (color: string) => { const style = preview.displayNameStyles || { fontId: 11, effectId: 1, colors: [0xffffff] }; const colors = [0, 1, 2].map(i => style.colors[i] ?? style.colors[0] ?? 0xffffff); colors[index] = parseInt(color.replace("#", ""), 16); update("displayNameStyles", { ...style, colors }, true); };
-                                          return <ProfileSwatches key={`name-color-${index}`} label={index === 0 ? "Name color" : `Gradient color ${index+1}`} value={value} onSelect={apply} onOpen={() => navigation.push("PUPU_CUSTOM_PAGE", { title: `Username Color ${index + 1}`, render: () => <CustomColorPicker title={`Username Color ${index + 1}`} initialColor={value} onApply={color => { apply(color); navigation.goBack(); }} /> })} />;
+                                          return <ProfileSwatches key={`name-color-${index}`} label={index === 0 ? "Name Color" : `Gradient Color ${index+1}`} value={value} onSelect={apply} onOpen={() => navigation.push("PUPU_CUSTOM_PAGE", { title: `Display Name Color ${index + 1}`, render: () => <CustomColorPicker title={`Display Name Color ${index + 1}`} initialColor={value} onApply={color => { apply(color); navigation.goBack(); }} /> })} />;
                                       })}
                                       </View>
                                       {preview.displayNameStyles ? <ActionButton label="Reset name style" muted onPress={() => update("displayNameStyles", null, true)} /> : null}
@@ -5647,8 +5664,8 @@ jobs:
                                   <K.Section title="Profile colors" description="The gradient behind your profile card.">
                                       <ToggleRow label="Custom profile colors" value={preview.profileColorsEnabled} onPress={() => update("profileColorsEnabled", !preview.profileColorsEnabled, true)} />
                                       {preview.profileColorsEnabled ? <>
-                                          <ProfileSwatches label="Primary profile color" value={preview.primaryColor} onSelect={value => update("primaryColor", value, true)} onOpen={() => navigation.push("PUPU_CUSTOM_PAGE", { title: "Primary Color", render: () => <CustomColorPicker title="Primary profile color" initialColor={preview.primaryColor} onApply={color => { update("primaryColor", color, true); navigation.goBack(); }} /> })} />
-                                          <ProfileSwatches label="Accent profile color" value={preview.accentColor} onSelect={value => update("accentColor", value, true)} onOpen={() => navigation.push("PUPU_CUSTOM_PAGE", { title: "Accent Color", render: () => <CustomColorPicker title="Accent profile color" initialColor={preview.accentColor} onApply={color => { update("accentColor", color, true); navigation.goBack(); }} /> })} />
+                                          <ProfileSwatches label="Primary Color" value={preview.primaryColor} onSelect={value => update("primaryColor", value, true)} onOpen={() => navigation.push("PUPU_CUSTOM_PAGE", { title: "Primary Color", render: () => <CustomColorPicker title="Primary profile color" initialColor={preview.primaryColor} onApply={color => { update("primaryColor", color, true); navigation.goBack(); }} /> })} />
+                                          <ProfileSwatches label="Accent Color" value={preview.accentColor} onSelect={value => update("accentColor", value, true)} onOpen={() => navigation.push("PUPU_CUSTOM_PAGE", { title: "Accent Color", render: () => <CustomColorPicker title="Accent profile color" initialColor={preview.accentColor} onApply={color => { update("accentColor", color, true); navigation.goBack(); }} /> })} />
                                       </> : null}
                                   </K.Section>
                                   <K.Section title="Server tag" description="The small tag next to your name. Only changes what CloudCord users see.">
@@ -5711,6 +5728,13 @@ jobs:
 
                           {activeTab === "cosmetics" ? <Card border="strong">
                               <View style={{ padding: 0, gap: 18 }}>
+                                  <View style={{flexDirection:"row",flexWrap:"wrap",gap:8}}>
+                                      {["Avatar Decorations","Profile Frames","Profile Effects","Nameplates"].map((name,i)=>
+                                          <Pressable key={name} accessibilityRole="tab" accessibilityState={{selected:gallery===i}} onPress={()=>setGallery(i)} style={{padding:12,borderRadius:14,backgroundColor:gallery===i?"#BBDFFF":"#203650"}}>
+                                              <Text variant="text-sm/semibold" style={{color:gallery===i?"#122840":"#E6F1FF"}}>{name}</Text>
+                                          </Pressable>)}
+                                  </View>
+                                  {gallery === 0 ? (
                                   <K.Section title="Avatar decoration" description="The frame around your profile picture.">
                                       <K.CurrentRow label={preview.avatarDecoration ? decorations.find(item => item.uri === preview.avatarDecoration)?.label || "Decoration" : null} image={preview.avatarDecoration || undefined} onRemove={() => { update("avatarDecoration", "", true); update("avatarDecorationSku", "", true); }} />
                                   {archiveAssets.size ? <ToggleRow label="Archived decorations" subLabel="Browse the bundled collection, including older designs" value={archivedOnly} onPress={() => setArchivedOnly(!archivedOnly)} /> : null}
@@ -5718,27 +5742,34 @@ jobs:
                                           isSelected={item => item.uri === preview.avatarDecoration || (!!preview.avatarDecoration && decorationAsset(preview.avatarDecoration) === item.asset)} onPick={item => { update("avatarDecoration", item.uri, true); update("avatarDecorationSku", item.skuId || decorationSkuFor(item.asset), true); }}
                                           noneLabel="No decoration" noneSelected={!preview.avatarDecoration} onNone={() => { update("avatarDecoration", "", true); update("avatarDecorationSku", "", true); }} status={{ loading: decorationsLoading && !decorations.length }} />
                                   </K.Section>
-                                  <K.Divider />
+                                  ) : null}
+                                  {gallery === 1 ? (
+
                                   <K.Section title="Profile frame" description="A decorative frame around and above your profile card. On mobile only the top part shows.">
                                       <K.CurrentRow label={preview.profileFrame ? catalog?.frames.find(item => item.skuId === preview.profileFrame?.skuId)?.label || "Profile frame" : null} image={catalog?.frames.find(item => item.skuId === preview.profileFrame?.skuId)?.preview} onRemove={() => update("profileFrame", null, true)} />
                                       <K.ChoiceGrid SearchInput={TextInput} items={catalog?.frames || []} keyOf={item => item.skuId} labelOf={item => item.label} imageOf={item => item.preview}
                                           isSelected={item => item.skuId === preview.profileFrame?.skuId} onPick={item => update("profileFrame", { skuId: item.skuId }, true)}
                                           noneLabel="No frame" noneSelected={!preview.profileFrame} onNone={() => update("profileFrame", null, true)} status={catalogStatus} onRetry={() => loadCatalog(true)} />
                                   </K.Section>
-                                  <K.Divider />
+                                  ) : null}
+                                  {gallery === 2 ? (
+
                                   <K.Section title="Profile effect" description="An animated effect that plays over your profile card. Discord's Reduced Motion setting stops its animation.">
                                       <K.CurrentRow label={preview.profileEffect ? catalog?.effects.find(item => item.skuId === preview.profileEffect?.skuId)?.title || "Profile effect" : null} image={catalog?.effects.find(item => item.skuId === preview.profileEffect?.skuId)?.preview} onRemove={() => update("profileEffect", null, true)} />
                                       <K.ChoiceGrid SearchInput={TextInput} items={catalog?.effects || []} keyOf={item => item.skuId} labelOf={item => item.title} imageOf={item => item.preview}
                                           isSelected={item => item.skuId === preview.profileEffect?.skuId} onPick={item => update("profileEffect", { skuId: item.skuId }, true)}
                                           noneLabel="No effect" noneSelected={!preview.profileEffect} onNone={() => update("profileEffect", null, true)} status={catalogStatus} onRetry={() => loadCatalog(true)} />
                                   </K.Section>
-                                  <K.Divider />
+                                  ) : null}
+                                  {gallery === 3 ? (
+
                                   <K.Section title="Nameplate" description="The background behind your name in member lists and DMs.">
                                       <K.CurrentRow wide label={preview.nameplate ? preview.nameplate.label || "Nameplate" : null} image={preview.nameplate ? nameplateAssetURL(preview.nameplate.asset) : undefined} onRemove={() => update("nameplate", null, true)} />
                                       <K.ChoiceGrid SearchInput={TextInput} wide items={catalog?.nameplates || []} keyOf={item => item.skuId} labelOf={item => item.label} imageOf={item => nameplateAssetURL(item.asset)}
                                           isSelected={item => item.skuId === preview.nameplate?.skuId} onPick={item => update("nameplate", { skuId: item.skuId, asset: item.asset, label: item.label, palette: item.palette }, true)}
                                           noneLabel="No nameplate" noneSelected={!preview.nameplate} onNone={() => update("nameplate", null, true)} status={catalogStatus} onRetry={() => loadCatalog(true)} />
                                   </K.Section>
+                                  ) : null}
                               </View>
                           </Card> : null}
                           {section[0] === "activity" ? <>

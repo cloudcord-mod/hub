@@ -369,7 +369,7 @@ export function ChoiceGrid<T>({ items, keyOf, labelOf, imageOf, isSelected, onPi
     wide?: boolean; status?: { loading?: boolean; error?: string }; onRetry?: () => void; SearchInput: any;
 }) {
     const [query, setQuery] = useState("");
-    const [limit, setLimit] = useState(18);
+    const [limit, setLimit] = useState(6);
     const needle = query.trim().toLowerCase();
     const filtered = useMemo(() => needle ? items.filter(item => labelOf(item).toLowerCase().includes(needle)) : items, [items, needle]);
     const columns = wide ? 2 : 3;
@@ -393,7 +393,7 @@ export function ChoiceGrid<T>({ items, keyOf, labelOf, imageOf, isSelected, onPi
     const rows: ReactNode[][] = [];
     for (let i = 0; i < cells.length; i += columns) rows.push(cells.slice(i, i + columns));
     return <View style={{ gap: GAP.md }}>
-        <SearchInput value={query} placeholder={`Search ${items.length}`} autoCorrect={false} onChangeText={(value: string) => { setQuery(value); setLimit(18); }} />
+        <SearchInput value={query} placeholder={`Search ${items.length}`} autoCorrect={false} onChangeText={(value: string) => { setQuery(value); setLimit(6); }} />
         <View style={{ gap: GAP.sm }}>
             {rows.map((row, index) => <View key={index} style={{ flexDirection: "row", gap: GAP.sm }}>
                 {row}
@@ -401,7 +401,7 @@ export function ChoiceGrid<T>({ items, keyOf, labelOf, imageOf, isSelected, onPi
             </View>)}
         </View>
         {!filtered.length ? <Text variant="text-sm/medium" style={{ color: C.muted() }}>Nothing matches “{query}”.</Text> : null}
-        {limit < filtered.length ? <Action label={`Show more (${filtered.length - limit} left)`} onPress={() => setLimit(value => value + 18)} /> : null}
+        {limit < filtered.length ? <Action label={`Show more (${filtered.length - limit} left)`} onPress={() => setLimit(value => value + 6)} /> : null}
     </View>;
 }
 

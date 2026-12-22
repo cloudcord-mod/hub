@@ -16,7 +16,7 @@ assert(effectStart >= 0 && effectEnd > effectStart);
 const effect = page.slice(effectStart, effectEnd);
 let catalogLoads = 0, decorationLoads = 0, result;
 const rows = [{ asset: 'a_test', skuId: '123', label: 'Test', uri: 'https://cdn.discordapp.com/test.png' }];
-const ctx = vm.createContext({ activeTab: 'profile', catalog: null,
+const ctx = vm.createContext({ activeTab: 'profile', catalog: null, decorations: [],
     useEffect: fn => fn(), loadCatalog: () => catalogLoads++,
     findDecorationCatalog: async () => { decorationLoads++; return rows; },
     setDecorations: value => { result = value; }, setDecorationsLoading() {} });
@@ -51,5 +51,11 @@ assert.equal(renderInput({ value: 'controlled', defaultValue: 'ignored' }).props
     assert.equal(catalogLoads, 1);
     assert.equal(decorationLoads, 1, 'the visible Cosmetics tab loads decorations');
     assert.equal(result, rows);
+    ctx.decorations = rows;
+    ctx.catalog = {};
+    vm.runInContext(code, ctx);
+    assert.equal(decorationLoads, 1, 'returning to Effects reuses the loaded decorations');
+    assert.equal(catalogLoads, 1);
+    for (let i = 0; i < 4; i++) assert(page.includes('gallery === ' + i + ' ? ('), 'mount only the chosen gallery');
     console.log('PASS every mobile editor branch uses a real tab; Cosmetics loads the catalog and decoration picker');
 })().catch(error => { console.error(error); process.exitCode = 1; });
