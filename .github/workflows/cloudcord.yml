@@ -5238,6 +5238,28 @@ jobs:
               return { hue, saturation: max ? delta / max * 100 : 0, brightness: max * 100 };
           }
 
+          function ProfileSwatches({label,value,onSelect,onOpen}: {label:string; value:string; onSelect:(color:string)=>void; onOpen:()=>void}) {
+              const colors = [["Sky","#91CCFF"],["Ocean","#2870CC"],["Mint","#60D9C2"],["Green","#32A574"],["Gold","#FFCF65"],["Peach","#FF9268"],["Rose","#F05A87"],["Snow","#FFFFFF"],["Slate","#50657A"],["Midnight","#101C31"]];
+              return <View style={{gap:8}}>
+                  <View style={{flexDirection:"row",alignItems:"center",gap:8}}>
+                      <View style={{width:28,height:28,borderRadius:9,backgroundColor:value || "transparent",borderWidth:1,borderColor:"#879FB9"}} />
+                      <View style={{flex:1}}><Text variant="text-md/semibold">{label}</Text></View>
+                      <Pressable accessibilityRole="button" accessibilityLabel={"Custom color for "+label} onPress={onOpen} style={{padding:12,borderRadius:14,backgroundColor:"#B9DEFF"}}>
+                          <Text variant="text-sm/semibold" style={{color:"#102A45"}}>Custom color</Text>
+                      </Pressable>
+                  </View>
+                  <View style={{flexDirection:"row",flexWrap:"wrap",gap:6}}>
+                      {colors.map(([name,color])=>{
+                          const selected = (value || "").toUpperCase()===color;
+                          return <Pressable key={color} accessibilityRole="radio" accessibilityLabel={label+", "+name} accessibilityState={{checked:selected}} onPress={()=>onSelect(color)} style={{width:44,height:44,alignItems:"center",justifyContent:"center",borderRadius:22,borderWidth:selected?2:0,borderColor:"#68B5FF"}}>
+                              <View style={{width:34,height:34,borderRadius:17,backgroundColor:color,borderWidth:1,borderColor:"#8192A6",alignItems:"center",justifyContent:"center"}}>
+                                  {selected && <Text variant="text-md/semibold" style={{color:["Ocean","Midnight","Slate"].includes(name)?"white":"#102032"}}>✓</Text>}
+                              </View>
+                          </Pressable>;
+                      })}
+                  </View>
+              </View>;
+          }
           function ColorPickerRow({ label, value, onOpen }: { label: string; value: string; onSelect: (color: string) => void; onOpen: () => void }) {
               return <TableRow arrow label={label} trailing={<View style={{width:32,height:32,borderRadius:10,borderWidth:1,borderColor:"#939cac",backgroundColor:hsvToHex(...Object.values(hexToHsv(value)) as [number,number,number])}} />} onPress={onOpen} />;
           }
@@ -5331,8 +5353,16 @@ jobs:
 
           export default function FakeProfile({ initialTab = "profile" }: { initialTab?: ProfileTab } = {}) {
               const editorOwner = useRef(currentUserId);
-              const [activeTab, setActiveTab] = useState<ProfileTab>(initialTab);
-              const [expanded, setExpanded] = useState<Record<string, boolean>>({ [initialTab]: true });
+              const [activeTab, setActiveTab] = useState<string>(() => {
+                  if (initialTab === "dates" || initialTab === "custom") return "badges";
+                  if (initialTab === "others") return "social";
+                  if (initialTab === "status") return "activity";
+                  return initialTab;
+              });
+              const sections = [["profile","Name & colors"],["pictures","Pictures & bio"],["cosmetics","Decorations & effects"],["activity","Status & activity"],["badges","Badges & dates"],["social","Connections"],["saved","Saved looks & templates"],["sync","Profile sync"]];
+              const section = sections.find(([id])=>id===activeTab) || sections[0];
+              const [choosing, setChoosing] = useState(false);
+              const [expanded, setExpanded] = useState<Record<string, boolean>>({ [initialTab]: true, social: initialTab !== "others", saved: true });
               const flip = (key: string) => setExpanded(old => ({ ...old, [key]: !old[key] }));
               const [archivedOnly, setArchivedOnly] = useState(false);
               const [archiveAssets] = useState(() => new Set((Array.isArray(bundledDecorationCatalog) ? bundledDecorationCatalog : []).map(item => decorationAsset(String(item.url || ""))).filter(Boolean)));
@@ -5567,6 +5597,18 @@ jobs:
                                   frame={preview.profileFrame ? catalog?.frames.find(item => item.skuId === preview.profileFrame?.skuId)?.label || "Selected" : undefined}
                                   effect={preview.profileEffect ? catalog?.effects.find(item => item.skuId === preview.profileEffect?.skuId)?.title || "Selected" : undefined} />
                           </View></Card> : null}
+                          <View style={{gap:6}}>
+                              <Pressable accessibilityRole="button" accessibilityState={{expanded:choosing}} accessibilityLabel={"Change section, "+section[1]} onPress={()=>setChoosing(!choosing)} style={{backgroundColor:"#BBDFFF",borderRadius:16,padding:15,flexDirection:"row",alignItems:"center",gap:10}}>
+                                  <Text variant="heading-md/semibold" style={{color:"#122D48",flex:1}}>{section[1]}</Text>
+                                  <Text variant="text-sm/semibold" style={{color:"#163956"}}>{choosing?"Close  ▲":"Change  ▼"}</Text>
+                              </Pressable>
+                              {choosing ? <View style={{backgroundColor:"#122840",borderRadius:16,padding:6}}>
+                                  {sections.map(([id,label])=><Pressable key={id} accessibilityRole="button" accessibilityState={{selected:section[0]===id}} onPress={()=>{ setActiveTab(id); setChoosing(false); }} style={{backgroundColor:section[0]===id?"#254C70":"transparent",borderRadius:12,padding:14}}>
+                                      <Text variant="text-md/semibold" style={{color:"#EBF6FF"}}>{label}{section[0]===id?"   ✓":""}</Text>
+                                  </Pressable>)}
+                              </View> : null}
+                          </View>
+                          {section[0] === "profile" ? <>
                           <Card border="strong">
                               <View style={{ padding: 16, gap: 24 }}>
                                   <K.Section title="Names">
@@ -5580,11 +5622,18 @@ jobs:
                                           <K.PickRow label="Effect" value={nativeNameStyleOptions("effectId").find(option => option.value === (preview.displayNameStyles?.effectId ?? 0))?.label || "None"} onPress={() => chooseNameStyle("effectId")} />
                                           {[0, 1, 2].slice(0, Math.max(1, Math.min(3, Number((findByProps("getEffectColorCount") as any)?.getEffectColorCount?.(preview.displayNameStyles?.effectId ?? 0)) || 1))).map(index => {
                                           const value = `#${(preview.displayNameStyles?.colors[index] ?? 0xffffff).toString(16).padStart(6, "0")}`;
-                                          const apply = (color: string) => { const style = preview.displayNameStyles || { fontId: 11, effectId: 1, colors: [0xffffff] }; const colors = [0, 1, 2].map(i => style.colors[i] ?? style.colors[0] ?? 0xffffff); colors[index] = parseInt(color.replace("#", ""), 16); update("displayNameStyles", { ...style, colors }, true); navigation.goBack(); };
-                                          return <ColorPickerRow key={`name-color-${index}`} label={`Color ${index + 1}`} value={value} onSelect={apply} onOpen={() => navigation.push("PUPU_CUSTOM_PAGE", { title: `Username Color ${index + 1}`, render: () => <CustomColorPicker title={`Username Color ${index + 1}`} initialColor={value} onApply={apply} /> })} />;
+                                          const apply = (color: string) => { const style = preview.displayNameStyles || { fontId: 11, effectId: 1, colors: [0xffffff] }; const colors = [0, 1, 2].map(i => style.colors[i] ?? style.colors[0] ?? 0xffffff); colors[index] = parseInt(color.replace("#", ""), 16); update("displayNameStyles", { ...style, colors }, true); };
+                                          return <ProfileSwatches key={`name-color-${index}`} label={index === 0 ? "Name color" : `Gradient color ${index+1}`} value={value} onSelect={apply} onOpen={() => navigation.push("PUPU_CUSTOM_PAGE", { title: `Username Color ${index + 1}`, render: () => <CustomColorPicker title={`Username Color ${index + 1}`} initialColor={value} onApply={color => { apply(color); navigation.goBack(); }} /> })} />;
                                       })}
                                       </View>
                                       {preview.displayNameStyles ? <ActionButton label="Reset name style" muted onPress={() => update("displayNameStyles", null, true)} /> : null}
+                                  </K.Section>
+                                  <K.Section title="Profile colors" description="The gradient behind your profile card.">
+                                      <ToggleRow label="Custom profile colors" value={preview.profileColorsEnabled} onPress={() => update("profileColorsEnabled", !preview.profileColorsEnabled, true)} />
+                                      {preview.profileColorsEnabled ? <>
+                                          <ProfileSwatches label="Primary profile color" value={preview.primaryColor} onSelect={value => update("primaryColor", value, true)} onOpen={() => navigation.push("PUPU_CUSTOM_PAGE", { title: "Primary Color", render: () => <CustomColorPicker title="Primary profile color" initialColor={preview.primaryColor} onApply={color => { update("primaryColor", color, true); navigation.goBack(); }} /> })} />
+                                          <ProfileSwatches label="Accent profile color" value={preview.accentColor} onSelect={value => update("accentColor", value, true)} onOpen={() => navigation.push("PUPU_CUSTOM_PAGE", { title: "Accent Color", render: () => <CustomColorPicker title="Accent profile color" initialColor={preview.accentColor} onApply={color => { update("accentColor", color, true); navigation.goBack(); }} /> })} />
+                                      </> : null}
                                   </K.Section>
                                   <K.Section title="Server tag" description="The small tag next to your name. Only changes what CloudCord users see.">
                                       <ToggleRow label="Custom server tag" value={preview.serverTag != null} onPress={() => update("serverTag", preview.serverTag ? null : { tag: "", guildId: "", badge: "" }, true)} />
@@ -5597,6 +5646,10 @@ jobs:
                                           <ActionButton label="Copy my current tag" muted onPress={() => { const user = safeStore("UserStore")?.getCurrentUser?.(); const tag = user?.primaryGuild || user?.primary_guild; if (tag?.tag) update("serverTag", { tag: tag.tag, guildId: tag.identityGuildId || tag.identity_guild_id, badge: tag.badge || "" }, true); }} />
                                       </> : null}
                                   </K.Section>
+                          </View></Card>
+                          </> : null}
+                          {section[0] === "pictures" ? <>
+                          <Card border="strong"><View style={{padding:16,gap:24}}>
                                   <K.Section title="Pictures" description="Shown on your profile, in chat and in member lists for CloudCord users.">
                                       <MediaEditor label="Profile picture" field="avatarMedia" />
                                       <MediaEditor label="Banner" field="bannerMedia" banner />
@@ -5614,14 +5667,14 @@ jobs:
                                       <K.Field label="Bio" hint={`${[...(preview.bio || "")].length}/190`}><TextInput defaultValue={preview.bio} placeholder="Tell people about yourself" multiline maxLength={190} onChangeText={value => update("bio", value, true)} placeholderTextColor="#777" /></K.Field>
                                       <K.Field label="Pronouns"><TextInput defaultValue={preview.pronouns} placeholder="they/them" maxLength={40} onChangeText={value => update("pronouns", value, true)} placeholderTextColor="#777" /></K.Field>
                                   </K.Section>
-                                  <K.Section title="Profile colors" description="The gradient behind your profile card.">
-                                      <ToggleRow label="Custom profile colors" value={preview.profileColorsEnabled} onPress={() => update("profileColorsEnabled", !preview.profileColorsEnabled, true)} />
-                                      {preview.profileColorsEnabled ? <>
-                                          <ColorPickerRow label="Primary profile color" value={preview.primaryColor} onSelect={value => update("primaryColor", value, true)} onOpen={() => navigation.push("PUPU_CUSTOM_PAGE", { title: "Primary Color", render: () => <CustomColorPicker title="Primary profile color" initialColor={preview.primaryColor} onApply={color => { update("primaryColor", color, true); navigation.goBack(); }} /> })} />
-                                          <ColorPickerRow label="Accent profile color" value={preview.accentColor} onSelect={value => update("accentColor", value, true)} onOpen={() => navigation.push("PUPU_CUSTOM_PAGE", { title: "Accent Color", render: () => <CustomColorPicker title="Accent profile color" initialColor={preview.accentColor} onApply={color => { update("accentColor", color, true); navigation.goBack(); }} /> })} />
-                                      </> : null}
-                                  </K.Section>
-                                  <K.Section title="Copy someone's profile" description="Use another person's names, pictures, colours, name style, badges, Nitro, decoration and more.">
+
+
+
+
+
+
+
+                                  <K.Section title="Copy a profile" description="Use another person's names, pictures, colours, name style, badges, Nitro, decoration and more.">
                                       <K.Field label="Who to copy" hint="User ID, @username or profile link"><TextInput value={copyId} placeholder="@username or user ID" autoCapitalize="none" autoCorrect={false} onChangeText={(text: string) => setCopyId(text)} /></K.Field>
                                       {(() => { const target = resolveCopyTarget(copyId); const both = !!target && hasCloudCordProfile(target); return [["discord", both ? "Copy Discord profile" : "Copy profile"], ...(both ? [["cloudcord", "Copy CloudCord profile"]] : [])]; })().map(([source, label]) => <K.Button key={source} label={copying ? "Copying…" : label} primary={source === "discord"} disabled={copying || !copyId.trim()} onPress={async () => {
                                           const target = resolveCopyTarget(copyId);
@@ -5638,7 +5691,8 @@ jobs:
                                   </K.Section>
                               </View>
                           </Card>
-                          <ToggleRow label="Decorations and effects" subLabel="Browse current and archived designs" value={activeTab === "cosmetics"} onPress={() => setActiveTab(activeTab === "cosmetics" ? "profile" : "cosmetics")} />
+                          </> : null}
+
                           {activeTab === "cosmetics" ? <Card border="strong">
                               <View style={{ padding: 16, gap: 24 }}>
                                   <K.Section title="Avatar decoration" description="The frame around your profile picture.">
@@ -5671,6 +5725,7 @@ jobs:
                                   </K.Section>
                               </View>
                           </Card> : null}
+                          {section[0] === "activity" ? <>
                           <Card border="strong">
                               <View style={{ padding: 16, gap: 24 }}>
                                   <K.Section title="Status" description="Seen by people using CloudCord. Only changes how you look while you're actually online.">
@@ -5691,6 +5746,8 @@ jobs:
                                   </K.Section>
                               </View>
                           </Card>
+                          </> : null}
+                          {section[0] === "badges" ? <>
                           <Card border="strong">
                               <View style={{ padding: 16, gap: 24 }}>
                                   <K.Section title="Dates" description="Leave empty to use your real dates.">
@@ -5702,8 +5759,8 @@ jobs:
                           <Card border="strong">
                               <View style={{ padding: 16, gap: 24 }}>
                                   <K.Section title="Badges" description="Pick as many as you like.">
-                                      <ToggleRow label="Hide my real badges" subLabel="Show only the badges picked here" value={preview.replaceBadges} onPress={() => update("replaceBadges", !preview.replaceBadges, true)} />
-                                      <ToggleRow label="Hide CloudCord badges while sync is off" subLabel="When this profile stays on this device only" value={preview.hideBadgesWhenSyncOff === true} onPress={() => update("hideBadgesWhenSyncOff", !preview.hideBadgesWhenSyncOff, true)} />
+                                      <ToggleRow label="Use only selected badges" subLabel="Turn off to include your Discord badges too" value={preview.replaceBadges} onPress={() => update("replaceBadges", !preview.replaceBadges, true)} />
+                                      <ToggleRow label="Require sync for CloudCord badges" subLabel="Turn off to keep CloudCord badges visible on this device without sync" value={preview.hideBadgesWhenSyncOff === true} onPress={() => update("hideBadgesWhenSyncOff", !preview.hideBadgesWhenSyncOff, true)} />
                                       <K.BadgeGrid items={BADGES.filter(([id]) => !EXPERIMENTAL_BADGE_GROUPS.some(group => group.tiers.some(tier => tier.id === id))).map(([id, label, , icon]) => ({ key: id, label, icon, active: !!preview.selectedBadges?.[id], onPress: () => { setDetailBadge(id); update("selectedBadges", { ...preview.selectedBadges, [id]: !preview.selectedBadges?.[id] }, true); } }))} />
                                   {(() => {
                                       const picks = BADGES.filter(([key]) => preview.selectedBadges?.[key]);
@@ -5786,12 +5843,12 @@ jobs:
                                           </View>;
                                       })}
                                   </K.Section> : null}
-                                  <K.Section title="Badge order" description="Top to bottom is the order on your profile.">
+                                  <K.Section title="Badge order" description="Turn badges on to include them on your profile. Use the arrows to reorder them.">
                                       {editableBadgeRows().map((badge, index, rows) => (
                                       <View key={badge.id} style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 6 }}>
                                       <Image source={badge.source || { uri: badge.iconSrc || (/^[a-f0-9]{32}$/i.test(badge.icon || "") ? `https://cdn.discordapp.com/badge-icons/${badge.icon}.png` : badge.icon) }} style={{ width: 22, height: 22, opacity: preview.hiddenBadgeIds.includes(badge.id) ? 0.4 : 1, ...(badge.id.startsWith("cloudcord-official-") ? { tintColor: safeStore("ThemeStore")?.theme === "light" ? "#000000" : "#ffffff" } : {}) }} resizeMode="contain" />
                                       <View style={{ flex: 1 }}><Text variant="text-sm/semibold" style={{ color: ink }}>{badge.description || badge.id.replace(/_/g, " ").replace(/\b\w/g, (letter: string) => letter.toUpperCase())}</Text></View>
-                                      <Pressable accessibilityRole="button" accessibilityLabel={preview.hiddenBadgeIds.includes(badge.id) ? "Show badge" : "Hide badge"} onPress={() => update("hiddenBadgeIds", preview.hiddenBadgeIds.includes(badge.id) ? preview.hiddenBadgeIds.filter(id => id !== badge.id) : [...preview.hiddenBadgeIds, badge.id], true)} style={{ padding: 8 }}><Text variant="text-sm/medium" style={{ color: ink }}>{preview.hiddenBadgeIds.includes(badge.id) ? "Show" : "Hide"}</Text></Pressable>
+                                      <Pressable accessibilityRole="switch" accessibilityState={{checked:!preview.hiddenBadgeIds.includes(badge.id)}} accessibilityLabel={(badge.description || badge.id)+" on profile"} onPress={() => update("hiddenBadgeIds", preview.hiddenBadgeIds.includes(badge.id) ? preview.hiddenBadgeIds.filter(id => id !== badge.id) : [...preview.hiddenBadgeIds, badge.id], true)} style={{ padding: 12, borderRadius:12, backgroundColor:preview.hiddenBadgeIds.includes(badge.id)?"#304056":"#BBDFFF" }}><Text variant="text-sm/medium" style={{ color: preview.hiddenBadgeIds.includes(badge.id)?"white":"#132E45" }}>{preview.hiddenBadgeIds.includes(badge.id) ? "Off" : "On"}</Text></Pressable>
                                       {([-1, 1] as const).map(direction => <Pressable key={direction} accessibilityRole="button" accessibilityLabel={direction === -1 ? "Move badge up" : "Move badge down"} disabled={direction === -1 ? index === 0 : index === rows.length - 1} onPress={() => update("badgeOrder", moveBadgeOrder(editableBadgeRows().map(row => row.id), badge.id, direction), true)} style={{ padding: 8, opacity: (direction === -1 ? index === 0 : index === rows.length - 1) ? 0.3 : 1 }}><Text variant="heading-md/semibold" style={{ color: ink }}>{direction === -1 ? "↑" : "↓"}</Text></Pressable>)}
                                       </View>
                                       ))}
@@ -5799,6 +5856,8 @@ jobs:
                                   </K.Section>
                               </View>
                           </Card>
+                          </> : null}
+                          {section[0] === "social" ? <>
                           <Card border="strong"><View style={{ padding: 16, gap: 12 }}>
                               <K.Section title="Contact preview" description="Only visible here. Clears when you close the editor.">
                                   <K.Field label="Email"><TextInput value={contact.email} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" placeholder="name@example.com" maxLength={254} onChangeText={email => setContact(old => ({ ...old, email }))} /></K.Field>
@@ -5807,7 +5866,7 @@ jobs:
                                   <ActionButton label="Clear contact preview" muted onPress={() => setContact({ email: "", phone: "" })} />
                               </K.Section>
                           </View></Card>
-                          <ActionButton muted label={(expanded.social ? "Hide " : "Show ") + "connections"} onPress={() => flip("social")} />
+                          <ActionButton muted label={expanded.social ? "Close connections" : "Edit connections"} onPress={() => flip("social")} />
                           {expanded.social ? <Card><CustomSocialEditor data={preview} onChange={(value: ProfileAppearance) => { rootSettings.fakeProfile = { ...preview, ...value, syncRevision: Date.now() }; preview = rootSettings.fakeProfile as PreviewSettings; queueSharedPublish(); clearCache(); suppressOwnPullUntil = Date.now() + 15000; refreshPreview(); redraw(); }} resolveUser={async (id: string) => {
                               let shared = sharedProfiles.get(id);
                               if (!shared && !isCurrentUser(id)) {
@@ -5825,9 +5884,13 @@ jobs:
                               try { nativeAvatar = user?.getAvatarURL?.() || nativeAvatar; } catch {}
                               return { username: shared?.username || user?.username || "", displayName: shared?.globalName || shared?.displayName || user?.globalName || user?.global_name || "", avatar: shared?.avatar || nativeAvatar, banner: shared?.banner || customDiscordMediaURL("banners", id, profile?.banner ?? user?.banner), bio: shared?.bio ?? profile?.bio ?? "", badges: BADGES.filter(([, , flag, , customId]) => customId ? customIds.includes(customId) : flag && (flags & flag) !== 0).map(([,name,,icon]) => ({name,icon})) };
                           }} /></Card> : null}
-                          <ActionButton muted label={(expanded.custom ? "Hide " : "Show ") + "custom badges"} onPress={() => flip("custom")} />
+                          </> : null}
+                          {section[0] === "badges" ? <>
+                          <ActionButton muted label={expanded.custom ? "Close custom badges" : "Manage custom badges"} onPress={() => flip("custom")} />
                           {expanded.custom ? <Card border="strong"><View style={{ padding: 16 }}><CustomBadgeBeta /></View></Card> : null}
-                          <ActionButton muted label={(expanded.saved ? "Hide " : "Show ") + "saved looks"} onPress={() => flip("saved")} />
+                          </> : null}
+                          {section[0] === "saved" ? <>
+                          <ActionButton muted label={expanded.saved ? "Close saved looks" : "Browse saved looks"} onPress={() => flip("saved")} />
                           {expanded.saved ? <SavedProfiles key={editorOwner.current ?? ""} ownerId={editorOwner.current} current={preview} realUser={realCurrentUser} catalog={catalog} onUse={(data: any) => {
                               if (!editorOwner.current || editorOwner.current !== currentUserId) return;
                               const backup = ownedTemplateBackup(editorOwner.current);
@@ -5840,7 +5903,7 @@ jobs:
                               rootSettings.fakeProfile = restored;
                               preview = rootSettings.fakeProfile as PreviewSettings; queueSharedPublish(); clearCache(); suppressOwnPullUntil = Date.now() + 15000; refreshPreview(); redraw();
                           }} /> : null}
-                          <ActionButton muted label={(expanded.templates ? "Hide " : "Show ") + "templates"} onPress={() => flip("templates")} />
+                          <ActionButton muted label={expanded.templates ? "Close templates" : "Browse templates"} onPress={() => flip("templates")} />
                           {expanded.templates ? <ProfileTemplates ownerId={editorOwner.current} current={preview} onPreview={(data: any) => {
                               const ownerId = editorOwner.current;
                               if (!ownerId || ownerId !== currentUserId) return;
@@ -5868,11 +5931,15 @@ jobs:
                               rootSettings.fakeProfile = restored;
                               preview = rootSettings.fakeProfile as PreviewSettings; queueSharedPublish(); clearCache(); suppressOwnPullUntil = Date.now() + 15000; refreshPreview(); redraw();
                           }} /> : null}
-                          <ActionButton muted label={(expanded.others ? "Hide " : "Show ") + "other profiles"} onPress={() => flip("others")} />
+                          </> : null}
+                          {section[0] === "social" ? <>
+                          <ActionButton muted label={expanded.others ? "Close other profiles" : "Manage other profiles"} onPress={() => flip("others")} />
                           {expanded.others ? <Card><LocalProfiles badges={BADGES} refresh={() => { clearCache(); refreshPreview(); redraw(); }}
                               nitroOptions={NITRO_DURATIONS.map((months, index) => ({ value: index, label: NITRO_LABELS.get(months) || durationLabel(months) }))}
                               boostOptions={BOOST_MONTHS.map((months, index) => ({ value: index, label: boosterLabel(months) }))}
                               giftOptions={GIFT_LEVELS.map((gift, index) => ({ value: index, label: gift.name }))} /></Card> : null}
+                          </> : null}
+                          {section[0] === "sync" ? <>
           <Card border="strong">
                               <View style={{ padding: 16, gap: 12 }}>
                                   <ActionButton label="Apply preview" onPress={() => { diagnostics.last = "Preview refreshed"; refreshPreview(); redraw(); }} />
@@ -5923,6 +5990,7 @@ jobs:
                                   <Text variant="text-xs/medium" style={{ color: mutedInk }}>Last action: {diagnostics.last}</Text>
                               </View>
                           </Card> : null}
+                          </> : null}
                       </View>
                   </ScrollView>
                   </View>

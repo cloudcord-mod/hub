@@ -49,7 +49,7 @@ for(const line of tools.split("\n")){
  // Keep 1.5 hosts working when the catalog updates before the runtime.
  code=pick(src(page),["CommunitySync",component])+"\nfunction SyncSettings(){ return NimBack ? <StoreCloud/> : <CommunitySync/>; }";
  component="SyncSettings";
- }else code=pick(src(page),[component]);
+ }else code=pick(src(page),name==="FakeProfile"?["ProfileSwatches",component]:[component]);
  const ast=parse(tsx(code),{sourceType:"script"});
  const names=new Set(),modules=new Set();
  walk(ast,{CallExpression(p){if(p.node.callee.name==="require"){let mod=p.node.arguments[0].value;if(!mod)throw Error("dynamic import");modules.add(mod);p.replaceWithSourceString("host.modules["+JSON.stringify(mod)+"]")}},
@@ -59,6 +59,8 @@ for(const line of tools.split("\n")){
  if(!p.isReferencedIdentifier()&&!(p.parent.type==="AssignmentExpression"&&p.key==="left"))return;
  names.add(k);p.replaceWithSourceString("host."+k);p.skip();
  }});
+ // Older installed editors still use the original picker until their next refresh.
+ if(name==="FakeProfile")names.add("ColorPickerRow");
  const full=parse(tsx(src(page)),{sourceType:"module"});
  walk(full,{Program(p){for(const k of names)if(!p.scope.hasBinding(k,true))throw Error(page+" "+k);}});
  const bindings=[...names].sort().map(k=>"get "+k+"() { return "+k+"; }"+(["preview","fakeProfileEditorOpen","suppressOwnPullUntil","publishTimer"].includes(k)?", set "+k+"(v: any) { "+k+" = v; }":""));
@@ -67,7 +69,7 @@ for(const line of tools.split("\n")){
  routes[id]=page;
  const folder=path.join(target,"builds",id);fs.mkdirSync(folder,{recursive:true});
  const toggle=["FakeProfile","FakeGift","FakeNitro"].includes(name)?name.slice(4).toLowerCase():null;
- const manifest={id,version:name==="FakeProfile"?"1.1.3":name==="CloudSync"?"1.1.0":"1.0.0",spec:3,type:"plugin",main:"index.js",display:{name,description:desc+" Requires the CloudCord mobile plugin API.",authors:[{name:name==="CloudSync"?"nexpid":"CloudCord"}]}};
+ const manifest={id,version:name==="FakeProfile"?"1.1.4":name==="CloudSync"?"1.1.0":"1.0.0",spec:3,type:"plugin",main:"index.js",display:{name,description:desc+" Requires the CloudCord mobile plugin API.",authors:[{name:name==="CloudSync"?"nexpid":"CloudCord"}]}};
  const output="const { React } = bunny.metro.common;\nlet host;\n"+gen(ast).code+"\nvar plugin = definePlugin({\n    start() {\n        host = bunny.plugin.cloudCordTools?.();\n        if (!host) throw new Error('Update CloudCord Mobile before enabling "+name+".');\n"+(toggle?'        host.setEnabled(true);\n':'')+"    },\n    SettingsComponent() { return host ? React.createElement("+component+") : null; },\n    stop() { "+(toggle?"host?.setEnabled(false); ":"")+"host = undefined; }\n});\n";
  write(path.join(folder,"index.js"),output);write(path.join(folder,"manifest.json"),JSON.stringify(manifest,null,2)+"\n");repo[id]={version:manifest.version};
  console.log(name,output.length);
