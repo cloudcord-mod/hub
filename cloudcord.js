@@ -15901,7 +15901,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       var fontId = rawFont === 0 ? 11 : rawFont;
       var effectId = rawEffect === 0 ? 1 : rawEffect;
       var colors = Array.isArray(style.colors) ? style.colors : [];
-      if (Number.isInteger(fontId) && fontId >= 0 && Number.isInteger(effectId) && effectId >= 0 && colors.length <= 3 && colors.every((color) => Number.isInteger(color) && color >= 0 && color <= 16777215)) {
+      if (Number.isInteger(fontId) && fontId >= 0 && Number.isInteger(effectId) && effectId >= 0 && colors.length <= 5 && colors.every((color) => Number.isInteger(color) && color >= 0 && color <= 16777215)) {
         result.displayNameStyles = {
           fontId,
           effectId,
@@ -70648,25 +70648,33 @@ ${iife}
       var styledName = findByProps("AVERAGE_FONT_WIDTH_RATIO")?.default;
       var applyFamily = (_2, element) => {
         var p = element?.props;
-        var name = p?.name ?? p?.displayName ?? p?.text ?? p?.children;
+        var name = p?.userName ?? p?.name ?? p?.displayName ?? p?.text ?? p?.children;
         if (typeof name !== "string" || !name)
           return;
         var id = p.userId ?? p.user?.id;
         var own = id ? isCurrentUser(id) : name === (preview.displayName || realCurrentUser?.globalName || realCurrentUser?.username);
         var style = own && preview.enabled ? preview.displayNameStyles : p.displayNameStyles;
-        var family = localFamily(style);
-        if (!family)
+        if ((style?.effectId ?? style?.effect_id ?? 1) > 1)
           return;
+        var fontFamily = localFamily(style);
+        if (!fontFamily)
+          return;
+        var ink = style?.colors?.[0];
+        var color = typeof ink === "number" ? "#" + (ink & 16777215).toString(16).padStart(6, "0") : void 0;
         return /* @__PURE__ */ (0, import_react17.createElement)(Text, {
           key: element.key,
-          numberOfLines: 1,
+          numberOfLines: p.lineClamp ?? 1,
           onPress: p.onPress,
-          variant: "heading-xl/bold",
+          variant: p.variant || "heading-xl/bold",
           color: "text-normal",
-          style: p.style
+          style: [
+            p.containerStyle,
+            p.style
+          ]
         }, /* @__PURE__ */ (0, import_react17.createElement)(import_react_native45.Text, {
           style: {
-            fontFamily: family,
+            fontFamily,
+            color,
             fontWeight: "normal"
           }
         }, name));
@@ -74355,33 +74363,27 @@ ${iife}
     var family = localFamily(styles2);
     var color = "#" + ink.toString(16).padStart(6, "0");
     var effect = nativeNameStyleOptions("effectId").find((o) => o.value === styles2?.effectId)?.label || "Solid";
-    var palette2 = (styles2?.colors || []).map((v1) => "#" + (v1 & 16777215).toString(16).padStart(6, "0"));
-    var chars = Array.from(String(name));
-    var gradient = /gradient|rainbow/i.test(effect) && palette2.length > 1;
-    var glow = /neon|glow/i.test(effect) ? {
-      textShadowColor: palette2[1] || color,
-      textShadowRadius: 6,
-      textShadowOffset: {
-        width: 0,
-        height: 0
-      }
-    } : {};
-    var sample = /* @__PURE__ */ jsx(import_react_native45.Text, {
+    var NativeName = findByProps("AVERAGE_FONT_WIDTH_RATIO")?.default;
+    var userId = currentUserId || realCurrentUser?.id;
+    var hasEffect = (styles2?.effectId ?? 1) > 1;
+    var useNative = hasEffect && NativeName && userId && preview.enabled;
+    var sample = useNative ? /* @__PURE__ */ jsx(NamePreviewBoundary, {
+      name,
+      children: /* @__PURE__ */ jsx(NativeName, {
+        userId,
+        userName: name,
+        defaultColor: color,
+        lineClamp: 1,
+        variant: compact ? "heading-lg/bold" : "heading-xl/bold"
+      })
+    }, JSON.stringify(styles2)) : /* @__PURE__ */ jsx(import_react_native45.Text, {
       numberOfLines: 1,
       style: {
-        fontFamily: family || void 0,
-        fontWeight: "normal",
+        fontFamily: family,
         fontSize: compact ? 19 : 24,
-        lineHeight: compact ? 26 : 34,
-        color,
-        ...glow
+        color
       },
-      children: gradient ? chars.map((ch, i) => /* @__PURE__ */ jsx(import_react_native45.Text, {
-        style: {
-          color: palette2[Math.round(i * (palette2.length - 1) / Math.max(1, chars.length - 1))]
-        },
-        children: ch
-      }, i)) : name
+      children: name
     });
     if (compact && styles2)
       return /* @__PURE__ */ jsx(import_react_native45.View, {
@@ -74408,7 +74410,7 @@ ${iife}
             font,
             " \xB7 ",
             effect,
-            !family && styles2?.fontId && styles2.fontId !== 11 ? " (system preview)" : ""
+            !useNative && hasEffect ? " (effect preview unavailable)" : !useNative && !family && styles2?.fontId && styles2.fontId !== 11 ? " (system font)" : ""
           ]
         }),
         /* @__PURE__ */ jsx(import_react_native45.View, {
@@ -74434,8 +74436,7 @@ ${iife}
     });
     var [query, setQuery] = (0, import_react17.useState)("");
     var options = nativeNameStyleOptions(field).filter((option) => option.label.toLowerCase().includes(query.trim().toLowerCase()));
-    var NativeName = findByProps("AVERAGE_FONT_WIDTH_RATIO")?.default;
-    var name = preview.displayName || preview.username || realCurrentUser?.globalName || realCurrentUser?.username || "Your name";
+    var name = preview.displayName || realCurrentUser?.globalName || realCurrentUser?.username || "Your name";
     return /* @__PURE__ */ jsxs(import_react_native45.ScrollView, {
       keyboardShouldPersistTaps: "handled",
       contentContainerStyle: {
@@ -74484,6 +74485,7 @@ ${iife}
             ...selected,
             [field]: option.value
           };
+          var family = field === "fontId" ? localFamily(style) : void 0;
           return /* @__PURE__ */ jsx(import_react_native45.View, {
             style: {
               borderRadius: 12,
@@ -74497,31 +74499,18 @@ ${iife}
                 setSelected(style);
                 onSelect(style);
               },
-              trailing: NativeName && localFamily(style) ? /* @__PURE__ */ jsx(Text, {
+              trailing: family ? /* @__PURE__ */ jsx(Text, {
                 color: "text-normal",
                 variant: "text-lg/normal",
                 numberOfLines: 1,
                 children: /* @__PURE__ */ jsx(import_react_native45.Text, {
                   style: {
-                    fontFamily: localFamily(style),
+                    fontFamily: family,
                     fontSize: 18
                   },
                   children: name
                 })
-              }) : NativeName ? /* @__PURE__ */ jsx(NamePreviewBoundary, {
-                name,
-                children: /* @__PURE__ */ jsx(NativeName, {
-                  name,
-                  displayName: name,
-                  children: name,
-                  username: name,
-                  text: name,
-                  displayNameStyles: style,
-                  fontId: style.fontId,
-                  effectId: style.effectId,
-                  colors: style.colors
-                })
-              }, JSON.stringify(style)) : void 0
+              }) : void 0
             })
           }, option.value);
         })
@@ -77015,11 +77004,9 @@ ${iife}
                                     value: nativeNameStyleOptions("effectId").find((option) => option.value === (preview.displayNameStyles?.effectId ?? 0))?.label || "None",
                                     onPress: () => chooseNameStyle("effectId")
                                   }),
-                                  [
-                                    0,
-                                    1,
-                                    2
-                                  ].slice(0, Math.max(1, Math.min(3, Number(findByProps("getEffectColorCount")?.getEffectColorCount?.(preview.displayNameStyles?.effectId ?? 0)) || 1))).map((index) => {
+                                  Array.from({
+                                    length: Math.max(1, Math.min(5, Number(findByProps("getEffectColorCount")?.getEffectColorCount?.(preview.displayNameStyles?.effectId ?? 1)) || 1))
+                                  }, (_2, index) => {
                                     var value = `#${(preview.displayNameStyles?.colors[index] ?? 16777215).toString(16).padStart(6, "0")}`;
                                     var apply = (color) => {
                                       var style = preview.displayNameStyles || {
@@ -77030,10 +77017,10 @@ ${iife}
                                         ]
                                       };
                                       var colors = [
-                                        0,
-                                        1,
-                                        2
-                                      ].map((i) => style.colors[i] ?? style.colors[0] ?? 16777215);
+                                        ...style.colors
+                                      ];
+                                      while (colors.length <= index)
+                                        colors.push(colors[0] ?? 16777215);
                                       colors[index] = parseInt(color.replace("#", ""), 16);
                                       update("displayNameStyles", {
                                         ...style,
@@ -85026,7 +85013,7 @@ Type: ${asset.type}`,
   init_asyncIteratorSymbol();
   init_promiseAllSettled();
   init_async_to_generator();
-  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "bbd2099461c7a400b7adcc2e3e7488ecb3426136";
+  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "f42279dc9877e9b8c4cd6d2ea62bd04a904e4fbf";
   var root2 = globalThis;
   var rain = root2.__RAIN_LOADER__;
   var existingLoader = root2.__CLOUDCORD_LOADER__;
