@@ -347,7 +347,7 @@ export function normalizeProfileAppearance(data: any): ProfileAppearance {
         const effectId = rawEffect === 0 ? 1 : rawEffect as number;
         const colors = Array.isArray(style.colors) ? style.colors : [];
         if (Number.isInteger(fontId) && fontId >= 0 && Number.isInteger(effectId) && effectId >= 0
-            && colors.length <= 3 && colors.every((color: any) => Number.isInteger(color) && color >= 0 && color <= 0xffffff)) {
+            && colors.length <= 5 && colors.every((color: any) => Number.isInteger(color) && color >= 0 && color <= 0xffffff)) {
             result.displayNameStyles = { fontId, effectId, colors: [...colors] };
         }
     }

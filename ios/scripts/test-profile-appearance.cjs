@@ -15,6 +15,10 @@ assert.equal(native.display_name_styles.effect_id, 3);
 assert.equal(native.displayNameStyles.colors[0], 0);
 native.displayNameStyles.colors[0] = 123;
 assert.equal(input.displayNameStyles.colors[0], 0);
+const prismColors = [0x112233, 0x334455, 0x556677, 0x778899, 0xaabbcc];
+const prism = api.nativeProfileAppearance({ displayNameStyles: { fontId: 1, effectId: 7, colors: prismColors } });
+assert.deepEqual(Array.from(prism.displayNameStyles.colors), prismColors);
+
 assert.deepEqual(JSON.parse(JSON.stringify(api.nativeProfileAppearance({}))), {});
 assert.equal(api.nativeProfileAppearance({ serverTag: null }).primaryGuild, null);
 assert.equal(api.nativeProfileAppearance({ displayNameStyles: null }).displayNameStyles, undefined, 'a reset name style falls back to the real one instead of handing Discord null');

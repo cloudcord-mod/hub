@@ -407,9 +407,7 @@ jobs:
           // Discord artwork archived at a pinned revision; tier IDs are shared across clients.
           const EXPERIMENTAL_BADGE_GROUPS = [
           {
-          "id": "account_age",
-          "label": "Account Age",
-          "tiers": [
+          "id": "account_age", "label": "Account Age", "tiers": [
           {"id":"account_age_1","name":"Seed","milestone":"1 years","icon":"https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/account_age_seed.png"},
           {"id":"account_age_2","name":"Sprout","milestone":"2 years","icon":"https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/account_age_sprout.png"},
           {"id":"account_age_3","name":"Bud","milestone":"3 years","icon":"https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/account_age_bud.png"},
@@ -423,9 +421,7 @@ jobs:
           ]
           },
           {
-          "id": "streaming",
-          "label": "Streaming",
-          "tiers": [
+          "id": "streaming", "label": "Streaming", "tiers": [
           {"id":"streaming_1","name":"Newcomer","milestone":"1 hours","icon":"https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/streaming_newcomer.png"},
           {"id":"streaming_2","name":"Fledgling","milestone":"5 hours","icon":"https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/streaming_fledgling.png"},
           {"id":"streaming_3","name":"Breakout","milestone":"20 hours","icon":"https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/streaming_breakout.png"},
@@ -439,9 +435,7 @@ jobs:
           ]
           },
           {
-          "id": "game_time",
-          "label": "Game Time",
-          "tiers": [
+          "id": "game_time", "label": "Game Time", "tiers": [
           {"id":"game_time_1","name":"Casual","milestone":"1 hours","icon":"https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_time_casual.png"},
           {"id":"game_time_2","name":"Recreational","milestone":"5 hours","icon":"https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_time_recreational.png"},
           {"id":"game_time_3","name":"Dedicated","milestone":"20 hours","icon":"https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_time_dedicated.png"},
@@ -455,9 +449,7 @@ jobs:
           ]
           },
           {
-          "id": "game_variety",
-          "label": "Game Variety",
-          "tiers": [
+          "id": "game_variety", "label": "Game Variety", "tiers": [
           {"id":"game_variety_1","name":"Sampler","milestone":"2 games","icon":"https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_variety_sampler.png"},
           {"id":"game_variety_2","name":"Dabbler","milestone":"5 games","icon":"https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_variety_dabbler.png"},
           {"id":"game_variety_3","name":"Enthusiast","milestone":"10 games","icon":"https://raw.githubusercontent.com/dev-hoehle/discord-badges/b97b49091bb08175ae56a11bf4f4a42d52d12380/png/game_variety_enthusiast.png"},
@@ -2712,16 +2704,19 @@ jobs:
                   const styledName = (findByProps("AVERAGE_FONT_WIDTH_RATIO") as any)?.default;
                   const applyFamily = (_: any, element: any) => {
                       const p = element?.props;
-                      const name = p?.name ?? p?.displayName ?? p?.text ?? p?.children;
+                      const name = p?.userName ?? p?.name ?? p?.displayName ?? p?.text ?? p?.children;
                       if (typeof name !== "string" || !name) return;
                       const id = p.userId ?? p.user?.id;
                       const own = id ? isCurrentUser(id) : name === (preview.displayName || realCurrentUser?.globalName || realCurrentUser?.username);
                       const style = own && preview.enabled ? preview.displayNameStyles : p.displayNameStyles;
-                      const family = localFamily(style);
-                      if (!family) return;
-                      return createElement(Text, { key: element.key, numberOfLines: 1, onPress: p.onPress,
-                          variant: "heading-xl/bold", color: "text-normal", style: p.style },
-                          createElement(LocalNameText, { style: { fontFamily: family, fontWeight: "normal" } }, name));
+                      if ((style?.effectId ?? style?.effect_id ?? 1) > 1) return;
+                      const fontFamily = localFamily(style);
+                      if (!fontFamily) return;
+                      const ink = style?.colors?.[0];
+                      const color = typeof ink === "number" ? "#" + (ink & 0xffffff).toString(16).padStart(6, "0") : undefined;
+                      return createElement(Text, { key: element.key, numberOfLines: p.lineClamp ?? 1, onPress: p.onPress,
+                          variant: p.variant || "heading-xl/bold", color: "text-normal", style: [p.containerStyle, p.style] },
+                          createElement(LocalNameText, { style: { fontFamily, color, fontWeight: "normal" } }, name));
                   };
                   if (styledName) onJsxCreate(styledName, applyFamily);
                   onJsxCreate("UsernameWithEffects", applyFamily);
@@ -4440,15 +4435,21 @@ jobs:
               const family = localFamily(styles);
               const color = "#" + ink.toString(16).padStart(6, "0");
               const effect = nativeNameStyleOptions("effectId").find(o=>o.value===styles?.effectId)?.label || "Solid";
-              const palette = (styles?.colors || []).map((v:number)=>"#"+(v&0xffffff).toString(16).padStart(6,"0"));
-              const chars = Array.from(String(name));
-              const gradient = /gradient|rainbow/i.test(effect) && palette.length > 1;
-              const glow = /neon|glow/i.test(effect) ? {textShadowColor:palette[1] || color,textShadowRadius:6,textShadowOffset:{width:0,height:0}} : {};
-              const sample = <LocalNameText numberOfLines={1} style={{fontFamily: family || undefined,fontWeight:"normal",fontSize:compact?19:24,lineHeight:compact?26:34,color,...glow}}>{gradient ? chars.map((ch,i)=><LocalNameText key={i} style={{color:palette[Math.round(i*(palette.length-1)/Math.max(1,chars.length-1))]}}>{ch}</LocalNameText>) : name}</LocalNameText>;
+              const NativeName = (findByProps("AVERAGE_FONT_WIDTH_RATIO") as any)?.default;
+              const userId = currentUserId || realCurrentUser?.id;
+              const hasEffect = (styles?.effectId ?? 1) > 1;
+              // The renderer reads the same applied account style as Discord's profile header.
+              const useNative = hasEffect && NativeName && userId && preview.enabled;
+              const sample = useNative
+                  ? <NamePreviewBoundary name={name} key={JSON.stringify(styles)}>
+                      <NativeName userId={userId} userName={name} defaultColor={color} lineClamp={1}
+                          variant={compact ? "heading-lg/bold" : "heading-xl/bold"} />
+                  </NamePreviewBoundary>
+                  : <LocalNameText numberOfLines={1} style={{fontFamily:family,fontSize:compact?19:24,color}}>{name}</LocalNameText>;
               if (compact && styles) return <View style={{alignSelf:"flex-start",flexShrink:1,borderRadius:8,paddingHorizontal:6,backgroundColor:lum > 0.179 ? "#101D30" : "#F6FAFF"}}>{sample}</View>;
               const font = nativeNameStyleOptions("fontId").find(o => o.value === (styles?.fontId ?? 11))?.label || "Default";
               return <View style={{gap:6}}>
-                  <Text variant="text-xs/medium" color="text-muted">Preview · {font} · {effect}{!family && styles?.fontId && styles.fontId !== 11 ? " (system preview)" : ""}</Text>
+                  <Text variant="text-xs/medium" color="text-muted">Preview · {font} · {effect}{!useNative && hasEffect ? " (effect preview unavailable)" : !useNative && !family && styles?.fontId && styles.fontId !== 11 ? " (system font)" : ""}</Text>
                   <View style={{backgroundColor:lum > 0.179 ? "#101D30" : "#F6FAFF",padding:12,borderRadius:12}}>{sample}</View>
               </View>;
           }
@@ -4459,8 +4460,7 @@ jobs:
               const [selected, setSelected] = useState(original || { fontId: 11, effectId: 1, colors: [0xffffff] });
               const [query, setQuery] = useState("");
               const options = nativeNameStyleOptions(field).filter(option => option.label.toLowerCase().includes(query.trim().toLowerCase()));
-              const NativeName = (findByProps("AVERAGE_FONT_WIDTH_RATIO") as any)?.default;
-              const name = preview.displayName || preview.username || realCurrentUser?.globalName || realCurrentUser?.username || "Your name";
+              const name = preview.displayName || realCurrentUser?.globalName || realCurrentUser?.username || "Your name";
               return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 12 }}>
                   <NameStylePreview styles={selected} />
                   <Button text="Undo changes" variant="secondary" onPress={() => {
@@ -4473,8 +4473,12 @@ jobs:
                   {!options.length ? <Text variant="text-sm/normal" color="text-muted">No matching styles.</Text> : null}
                   {options.map(option => {
                       const style = { fontId: 11, effectId: 1, colors: [0xffffff], ...selected, [field]: option.value };
+                      const family = field === "fontId" ? localFamily(style) : undefined;
                       return <View key={option.value} style={{ borderRadius: 12, borderWidth: selected[field] === option.value ? 2 : 0, borderColor: "#5865f2", overflow: "hidden" }}>
-                          <TableRow label={option.label} onPress={() => { setSelected(style); onSelect(style); }} trailing={NativeName && localFamily(style) ? <Text color="text-normal" variant="text-lg/normal" numberOfLines={1}><LocalNameText style={{ fontFamily: localFamily(style), fontSize: 18 }}>{name}</LocalNameText></Text> : NativeName ? <NamePreviewBoundary name={name} key={JSON.stringify(style)}><NativeName name={name} displayName={name} children={name} username={name} text={name} displayNameStyles={style} fontId={style.fontId} effectId={style.effectId} colors={style.colors} /></NamePreviewBoundary> : undefined} />
+                          <TableRow label={option.label} onPress={() => { setSelected(style); onSelect(style); }}
+                              trailing={family ? <Text color="text-normal" variant="text-lg/normal" numberOfLines={1}>
+                                  <LocalNameText style={{ fontFamily: family, fontSize: 18 }}>{name}</LocalNameText>
+                              </Text> : undefined} />
                       </View>;
                   })}
               </ScrollView>;
@@ -5454,9 +5458,9 @@ jobs:
                                       <View style={{ gap: 12 }}>
                                           <K.PickRow label="Font" value={nativeNameStyleOptions("fontId").find(option => option.value === (preview.displayNameStyles?.fontId ?? 11))?.label || "Default"} onPress={() => chooseNameStyle("fontId")} />
                                           <K.PickRow label="Effect" value={nativeNameStyleOptions("effectId").find(option => option.value === (preview.displayNameStyles?.effectId ?? 0))?.label || "None"} onPress={() => chooseNameStyle("effectId")} />
-                                          {[0, 1, 2].slice(0, Math.max(1, Math.min(3, Number((findByProps("getEffectColorCount") as any)?.getEffectColorCount?.(preview.displayNameStyles?.effectId ?? 0)) || 1))).map(index => {
+                                          {Array.from({ length: Math.max(1, Math.min(5, Number((findByProps("getEffectColorCount") as any)?.getEffectColorCount?.(preview.displayNameStyles?.effectId ?? 1)) || 1)) }, (_, index) => {
                                           const value = `#${(preview.displayNameStyles?.colors[index] ?? 0xffffff).toString(16).padStart(6, "0")}`;
-                                          const apply = (color: string) => { const style = preview.displayNameStyles || { fontId: 11, effectId: 1, colors: [0xffffff] }; const colors = [0, 1, 2].map(i => style.colors[i] ?? style.colors[0] ?? 0xffffff); colors[index] = parseInt(color.replace("#", ""), 16); update("displayNameStyles", { ...style, colors }, true); };
+                                          const apply = (color: string) => { const style = preview.displayNameStyles || { fontId: 11, effectId: 1, colors: [0xffffff] }; const colors = [...style.colors]; while (colors.length <= index) colors.push(colors[0] ?? 0xffffff); colors[index] = parseInt(color.replace("#", ""), 16); update("displayNameStyles", { ...style, colors }, true); };
                                           return <ProfileSwatches key={`name-color-${index}`} label={index === 0 ? "Name Color" : `Gradient Color ${index+1}`} value={value} onSelect={apply} onOpen={() => navigation.push("PUPU_CUSTOM_PAGE", { title: `Display Name Color ${index + 1}`, render: () => <CustomColorPicker title={`Display Name Color ${index + 1}`} initialColor={value} onApply={color => { apply(color); navigation.goBack(); }} /> })} />;
                                       })}
                                       </View>

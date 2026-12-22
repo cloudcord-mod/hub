@@ -31,6 +31,7 @@ for (const field of ["fontId", "effectId"]) {
     const components = [];
     const ctx = {
         field, preview: {displayName: "Profile test"},
+        localFamily: () => "CCBangers", LocalNameText: "NativeText",
         useState: value => [typeof value === "function" ? value() : value, () => {}],
         require(path) {
             assert.equal(path, "@core/ui/settings/components/ProfileStudio");
