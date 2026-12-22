@@ -27,6 +27,7 @@ interface AddonPageProps<T extends object, I = any> {
     searchCommands?: (items: readonly T[], query: string) => readonly T[];
     getItemKey?: (item: T) => string;
     defaultSort?: string;
+    featuredKey?: string;
     sortOptions?: Record<string, (a: T, b: T) => number>;
     wideFilters?: boolean;
     filterOptions?: Record<string, (item: T) => boolean>;
@@ -184,6 +185,10 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
         return sortFn ? matches.sort((a, b) => sortFn(a.obj, b.obj)) : matches;
     }, [items, props.searchKeywords, sortFn, query, commandSearch]);
 
+    // Pin only a matching result, after filters. Preserve explicit sorts and search relevance.
+    const featured = props.featuredKey && !query && (!sort || sort === props.defaultSort)
+        ? results.find(row => props.getItemKey?.(row.obj) === props.featuredKey) : undefined;
+    const rows = featured ? results.filter(row => row !== featured) : results;
     const getItemKey = props.getItemKey;
     const keyExtractor = useCallback(({ obj }: { obj: T }, index: number) =>
         getItemKey?.(obj) ?? String(index), [getItemKey]);
@@ -277,12 +282,12 @@ export default function AddonPage<T extends object>({ CardComponent, ...props }:
             <View style={{ flex: 1 }}><CloudSky />
             <View style={{ flex: 1, alignSelf: "center", width: "100%", maxWidth: 840 }}>
             <FlashList
-                data={results}
+                data={rows}
                 extraData={search}
                 keyExtractor={getItemKey ? keyExtractor : undefined}
                 keyboardShouldPersistTaps="handled"
                 estimatedItemSize={136}
-                ListHeaderComponent={<>{headerElement}{props.ListHeaderComponent && <props.ListHeaderComponent {...props.listHeaderProps} query={query} status={status} filter={filter} hasResults={results.length > 0} />}</>}
+                ListHeaderComponent={<>{headerElement}{props.ListHeaderComponent && <props.ListHeaderComponent {...props.listHeaderProps} featured={featured ? <CardComponent item={featured.obj} result={featured as Fuzzysort.KeysResult<T>} /> : null} query={query} status={status} filter={filter} hasResults={results.length > 0} />}</>}
                 ListEmptyComponent={props.headerHandlesEmpty ? null : () => <View style={{ gap: 12, padding: 12, alignItems: "center" }}>
                     <Image source={findAssetId("devices_not_found")!} />
                     <Text variant="text-lg/semibold" color="text-default">

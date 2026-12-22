@@ -37,7 +37,7 @@ function Title() {
     </Text>
   ));
 
-  const icon = findAssetId(plugin.icon && !/cloud/i.test(plugin.icon) ? plugin.icon : "PuzzlePieceIcon") || findAssetId("AppsIcon");
+  const icon = plugin.id === "cloudcord.fakeprofile" ? findAssetId("UserIcon") : findAssetId(plugin.icon && !/cloud/i.test(plugin.icon) ? plugin.icon : "PuzzlePieceIcon") || findAssetId("AppsIcon");
 
   const textNode = (
     <Text numberOfLines={1} variant="heading-lg/semibold">
@@ -65,7 +65,7 @@ function Authors() {
     </Text>
   ));
 
-  const badges = plugin.getBadges();
+  const badges = plugin.id === "cloudcord.fakeprofile" ? [] : plugin.getBadges();
   const authorText =
     highlightedNode?.length
       ? highlightedNode

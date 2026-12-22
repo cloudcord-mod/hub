@@ -275,13 +275,13 @@ function CloudCordPlugins({ query, status, filter, hasResults }: ToolView) {
   return cards.length ? <View style={{ gap: 12, paddingTop: 6, paddingBottom: hasResults ? 12 : 0 }}>{cards}</View> : null;
 }
 
-function PluginSetup({ items, ...view }: ToolView & { items: PluginRow[] }) {
+function PluginSetup({ items, featured, ...view }: ToolView & { items: PluginRow[]; featured?: React.ReactNode }) {
   const [expanded, setExpanded] = useState(false);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   if (view.query.trim()) return <CloudCordPlugins {...view} />;
   const configurable = items.filter((item): item is UnifiedPluginModel => !("source" in item) && !isCorePlugin(item.id));
-  return <Stack spacing={8}>
+  return <Stack spacing={12}>
     <AddonActions kind="plugin" />
     <Stack style={{ paddingVertical: 8 }}>
       <Button text="Share or apply plugin setup" variant="tertiary" onPress={() => setExpanded(value => !value)} />
@@ -322,6 +322,7 @@ function PluginSetup({ items, ...view }: ToolView & { items: PluginRow[] }) {
     }} />
     </>}
     <PackageList />
+    {featured}
     <CloudCordPlugins {...view} />
   </Stack>;
 }
@@ -336,6 +337,7 @@ function PluginPage(props: PluginPageProps) {
       isEnabled={isPluginRowEnabled}
       importFile={importFile}
       defaultSort="Recommended"
+      featuredKey="native:cloudcord.fakeprofile"
       headerHandlesEmpty
       ListHeaderComponent={PluginSetup}
       listHeaderProps={{ items }}

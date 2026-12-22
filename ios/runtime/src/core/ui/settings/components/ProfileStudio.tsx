@@ -107,8 +107,8 @@ function StudioDecoration({ uri, fallback, size, inset }: { uri?: string; fallba
 }
 
 /** Hero header: banner, avatar, names, the main switch and preview buttons. */
-export function StudioHero({ name, username, avatar, fallbackAvatar, banner, fallbackBanner, accent, status, enabled, onToggle, syncLabel, onPreview, quickLook, onQuickLook }: {
-    name: string; username: string; avatar?: string; fallbackAvatar?: string; banner?: string; fallbackBanner?: string; accent?: string; status?: string;
+export function StudioHero({ styledName, name, username, avatar, fallbackAvatar, banner, fallbackBanner, accent, status, enabled, onToggle, syncLabel, onPreview, quickLook, onQuickLook }: {
+    styledName?: ReactNode; name: string; username: string; avatar?: string; fallbackAvatar?: string; banner?: string; fallbackBanner?: string; accent?: string; status?: string;
     enabled: boolean; onToggle: () => void; syncLabel: string; onPreview: () => void; quickLook: boolean; onQuickLook: () => void;
 }) {
     const tint = accent || C.raised();
@@ -129,7 +129,7 @@ export function StudioHero({ name, username, avatar, fallbackAvatar, banner, fal
                     <StudioPresence status={status} borderColor={C.panel()} bottom={2} />
                 </View>
                 <View style={{ flex: 1, paddingBottom: 4 }}>
-                    <Text variant="heading-lg/extrabold" numberOfLines={1} style={{ color: C.text() }}>{name}</Text>
+                    {styledName ?? (<Text variant="heading-lg/extrabold" numberOfLines={1} style={{ color: C.text() }}>{name}</Text>)}
                     <Text variant="text-sm/medium" numberOfLines={1} style={{ color: C.muted() }}>@{username}</Text>
                 </View>
             </View>
@@ -143,7 +143,7 @@ export function StudioHero({ name, username, avatar, fallbackAvatar, banner, fal
             </Pressable>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: GAP.sm }}>
                 <Action label="Preview in Discord" onPress={onPreview} primary grow />
-                <Action label={quickLook ? "Hide live preview" : "Live preview"} onPress={onQuickLook} grow />
+                <Action label={quickLook ? "Back to editing" : "Live preview"} onPress={onQuickLook} grow />
             </View>
         </View>
     </View>;
@@ -444,8 +444,8 @@ function PreviewCosmetics({ frame, effect }: { frame?: string; effect?: string }
 }
 
 /** A quick look at the edits; Discord draws the real profile, frames and effects included. */
-export function PreviewCard({ name, username, pronouns, avatar, fallbackAvatar, banner, fallbackBanner, primary, accent, bannerColor, decoration, fallbackDecoration, nameplate, tagText, tagIcon, status, customStatus, activity, bio, frame, effect, badges = [], officialBadgeIcon }: {
-    name: string; username: string; pronouns?: string; avatar?: string; fallbackAvatar?: string; banner?: string; fallbackBanner?: string; primary?: string; accent?: string; bannerColor?: string; decoration?: string; fallbackDecoration?: string; nameplate?: string;
+export function PreviewCard({ styledName, name, username, pronouns, avatar, fallbackAvatar, banner, fallbackBanner, primary, accent, bannerColor, decoration, fallbackDecoration, nameplate, tagText, tagIcon, status, customStatus, activity, bio, frame, effect, badges = [], officialBadgeIcon }: {
+    styledName?: ReactNode; name: string; username: string; pronouns?: string; avatar?: string; fallbackAvatar?: string; banner?: string; fallbackBanner?: string; primary?: string; accent?: string; bannerColor?: string; decoration?: string; fallbackDecoration?: string; nameplate?: string;
     tagText?: string; tagIcon?: string; status?: string; customStatus?: string; activity?: { verb: string; name: string; details?: string } | null; bio?: string; frame?: string; effect?: string;
     badges?: string[]; officialBadgeIcon?: string;
 }) {
@@ -466,12 +466,12 @@ export function PreviewCard({ name, username, pronouns, avatar, fallbackAvatar, 
             </View>
             <View style={{ flex: 1, gap: 4 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6 }}>
-                    <Text variant="text-md/bold" numberOfLines={1} style={{ flexShrink: 1, color: C.text() }}>{name}</Text>
+                    {styledName ?? (<Text variant="text-md/bold" numberOfLines={1} style={{ flexShrink: 1, color: C.text() }}>{name}</Text>)}
                     {tagText ? <PreviewTag label={tagText} icon={tagIcon} /> : null}
                 </View>
                 <Text variant="text-sm/medium" style={{ color: C.muted() }}>Hey! This is how your profile looks in chat.</Text>
             </View>
-        </View> : layout === "Popout" ? <DiscordProfileCard name={name} username={username} pronouns={pronouns} avatar={avatar} fallbackAvatar={fallbackAvatar} banner={banner} fallbackBanner={fallbackBanner} primary={primary} secondary={accent} bannerColor={bannerColor}
+        </View> : layout === "Popout" ? <DiscordProfileCard styledName={styledName} name={name} username={username} pronouns={pronouns} avatar={avatar} fallbackAvatar={fallbackAvatar} banner={banner} fallbackBanner={fallbackBanner} primary={primary} secondary={accent} bannerColor={bannerColor}
             decoration={decoration} fallbackDecoration={fallbackDecoration} nameplate={nameplate} status={status} customStatus={customStatus} bio={bio} activity={activity} tagText={tagText} tagIcon={tagIcon} badges={badges} officialBadgeIcon={officialBadgeIcon} frame={frame} effect={effect} /> : <View style={{ borderRadius: R.lg, padding: 3, backgroundColor: edge }}>
             {primary && accent && accent !== primary ? <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "55%", borderBottomLeftRadius: R.lg, borderBottomRightRadius: R.lg, backgroundColor: accent }} /> : null}
             <View style={{ height: 88, borderTopLeftRadius: R.lg - 3, borderTopRightRadius: R.lg - 3, overflow: "hidden", backgroundColor: bannerColor || primary || C.raised() }}>
@@ -487,7 +487,7 @@ export function PreviewCard({ name, username, pronouns, avatar, fallbackAvatar, 
                 </View>
                 <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6, borderRadius: 8, overflow: "hidden", paddingVertical: 2 }}>
                     {nameplate ? <PreviewNameplate uri={nameplate} /> : null}
-                    <Text variant="heading-lg/bold" numberOfLines={1} style={{ flexShrink: 1, color: C.text() }}>{name}</Text>
+                    {styledName ?? (<Text variant="heading-lg/bold" numberOfLines={1} style={{ flexShrink: 1, color: C.text() }}>{name}</Text>)}
                     {tagText ? <PreviewTag label={tagText} icon={tagIcon} /> : null}
                 </View>
                 <Text variant="text-sm/medium" numberOfLines={1} style={{ color: C.muted() }}>@{username}{pronouns ? ` · ${pronouns}` : ""}</Text>
@@ -521,8 +521,8 @@ export { Input as DiscordInput };
 
 
 /** A card drawn like Discord's profile popout: banner, ringed avatar, badge pill, names, status and bio. */
-export function DiscordProfileCard({ name, username, pronouns, avatar, fallbackAvatar, banner, fallbackBanner, primary, secondary, bannerColor, decoration, fallbackDecoration, nameplate, status, customStatus, bio, activity, tagText, tagIcon, frame, effect, badges = [], officialBadgeIcon }: {
-    name: string; username: string; pronouns?: string; avatar?: string; fallbackAvatar?: string; banner?: string; fallbackBanner?: string; primary?: string; secondary?: string; bannerColor?: string; decoration?: string; fallbackDecoration?: string; nameplate?: string; status?: string;
+export function DiscordProfileCard({ styledName, name, username, pronouns, avatar, fallbackAvatar, banner, fallbackBanner, primary, secondary, bannerColor, decoration, fallbackDecoration, nameplate, status, customStatus, bio, activity, tagText, tagIcon, frame, effect, badges = [], officialBadgeIcon }: {
+    styledName?: ReactNode; name: string; username: string; pronouns?: string; avatar?: string; fallbackAvatar?: string; banner?: string; fallbackBanner?: string; primary?: string; secondary?: string; bannerColor?: string; decoration?: string; fallbackDecoration?: string; nameplate?: string; status?: string;
     customStatus?: string; bio?: string; activity?: { verb: string; name: string; details?: string } | null; tagText?: string; tagIcon?: string; badges?: string[]; officialBadgeIcon?: string;
     frame?: string; effect?: string;
 }) {
@@ -549,7 +549,7 @@ export function DiscordProfileCard({ name, username, pronouns, avatar, fallbackA
         <View style={{ paddingHorizontal: 14, paddingBottom: 14, paddingTop: badges.length ? 22 : 46, gap: 10 }}>
             <View style={{ gap: 2, borderRadius: 8, overflow: "hidden" }}>
                 {nameplate ? <PreviewNameplate uri={nameplate} /> : null}
-                <Text variant="heading-lg/extrabold" numberOfLines={1} style={{ color: colors.text }}>{name}</Text>
+                {styledName ?? (<Text variant="heading-lg/extrabold" numberOfLines={1} style={{ color: colors.text }}>{name}</Text>)}
                 <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 4 }}>
                     <Text variant="text-sm/medium" numberOfLines={1} style={{ flexShrink: 1, color: colors.text }}>{username}</Text>
                     {tagText ? <PreviewTag label={tagText} icon={tagIcon} /> : null}

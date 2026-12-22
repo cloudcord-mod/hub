@@ -4630,7 +4630,7 @@ jobs:
               return Array.from(choices, ([value, label]) => ({ value, label }));
           }
 
-          function NameStylePreview({ styles = preview.displayNameStyles || null }: { styles?: PreviewSettings["displayNameStyles"] }) {
+          function NameStylePreview({ compact, styles = preview.displayNameStyles || null }: { compact?: boolean; styles?: PreviewSettings["displayNameStyles"] }) {
               const NativeName = (findByProps("AVERAGE_FONT_WIDTH_RATIO") as any)?.default;
               const name = preview.displayName || preview.username || realCurrentUser?.globalName || realCurrentUser?.username || "Your name";
               const ink = (styles?.colors?.[0] ?? 0xffffff) & 0xffffff;
@@ -4638,16 +4638,14 @@ jobs:
                   const c = ((ink >> shift) & 255) / 255;
                   return sum + [0.2126, 0.7152, 0.0722][i] * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
               }, 0);
-              return <View style={{ padding: 16, borderRadius: 12, gap: 8 }}>
-                  <Text variant="text-xs/bold" color="text-muted">PREVIEW</Text>
-                  <View style={{ backgroundColor: lum > 0.179 ? "#000000" : "#ffffff", padding: 14, borderRadius: 12 }}><NamePreviewBoundary name={name} key={JSON.stringify(styles)}>
-                      {localFamily(styles) ? <Text color="text-normal" variant="heading-xl/bold"><LocalNameText style={{ fontFamily: localFamily(styles), color: "#" + ink.toString(16).padStart(6, "0"), fontSize: 24 }}>{name}</LocalNameText></Text> : NativeName ? <NativeName name={name} displayName={name} children={name} username={name} text={name} displayNameStyles={styles} fontId={styles?.fontId} effectId={styles?.effectId} colors={styles?.colors} style={{ fontSize: 24, lineHeight: 32, color: "#ffffff" }} /> : <Text variant="heading-lg/bold" color="text-normal">{name}</Text>}
-                  </NamePreviewBoundary></View>
-                  <Text variant="text-xs/normal" color="text-muted">{nativeNameStyleOptions("fontId").find(o => o.value === (styles?.fontId ?? 11))?.label || "Default"}</Text>
-                  <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>{(styles?.colors?.length ? styles.colors : [ink]).map((c,i) => {
-                      const hex = "#" + (c & 0xffffff).toString(16).padStart(6,"0");
-                      return <View key={i} style={{ flexDirection:"row",alignItems:"center",gap:5 }}><View style={{ width:22,height:22,borderRadius:11,backgroundColor:hex,borderWidth:1,borderColor:"#939cac" }}/></View>;
-                  })}</View><Text variant="text-xs/normal" color="text-muted">Shown in profiles and message author names.</Text>
+              const sample = <NamePreviewBoundary name={name} key={JSON.stringify(styles)}>
+                      {localFamily(styles) ? <Text color="text-normal" variant="heading-xl/bold"><LocalNameText numberOfLines={1} style={{ fontFamily: localFamily(styles), color: "#" + ink.toString(16).padStart(6, "0"), fontSize: 24 }}>{name}</LocalNameText></Text> : NativeName ? <NativeName name={name} displayName={name} children={name} username={name} text={name} displayNameStyles={styles} fontId={styles?.fontId} effectId={styles?.effectId} colors={styles?.colors} style={{ fontSize: 24, lineHeight: 32, color: "#" + ink.toString(16).padStart(6, "0") }} /> : <Text variant="heading-lg/bold" numberOfLines={1} style={{color: "#" + ink.toString(16).padStart(6, "0")}}>{name}</Text>}
+                  </NamePreviewBoundary>;
+              if (compact && styles) return <View style={{flexShrink:1,overflow:"hidden"}}>{sample}</View>;
+              const font = nativeNameStyleOptions("fontId").find(o => o.value === (styles?.fontId ?? 11))?.label || "Default";
+              return <View style={{gap:6}}>
+                  <Text variant="text-xs/medium" color="text-muted">Name preview · {font}</Text>
+                  <View style={{backgroundColor:lum > 0.179 ? "#101D30" : "#F6FAFF",padding:12,borderRadius:12}}>{sample}</View>
               </View>;
           }
 
@@ -5584,19 +5582,20 @@ jobs:
                   && syncLabel !== "Syncing…" && syncLabel !== "Retry scheduled");
               return (
                   <View style={{ flex: 1 }}><K.CloudSky />
-                  <ScrollView style={{ flex: 1, width: "100%" }} contentContainerStyle={{ width: "100%", maxWidth: 960, alignSelf: "center", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
-                      <View style={{ width: "100%", gap: 14 }}>
-                          <K.StudioHero {...appearance} accent={appearance.bannerColor}
+                  <ScrollView style={{ flex: 1, width: "100%" }} contentContainerStyle={{ width: "100%", maxWidth: 960, alignSelf: "center", paddingHorizontal: 12, paddingTop: 12, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+                      <View style={{ width: "100%", gap: 12 }}>
+                          {!showPreview && <K.StudioHero {...appearance} styledName={preview.displayNameStyles ? <NameStylePreview compact /> : undefined} accent={appearance.bannerColor}
                               enabled={preview.enabled} onToggle={() => update("enabled", !preview.enabled, true)} syncLabel={syncLabel}
-                              onPreview={openPreview} quickLook={showPreview} onQuickLook={() => setShowPreview(!showPreview)} />
-                          {showPreview ? <Card><View style={{ padding: 16 }}>
-                              <K.PreviewCard {...appearance}
+                              onPreview={openPreview} quickLook={showPreview} onQuickLook={() => setShowPreview(true)} />}
+                          {showPreview ? <View style={{gap:10}}>
+                              <ActionButton muted label="Back to editing" onPress={()=>setShowPreview(false)} />
+                              <K.PreviewCard {...appearance} styledName={preview.displayNameStyles ? <NameStylePreview compact /> : undefined}
                                   customStatus={preview.customStatus ? `${preview.customStatus.emoji || ""} ${preview.customStatus.text || ""}`.trim() : undefined}
                                   activity={preview.customActivity ? { verb: ACTIVITY_TYPES.find(type => type.value === preview.customActivity?.type)?.label || "", name: preview.customActivity.name, details: preview.customActivity.details } : null}
                                   badges={studioBadgeIcons(preview)} officialBadgeIcon={CLOUDCORD_BADGE_ICON}
                                   frame={preview.profileFrame ? catalog?.frames.find(item => item.skuId === preview.profileFrame?.skuId)?.label || "Selected" : undefined}
                                   effect={preview.profileEffect ? catalog?.effects.find(item => item.skuId === preview.profileEffect?.skuId)?.title || "Selected" : undefined} />
-                          </View></Card> : null}
+                          </View> : null}
                           <View style={{gap:6}}>
                               <Pressable accessibilityRole="button" accessibilityState={{expanded:choosing}} accessibilityLabel={"Change section, "+section[1]} onPress={()=>setChoosing(!choosing)} style={{backgroundColor:"#BBDFFF",borderRadius:16,padding:15,flexDirection:"row",alignItems:"center",gap:10}}>
                                   <Text variant="heading-md/semibold" style={{color:"#122D48",flex:1}}>{section[1]}</Text>
@@ -5610,7 +5609,7 @@ jobs:
                           </View>
                           {section[0] === "profile" ? <>
                           <Card border="strong">
-                              <View style={{ padding: 16, gap: 24 }}>
+                              <View style={{ padding: 0, gap: 18 }}>
                                   <K.Section title="Names">
                                       <K.Field label="Display name"><TextInput defaultValue={preview.displayName} placeholder={realCurrentUser?.globalName || "Display name"} maxLength={32} onChangeText={value => update("displayName", value)} placeholderTextColor="#777" /></K.Field>
                                       <K.Field label="Username"><TextInput defaultValue={preview.username} placeholder={realCurrentUser?.username || "username"} maxLength={32} autoCapitalize="none" autoCorrect={false} onChangeText={value => update("username", value)} placeholderTextColor="#777" /></K.Field>
@@ -5649,7 +5648,7 @@ jobs:
                           </View></Card>
                           </> : null}
                           {section[0] === "pictures" ? <>
-                          <Card border="strong"><View style={{padding:16,gap:24}}>
+                          <Card border="strong"><View style={{padding:0,gap:18}}>
                                   <K.Section title="Pictures" description="Shown on your profile, in chat and in member lists for CloudCord users.">
                                       <MediaEditor label="Profile picture" field="avatarMedia" />
                                       <MediaEditor label="Banner" field="bannerMedia" banner />
@@ -5694,7 +5693,7 @@ jobs:
                           </> : null}
 
                           {activeTab === "cosmetics" ? <Card border="strong">
-                              <View style={{ padding: 16, gap: 24 }}>
+                              <View style={{ padding: 0, gap: 18 }}>
                                   <K.Section title="Avatar decoration" description="The frame around your profile picture.">
                                       <K.CurrentRow label={preview.avatarDecoration ? decorations.find(item => item.uri === preview.avatarDecoration)?.label || "Decoration" : null} image={preview.avatarDecoration || undefined} onRemove={() => { update("avatarDecoration", "", true); update("avatarDecorationSku", "", true); }} />
                                   {archiveAssets.size ? <ToggleRow label="Archived decorations" subLabel="Browse the bundled collection, including older designs" value={archivedOnly} onPress={() => setArchivedOnly(!archivedOnly)} /> : null}
@@ -5727,7 +5726,7 @@ jobs:
                           </Card> : null}
                           {section[0] === "activity" ? <>
                           <Card border="strong">
-                              <View style={{ padding: 16, gap: 24 }}>
+                              <View style={{ padding: 0, gap: 18 }}>
                                   <K.Section title="Status" description="Seen by people using CloudCord. Only changes how you look while you're actually online.">
                                       <K.Chips value={preview.presenceStatus || ""} onChange={value => update("presenceStatus", value || null, true)} options={[{ value: "", label: "Real status" }, ...PRESENCE_STATUSES.map(value => ({ value, label: ({ online: "Online", idle: "Idle", dnd: "Do Not Disturb", invisible: "Invisible" } as Record<string, string>)[value], dot: ({ online: "#23a55a", idle: "#f0b232", dnd: "#f23f43", invisible: "#80848e" } as Record<string, string>)[value] }))]} />
                                   </K.Section>
@@ -5749,7 +5748,7 @@ jobs:
                           </> : null}
                           {section[0] === "badges" ? <>
                           <Card border="strong">
-                              <View style={{ padding: 16, gap: 24 }}>
+                              <View style={{ padding: 0, gap: 18 }}>
                                   <K.Section title="Dates" description="Leave empty to use your real dates.">
                                       <DateInput label="Account created" value={preview.createdAt} onSave={value => update("createdAt", value, true)} />
                                       <DateInput label="Member since" value={preview.signupDate} onSave={value => update("signupDate", value, true)} />
@@ -5757,7 +5756,7 @@ jobs:
                               </View>
                           </Card>
                           <Card border="strong">
-                              <View style={{ padding: 16, gap: 24 }}>
+                              <View style={{ padding: 0, gap: 18 }}>
                                   <K.Section title="Badges" description="Pick as many as you like.">
                                       <ToggleRow label="Use only selected badges" subLabel="Turn off to include your Discord badges too" value={preview.replaceBadges} onPress={() => update("replaceBadges", !preview.replaceBadges, true)} />
                                       <ToggleRow label="Require sync for CloudCord badges" subLabel="Turn off to keep CloudCord badges visible on this device without sync" value={preview.hideBadgesWhenSyncOff === true} onPress={() => update("hideBadgesWhenSyncOff", !preview.hideBadgesWhenSyncOff, true)} />
@@ -5858,7 +5857,7 @@ jobs:
                           </Card>
                           </> : null}
                           {section[0] === "social" ? <>
-                          <Card border="strong"><View style={{ padding: 16, gap: 12 }}>
+                          <Card border="strong"><View style={{ padding: 0, gap: 12 }}>
                               <K.Section title="Contact preview" description="Only visible here. Clears when you close the editor.">
                                   <K.Field label="Email"><TextInput value={contact.email} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" placeholder="name@example.com" maxLength={254} onChangeText={email => setContact(old => ({ ...old, email }))} /></K.Field>
                                   <K.Field label="Phone"><TextInput value={contact.phone} keyboardType="phone-pad" placeholder="+1 555 0100" maxLength={32} onChangeText={phone => setContact(old => ({ ...old, phone }))} /></K.Field>
@@ -5941,7 +5940,7 @@ jobs:
                           </> : null}
                           {section[0] === "sync" ? <>
           <Card border="strong">
-                              <View style={{ padding: 16, gap: 12 }}>
+                              <View style={{ padding: 0, gap: 12 }}>
                                   <ActionButton label="Apply preview" onPress={() => { diagnostics.last = "Preview refreshed"; refreshPreview(); redraw(); }} />
                                   <ToggleRow label="Keep this profile on this device only" value={Boolean(rootSettings.fakeProfileLocalOnly)} onPress={() => {
                                       const value = !rootSettings.fakeProfileLocalOnly;
