@@ -60256,7 +60256,8 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     StudioTitle: () => StudioTitle,
     Switch: () => Switch,
     TableRow: () => TableRow2,
-    Toggle: () => Toggle
+    Toggle: () => Toggle,
+    pickerRamps: () => pickerRamps
   });
   function isLightTheme() {
     try {
@@ -61448,7 +61449,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       cells.push(cell(keyOf(item2), labelOf2(item2), imageOf(item2), isSelected(item2), () => onPick(item2)));
     };
     var [query, setQuery] = (0, import_react8.useState)("");
-    var [limit, setLimit] = (0, import_react8.useState)(18);
+    var [limit, setLimit] = (0, import_react8.useState)(6);
     var needle = query.trim().toLowerCase();
     var filtered = (0, import_react8.useMemo)(() => needle ? items.filter((item2) => labelOf2(item2).toLowerCase().includes(needle)) : items, [
       items,
@@ -61556,7 +61557,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           autoCorrect: false,
           onChangeText: (value) => {
             setQuery(value);
-            setLimit(18);
+            setLimit(6);
           }
         }),
         /* @__PURE__ */ jsx(import_react_native34.View, {
@@ -61593,7 +61594,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         }) : null,
         limit < filtered.length ? /* @__PURE__ */ jsx(Action, {
           label: `Show more (${filtered.length - limit} left)`,
-          onPress: () => setLimit((value) => value + 18)
+          onPress: () => setLimit((value) => value + 6)
         }) : null
       ]
     });
@@ -62386,7 +62387,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       ]
     });
   }
-  var import_react8, import_react_native34, DARK, LIGHT, palette, C3, R2, GAP, STUDIO_TABS, tabInfo, STATUS_COLORS;
+  var import_react8, import_react_native34, DARK, LIGHT, palette, C3, R2, GAP, STUDIO_TABS, tabInfo, STATUS_COLORS, pickerRamps;
   var init_ProfileStudio = __esm({
     "src/core/ui/settings/components/ProfileStudio.tsx"() {
       "use strict";
@@ -62573,6 +62574,11 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       };
       TableRow2.Icon = RowIcon;
       TableRow2.TrailingText = RowText;
+      pickerRamps = {
+        white: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAABCAYAAAAxWXB3AAAAGElEQVR4nGP8////fwYGhlE8ikcxw8jDABiMAg5RjpwnAAAAAElFTkSuQmCC",
+        black: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAEACAYAAAByPhyYAAABrElEQVR4nBXEYxgVBgAAwJdtW1u2bQ7Ztm3bdgvLtm3btm27vvtxFyQQCASCoKAKpuAKoZAKpdAKo7AKp/CKoIiKpMiKoqiKpuiKoZiKpdiKo7iKp/hKoIRKpMRKoqRKpj/0p5IrhVIqlVIrjdIqndIrgzIqkzIri7Iqm7Irh3Iql3Irj/Iqn/KrgAqqkAqriIqqmIqrhEqqlP7S3/pH/6q0yqisyqm8KqiiKqmyqqiqqqm6aqimaqm26qiu6qm+GqihGqmxmqipmqm5WqilWqm12qit2qm9OqijOqmzuqiruqm7eqineqm3+qiv+qm/BmigBmmwhmiohmm4RmikRmm0xmisxmm8JmiiJmmypug/TdU0TdcM/a+ZmqXZmqO5mqf5WqCFWqTFWqKlWqblWqGVWqXVWqO1Wqf12qCN2qTN2qKt2qbt2qGd2qXd2qO92qf9OqCDOqTDOqKjOqbjOqGTOqXTOqOzOqfzuqCLuqTLuqKruqbruqGbuqXbuqO7uqf7eqCHeqTHeqKneqbneqGXeqXXeqO3eqf3+qCP+qTP+qKv+qbv+qGf+vUb6nuAgeaigT4AAAAASUVORK5CYII=",
+        hue: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAAABCAYAAADzaTTzAAAAX0lEQVR4nLVTQQoAIAwyqP8/uKCg7dAhKnEdxia6kKzUgY4MzCreXzCjfdlnecFvg1X1vsMnbodv+yzP+jvx8oWFYPb84IDZQNWA1AAJ/xHpqq/ht74sc8wPVvW/sc0D6Zi1BOWhcIIAAAAASUVORK5CYII="
+      };
     }
   });
 
@@ -74348,6 +74354,18 @@ ${iife}
     }, 0);
     var family = localFamily(styles2);
     var color = "#" + ink.toString(16).padStart(6, "0");
+    var effect = nativeNameStyleOptions("effectId").find((o) => o.value === styles2?.effectId)?.label || "Solid";
+    var palette2 = (styles2?.colors || []).map((v1) => "#" + (v1 & 16777215).toString(16).padStart(6, "0"));
+    var chars = Array.from(String(name));
+    var gradient = /gradient|rainbow/i.test(effect) && palette2.length > 1;
+    var glow = /neon|glow/i.test(effect) ? {
+      textShadowColor: palette2[1] || color,
+      textShadowRadius: 6,
+      textShadowOffset: {
+        width: 0,
+        height: 0
+      }
+    } : {};
     var sample = /* @__PURE__ */ jsx(import_react_native45.Text, {
       numberOfLines: 1,
       style: {
@@ -74355,9 +74373,15 @@ ${iife}
         fontWeight: "normal",
         fontSize: compact ? 19 : 24,
         lineHeight: compact ? 26 : 34,
-        color
+        color,
+        ...glow
       },
-      children: name
+      children: gradient ? chars.map((ch, i) => /* @__PURE__ */ jsx(import_react_native45.Text, {
+        style: {
+          color: palette2[Math.round(i * (palette2.length - 1) / Math.max(1, chars.length - 1))]
+        },
+        children: ch
+      }, i)) : name
     });
     if (compact && styles2)
       return /* @__PURE__ */ jsx(import_react_native45.View, {
@@ -74380,8 +74404,10 @@ ${iife}
           variant: "text-xs/medium",
           color: "text-muted",
           children: [
-            "Name preview \xB7 ",
+            "Preview \xB7 ",
             font,
+            " \xB7 ",
+            effect,
             !family && styles2?.fontId && styles2.fontId !== 11 ? " (system preview)" : ""
           ]
         }),
@@ -76052,26 +76078,208 @@ ${iife}
   }
   function CustomColorPicker({ title, initialColor, onApply }) {
     var [tone, setTone] = (0, import_react17.useState)(() => hexToHsv(initialColor));
-    var widths = (0, import_react17.useRef)({});
-    var paint = (t) => hsvToHex(t.hue, t.saturation, t.brightness);
-    var color = paint(tone);
-    return /* @__PURE__ */ jsxs(import_react_native45.ScrollView, {
-      contentContainerStyle: {
-        padding: 16,
-        paddingBottom: 48,
-        gap: 16
+    var bounds = (0, import_react17.useRef)({
+      width: 0,
+      height: 0,
+      hue: 0
+    });
+    var clamp = (x2) => Math.max(0, Math.min(1, x2));
+    var color = hsvToHex(tone.hue, tone.saturation, tone.brightness);
+    var pad = (e) => {
+      var { width, height } = bounds.current;
+      if (!width || !height)
+        return;
+      var saturation = clamp(e.nativeEvent.locationX / width) * 100, brightness = (1 - clamp(e.nativeEvent.locationY / height)) * 100;
+      setTone((old) => ({
+        ...old,
+        saturation,
+        brightness
+      }));
+    };
+    var hue = (e) => {
+      if (!bounds.current.hue)
+        return;
+      var h = clamp(e.nativeEvent.locationX / bounds.current.hue) * 359;
+      setTone((old) => ({
+        ...old,
+        hue: h
+      }));
+    };
+    var ramps = (init_ProfileStudio(), __toCommonJS(ProfileStudio_exports)).pickerRamps;
+    var [layers] = (0, import_react17.useState)(() => /* @__PURE__ */ jsxs(import_react_native45.View, {
+      pointerEvents: "none",
+      style: {
+        position: "absolute",
+        top: 0,
+        bottom: 0,
+        left: 0,
+        right: 0
       },
       children: [
-        /* @__PURE__ */ jsx(Text, {
-          variant: "heading-md/semibold",
-          children: title
-        }),
-        /* @__PURE__ */ jsx(import_react_native45.View, {
+        /* @__PURE__ */ jsx(import_react_native45.Image, {
+          source: {
+            uri: ramps.white
+          },
+          resizeMode: "stretch",
           style: {
-            height: 72,
-            borderRadius: 14,
-            backgroundColor: color
+            position: "absolute",
+            width: "100%",
+            height: "100%",
+            borderRadius: 12
           }
+        }),
+        /* @__PURE__ */ jsx(import_react_native45.Image, {
+          source: {
+            uri: ramps.black
+          },
+          resizeMode: "stretch",
+          style: {
+            position: "absolute",
+            width: "100%",
+            height: "100%",
+            borderRadius: 12
+          }
+        })
+      ]
+    }));
+    var [spectrum] = (0, import_react17.useState)(() => /* @__PURE__ */ jsx(import_react_native45.Image, {
+      source: {
+        uri: ramps.hue
+      },
+      resizeMode: "stretch",
+      style: {
+        position: "absolute",
+        width: "100%",
+        height: "100%",
+        borderRadius: 12
+      }
+    }));
+    var cursor = {
+      position: "absolute",
+      borderColor: "white",
+      borderWidth: 3,
+      backgroundColor: color,
+      width: 22,
+      height: 22,
+      borderRadius: 11,
+      marginLeft: -11,
+      marginTop: -11,
+      elevation: 3
+    };
+    return /* @__PURE__ */ jsxs(import_react_native45.ScrollView, {
+      contentContainerStyle: {
+        paddingHorizontal: 18,
+        paddingVertical: 14,
+        gap: 14,
+        maxWidth: 650,
+        width: "100%",
+        alignSelf: "center"
+      },
+      children: [
+        /* @__PURE__ */ jsxs(import_react_native45.View, {
+          style: {
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 12
+          },
+          children: [
+            /* @__PURE__ */ jsx(import_react_native45.View, {
+              style: {
+                backgroundColor: color,
+                width: 44,
+                height: 44,
+                borderRadius: 12,
+                borderWidth: 1,
+                borderColor: "#90A6BA"
+              }
+            }),
+            /* @__PURE__ */ jsx(import_react_native45.View, {
+              style: {
+                flex: 1
+              },
+              children: /* @__PURE__ */ jsx(Text, {
+                variant: "text-md/semibold",
+                children: title
+              })
+            }),
+            /* @__PURE__ */ jsx(Button2, {
+              text: "Apply color",
+              variant: "primary",
+              onPress: () => onApply(color)
+            })
+          ]
+        }),
+        /* @__PURE__ */ jsxs(import_react_native45.View, {
+          style: {
+            height: 168,
+            borderRadius: 12,
+            backgroundColor: hsvToHex(tone.hue, 100, 100)
+          },
+          onLayout: (e) => Object.assign(bounds.current, e.nativeEvent.layout),
+          onStartShouldSetResponder: () => true,
+          onResponderTerminationRequest: () => false,
+          onResponderGrant: pad,
+          onResponderMove: pad,
+          children: [
+            layers,
+            /* @__PURE__ */ jsx(import_react_native45.View, {
+              pointerEvents: "none",
+              style: {
+                ...cursor,
+                left: tone.saturation + "%",
+                top: 100 - tone.brightness + "%"
+              }
+            })
+          ]
+        }),
+        /* @__PURE__ */ jsxs(import_react_native45.View, {
+          accessible: true,
+          accessibilityLabel: "Hue",
+          accessibilityRole: "adjustable",
+          accessibilityActions: [
+            {
+              name: "increment"
+            },
+            {
+              name: "decrement"
+            }
+          ],
+          onAccessibilityAction: (e) => setTone((old) => ({
+            ...old,
+            hue: (old.hue + (e.nativeEvent.actionName === "increment" ? 5 : 355)) % 360
+          })),
+          onLayout: (e) => {
+            bounds.current.hue = e.nativeEvent.layout.width;
+          },
+          onStartShouldSetResponder: () => true,
+          onResponderTerminationRequest: () => false,
+          onResponderGrant: hue,
+          onResponderMove: hue,
+          style: {
+            height: 44,
+            justifyContent: "center"
+          },
+          children: [
+            /* @__PURE__ */ jsx(import_react_native45.View, {
+              pointerEvents: "none",
+              style: {
+                flexDirection: "row",
+                height: 24,
+                borderRadius: 12,
+                overflow: "hidden"
+              },
+              children: spectrum
+            }),
+            /* @__PURE__ */ jsx(import_react_native45.View, {
+              pointerEvents: "none",
+              style: {
+                ...cursor,
+                left: tone.hue / 359 * 100 + "%",
+                top: 22,
+                backgroundColor: hsvToHex(tone.hue, 100, 100)
+              }
+            })
+          ]
         }),
         /* @__PURE__ */ jsx(import_react_native45.View, {
           style: {
@@ -76084,107 +76292,14 @@ ${iife}
             accessibilityLabel: "Preset " + c2,
             onPress: () => setTone(hexToHsv(c2)),
             style: {
-              backgroundColor: c2,
               width: 40,
               height: 40,
               borderRadius: 20,
-              borderWidth: c2 === color ? 4 : 1,
-              borderColor: "#929ab2"
+              backgroundColor: c2,
+              borderWidth: c2 === color ? 3 : 1,
+              borderColor: "#A4BAD4"
             }
           }, c2))
-        }),
-        [
-          "hue",
-          "saturation",
-          "brightness"
-        ].map((key) => {
-          var max = key === "hue" ? 359 : 100;
-          var adjust = (v1) => setTone((t) => ({
-            ...t,
-            [key]: Math.min(max, Math.max(0, Math.round(v1)))
-          }));
-          var touch = (e) => {
-            if (widths.current[key])
-              adjust(max * e.nativeEvent.locationX / widths.current[key]);
-          };
-          return /* @__PURE__ */ jsxs(import_react_native45.View, {
-            style: {
-              gap: 8
-            },
-            children: [
-              /* @__PURE__ */ jsx(Text, {
-                variant: "text-md/medium",
-                children: key[0].toUpperCase() + key.slice(1)
-              }),
-              /* @__PURE__ */ jsx(import_react_native45.View, {
-                accessible: true,
-                accessibilityRole: "adjustable",
-                accessibilityLabel: key,
-                accessibilityValue: {
-                  min: 0,
-                  max,
-                  now: Math.round(tone[key])
-                },
-                accessibilityActions: [
-                  {
-                    name: "increment"
-                  },
-                  {
-                    name: "decrement"
-                  }
-                ],
-                onAccessibilityAction: (e) => adjust(tone[key] + (e.nativeEvent.actionName === "increment" ? 1 : -1)),
-                onLayout: (e) => {
-                  widths.current[key] = e.nativeEvent.layout.width;
-                },
-                onStartShouldSetResponder: () => true,
-                onResponderGrant: touch,
-                onResponderMove: touch,
-                style: {
-                  height: 44
-                },
-                children: /* @__PURE__ */ jsxs(import_react_native45.View, {
-                  pointerEvents: "none",
-                  style: {
-                    flexDirection: "row",
-                    height: 40,
-                    borderRadius: 10,
-                    overflow: "hidden"
-                  },
-                  children: [
-                    Array.from({
-                      length: 36
-                    }, (_2, i) => /* @__PURE__ */ jsx(import_react_native45.View, {
-                      style: {
-                        flex: 1,
-                        backgroundColor: key === "hue" ? hsvToHex(i * 10, 100, 100) : paint({
-                          ...tone,
-                          [key]: max * i / 35
-                        })
-                      }
-                    }, i)),
-                    /* @__PURE__ */ jsx(import_react_native45.View, {
-                      style: {
-                        position: "absolute",
-                        left: tone[key] / max * 96 + "%",
-                        width: "4%",
-                        height: 40,
-                        borderWidth: 3,
-                        borderColor: "white",
-                        backgroundColor: "#0003",
-                        borderRadius: 6
-                      }
-                    })
-                  ]
-                })
-              })
-            ]
-          }, key);
-        }),
-        /* @__PURE__ */ jsx(Button2, {
-          text: "Apply color",
-          variant: "primary",
-          onPress: () => onApply(color)
         })
       ]
     });
@@ -76265,12 +76380,12 @@ ${iife}
       }).start();
     };
     var labels = [
-      "Name",
-      "Photos",
+      "Profile",
+      "Avatar",
       "Effects",
       "Status",
       "Badges",
-      "Social",
+      "Connections",
       "Saved",
       "Sync"
     ];
@@ -76283,6 +76398,7 @@ ${iife}
       ...old,
       [key]: !old[key]
     }));
+    var [gallery, setGallery] = (0, import_react17.useState)(0);
     var [archivedOnly, setArchivedOnly] = (0, import_react17.useState)(false);
     var [archiveAssets] = (0, import_react17.useState)(() => new Set((Array.isArray(cloudcord_decorations_default) ? cloudcord_decorations_default : []).map((item) => decorationAsset(String(item.url || ""))).filter(Boolean)));
     var [detailBadge, setDetailBadge] = (0, import_react17.useState)("");
@@ -76665,6 +76781,8 @@ ${iife}
         return;
       if (!catalog)
         loadCatalog();
+      if (decorations.length)
+        return;
       var active = true;
       void findDecorationCatalog().then((result) => {
         if (active) {
@@ -76880,14 +76998,12 @@ ${iife}
                             ]
                           }),
                           /* @__PURE__ */ jsxs(K2.Section, {
-                            title: "Name style",
-                            description: "Font, effect and colors for your display name.",
+                            title: "Display Name Styles",
                             children: [
                               /* @__PURE__ */ jsx(NameStylePreview, {}),
                               /* @__PURE__ */ jsxs(import_react_native45.View, {
                                 style: {
-                                  borderRadius: 16,
-                                  overflow: "hidden"
+                                  gap: 12
                                 },
                                 children: [
                                   /* @__PURE__ */ jsx(K2.PickRow, {
@@ -76926,13 +77042,13 @@ ${iife}
                                       }, true);
                                     };
                                     return /* @__PURE__ */ jsx(ProfileSwatches, {
-                                      label: index === 0 ? "Name color" : `Gradient color ${index + 1}`,
+                                      label: index === 0 ? "Name Color" : `Gradient Color ${index + 1}`,
                                       value,
                                       onSelect: apply,
                                       onOpen: () => navigation2.push("PUPU_CUSTOM_PAGE", {
-                                        title: `Username Color ${index + 1}`,
+                                        title: `Display Name Color ${index + 1}`,
                                         render: () => /* @__PURE__ */ jsx(CustomColorPicker, {
-                                          title: `Username Color ${index + 1}`,
+                                          title: `Display Name Color ${index + 1}`,
                                           initialColor: value,
                                           onApply: (color) => {
                                             apply(color);
@@ -76963,7 +77079,7 @@ ${iife}
                               preview.profileColorsEnabled ? /* @__PURE__ */ jsxs(Fragment, {
                                 children: [
                                   /* @__PURE__ */ jsx(ProfileSwatches, {
-                                    label: "Primary profile color",
+                                    label: "Primary Color",
                                     value: preview.primaryColor,
                                     onSelect: (value) => update("primaryColor", value, true),
                                     onOpen: () => navigation2.push("PUPU_CUSTOM_PAGE", {
@@ -76979,7 +77095,7 @@ ${iife}
                                     })
                                   }),
                                   /* @__PURE__ */ jsx(ProfileSwatches, {
-                                    label: "Accent profile color",
+                                    label: "Accent Color",
                                     value: preview.accentColor,
                                     onSelect: (value) => update("accentColor", value, true),
                                     onOpen: () => navigation2.push("PUPU_CUSTOM_PAGE", {
@@ -77251,7 +77367,38 @@ ${iife}
                         gap: 18
                       },
                       children: [
-                        /* @__PURE__ */ jsxs(K2.Section, {
+                        /* @__PURE__ */ jsx(import_react_native45.View, {
+                          style: {
+                            flexDirection: "row",
+                            flexWrap: "wrap",
+                            gap: 8
+                          },
+                          children: [
+                            "Avatar Decorations",
+                            "Profile Frames",
+                            "Profile Effects",
+                            "Nameplates"
+                          ].map((name, i) => /* @__PURE__ */ jsx(import_react_native45.Pressable, {
+                            accessibilityRole: "tab",
+                            accessibilityState: {
+                              selected: gallery === i
+                            },
+                            onPress: () => setGallery(i),
+                            style: {
+                              padding: 12,
+                              borderRadius: 14,
+                              backgroundColor: gallery === i ? "#BBDFFF" : "#203650"
+                            },
+                            children: /* @__PURE__ */ jsx(Text, {
+                              variant: "text-sm/semibold",
+                              style: {
+                                color: gallery === i ? "#122840" : "#E6F1FF"
+                              },
+                              children: name
+                            })
+                          }, name))
+                        }),
+                        gallery === 0 ? /* @__PURE__ */ jsxs(K2.Section, {
                           title: "Avatar decoration",
                           description: "The frame around your profile picture.",
                           children: [
@@ -77291,9 +77438,8 @@ ${iife}
                               }
                             })
                           ]
-                        }),
-                        /* @__PURE__ */ jsx(K2.Divider, {}),
-                        /* @__PURE__ */ jsxs(K2.Section, {
+                        }) : null,
+                        gallery === 1 ? /* @__PURE__ */ jsxs(K2.Section, {
                           title: "Profile frame",
                           description: "A decorative frame around and above your profile card. On mobile only the top part shows.",
                           children: [
@@ -77319,9 +77465,8 @@ ${iife}
                               onRetry: () => loadCatalog(true)
                             })
                           ]
-                        }),
-                        /* @__PURE__ */ jsx(K2.Divider, {}),
-                        /* @__PURE__ */ jsxs(K2.Section, {
+                        }) : null,
+                        gallery === 2 ? /* @__PURE__ */ jsxs(K2.Section, {
                           title: "Profile effect",
                           description: "An animated effect that plays over your profile card. Discord's Reduced Motion setting stops its animation.",
                           children: [
@@ -77347,9 +77492,8 @@ ${iife}
                               onRetry: () => loadCatalog(true)
                             })
                           ]
-                        }),
-                        /* @__PURE__ */ jsx(K2.Divider, {}),
-                        /* @__PURE__ */ jsxs(K2.Section, {
+                        }) : null,
+                        gallery === 3 ? /* @__PURE__ */ jsxs(K2.Section, {
                           title: "Nameplate",
                           description: "The background behind your name in member lists and DMs.",
                           children: [
@@ -77380,7 +77524,7 @@ ${iife}
                               onRetry: () => loadCatalog(true)
                             })
                           ]
-                        })
+                        }) : null
                       ]
                     })
                   }) : null,
@@ -84883,7 +85027,7 @@ Type: ${asset.type}`,
   init_asyncIteratorSymbol();
   init_promiseAllSettled();
   init_async_to_generator();
-  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "d98ed26e730fcaec47f19d0e0baddd4030c66548";
+  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "0ffe90a1fc0c7ba3c4e95c442ee7086469d2f67e";
   var root2 = globalThis;
   var rain = root2.__RAIN_LOADER__;
   var existingLoader = root2.__CLOUDCORD_LOADER__;
