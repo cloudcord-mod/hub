@@ -20230,6 +20230,8 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
       query,
       commandSearch
     ]);
+    var featured = props.featuredKey && !query && (!sort || sort === props.defaultSort) ? results.find((row) => props.getItemKey?.(row.obj) === props.featuredKey) : void 0;
+    var rows = featured ? results.filter((row) => row !== featured) : results;
     var getItemKey = props.getItemKey;
     var keyExtractor = (0, import_react4.useCallback)(({ obj }, index) => getItemKey?.(obj) ?? String(index), [
       getItemKey
@@ -20464,7 +20466,7 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
             },
             children: [
               /* @__PURE__ */ jsx(FlashList, {
-                data: results,
+                data: rows,
                 extraData: search,
                 keyExtractor: getItemKey ? keyExtractor : void 0,
                 keyboardShouldPersistTaps: "handled",
@@ -20474,6 +20476,10 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
                     headerElement,
                     props.ListHeaderComponent && /* @__PURE__ */ jsx(props.ListHeaderComponent, {
                       ...props.listHeaderProps,
+                      featured: featured ? /* @__PURE__ */ jsx(CardComponent, {
+                        item: featured.obj,
+                        result: featured
+                      }) : null,
                       query,
                       status,
                       filter,
@@ -59227,7 +59233,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       },
       children: m2
     }, i));
-    var icon3 = findAssetId(plugin2.icon && !/cloud/i.test(plugin2.icon) ? plugin2.icon : "PuzzlePieceIcon") || findAssetId("AppsIcon");
+    var icon3 = plugin2.id === "cloudcord.fakeprofile" ? findAssetId("UserIcon") : findAssetId(plugin2.icon && !/cloud/i.test(plugin2.icon) ? plugin2.icon : "PuzzlePieceIcon") || findAssetId("AppsIcon");
     var textNode = /* @__PURE__ */ jsx(Text, {
       numberOfLines: 1,
       variant: "heading-lg/semibold",
@@ -59259,7 +59265,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       },
       children: m2
     }, i));
-    var badges = plugin2.getBadges();
+    var badges = plugin2.id === "cloudcord.fakeprofile" ? [] : plugin2.getBadges();
     var authorText = highlightedNode?.length ? highlightedNode : plugin2.authors.map((a) => a.name).join(", ");
     return /* @__PURE__ */ jsxs(import_react_native30.View, {
       style: {
@@ -60380,7 +60386,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       onError: () => setAttempt(attempt + 1)
     }, active) : null;
   }
-  function StudioHero({ name, username, avatar, fallbackAvatar, banner, fallbackBanner, accent, status, enabled, onToggle, syncLabel, onPreview, quickLook, onQuickLook }) {
+  function StudioHero({ styledName, name, username, avatar, fallbackAvatar, banner, fallbackBanner, accent, status, enabled, onToggle, syncLabel, onPreview, quickLook, onQuickLook }) {
     var tint = accent || C3.raised();
     return /* @__PURE__ */ jsxs(import_react_native34.View, {
       style: {
@@ -60490,7 +60496,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                     paddingBottom: 4
                   },
                   children: [
-                    /* @__PURE__ */ jsx(Text, {
+                    styledName ?? /* @__PURE__ */ jsx(Text, {
                       variant: "heading-lg/extrabold",
                       numberOfLines: 1,
                       style: {
@@ -60570,7 +60576,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                   grow: true
                 }),
                 /* @__PURE__ */ jsx(Action, {
-                  label: quickLook ? "Hide live preview" : "Live preview",
+                  label: quickLook ? "Back to editing" : "Live preview",
                   onPress: onQuickLook,
                   grow: true
                 })
@@ -61744,7 +61750,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       ]
     });
   }
-  function PreviewCard({ name, username, pronouns, avatar, fallbackAvatar, banner, fallbackBanner, primary, accent, bannerColor, decoration, fallbackDecoration, nameplate, tagText, tagIcon, status, customStatus, activity, bio, frame, effect, badges = [], officialBadgeIcon }) {
+  function PreviewCard({ styledName, name, username, pronouns, avatar, fallbackAvatar, banner, fallbackBanner, primary, accent, bannerColor, decoration, fallbackDecoration, nameplate, tagText, tagIcon, status, customStatus, activity, bio, frame, effect, badges = [], officialBadgeIcon }) {
     var [layout, setLayout] = (0, import_react8.useState)("Profile");
     var edge = primary || C3.page();
     var card = C3.page();
@@ -61833,7 +61839,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                     gap: 6
                   },
                   children: [
-                    /* @__PURE__ */ jsx(Text, {
+                    styledName ?? /* @__PURE__ */ jsx(Text, {
                       variant: "text-md/bold",
                       numberOfLines: 1,
                       style: {
@@ -61859,6 +61865,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
             })
           ]
         }) : layout === "Popout" ? /* @__PURE__ */ jsx(DiscordProfileCard, {
+          styledName,
           name,
           username,
           pronouns,
@@ -61985,7 +61992,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                     nameplate ? /* @__PURE__ */ jsx(PreviewNameplate, {
                       uri: nameplate
                     }) : null,
-                    /* @__PURE__ */ jsx(Text, {
+                    styledName ?? /* @__PURE__ */ jsx(Text, {
                       variant: "heading-lg/bold",
                       numberOfLines: 1,
                       style: {
@@ -62111,7 +62118,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       ...props
     });
   }
-  function DiscordProfileCard({ name, username, pronouns, avatar, fallbackAvatar, banner, fallbackBanner, primary, secondary, bannerColor, decoration, fallbackDecoration, nameplate, status, customStatus, bio, activity, tagText, tagIcon, frame, effect, badges = [], officialBadgeIcon }) {
+  function DiscordProfileCard({ styledName, name, username, pronouns, avatar, fallbackAvatar, banner, fallbackBanner, primary, secondary, bannerColor, decoration, fallbackDecoration, nameplate, status, customStatus, bio, activity, tagText, tagIcon, frame, effect, badges = [], officialBadgeIcon }) {
     var themed = !!primary;
     var colors = palette();
     var ring = themed ? colors.panel : colors.page;
@@ -62230,7 +62237,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
                 nameplate ? /* @__PURE__ */ jsx(PreviewNameplate, {
                   uri: nameplate
                 }) : null,
-                /* @__PURE__ */ jsx(Text, {
+                styledName ?? /* @__PURE__ */ jsx(Text, {
                   variant: "heading-lg/extrabold",
                   numberOfLines: 1,
                   style: {
@@ -65233,7 +65240,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       children: cards
     }) : null;
   }
-  function PluginSetup({ items, ...view }) {
+  function PluginSetup({ items, featured, ...view }) {
     var [expanded2, setExpanded] = (0, import_react14.useState)(false);
     var [code, setCode] = (0, import_react14.useState)("");
     var [busy, setBusy] = (0, import_react14.useState)(false);
@@ -65243,7 +65250,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       });
     var configurable = items.filter((item) => !("source" in item) && !isCorePlugin(item.id));
     return /* @__PURE__ */ jsxs(Stack, {
-      spacing: 8,
+      spacing: 12,
       children: [
         /* @__PURE__ */ jsx(AddonActions, {
           kind: "plugin"
@@ -65334,6 +65341,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           ]
         }),
         /* @__PURE__ */ jsx(PackageList, {}),
+        featured,
         /* @__PURE__ */ jsx(CloudCordPlugins, {
           ...view
         })
@@ -65348,6 +65356,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       isEnabled: isPluginRowEnabled,
       importFile,
       defaultSort: "Recommended",
+      featuredKey: "native:cloudcord.fakeprofile",
       headerHandlesEmpty: true,
       ListHeaderComponent: PluginSetup,
       listHeaderProps: {
@@ -74322,7 +74331,7 @@ ${iife}
       label: label3
     }));
   }
-  function NameStylePreview({ styles: styles2 = preview.displayNameStyles || null }) {
+  function NameStylePreview({ compact, styles: styles2 = preview.displayNameStyles || null }) {
     var NativeName = findByProps("AVERAGE_FONT_WIDTH_RATIO")?.default;
     var name = preview.displayName || preview.username || realCurrentUser?.globalName || realCurrentUser?.username || "Your name";
     var ink = (styles2?.colors?.[0] ?? 16777215) & 16777215;
@@ -74338,97 +74347,73 @@ ${iife}
         0.0722
       ][i] * (c2 <= 0.04045 ? c2 / 12.92 : ((c2 + 0.055) / 1.055) ** 2.4);
     }, 0);
+    var sample = /* @__PURE__ */ jsx(NamePreviewBoundary, {
+      name,
+      children: localFamily(styles2) ? /* @__PURE__ */ jsx(Text, {
+        color: "text-normal",
+        variant: "heading-xl/bold",
+        children: /* @__PURE__ */ jsx(import_react_native45.Text, {
+          numberOfLines: 1,
+          style: {
+            fontFamily: localFamily(styles2),
+            color: "#" + ink.toString(16).padStart(6, "0"),
+            fontSize: 24
+          },
+          children: name
+        })
+      }) : NativeName ? /* @__PURE__ */ jsx(NativeName, {
+        name,
+        displayName: name,
+        children: name,
+        username: name,
+        text: name,
+        displayNameStyles: styles2,
+        fontId: styles2?.fontId,
+        effectId: styles2?.effectId,
+        colors: styles2?.colors,
+        style: {
+          fontSize: 24,
+          lineHeight: 32,
+          color: "#" + ink.toString(16).padStart(6, "0")
+        }
+      }) : /* @__PURE__ */ jsx(Text, {
+        variant: "heading-lg/bold",
+        numberOfLines: 1,
+        style: {
+          color: "#" + ink.toString(16).padStart(6, "0")
+        },
+        children: name
+      })
+    }, JSON.stringify(styles2));
+    if (compact && styles2)
+      return /* @__PURE__ */ jsx(import_react_native45.View, {
+        style: {
+          flexShrink: 1,
+          overflow: "hidden"
+        },
+        children: sample
+      });
+    var font = nativeNameStyleOptions("fontId").find((o) => o.value === (styles2?.fontId ?? 11))?.label || "Default";
     return /* @__PURE__ */ jsxs(import_react_native45.View, {
       style: {
-        padding: 16,
-        borderRadius: 12,
-        gap: 8
+        gap: 6
       },
       children: [
-        /* @__PURE__ */ jsx(Text, {
-          variant: "text-xs/bold",
+        /* @__PURE__ */ jsxs(Text, {
+          variant: "text-xs/medium",
           color: "text-muted",
-          children: "PREVIEW"
+          children: [
+            "Name preview \xB7 ",
+            font
+          ]
         }),
         /* @__PURE__ */ jsx(import_react_native45.View, {
           style: {
-            backgroundColor: lum > 0.179 ? "#000000" : "#ffffff",
-            padding: 14,
+            backgroundColor: lum > 0.179 ? "#101D30" : "#F6FAFF",
+            padding: 12,
             borderRadius: 12
           },
-          children: /* @__PURE__ */ jsx(NamePreviewBoundary, {
-            name,
-            children: localFamily(styles2) ? /* @__PURE__ */ jsx(Text, {
-              color: "text-normal",
-              variant: "heading-xl/bold",
-              children: /* @__PURE__ */ jsx(import_react_native45.Text, {
-                style: {
-                  fontFamily: localFamily(styles2),
-                  color: "#" + ink.toString(16).padStart(6, "0"),
-                  fontSize: 24
-                },
-                children: name
-              })
-            }) : NativeName ? /* @__PURE__ */ jsx(NativeName, {
-              name,
-              displayName: name,
-              children: name,
-              username: name,
-              text: name,
-              displayNameStyles: styles2,
-              fontId: styles2?.fontId,
-              effectId: styles2?.effectId,
-              colors: styles2?.colors,
-              style: {
-                fontSize: 24,
-                lineHeight: 32,
-                color: "#ffffff"
-              }
-            }) : /* @__PURE__ */ jsx(Text, {
-              variant: "heading-lg/bold",
-              color: "text-normal",
-              children: name
-            })
-          }, JSON.stringify(styles2))
-        }),
-        /* @__PURE__ */ jsx(Text, {
-          variant: "text-xs/normal",
-          color: "text-muted",
-          children: nativeNameStyleOptions("fontId").find((o) => o.value === (styles2?.fontId ?? 11))?.label || "Default"
-        }),
-        /* @__PURE__ */ jsx(import_react_native45.View, {
-          style: {
-            flexDirection: "row",
-            flexWrap: "wrap",
-            gap: 10
-          },
-          children: (styles2?.colors?.length ? styles2.colors : [
-            ink
-          ]).map((c2, i) => {
-            var hex2 = "#" + (c2 & 16777215).toString(16).padStart(6, "0");
-            return /* @__PURE__ */ jsx(import_react_native45.View, {
-              style: {
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 5
-              },
-              children: /* @__PURE__ */ jsx(import_react_native45.View, {
-                style: {
-                  width: 22,
-                  height: 22,
-                  borderRadius: 11,
-                  backgroundColor: hex2,
-                  borderWidth: 1,
-                  borderColor: "#939cac"
-                }
-              })
-            }, i);
-          })
-        }),
-        /* @__PURE__ */ jsx(Text, {
-          variant: "text-xs/normal",
-          color: "text-muted",
-          children: "Shown in profiles and message author names."
+          children: sample
         })
       ]
     });
@@ -76705,34 +76690,45 @@ ${iife}
             width: "100%",
             maxWidth: 960,
             alignSelf: "center",
-            paddingHorizontal: 16,
-            paddingTop: 16,
-            paddingBottom: 48
+            paddingHorizontal: 12,
+            paddingTop: 12,
+            paddingBottom: 40
           },
           keyboardShouldPersistTaps: "handled",
           children: /* @__PURE__ */ jsxs(import_react_native45.View, {
             style: {
               width: "100%",
-              gap: 14
+              gap: 12
             },
             children: [
-              /* @__PURE__ */ jsx(K2.StudioHero, {
+              !showPreview && /* @__PURE__ */ jsx(K2.StudioHero, {
                 ...appearance,
+                styledName: preview.displayNameStyles ? /* @__PURE__ */ jsx(NameStylePreview, {
+                  compact: true
+                }) : void 0,
                 accent: appearance.bannerColor,
                 enabled: preview.enabled,
                 onToggle: () => update("enabled", !preview.enabled, true),
                 syncLabel,
                 onPreview: openPreview,
                 quickLook: showPreview,
-                onQuickLook: () => setShowPreview(!showPreview)
+                onQuickLook: () => setShowPreview(true)
               }),
-              showPreview ? /* @__PURE__ */ jsx(Card2, {
-                children: /* @__PURE__ */ jsx(import_react_native45.View, {
-                  style: {
-                    padding: 16
-                  },
-                  children: /* @__PURE__ */ jsx(K2.PreviewCard, {
+              showPreview ? /* @__PURE__ */ jsxs(import_react_native45.View, {
+                style: {
+                  gap: 10
+                },
+                children: [
+                  /* @__PURE__ */ jsx(ActionButton, {
+                    muted: true,
+                    label: "Back to editing",
+                    onPress: () => setShowPreview(false)
+                  }),
+                  /* @__PURE__ */ jsx(K2.PreviewCard, {
                     ...appearance,
+                    styledName: preview.displayNameStyles ? /* @__PURE__ */ jsx(NameStylePreview, {
+                      compact: true
+                    }) : void 0,
                     customStatus: preview.customStatus ? `${preview.customStatus.emoji || ""} ${preview.customStatus.text || ""}`.trim() : void 0,
                     activity: preview.customActivity ? {
                       verb: ACTIVITY_TYPES.find((type) => type.value === preview.customActivity?.type)?.label || "",
@@ -76744,7 +76740,7 @@ ${iife}
                     frame: preview.profileFrame ? catalog?.frames.find((item) => item.skuId === preview.profileFrame?.skuId)?.label || "Selected" : void 0,
                     effect: preview.profileEffect ? catalog?.effects.find((item) => item.skuId === preview.profileEffect?.skuId)?.title || "Selected" : void 0
                   })
-                })
+                ]
               }) : null,
               /* @__PURE__ */ jsxs(import_react_native45.View, {
                 style: {
@@ -76823,8 +76819,8 @@ ${iife}
                   border: "strong",
                   children: /* @__PURE__ */ jsxs(import_react_native45.View, {
                     style: {
-                      padding: 16,
-                      gap: 24
+                      padding: 0,
+                      gap: 18
                     },
                     children: [
                       /* @__PURE__ */ jsxs(K2.Section, {
@@ -77071,8 +77067,8 @@ ${iife}
                   border: "strong",
                   children: /* @__PURE__ */ jsxs(import_react_native45.View, {
                     style: {
-                      padding: 16,
-                      gap: 24
+                      padding: 0,
+                      gap: 18
                     },
                     children: [
                       /* @__PURE__ */ jsxs(K2.Section, {
@@ -77222,8 +77218,8 @@ ${iife}
                 border: "strong",
                 children: /* @__PURE__ */ jsxs(import_react_native45.View, {
                   style: {
-                    padding: 16,
-                    gap: 24
+                    padding: 0,
+                    gap: 18
                   },
                   children: [
                     /* @__PURE__ */ jsxs(K2.Section, {
@@ -77364,8 +77360,8 @@ ${iife}
                   border: "strong",
                   children: /* @__PURE__ */ jsxs(import_react_native45.View, {
                     style: {
-                      padding: 16,
-                      gap: 24
+                      padding: 0,
+                      gap: 18
                     },
                     children: [
                       /* @__PURE__ */ jsx(K2.Section, {
@@ -77514,8 +77510,8 @@ ${iife}
                     border: "strong",
                     children: /* @__PURE__ */ jsx(import_react_native45.View, {
                       style: {
-                        padding: 16,
-                        gap: 24
+                        padding: 0,
+                        gap: 18
                       },
                       children: /* @__PURE__ */ jsxs(K2.Section, {
                         title: "Dates",
@@ -77539,8 +77535,8 @@ ${iife}
                     border: "strong",
                     children: /* @__PURE__ */ jsxs(import_react_native45.View, {
                       style: {
-                        padding: 16,
-                        gap: 24
+                        padding: 0,
+                        gap: 18
                       },
                       children: [
                         /* @__PURE__ */ jsxs(K2.Section, {
@@ -77980,7 +77976,7 @@ ${iife}
                     border: "strong",
                     children: /* @__PURE__ */ jsx(import_react_native45.View, {
                       style: {
-                        padding: 16,
+                        padding: 0,
                         gap: 12
                       },
                       children: /* @__PURE__ */ jsxs(K2.Section, {
@@ -78264,7 +78260,7 @@ ${iife}
                     border: "strong",
                     children: /* @__PURE__ */ jsxs(import_react_native45.View, {
                       style: {
-                        padding: 16,
+                        padding: 0,
                         gap: 12
                       },
                       children: [
@@ -84856,7 +84852,7 @@ Type: ${asset.type}`,
   init_asyncIteratorSymbol();
   init_promiseAllSettled();
   init_async_to_generator();
-  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "4c2cf22f7d7ae66d9bde54caad4b846f0af84048";
+  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "15d7e087c025714bc8bad4d688c49947f4720ba9";
   var root2 = globalThis;
   var rain = root2.__RAIN_LOADER__;
   var existingLoader = root2.__CLOUDCORD_LOADER__;
