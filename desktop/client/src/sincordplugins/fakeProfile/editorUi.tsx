@@ -209,10 +209,11 @@ function PreviewCosmetics({ frameName, effectName }: { frameName?: string; effec
 }
 
 /** Approximation of how the profile will look; Discord draws the real thing. */
-export function ProfilePreview({ data, fallbackName, fallbackUsername, fallbackAvatar, fallbackSurface, decorationUrl, fallbackDecoration, nameplateUrl, effectName, frameName, bare, badges = [], onBadges, onSaved }: {
+export function ProfilePreview({ data, fallbackName, fallbackUsername, fallbackAvatar, fallbackSurface, decorationUrl, fallbackDecoration, nameplateUrl, effectName, frameName, bare, badges = [], onBadges, onSaved, styledName }: {
     data: any; fallbackName: string; fallbackUsername: string; fallbackAvatar: string;
     fallbackSurface?: ProfilePreviewSurface;
     decorationUrl?: string; fallbackDecoration?: string; nameplateUrl?: string; effectName?: string; frameName?: string; bare?: boolean;
+    styledName?: React.ReactNode;
     badges?: { id: string; icon: string; label: string }[]; onBadges?: () => void; onSaved?: () => void;
 }) {
     const [mode, setMode] = React.useState<"profile" | "popout" | "chat">("profile");
@@ -243,7 +244,7 @@ export function ProfilePreview({ data, fallbackName, fallbackUsername, fallbackA
                 </div>
                 <p>Hey! This is how your profile looks in chat.</p>
             </div>
-        </div> : mode === "popout" ? <DiscordProfileCard data={data} fallbackName={fallbackName} fallbackUsername={fallbackUsername} fallbackAvatar={fallbackAvatar} fallbackSurface={fallbackSurface} decorationUrl={decorationUrl} fallbackDecoration={fallbackDecoration} nameplateUrl={nameplateUrl} badges={badges} frameName={frameName} effectName={effectName} /> : <div className={`cpx-card ${frameName ? "cpx-card-framed" : ""}`} style={primary ? { "--cpx-accent": primary, "--cpx-accent2": accent } as React.CSSProperties : undefined}>
+        </div> : mode === "popout" ? <DiscordProfileCard styledName={styledName} data={data} fallbackName={fallbackName} fallbackUsername={fallbackUsername} fallbackAvatar={fallbackAvatar} fallbackSurface={fallbackSurface} decorationUrl={decorationUrl} fallbackDecoration={fallbackDecoration} nameplateUrl={nameplateUrl} badges={badges} frameName={frameName} effectName={effectName} /> : <div className={`cpx-card ${frameName ? "cpx-card-framed" : ""}`} style={primary ? { "--cpx-accent": primary, "--cpx-accent2": accent } as React.CSSProperties : undefined}>
             <PreviewBanner key={JSON.stringify([banner, fallbackSurface?.banner])} className="cpx-card-banner" src={banner} fallback={fallbackSurface?.banner} color={bannerColor} />
             <div className="cpx-card-avatar">
                 <PreviewAvatar key={avatarKey} src={avatar} fallback={fallbackAvatar} name={name} className="cpx-card-avatar-img" />
@@ -252,7 +253,7 @@ export function ProfilePreview({ data, fallbackName, fallbackUsername, fallbackA
             </div>
             <div className="cpx-card-body">
                 <div className="cpx-card-name" style={nameplateUrl ? { backgroundImage: `url("${nameplateUrl}")` } : undefined}>
-                    <span className="cpx-card-display">{name}</span>
+                    <div className="cpx-card-display">{styledName ?? name}</div>
                     {tag?.tag && <span className="cpx-card-tag">{tagIcon && <img src={tagIcon} alt="" />}{tag.tag}</span>}
                 </div>
                 <div className="cpx-card-username">@{username}{pronouns ? ` · ${pronouns}` : ""}</div>
@@ -296,9 +297,9 @@ function PreviewAvatar({ src, fallback, name, className }: { src: string; fallba
 }
 
 /** A card drawn like Discord's profile popout: banner, ringed avatar, badge pill, names, status and bio. */
-export function DiscordProfileCard({ data, fallbackName, fallbackUsername, fallbackAvatar, fallbackSurface, decorationUrl, fallbackDecoration, nameplateUrl, frameName, effectName, badges = [] }: {
+export function DiscordProfileCard({ data, fallbackName, fallbackUsername, fallbackAvatar, fallbackSurface, decorationUrl, fallbackDecoration, nameplateUrl, frameName, effectName, badges = [], styledName }: {
     data: any; fallbackName: string; fallbackUsername: string; fallbackAvatar: string; decorationUrl?: string; fallbackDecoration?: string; nameplateUrl?: string; badges?: { id: string; icon: string; label: string; }[];
-    frameName?: string; effectName?: string;
+    frameName?: string; effectName?: string; styledName?: React.ReactNode;
     fallbackSurface?: ProfilePreviewSurface;
 }) {
     const { banner, primary, accent, bannerColor, bio, pronouns } = previewSurface(data, fallbackSurface);
@@ -318,7 +319,7 @@ export function DiscordProfileCard({ data, fallbackName, fallbackUsername, fallb
             {badges.length > 0 && <div className="cpx-dc-badges">{badges.map(badge => <img key={badge.id} src={badge.icon} alt={badge.label} title={badge.label} data-cloudcord-official={badge.id.startsWith("cloudcord-official-") || undefined} />)}</div>}
             <div className="cpx-dc-body">
                 <div className="cpx-dc-names" style={nameplateUrl ? { backgroundImage: `url("${nameplateUrl}")`, backgroundSize: "cover", backgroundPosition: "center", borderRadius: 8 } : undefined}>
-                    <div className="cpx-dc-display">{data.globalName || fallbackName}</div>
+                    <div className="cpx-dc-display">{styledName ?? (data.globalName || fallbackName)}</div>
                     <div className="cpx-dc-username">
                         <span>{data.username || fallbackUsername}</span>
                         {tag?.tag && <span className="cpx-dc-tag">{tagIcon && <img src={tagIcon} alt="" />}{tag.tag}</span>}

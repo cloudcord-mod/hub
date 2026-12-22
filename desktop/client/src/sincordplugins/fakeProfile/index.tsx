@@ -18,10 +18,11 @@ import { CustomSocialEditor, openSocialDetail } from "./CustomSocial";
 import { ColorField, DiscordProfileCard, Grid2, ImageField, ProfilePreview, type ProfilePreviewSurface, Section, SelectField, Switch, TabId, TextField } from "./editorUi";
 import { Current, installPresenceHooks, installTagIconSwap, loadCatalog, NameplateEditor, PickerGrid, onCatalogLoaded, ProfileEffectEditor, profileEffectFor, ProfileFrameEditor, readNativePresenceStatus, refreshPresence, StatusEditor, TagIconEditor, uninstallPresenceHooks, uninstallTagIconSwap } from "./cosmetics";
 import { popNotice, showNotice } from "@api/Notices";
+import ErrorBoundary from "@components/ErrorBoundary";
 import { installNativeSocialHooks } from "@utils/nativeSocialHooks";
 import { installConnectionSettings } from "@utils/connectionSettings";
 import { appearanceOptions, availableServerTags, Catalog, copyProfilePresentation, customDiscordMediaURL, isProfileViewUserId, nameplateAssetURL, nativeCollectibles, customSocialValidationErrors, nativeSocialProfile, nativeProfileAppearance, nativeProfilePreviewSurface, nativePreviewDecoration, normalizeProfileAppearance, ProfileAppearance, profileAvatarPresentation, setProfilePresentationFields } from "@utils/profileAppearance";
-import { filters, findByCodeLazy, findByProps, findStoreLazy, waitFor } from "@webpack";
+import { filters, findByCode, findByCodeLazy, findByProps, findStoreLazy, waitFor } from "@webpack";
 import { fetchProfileResponse } from "@utils/profileSyncNetwork";
 import { decodePortableLook, duplicateSavedLook, encodePortableLook, profileMentionAliasScore, SAVED_LOOK_PAGE_SIZE, selectSavedLooks, sharedProfileColorPair } from "@utils/profileAppearance";
 
@@ -2023,7 +2024,25 @@ function CustomProfileModal({ rootProps }: { rootProps: any; }) {
         presenceStatus: readNativePresenceStatus(selectedAccountId),
     };
     const currentDecoration = decorations.find(item => item.id === data.decorationAsset) || ALL_DECORATIONS.find(item => item.id === data.decorationAsset) || liveDecorations.find(item => item.id === data.decorationAsset);
-    const nameColors = [0, 1, 2].map(index => nameStyle.colors[index] ?? nameStyle.colors[0] ?? 0xffffff);
+    const nativeColorCount = React.useMemo(() =>
+        findByCode("case ", ".GRADIENT", ".GUMMY", ".PRISM", "default:return 1") as ((effectId: number) => number) | undefined,
+    []);
+    const NativeDisplayName = React.useMemo(() =>
+        findByCode("pendingDisplayNameStyles", "displayNameTrailing", "shouldUnderlineOnHover") as React.ComponentType<{
+            user: NonNullable<typeof selectedUser>;
+            displayName: string;
+            pendingDisplayNameStyles: NonNullable<ProfileAppearance["displayNameStyles"]>;
+        }> | undefined,
+    []);
+    const colorCount = Math.max(1, Math.min(5, nativeColorCount?.(nameStyle.effectId) ?? 1));
+    const nameColors = Array.from({ length: colorCount }, (_, index) => nameStyle.colors[index] ?? nameStyle.colors[0] ?? 0xffffff);
+    const previewName = data.globalName || selectedUser?.globalName || data.username || selectedUser?.username || "Your name";
+    const style = normalizeProfileAppearance({ displayNameStyles: data.displayNameStyles }).displayNameStyles;
+    const nativeName = NativeDisplayName && selectedUser && style ? (
+        <ErrorBoundary key={selectedAccountId} fallback={() => <>{previewName}</>}>
+            <NativeDisplayName user={selectedUser} displayName={previewName} pendingDisplayNameStyles={style} />
+        </ErrorBoundary>
+    ) : undefined;
     const knownTags = availableServerTags(UserStore.getUsers());
 
     const fontLabel = fonts.find(f => f.value === nameStyle.fontId)?.label || "Default";
@@ -2077,9 +2096,9 @@ function CustomProfileModal({ rootProps }: { rootProps: any; }) {
             </Section>
             <Section title="Name style" description="Font, effect and colors for your display name.">
                 <div className="cc-name-sample">
-                    <strong style={{ fontFamily: data.displayNameStyles ? "cc" + fontLabel.toLowerCase().replace(/[^a-z]/g, "") + ", var(--font-display)" : "var(--font-display)", color: swatches[0], background: luminance > 0.179 ? "#000" : "#fff" }}>
-                        {data.globalName || selectedUser?.globalName || data.username || selectedUser?.username || "Your name"}
-                    </strong>
+                    <div style={{ color: swatches[0], background: luminance > 0.179 ? "#17191e" : "#fff", padding: "4px 8px", borderRadius: 6 }}>
+                        {nativeName ?? <strong>{previewName}</strong>}
+                    </div>
                     {data.displayNameStyles ? fontLabel : "Default"}
                     {swatches.map(hex => <span key={hex}><i style={{ background: hex, width: 22, height: 22 }} /></span>)}
                 </div>
@@ -2090,8 +2109,8 @@ function CustomProfileModal({ rootProps }: { rootProps: any; }) {
                         <SelectField label="Effect" options={effects.length ? effects : [{ value: 0, label: "None" }]} value={nameStyle.effectId} onChange={value => set("displayNameStyles", { ...nameStyle, effectId: value })} />
                     </Grid2>
                     <Grid2>
-                        {[0, 1, 2].map(index => <ColorField key={index} label={`Color ${index + 1}`} value={nameColors[index]} fallback="#ffffff"
-                            onChange={value => { const colors = [...nameColors]; colors[index] = value ?? 0xffffff; set("displayNameStyles", { ...nameStyle, colors }); }} />)}
+                        {nameColors.map((color, index) => <ColorField key={index} label={`Color ${index + 1}`} value={color} fallback="#ffffff"
+                            onChange={value => { const colors = [...nameStyle.colors]; while (colors.length <= index) colors.push(colors[0] ?? 0xffffff); colors[index] = value ?? 0xffffff; set("displayNameStyles", { ...nameStyle, colors }); }} />)}
                     </Grid2>
                 </> : <p className="cpx-hint">Discord's name styles aren't available in this Discord version.</p>)}
             </Section>
@@ -2189,7 +2208,7 @@ function CustomProfileModal({ rootProps }: { rootProps: any; }) {
                     {(["name", ...Object.keys(panels).filter(id => id !== "name")] as TabId[]).map(id =>
                         <div key={id} className="cc-profile-part" id={"cpx-part-" + id}>{panels[id]}</div>)}
                 </div>
-                <ProfilePreview data={data} fallbackName={selectedUser?.globalName || selectedUser?.username || "You"} fallbackUsername={selectedUser?.username || "username"} fallbackAvatar={fallbackAvatar} fallbackSurface={fallbackSurface}
+                <ProfilePreview styledName={nativeName} data={data} fallbackName={selectedUser?.globalName || selectedUser?.username || "You"} fallbackUsername={selectedUser?.username || "username"} fallbackAvatar={fallbackAvatar} fallbackSurface={fallbackSurface}
                     badges={profilePreviewBadges(data, selectedAccountId)}
                     onBadges={() => { reveal("badges"); }}
                     onSaved={() => { reveal("saved"); }}
@@ -2278,7 +2297,20 @@ export default definePlugin({
         }
     },
 
+    bundledNameFontClass(fontId: number) {
+        return [1, 2, 3, 4, 6, 8, 12, 13, 14, 15, 16].includes(fontId) ? `cc-profile-font-${fontId}` : "";
+    },
+
     patches: [
+        {
+            // Keep the native effect renderer when this build lacks a font class.
+            find: 'location:"useDisplayNameStylesFont"',
+            noWarn: true,
+            replacement: {
+                match: /(\{displayNameStyles:(\i),compensateForSafari:[^}]+\}=\i;.{0,290}?\.className\?)""(?=:)/,
+                replace: "$1$self.bundledNameFontClass($2.fontId)",
+            },
+        },
         {
             // Add a local alias match inside Discord's existing eligible-user check.
             find: ",queryMentionResults(",
