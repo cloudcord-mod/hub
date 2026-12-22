@@ -63,8 +63,8 @@ async function syncSettings() {
         if (Settings.cloud.authenticated) {
             // User switched to an account that isn't connected to cloud
             showNotification({
-                title: "StoreCloud",
-                body: "StoreCloud was disabled because this account is not connected. Reconnect it from the StoreCloud settings tab.",
+                title: "NimBack",
+                body: "NimBack was disabled because this account is not connected. Reconnect it from the Sync tab.",
                 color: "var(--yellow-360)",
                 onClick: () => SettingsRouter.openUserSettings("cloudcord_cloud_sync")
             });
@@ -81,7 +81,7 @@ async function syncSettings() {
     ) {
         // show a notification letting them know and tell them how to fix it
         showNotification({
-            title: "StoreCloud",
+            title: "NimBack",
             body: "We've noticed you have cloud integrations enabled in another client! Due to limitations, you will " +
                 "need to re-authenticate to continue using them. Click here to go to the settings page to do so!",
             color: "var(--yellow-360)",
@@ -103,7 +103,7 @@ async function syncSettings() {
             // there was an error to notify the user, but besides that we only want to show one notification instead of all
             // of the possible ones it has (such as when your settings are newer).
             showNotification({
-                title: "StoreCloud",
+                title: "NimBack",
                 body: "Your settings have been updated! Click here to restart to fully apply changes!",
                 color: "var(--green-360)",
                 onClick: relaunch

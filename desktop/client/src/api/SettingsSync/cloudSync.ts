@@ -141,8 +141,8 @@ async function applyDownloads(downloads: SyncResponse["downloads"]) {
 
 function handleAuthFailure() {
     showNotification({
-        title: "StoreCloud",
-        body: "StoreCloud was disabled because this account is not connected. Reconnect from the Sync tab.",
+        title: "NimBack",
+        body: "NimBack was disabled because this account is not connected. Reconnect from the Sync tab.",
         color: "var(--yellow-360)",
         onClick: () => SettingsRouter.openUserSettings("cloudcord_cloud_sync"),
     });

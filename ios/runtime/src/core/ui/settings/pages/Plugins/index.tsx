@@ -164,7 +164,7 @@ const cloudCordTools = [
   { name: "FakeMessages", description: "Configure local message previews.", icon: "ChatIcon", tool: "messages" },
   { name: "FakeConversations", description: "Manage local conversation previews.", icon: "DirectMessageIcon", tool: "conversations" },
   { name: "ServerClone", description: "Copy a server you have permission to clone.", icon: "CopyIcon", tool: "serverClone" },
-  { name: "CloudSync", author: "nexpid", toggle: "sync", description: "Sync your settings with CloudSync by nexpid.", icon: "SyncIcon", load: () => require("@core/ui/settings/pages/StoreCloud").default },
+  { name: "CloudSync", author: "nexpid", toggle: "sync", description: "Choose NimBack or CloudSync by nexpid.", icon: "SyncIcon", load: () => require("@core/ui/settings/pages/StoreCloud").default },
   { name: "BotCord", description: "Configure BotCord.", icon: "RobotIcon", load: () => require("@core/ui/settings/pages/BotCord").default },
   { name: "SettingsVisibility", description: "Manage which CloudCord tabs appear.", icon: "EyeIcon", gate: "developer", load: () => require("@core/ui/settings/pages/Customization").default },
   { name: "Recovery", description: "Open runtime recovery controls.", icon: "ResetIcon", gate: "developer", load: () => require("@core/ui/settings/pages/Recovery").default },

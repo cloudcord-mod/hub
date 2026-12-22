@@ -622,15 +622,8 @@ function shouldReplaceBadges(data: CustomProfileData | undefined): boolean {
 const NITRO_LEVEL_MONTHS = [0, 1, 3, 6, 12, 24, 36, 60, 72];
 const BOOST_LEVEL_MONTHS = [1, 2, 3, 6, 9, 12, 15, 18, 24];
 
-// Discord's Nitro card picks the tier from the "subscriber since" date, so a saved
-// date only counts when it lands inside the chosen tier; otherwise use the tier's start.
 function nitroSinceFor(level: number, savedDate?: string): Date {
-    const months = NITRO_LEVEL_MONTHS[level] ?? 0;
-    const next = NITRO_LEVEL_MONTHS[level + 1];
-    const saved = monthsAgo(months, savedDate);
-    const tierStart = monthsAgo(months);
-    if (saved <= tierStart && (next === undefined || saved > monthsAgo(next))) return saved;
-    return tierStart;
+    return monthsAgo(NITRO_LEVEL_MONTHS[level] ?? 0, savedDate);
 }
 
 function monthsAgo(months: number, explicitDate?: string): Date {
@@ -1430,8 +1423,9 @@ const textRewriter = new class {
             [_realUsername, storedData.username],
             [_realGlobalName, storedData.globalName],
         ];
-        if (storedData.createdAt) {
-            const fake = this.fakeJoinDate(storedData.createdAt);
+        const memberSince = storedData.signupDate || storedData.createdAt;
+        if (memberSince) {
+            const fake = this.fakeJoinDate(memberSince);
             for (const real of this.realJoinDates()) swaps.unshift([real, fake]);
         }
         let text = source;
@@ -1465,7 +1459,7 @@ const textRewriter = new class {
 
     start() {
         this.stop();
-        if (!isEnabled || !(storedData.username || storedData.globalName || storedData.createdAt)) return;
+        if (!isEnabled || !(storedData.username || storedData.globalName || storedData.signupDate || storedData.createdAt)) return;
         this.rewriteTree(document.body);
         this.observer = new MutationObserver(records => {
             if (!isEnabled || records.length === 0) return;
@@ -1740,20 +1734,12 @@ function LocalDetails({ badges }: { badges: ProfileBadge[] }) {
     const [email, setEmail] = React.useState("");
     const [phone, setPhone] = React.useState("");
     const [id, choose] = React.useState("");
-    const [notes, change] = React.useState<Record<string, { date?: string; note?: string }>>({});
     const badge = badges.find(item => item.id === id) || badges[0];
     const key = badge?.id || "";
-    const entry = notes[key] || {};
-    const edit = (field: string, value: string) => change(prev => ({ ...prev, [key]: { ...prev[key], [field]: value } }));
     return <Section title="Local preview" description="Clears when you close the editor. Your Discord account stays unchanged.">
         {badge && <>
             <SelectField label="Badge" options={badges.map(b => ({ label: b.description || b.id, value: b.id }))} value={key} onChange={choose} />
-            <Grid2>
-                <TextField label="Unlock text" value={entry.note || ""} onChange={s => edit("note", s)} />
-                <TextField label="Date" value={entry.date || ""} onChange={s => edit("date", s)} />
-            </Grid2>
             <div className="cc-name-sample"><b>{badge.description}</b> Custom preview {["early", "vdev", "mod"].includes(key) && " · Legacy"}
-                <div style={{ width: "100%" }}>{entry.note} {entry.date}</div>
             </div>
         </>}
         <Grid2>

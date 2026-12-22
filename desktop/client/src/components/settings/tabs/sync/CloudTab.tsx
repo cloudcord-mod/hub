@@ -29,7 +29,7 @@ import { Notice } from "@components/Notice";
 import { Paragraph } from "@components/Paragraph";
 import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
 import { localStorage } from "@utils/localStorage";
-import { CLOUDCORD_FAVICON } from "@utils/cloudCordAssets";
+import { NimBackIcon } from "../BaseTab";
 import { Margins } from "@utils/margins";
 import { useForceUpdater } from "@utils/react";
 import { findComponentByCodeLazy } from "@webpack";
@@ -40,9 +40,9 @@ const TrashIcon = findComponentByCodeLazy("2.81h8.36a3");
 
 const providerOptions = [
     {
-        label: "StoreCloud",
+        label: "NimBack",
         value: "https://getcloudcord.com/",
-        icon: CLOUDCORD_FAVICON,
+        icon: null,
         default: true
     },
     {
@@ -57,7 +57,7 @@ function ProviderLabel({ label, value }: { label: string; value: string; }) {
     return (
         <Flex gap="8px" alignItems="center">
             <span style={{ width: 22, minWidth: 22, height: 22, display: "inline-flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-                <img src={icon} alt="" width={22} height={22} style={{ width: 22, minWidth: 22, maxWidth: 22, height: 22, minHeight: 22, maxHeight: 22, display: "block", objectFit: "contain", objectPosition: "center", flexShrink: 0 }} />
+                {icon ? <img src={icon} alt="" width={22} height={22} style={{ width: 22, minWidth: 22, maxWidth: 22, height: 22, minHeight: 22, maxHeight: 22, display: "block", objectFit: "contain", objectPosition: "center", flexShrink: 0 }} /> : <NimBackIcon width={22} height={22} />}
             </span>
             <span>{label}</span>
         </Flex>
@@ -66,7 +66,7 @@ function ProviderLabel({ label, value }: { label: string; value: string; }) {
 
 const syncDirectionOptions: Array<{ label: string; value: "both" | "push" | "pull" | "manual"; }> = [
     { label: "Two-way sync (changes go both directions)", value: "both" },
-    { label: "This device is the source (upload only)", value: "push" },
+    { label: "Sync Rules for This Device is the source (upload only)", value: "push" },
     { label: "The cloud is the source (download only)", value: "pull" },
     { label: "Do not sync automatically (manual sync via buttons below only)", value: "manual" }
 ];
@@ -81,17 +81,17 @@ function CloudTab() {
 
     return (
         <SettingsTab>
-            <Heading className={Margins.top16}>CloudSync</Heading>
+            <Heading className={Margins.top16}>Sync</Heading>
             <Paragraph className={Margins.bottom16}>
-                StoreCloud keeps supported CloudCord settings synchronized across devices and Discord installations.
+                Keep your settings in sync across devices.
             </Paragraph>
 
             <Notice.Info className={Margins.bottom16}>
-                StoreCloud is CloudCord's default provider. Nothing is uploaded until you connect your Discord account and enable synchronization.
+                Connect Discord and enable sync to start uploading your settings.
             </Notice.Info>
 
             <FormSwitch
-                title="Enable StoreCloud"
+                title="Enable sync"
                 description="Connect to the cloud backend for settings synchronization. This will request authorization if you haven't set up cloud integration yet."
                 value={isAuthenticated}
                 disabled={!cloud.url}
@@ -108,7 +108,7 @@ function CloudTab() {
 
             <Heading className={Margins.top20}>Cloud Provider</Heading>
             <Paragraph className={Margins.bottom16}>
-                Choose StoreCloud for the official CloudCord service, or VenCloud for Vencord's compatible service.
+                Choose NimBack for the official CloudCord service, or VenCloud for Vencord's compatible service.
             </Paragraph>
 
             <Flex gap="8px" alignItems="center">
@@ -152,7 +152,7 @@ function CloudTab() {
 
             <Heading className={Margins.top20}>Settings Sync</Heading>
             <Paragraph className={Margins.bottom16}>
-                Synchronize your CloudCord settings with StoreCloud to keep supported configuration consistent across devices.
+                Choose which settings to sync across devices.
             </Paragraph>
 
             <FormSwitch

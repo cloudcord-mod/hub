@@ -36,6 +36,15 @@ export function PixelLabel({ text, scale = 0.45 }: { text: string; scale?: numbe
     </span>;
 }
 
+export function NimBackIcon({ width, height, className }: { width: number; height: number; className?: string; }) {
+    return <svg aria-hidden="true" className={className} width={width} height={height} viewBox="0 0 48 48">
+            <rect x="2" y="2" width="44" height="44" rx="9" fill="#103456" />
+            <path d="M10 29h4v-6h5v-5h10v5h5v6h4v7H10z" fill="#abd9ff" />
+            <path d="M22 33v-8h-4l6-6 6 6h-4v8z" fill="#103456" />
+            <path d="M35 10v8m-4-4h8" stroke="#e3f6ff" strokeWidth="2" />
+        </svg>;
+}
+
 export function SettingsHero({ title, artwork, children }: PropsWithChildren<{ title: string; artwork?: string; }>) {
     return <header className="cc-settings-hero">
         <div className="cc-settings-hero-content"><h2 aria-label={title}><PixelLabel text={title} scale={0.8} /></h2>{children}</div>

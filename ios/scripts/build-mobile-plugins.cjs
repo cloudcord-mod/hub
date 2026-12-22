@@ -45,6 +45,10 @@ for(const line of tools.split("\n")){
  part=part.split("</> :")[0].split("</>}")[0].trimEnd();
  card=card.slice(0,start)+part+"\n    </View>;\n}";
  code=card+"\n"+(extra?pick(src(page),[extra]):"")+"\nfunction "+name+"(){return <ScrollView keyboardShouldPersistTaps=\"handled\" contentContainerStyle={{padding:16,paddingBottom:48}}><ExtrasCard section=\""+section+"\" tool=\""+tool+"\" onReset={()=>refreshPreview()} /></ScrollView>}";
+ }else if(name==="CloudSync"){
+ // Keep 1.5 hosts working when the catalog updates before the runtime.
+ code=pick(src(page),["CommunitySync",component])+"\nfunction SyncSettings(){ return NimBack ? <StoreCloud/> : <CommunitySync/>; }";
+ component="SyncSettings";
  }else code=pick(src(page),[component]);
  const ast=parse(tsx(code),{sourceType:"script"});
  const names=new Set(),modules=new Set();
@@ -63,7 +67,7 @@ for(const line of tools.split("\n")){
  routes[id]=page;
  const folder=path.join(target,"builds",id);fs.mkdirSync(folder,{recursive:true});
  const toggle=["FakeProfile","FakeGift","FakeNitro"].includes(name)?name.slice(4).toLowerCase():null;
- const manifest={id,version:name==="FakeProfile"?"1.1.2":name==="CloudSync"?"1.0.1":"1.0.0",spec:3,type:"plugin",main:"index.js",display:{name,description:desc+" Requires the CloudCord mobile plugin API.",authors:[{name:name==="CloudSync"?"nexpid":"CloudCord"}]}};
+ const manifest={id,version:name==="FakeProfile"?"1.1.3":name==="CloudSync"?"1.1.0":"1.0.0",spec:3,type:"plugin",main:"index.js",display:{name,description:desc+" Requires the CloudCord mobile plugin API.",authors:[{name:name==="CloudSync"?"nexpid":"CloudCord"}]}};
  const output="const { React } = bunny.metro.common;\nlet host;\n"+gen(ast).code+"\nvar plugin = definePlugin({\n    start() {\n        host = bunny.plugin.cloudCordTools?.();\n        if (!host) throw new Error('Update CloudCord Mobile before enabling "+name+".');\n"+(toggle?'        host.setEnabled(true);\n':'')+"    },\n    SettingsComponent() { return host ? React.createElement("+component+") : null; },\n    stop() { "+(toggle?"host?.setEnabled(false); ":"")+"host = undefined; }\n});\n";
  write(path.join(folder,"index.js"),output);write(path.join(folder,"manifest.json"),JSON.stringify(manifest,null,2)+"\n");repo[id]={version:manifest.version};
  console.log(name,output.length);

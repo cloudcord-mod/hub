@@ -93,6 +93,7 @@ jobs:
           NODE_PATH=/tmp/cloudcord-theme-tests/node_modules node ios/scripts/test-name-picker.cjs
           NODE_PATH=/tmp/cloudcord-theme-tests/node_modules node ios/scripts/test-profile-short-dates.cjs
           NODE_PATH=/tmp/cloudcord-theme-tests/node_modules node ios/scripts/test-nitro-date-sync.cjs
+          NODE_PATH=/tmp/cloudcord-theme-tests/node_modules node ios/scripts/test-nimback-ui.cjs
           NODE_PATH=/tmp/cloudcord-theme-tests/node_modules node ios/scripts/test-auto-update.cjs
           NODE_PATH=/tmp/cloudcord-theme-tests/node_modules node ios/scripts/test-runtime-download-timeout.cjs
           CLOUDCORD_NETWORK_SOURCE=ios/runtime/src/lib/utils/profileSyncNetwork.ts NODE_PATH=/tmp/cloudcord-theme-tests/node_modules node desktop/client/scripts/test-profile-network-timeout.cjs
@@ -2304,12 +2305,7 @@ jobs:
           function addMonths(date: Date, months: number) { const next = new Date(date); next.setMonth(next.getMonth() + months); return next; }
           // Discord picks the Nitro tier from the "since" date, so a saved date only counts inside the chosen tier.
           function nitroSinceFor(months: number, saved?: string) {
-              const index = NITRO_DURATIONS.indexOf(months);
-              const next = index >= 0 ? NITRO_DURATIONS[index + 1] : undefined;
-              const date = profileDate(saved);
-              const tierStart = monthsAgo(months);
-              if (date && date <= tierStart && (next === undefined || date > monthsAgo(next))) return date;
-              return tierStart;
+              return profileDate(saved) || monthsAgo(months);
           }
           // Discord's tiered activity badges, with tier names and thresholds from its badge directory.
           const ACTIVITY_BADGES: { key: string; badgeId: number; title: string; tiers: [string, number][]; label: (amount: number) => string }[] = [
@@ -3342,12 +3338,13 @@ jobs:
               addPatch("extractTimestamp", snowflakeUtils, (args, original) => {
                   const id = String(args?.[0] || "");
                   if (id === currentUserId) {
-                      const createdAt = profileDate(preview.createdAt);
+                      const createdAt = profileDate(preview.signupDate) || profileDate(preview.createdAt);
                       return preview.enabled && createdAt ? createdAt.getTime() : original(...args);
                   }
                   // Other CloudCord users' spoofed "account created" date (only for known user IDs).
                   if (/^\d{15,22}$/.test(id) && sharedProfiles.has(id)) {
-                      const createdAt = profileDate(getProfileOverride(id)?.createdAt);
+                      const data = getProfileOverride(id);
+                      const createdAt = profileDate(data?.signupDate || data?.joinedSince) || profileDate(data?.createdAt);
                       if (createdAt) return createdAt.getTime();
                   }
                   return original(...args);
@@ -5339,7 +5336,6 @@ jobs:
               const flip = (key: string) => setExpanded(old => ({ ...old, [key]: !old[key] }));
               const [archivedOnly, setArchivedOnly] = useState(false);
               const [archiveAssets] = useState(() => new Set((Array.isArray(bundledDecorationCatalog) ? bundledDecorationCatalog : []).map(item => decorationAsset(String(item.url || ""))).filter(Boolean)));
-              const [badgeNotes, setBadgeNotes] = useState<Record<string, { date?: string; note?: string }>>({});
               const [detailBadge, setDetailBadge] = useState("");
               const lightPanel = safeStore("ThemeStore")?.theme === "light";
               const ink = lightPanel ? "#172843" : "#F0F5FF";
@@ -5359,7 +5355,6 @@ jobs:
               }, []);
 
               const update = (key: keyof PreviewSettings, value: any, refresh = false) => {
-                  if (key === "nitroMonths" && value !== preview.nitroMonths) preview = { ...preview, nitroSince: "" };
                   rootSettings.fakeProfile = { ...preview, selectedBadges: { ...(preview.selectedBadges || {}) }, [key]: value, syncRevision: Date.now() };
                   preview = rootSettings.fakeProfile as PreviewSettings;
                   queueSharedPublish();
@@ -5715,15 +5710,22 @@ jobs:
                                       const selected = picks.find(([key]) => key === detailBadge) || picks[0];
                                       if (!selected) return null;
                                       const [key, label] = selected;
-                                      const entry = badgeNotes[key] || {};
                                       const legacy = ["early", "vdev", "mod"].includes(key);
                                       const descriptions: Record<string, string> = {
                                           early: "Subscribed to Nitro before October 11, 2018.",
+                                          partner: "Owner of a Discord Partner server.",
+                                          hypesquad: "Member of HypeSquad Events.",
+                                          bug1: "Recognized for reporting bugs to Discord.",
+                                          bug2: "Recognized for exceptional bug reporting.",
+                                          active: "Recognized for developing an active Discord app.",
+                                          bravery: "Member of HypeSquad House Bravery.",
+                                          brilliance: "Member of HypeSquad House Brilliance.",
+                                          balance: "Member of HypeSquad House Balance.",
+                                          quest: "Completed a Discord Quest.",
                                           staff: "For members of the Discord team.",
                                           vdev: "Recognizes early verified bot developers.",
                                           mod: "For alumni of Discord’s moderator programs.",
                                       };
-                                      const edit = (change: { note?: string; date?: string }) => setBadgeNotes(old => ({ ...old, [key]: { ...old[key], ...change } }));
                                       return <View key={key} style={{ gap: 12 }}>
                                           <ScrollView horizontal keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 8 }}>
                                               {picks.map(([id, name, , uri]) => <Pressable key={id} accessibilityLabel={name} accessibilityRole="button" accessibilityState={{ selected: key === id }} onPress={() => setDetailBadge(id)} style={{ padding: 10, borderRadius: 12, backgroundColor: id === key ? "#5865f24a" : "#8899aa1a" }}><Image source={{ uri }} style={{ width: 24, height: 24 }} /></Pressable>)}
@@ -5731,12 +5733,9 @@ jobs:
                                           <View style={{ borderRadius: 16, padding: 16, gap: 8, backgroundColor: "#8899aa20" }}>
                                               <Text variant="text-xs/bold" style={{ color: mutedInk }}>{legacy ? "CUSTOM PREVIEW  •  LEGACY" : "CUSTOM PREVIEW"}</Text>
                                               <Text variant="heading-md/semibold" style={{ color: ink }}>{label}</Text>
-                                              <Text style={{ color: ink }}>{entry.note || descriptions[key] || "Custom profile badge"}</Text>
-                                              {entry.date ? <Text style={{ color: mutedInk }}>{entry.date}</Text> : null}
-                                              <Text variant="text-xs/normal" style={{ color: mutedInk }}>Only visible in this editor. Changes clear when you leave.</Text>
+                                              {descriptions[key] ? <Text style={{ color: ink }}>{descriptions[key]}</Text> : null}
+                                              <Text variant="text-xs/normal" style={{ color: mutedInk }}>Badge preview only.</Text>
                                           </View>
-                                          <K.Field label="Badge description"><TextInput maxLength={180} value={entry.note || ""} placeholder={descriptions[key] || label} onChangeText={note => edit({ note })} /></K.Field>
-                                          <K.Field label="Display date"><TextInput maxLength={36} value={entry.date || ""} placeholder="October 10, 2018" onChangeText={date => edit({ date })} /></K.Field>
                                       </View>;
                                   })()}
                                       {preview.selectedBadges?.oldname ? <View style={{ gap: 8, marginTop: 4 }}>
@@ -5747,11 +5746,7 @@ jobs:
                                   <K.Section title="Nitro badge" description="Changes with how long you've had Nitro.">
                                       <K.BadgeGrid items={[{ key: "none", label: "None", active: !preview.nitroEnabled, onPress: () => update("nitroEnabled", false, true) }, ...NITRO_DURATIONS.map(months => ({ key: String(months), label: NITRO_LABELS.get(months) || durationLabel(months), icon: milestoneIcon(months, NITRO_ICONS), active: preview.nitroEnabled && preview.nitroMonths === months, onPress: () => { update("nitroEnabled", true, true); update("nitroMonths", months, true); } }))]} />
                                       {preview.nitroEnabled ? <View style={{ gap: 8 }}>
-                                          <Text variant="text-sm/bold" style={{ color: ink }}>Cosmetic subscriber date</Text>
-                                          <TextInput key={preview.nitroMonths} accessibilityLabel="Cosmetic subscriber date" defaultValue={preview.nitroSince ?? ""} placeholder="YYYY-MM-DD" placeholderTextColor="#777" autoCorrect={false} maxLength={10} keyboardType="numbers-and-punctuation" onEndEditing={event => {
-                                              const value = event.nativeEvent.text.trim();
-                                              if (value !== (preview.nitroSince ?? "")) update("nitroSince", value, true);
-                                          }} style={{ color: "#fff", backgroundColor: "#1e1f22", borderRadius: 9, padding: 12 }} />
+                                          <DateInput label="Nitro since" value={preview.nitroSince || ""} onSave={value => update("nitroSince", value, true)} />
                                           <Text variant="text-sm/normal" style={{ color: mutedInk }}>Subscriber since {shortDate(nitroSinceFor(preview.nitroMonths, preview.nitroSince))}</Text>
                                       </View> : null}
                                   </K.Section>

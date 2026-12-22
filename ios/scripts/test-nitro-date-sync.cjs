@@ -17,6 +17,16 @@ vm.runInContext(compile(block('function monthsAgo(', 'function durationLabel(')
     const desktopSource = fs.readFileSync('desktop/client/src/sincordplugins/fakeProfile/index.tsx', 'utf8');
     const desktop = vm.createContext({ Date: FixedDate, Number });
     vm.runInContext(compile(desktopSource.slice(desktopSource.indexOf('function monthsAgo('), desktopSource.indexOf('/** Populate every field'))), desktop);
+    vm.runInContext(compile(desktopSource.slice(desktopSource.indexOf('const NITRO_LEVEL_MONTHS ='), desktopSource.indexOf('function monthsAgo('))), desktop);
+    vm.runInContext(compile(block('function nitroSinceFor(', "// Discord's tiered activity")), context);
+    const custom = '2022-06-21';
+    assert.equal(context.nitroSinceFor(3, custom).toISOString().slice(0,10),custom);
+    assert.equal(desktop.nitroSinceFor(2, custom).toISOString().slice(0,10),custom);
+    assert.equal(context.nitroSinceFor(3, '').toISOString().slice(0,10),'2025-12-31');
+    assert.equal(desktop.nitroSinceFor(2, '2026-02-30').toISOString().slice(0,10),'2025-12-31');
+    assert(source.includes('profileDate(preview.signupDate) || profileDate(preview.createdAt)'));
+    assert(!source.includes('setBadgeNotes'));
+    assert(!desktopSource.includes('label="Unlock text"'));
     assert.equal(desktop.monthsAgo(1).toISOString().slice(0, 10), '2026-02-28');
     assert.equal(desktop.monthsAgo(3, '2025-07-28').toISOString().slice(0, 10), '2025-07-28');
     for (const months of [NaN, Infinity, -20, 'invalid']) assert(!Number.isNaN(desktop.monthsAgo(months).getTime()));
@@ -33,6 +43,6 @@ vm.runInContext(compile(block('function monthsAgo(', 'function durationLabel(')
     context.preview.nitroSince = '2026-02-30';
     assert.equal((await context.ownSharedProfile()).nitroSince, '2025-12-31', 'invalid explicit date falls back to a valid milestone estimate');
     assert(source.includes('nitroSince: typeof data.nitroSince === "string" ? data.nitroSince : ""'), 'own profile pull retains the shared date');
-    assert(source.includes('key === "nitroMonths" && value !== preview.nitroMonths'), 'choosing a new milestone clears a date from the previous tier');
+    assert(!source.includes('key === "nitroMonths" && value !== preview.nitroMonths'), 'changing milestones must retain an explicit subscriber date');
     console.log('PASS Nitro subscriber-date roundtrip, saved tooltip date, leap days, month-end clamping and malformed duration safety');
 })().catch(error => { console.error(error); process.exitCode = 1; });
