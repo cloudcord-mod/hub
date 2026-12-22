@@ -577,3 +577,10 @@ export function DiscordProfileCard({ styledName, name, username, pronouns, avata
         {inner}
     </View>;
 }
+
+// Single-axis PNG ramps stretched by the native color picker.
+export const pickerRamps = {
+    white: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAABCAYAAAAxWXB3AAAAGElEQVR4nGP8////fwYGhlE8ikcxw8jDABiMAg5RjpwnAAAAAElFTkSuQmCC",
+    black: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAEACAYAAAByPhyYAAABrElEQVR4nBXEYxgVBgAAwJdtW1u2bQ7Ztm3bdgvLtm3btm27vvtxFyQQCASCoKAKpuAKoZAKpdAKo7AKp/CKoIiKpMiKoqiKpuiKoZiKpdiKo7iKp/hKoIRKpMRKoqRKpj/0p5IrhVIqlVIrjdIqndIrgzIqkzIri7Iqm7Irh3Iql3Irj/Iqn/KrgAqqkAqriIqqmIqrhEqqlP7S3/pH/6q0yqisyqm8KqiiKqmyqqiqqqm6aqimaqm26qiu6qm+GqihGqmxmqipmqm5WqilWqm12qit2qm9OqijOqmzuqiruqm7eqineqm3+qiv+qm/BmigBmmwhmiohmm4RmikRmm0xmisxmm8JmiiJmmypug/TdU0TdcM/a+ZmqXZmqO5mqf5WqCFWqTFWqKlWqblWqGVWqXVWqO1Wqf12qCN2qTN2qKt2qbt2qGd2qXd2qO92qf9OqCDOqTDOqKjOqbjOqGTOqXTOqOzOqfzuqCLuqTLuqKruqbruqGbuqXbuqO7uqf7eqCHeqTHeqKneqbneqGXeqXXeqO3eqf3+qCP+qTP+qKv+qbv+qGf+vUb6nuAgeaigT4AAAAASUVORK5CYII=",
+    hue: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAAABCAYAAADzaTTzAAAAX0lEQVR4nLVTQQoAIAwyqP8/uKCg7dAhKnEdxia6kKzUgY4MzCreXzCjfdlnecFvg1X1vsMnbodv+yzP+jvx8oWFYPb84IDZQNWA1AAJ/xHpqq/ht74sc8wPVvW/sc0D6Zi1BOWhcIIAAAAASUVORK5CYII=",
+};
