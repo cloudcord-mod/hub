@@ -400,50 +400,69 @@ function installBoostHooks() {
 // Discord builds the list on its servers; this rewrites the rows it hands the list.
 const listCache = new WeakMap<object, { key: string; value: any }>();
 function regroupMemberList(guildId: string, props: any) {
-    const fake = boostFor(guildId);
+    const selectedRoles = boostFor(guildId)?.roles;
     const me = UserStore.getCurrentUser()?.id;
-    if (!fake?.roles?.length || !me || !props || !Array.isArray(props.rows)) return props;
-    const byId = new Map(rolesOf(guildId).map((role: Role) => [role.id, role]));
-    const hoist = fake.roles.map((id: string) => byId.get(id)).filter((role): role is Role => !!role?.hoist).sort((a, b) => (b.position ?? 0) - (a.position ?? 0))[0];
-    const rowIndex = props.rows.findIndex((row: any) => row?.type === "MEMBER" && String(row.userId) === me);
+    if (!selectedRoles?.length || !me || !props || !Array.isArray(props.rows)) return props;
+    const roles = rolesOf(guildId);
+    const hoist = roles.find(role => role.hoist && selectedRoles.includes(role.id));
+    const rowIndex = props.rows.findIndex((row: any) =>
+        row?.type === "MEMBER" && String(row.userId ?? row.user?.id ?? row.member?.userId ?? row.member?.user?.id) === me);
     if (!hoist) return props;
-    // Big lists only load rows near the screen; with no roles you sit deep in "Online", so build your row.
     const mineRow = rowIndex >= 0 ? props.rows[rowIndex] : selfMemberRow(guildId, me);
     if (!mineRow) return props;
-    const current = byId.get(mineRow.hoistRoleId);
-    if (current && (current.position ?? 0) >= (hoist.position ?? 0)) return props;
-    const key = hoist.id + "|" + props.rows.length + "|" + rowIndex + "|" + (mineRow.status || "");
+    const mine = mineRow.member ?? mineRow;
+
+    // Member metadata can already include the local role before Discord moves
+    // the row. Use the actual header to decide whether it needs to move.
+    let oldHeader = rowIndex - 1;
+    while (oldHeader >= 0 && props.rows[oldHeader]?.type !== "GROUP") oldHeader--;
+    const status = mineRow.status ?? mine.status;
+    const statusGroup = status === "offline" || status === "invisible" ? "offline" : "online";
+    const memberHoistId = String(mineRow.hoistRoleId ?? mine.hoistRoleId ?? "");
+    const oldGroup = oldHeader >= 0 ? String(props.rows[oldHeader].id)
+        : memberHoistId && !selectedRoles.includes(memberHoistId) ? memberHoistId : statusGroup;
+    const byId = new Map(roles.map(role => [String(role.id), role]));
+    const current = byId.get(oldGroup);
+    if (current && Number(current.position ?? 0) >= Number(hoist.position ?? 0)) return props;
+
+    const key = JSON.stringify([hoist.id, hoist.name, hoist.position, selectedRoles, oldGroup, rowIndex, status, props.version, props.rows.length]);
     const hit = listCache.get(props);
-    if (hit && hit.key === key) return hit.value;
+    if (hit?.key === key) return hit.value;
     const rows = props.rows.slice();
-    const counts = new Map<string, number>((props.groups ?? []).map((group: any) => [String(group.id), group.count ?? 0]));
-    let oldHeader = -1;
-    if (rowIndex >= 0) {
-        rows.splice(rowIndex, 1);
-        // Old group loses one; drop its header if it is now empty.
-        for (let i = rowIndex - 1; i >= 0; i--) if (rows[i]?.type === "GROUP") { oldHeader = i; break; }
-    } else {
-        // Not loaded: you are counted in Online or Offline.
-        const statusGroup = mineRow.status === "offline" || mineRow.status === "invisible" ? "offline" : "online";
-        if (counts.has(statusGroup)) counts.set(statusGroup, Math.max(0, (counts.get(statusGroup) ?? 1) - 1));
+    const nativeGroups = new Map<string, any>((props.groups ?? []).map((group: any) => [String(group.id), group]));
+    const counts = new Map<string, number>(Array.from(nativeGroups, ([id, group]) => [id, group.count ?? 0]));
+    if (rowIndex >= 0) rows.splice(rowIndex, 1);
+    if (oldHeader >= 0 || counts.has(oldGroup)) {
+        counts.set(oldGroup, Math.max(0, (counts.get(oldGroup) ?? 1) - 1));
+        if (oldHeader >= 0 && !counts.get(oldGroup) && rows[oldHeader + 1]?.type !== "MEMBER") rows.splice(oldHeader, 1);
     }
-    if (oldHeader >= 0) {
-        const id = String(rows[oldHeader].id);
-        counts.set(id, Math.max(0, (counts.get(id) ?? 1) - 1));
-        if (!counts.get(id) && rows[oldHeader + 1]?.type !== "MEMBER") rows.splice(oldHeader, 1);
-    }
-    const row = { ...mineRow, hoistRoleId: hoist.id, roles: [...new Set([...(mineRow.roles ?? []), ...fake.roles])] };
-    try { const member = fakeMember(guildId, mineRow); Object.assign(row, { colorString: member.colorString, colorStrings: member.colorStrings, colorRoleId: member.colorRoleId, iconRoleId: member.iconRoleId, highestRoleId: member.highestRoleId, hoistRoleId: hoist.id }); } catch { /* silent: runs per member-list render; falls back to the plain row */ }
+
+    const member = fakeMember(guildId, mine);
+    const fields = {
+        hoistRoleId: hoist.id,
+        roles: [...new Set([...(mineRow.roles ?? []), ...(member.roles ?? []), ...selectedRoles])],
+        colorString: member.colorString ?? mineRow.colorString,
+        colorStrings: member.colorStrings ?? mineRow.colorStrings,
+        colorRoleId: member.colorRoleId ?? mineRow.colorRoleId,
+        iconRoleId: member.iconRoleId ?? mineRow.iconRoleId,
+        highestRoleId: member.highestRoleId ?? mineRow.highestRoleId
+    };
+    const row = { ...mineRow, ...fields, ...(mineRow.member ? { member: { ...member, ...fields } } : {}) };
     let header = rows.findIndex((entry: any) => entry?.type === "GROUP" && String(entry.id) === hoist.id);
     if (header < 0) {
-        // New header above the first role group that sits lower than this role (or above "Online").
-        header = rows.findIndex((entry: any) => entry?.type === "GROUP" && (byId.has(String(entry.id)) ? (byId.get(String(entry.id))!.position ?? 0) < (hoist.position ?? 0) : true));
+        header = rows.findIndex((entry: any) => {
+            if (entry?.type !== "GROUP") return false;
+            const role = byId.get(String(entry.id));
+            return !role || Number(role.position ?? 0) < Number(hoist.position ?? 0);
+        });
         if (header < 0) header = rows.length;
         rows.splice(header, 0, { type: "GROUP", key: hoist.id, id: hoist.id, title: hoist.name });
     }
     rows.splice(header + 1, 0, row);
     counts.set(hoist.id, (counts.get(hoist.id) ?? 0) + 1);
-    const groups = rows.map((entry: any, index: number) => entry?.type === "GROUP" ? { ...entry, count: counts.get(String(entry.id)) ?? 0, index } : null).filter(Boolean);
+    const groups = rows.flatMap((entry: any, index: number) => entry?.type === "GROUP"
+        ? [{ ...nativeGroups.get(String(entry.id)), ...entry, count: counts.get(String(entry.id)) ?? 0, index }]
+        : []);
     const value = { ...props, rows, groups, version: (props.version ?? 0) + 0.5 };
     listCache.set(props, { key, value });
     return value;

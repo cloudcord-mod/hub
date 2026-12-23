@@ -65,6 +65,21 @@ context.preview.nitroEnabled = true;
 context.localBadgesHidden = () => true;
 assert.deepEqual(Array.from(callback([{ id: '123456789012345' }], native), row => row.id), native.map(row => row.id), 'hiding device-only cosmetics must retain the real badge list');
 
+const badgeDetails = vm.createContext({ rootSettings: { cloudcordBadgeInfo: { 9: '  ' } }, DIRECTORY_ONLY_BADGES: new Set() });
+vm.runInContext(compile(source.slice(source.indexOf('const KNOWN_BADGE_INFO:'), source.indexOf('// Save Discord'))), badgeDetails);
+const goldBugHunter = { badge_id: 9, name: 'Golden Bug Hunter' };
+const selectedBadge = new Map([[9, { description: 'Golden Bug Hunter' }]]);
+const nextBadge = entry => badgeDetails.fakeDirectoryEntry(entry, { hidden: [9] }, selectedBadge);
+assert.equal(nextBadge(goldBugHunter).info_label, 'Golden Bug Hunter', 'a cold cache still has badge text');
+assert.equal(nextBadge({ ...goldBugHunter, badge_id: '9', info_label: '   ' }).hidden, true);
+assert.equal(nextBadge({ ...goldBugHunter, info_label: '   ' }).info_label, 'Golden Bug Hunter');
+badgeDetails.learnBadgeInfo([{ ...goldBugHunter, owned: true, info_label: ' Description fournie par Discord ' }]);
+badgeDetails.learnBadgeInfo([{ ...goldBugHunter, owned: true, info_label: '   ' }]);
+assert.equal(nextBadge(goldBugHunter).info_label, 'Description fournie par Discord', 'blank labels cannot overwrite a learned description');
+assert.equal(nextBadge({ ...goldBugHunter, info_label: 'Description de cette fiche' }).info_label, 'Description de cette fiche');
+const unrelated = { badge_id: 8, owned: true, info_label: 'Native description' };
+assert.equal(nextBadge(unrelated), unrelated, 'genuine badges are unchanged');
+
 let emits = 0;
 let fetches = 0;
 let payload = { badges: [] };
