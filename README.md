@@ -1,5 +1,5 @@
 <p align="center">
-<a href="https://getcloudcord.com/"><img src="assets/readme/website/cloudcord.svg" width="100%" alt="CloudCord. A Discord setup that feels like yours."></a>
+<a href="https://getcloudcord.com/"><img src="assets/readme/website/cloudcord-motion.svg" width="100%" alt="CloudCord. A Discord setup that feels like yours."></a>
 </p>
 
 <p align="center">
@@ -7,35 +7,62 @@
 </p>
 
 <p align="center">
-<a href="https://getcloudcord.com/download/#windows">Windows</a> &nbsp;·&nbsp; <a href="https://getcloudcord.com/download/#mac">macOS</a> &nbsp;·&nbsp; <a href="https://getcloudcord.com/download/#linux">Linux</a> &nbsp;·&nbsp; <a href="https://getcloudcord.com/download/#ios">iOS / iPadOS</a> &nbsp;·&nbsp; <a href="https://getcloudcord.com/download/#android">Android</a> &nbsp;·&nbsp; <a href="https://getcloudcord.com/download/#browser">Browser</a>
-</p>
-
-<p align="center">
-<picture>
-<source media="(max-width: 600px)" srcset="assets/readme/website/feature-preview-mobile.svg">
-<img src="assets/readme/website/feature-preview.svg" width="100%" alt="CloudCord desktop settings and the archived decorations picker on Android">
-</picture>
+<a href="#explore-cloudcord"><img src="assets/readme/website/nav-explore.svg" width="123" alt="Explore"></a> <a href="#profile-studio"><img src="assets/readme/website/nav-profile.svg" width="123" alt="Profile Studio"></a> <a href="#choose-your-build"><img src="assets/readme/website/nav-start.svg" width="123" alt="Get started"></a> <a href="#help-and-source"><img src="assets/readme/website/nav-support.svg" width="123" alt="Support"></a>
 </p>
 
 <p align="center">
 <a href="https://getcloudcord.com/"><strong>15,000+ downloads</strong></a> &nbsp;·&nbsp; <a href="https://getcloudcord.com/plugins/"><strong>2,300+ plugin listings</strong></a> &nbsp;·&nbsp; <a href="https://getcloudcord.com/themes/"><strong>270+ theme listings</strong></a>
 </p>
 
-## Make Discord feel like yours
+## Explore CloudCord
 
-**Plugins, themes, and fonts.** Add tools for chat, media, accessibility, or voice. Change the client with palettes, wallpapers, and fonts. The library includes CX themes, mobile JSON themes, and compatible BetterDiscord CSS on desktop. [Browse plugins](https://getcloudcord.com/plugins/) · [Browse themes](https://getcloudcord.com/themes/)
+### Plugins on desktop and mobile
 
-**FakeProfile and Profile Studio.** Edit name fonts and effects, avatars, animated banners, colors, badges, nameplates, and other profile details. Save and preview looks, choose whether to share them with compatible CloudCord clients, and browse **277 archived avatar decorations** on mobile.
+Add tools for chat, media, accessibility, or voice. Search the catalog, filter by category, and configure the plugins you enable. [Browse plugins](https://getcloudcord.com/plugins/) · [Installable plugin packages](https://github.com/cloudcord-mod/plugins#readme)
 
-**Local previews and utilities.** Use FakeFriends by Discord user ID, FakeRoles, FakeOrbs, FakeGift, or conversation previews where supported. CloudSync and NimBack handle supported settings and mobile plugin backups. BotCord provides a workspace for bots you manage.
+<picture>
+<source media="(max-width: 600px)" srcset="assets/readme/website/gallery-add-ons-stacked.svg">
+<img src="assets/readme/website/gallery-add-ons.svg" width="100%" alt="CloudCord plugin browser on desktop and Android">
+</picture>
+
+### Profile Studio
+
+Style a profile with custom name fonts and effects, avatars, animated banners, colors, badges, and nameplates. FakeProfile lets you preview changes and browse **277 archived avatar decorations** on mobile. FakeFriends and FakeRoles are available as local previews on supported builds. [Profile and tools guide](https://getcloudcord.com/features/)
+
+<picture>
+<source media="(max-width: 600px)" srcset="assets/readme/website/gallery-profile-stacked.svg">
+<img src="assets/readme/website/gallery-profile.svg" width="100%" alt="Archived avatar decorations picker and FakeFriends by user ID on Android">
+</picture>
+
+### Themes, fonts, and tweaks
+
+Change the client with wallpapers, palettes, fonts, and instant tweaks. The library includes CX themes, mobile JSON themes, and compatible BetterDiscord CSS on desktop. [Browse themes](https://getcloudcord.com/themes/) · [Explore CX](https://getcloudcord.com/cx/)
+
+<picture>
+<source media="(max-width: 600px)" srcset="assets/readme/website/gallery-appearance-stacked.svg">
+<img src="assets/readme/website/gallery-appearance.svg" width="100%" alt="CloudCord Theme Library and the desktop Tweaks panel">
+</picture>
+
+### More from CloudCord
+
+**Local previews and utilities.** FakeOrbs, FakeGift, and conversation previews are available on supported builds. CloudSync and NimBack handle supported settings and mobile plugin backups. BotCord provides a workspace for bots you manage.
 
 **Build your own with CX.** Write a plugin or theme in a `.cx` file, then review its requested permissions when importing it. [CX docs](https://getcloudcord.com/cx/) · [Source examples](examples/cx/catalog)
 
-Cosmetic previews change what CloudCord displays. Discord manages account perks, purchases, friendships, and permissions. Features vary by build. [Feature guide](https://getcloudcord.com/features/)
+Cosmetic previews change what CloudCord displays. Discord manages account perks, purchases, friendships, and permissions. Features vary by build.
 
 ## Choose your build
 
 Start at the [download page](https://getcloudcord.com/download/). Open **Discord Settings → CloudCord** after setup. **Simple mode** keeps Plugins, Themes, and Fonts easy to find. **Developer mode** opens advanced profile and add-on tools on supported builds.
+
+<p align="center">
+<a href="https://getcloudcord.com/download/#windows">Windows</a> &nbsp;·&nbsp; <a href="https://getcloudcord.com/download/#mac">macOS</a> &nbsp;·&nbsp; <a href="https://getcloudcord.com/download/#linux">Linux</a> &nbsp;·&nbsp; <a href="https://getcloudcord.com/download/#ios">iOS / iPadOS</a> &nbsp;·&nbsp; <a href="https://getcloudcord.com/download/#android">Android</a> &nbsp;·&nbsp; <a href="https://getcloudcord.com/download/#browser">Browser</a>
+</p>
+
+<picture>
+<source media="(max-width: 600px)" srcset="assets/readme/website/gallery-setup-stacked.svg">
+<img src="assets/readme/website/gallery-setup.svg" width="100%" alt="CloudCord Windows installer and the layout mode setting">
+</picture>
 
 <details>
 <summary>Installation notes for every platform</summary>
