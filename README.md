@@ -1,74 +1,74 @@
-<div align="center">
+<p align="center">
+<a href="https://getcloudcord.com/"><img src="assets/readme/website/cloudcord.svg" width="100%" alt="CloudCord. A Discord setup that feels like yours."></a>
+</p>
 
-<img src="docs/cloudcord-header.svg" width="100%" alt="CloudCord wordmark over a blue sky">
+<p align="center">
+<a href="https://getcloudcord.com/download/"><img src="assets/readme/website/button-get.svg" width="152" alt="Get CloudCord"></a> &nbsp; <a href="https://getcloudcord.com/plugins/"><img src="assets/readme/website/button-browse.svg" width="152" alt="Browse plugins"></a>
+</p>
 
-# CloudCord
+<p align="center">
+<a href="https://getcloudcord.com/download/#windows">Windows</a> &nbsp;·&nbsp; <a href="https://getcloudcord.com/download/#mac">macOS</a> &nbsp;·&nbsp; <a href="https://getcloudcord.com/download/#linux">Linux</a> &nbsp;·&nbsp; <a href="https://getcloudcord.com/download/#ios">iOS / iPadOS</a> &nbsp;·&nbsp; <a href="https://getcloudcord.com/download/#android">Android</a> &nbsp;·&nbsp; <a href="https://getcloudcord.com/download/#browser">Browser</a>
+</p>
 
-**Customize Discord with plugins, themes, fonts, and profiles.**
+<p align="center">
+<picture>
+<source media="(max-width: 600px)" srcset="assets/readme/website/feature-preview-mobile.svg">
+<img src="assets/readme/website/feature-preview.svg" width="100%" alt="CloudCord desktop settings and the archived decorations picker on Android">
+</picture>
+</p>
 
-[**Download**](https://getcloudcord.com/download) · [**Plugins**](https://getcloudcord.com/plugins) · [**Themes**](https://getcloudcord.com/themes) · [**Changelog**](https://getcloudcord.com/changelog) · [**Support**](https://discord.gg/cloudcord)
+<p align="center">
+<a href="https://getcloudcord.com/"><strong>15,000+ downloads</strong></a> &nbsp;·&nbsp; <a href="https://getcloudcord.com/plugins/"><strong>2,300+ plugin listings</strong></a> &nbsp;·&nbsp; <a href="https://getcloudcord.com/themes/"><strong>270+ theme listings</strong></a>
+</p>
 
-</div>
+## Make Discord feel like yours
 
-CloudCord is an independent Discord mod for Windows, macOS, Linux, Android, iOS, iPadOS, and browsers.
+**Plugins, themes, and fonts.** Add tools for chat, media, accessibility, or voice. Change the client with palettes, wallpapers, and fonts. The library includes CX themes, mobile JSON themes, and compatible BetterDiscord CSS on desktop. [Browse plugins](https://getcloudcord.com/plugins/) · [Browse themes](https://getcloudcord.com/themes/)
 
-| Downloads | Plugin library | Theme gallery |
-| --- | --- | --- |
-| [14,000+ downloads](https://getcloudcord.com/) | [2,300+ platform listings](https://getcloudcord.com/plugins) | [270+ theme listings](https://getcloudcord.com/themes) |
+**FakeProfile and Profile Studio.** Edit name fonts and effects, avatars, animated banners, colors, badges, nameplates, and other profile details. Save and preview looks, choose whether to share them with compatible CloudCord clients, and browse **277 archived avatar decorations** on mobile.
 
-The CloudCord website reports downloads. Plugin listings can overlap across desktop, mobile, and browser. [Catalog figures and features](https://getcloudcord.com/features/)
+**Local previews and utilities.** Use FakeFriends by Discord user ID, FakeRoles, FakeOrbs, FakeGift, or conversation previews where supported. CloudSync and NimBack handle supported settings and mobile plugin backups. BotCord provides a workspace for bots you manage.
 
-## Install CloudCord
+**Build your own with CX.** Write a plugin or theme in a `.cx` file, then review its requested permissions when importing it. [CX docs](https://getcloudcord.com/cx/) · [Source examples](examples/cx/catalog)
 
-| Platform | Download | Setup |
-| --- | --- | --- |
-| **Windows** | [Installer](https://getcloudcord.com/download/windows) | Pick Discord Stable, PTB, or Canary. The installer also handles repair, uninstall, and pinned builds. |
-| **macOS** | [Apple silicon](https://getcloudcord.com/download/mac/arm64) · [Intel](https://getcloudcord.com/download/mac/x64) | Check **About This Mac** and open the matching preview DMG. |
-| **Linux** | [Setup guide](https://getcloudcord.com/linux/) · [Release files](https://github.com/cloudcord-mod/linux/releases/latest) | Choose x86_64 or ARM64 for supported Discord packages and Flatpak. |
-| **Android** | [CloudCord Manager APK](https://getcloudcord.com/download/android) | Open Manager and follow the prompts to patch and install Discord. |
-| **iOS / iPadOS** | [Standalone IPA](https://getcloudcord.com/download/ios/standalone) · [Replacement IPA](https://getcloudcord.com/download/ios) | Sign and sideload the build you want. Standalone runs alongside regular Discord. Replacement takes its place. |
-| **Browser** | [Chrome / Brave](https://getcloudcord.com/download/browser/chrome) · [Firefox](https://getcloudcord.com/download/browser/firefox) · [Userscript](https://getcloudcord.com/download/browser/userscript) | Follow the setup instructions for your browser. |
+Cosmetic previews change what CloudCord displays. Discord manages account perks, purchases, friendships, and permissions. Features vary by build. [Feature guide](https://getcloudcord.com/features/)
 
-Open **Discord Settings → CloudCord** after installing. **Simple mode** keeps CloudCord, Plugins, Themes, and Fonts within reach. **Developer mode** exposes advanced profile controls, tools, and add-ons on supported builds.
+## Choose your build
 
-## Features
+Start at the [download page](https://getcloudcord.com/download/). Open **Discord Settings → CloudCord** after setup. **Simple mode** keeps Plugins, Themes, and Fonts easy to find. **Developer mode** opens advanced profile and add-on tools on supported builds.
 
-<div align="center">
+<details>
+<summary>Installation notes for every platform</summary>
 
-<img src="assets/readme/mobile/archived-decorations.png" width="48%" alt="FakeProfile archived avatar decorations picker on Android">
-<img src="assets/readme/desktop/settings-overview.png" width="48%" alt="CloudCord desktop overview showing the layout mode control">
+- **Windows** · Run the [installer](https://getcloudcord.com/download/windows), then choose Discord Stable, PTB, or Canary. Use it again to repair, uninstall, or pin an archived build.
+- **macOS** · Check **About This Mac**, then open the matching [Apple silicon](https://getcloudcord.com/download/mac/arm64) or [Intel](https://getcloudcord.com/download/mac/x64) preview DMG.
+- **Linux** · Follow the [setup guide](https://getcloudcord.com/linux/) for x86_64 or ARM64. [Manual release files](https://github.com/cloudcord-mod/linux/releases/latest)
+- **Android** · Follow [CloudCord Manager’s](https://getcloudcord.com/download/android) prompts to patch and install Discord.
+- **iOS / iPadOS** · Sign and sideload the [standalone IPA](https://getcloudcord.com/download/ios/standalone) to keep regular Discord alongside CloudCord. The [replacement IPA](https://getcloudcord.com/download/ios) takes its place.
+- **Browser** · Choose the [Chrome / Brave extension](https://getcloudcord.com/download/browser/chrome), [Firefox extension](https://getcloudcord.com/download/browser/firefox), or [userscript](https://getcloudcord.com/download/browser/userscript).
 
-</div>
+</details>
 
-| Feature | What you can do |
-| --- | --- |
-| **Plugins and tweaks** | Browse add-ons for chat, media, accessibility, voice, shortcuts, and interface changes. Use platform and category filters to find compatible plugins. |
-| **Themes and fonts** | Change palettes, chat backgrounds, and typography. Supported formats include CX themes, mobile JSON, and compatible BetterDiscord CSS on desktop. |
-| **FakeProfile / Profile Studio** | Edit name fonts and effects, avatar, animated banner, bio, colors, badges, decorations, profile effects, and nameplates. Preview and save looks. Mobile includes **277 archived avatar decorations**. |
-| **Local previews** | Use FakeFriends by Discord user ID, FakeRoles, local conversation previews, FakeOrbs, FakeGift, and other cosmetic tools where supported. |
-| **Sync and backup** | Sync supported settings with CloudSync. Select NimBack for mobile plugin backups where offered. |
-| **BotCord** | Open a separate workspace for Discord bots you manage. Available actions depend on the build and the bot’s permissions. |
-| **CX** | Import or build a `.cx` plugin or theme. Supported clients review permissions before enabling CX add-ons. [CX documentation](https://getcloudcord.com/cx/) · [Source examples](examples/cx/catalog) |
+## Help and source
 
-FakeProfile can keep a look on your device or share it with compatible CloudCord clients. Discord manages official badges, Nitro perks, currency, friendships, and server roles. [Feature guide](https://getcloudcord.com/features/)
+Check [platform status](https://getcloudcord.com/status/) and the [installation FAQ](https://getcloudcord.com/faq/). For a bug report, include your platform, Discord version, CloudCord build, and steps to reproduce. [GitHub issues](https://github.com/cloudcord-mod/hub/issues) · [Discord support](https://discord.gg/cloudcord) · [Changelog](https://getcloudcord.com/changelog/)
 
-## Get help
+<details>
+<summary>Project repositories and contributing</summary>
 
-Check [platform status](https://getcloudcord.com/status) and the [installation FAQ](https://getcloudcord.com/faq). When you report a problem, include your OS, Discord and CloudCord versions, and the exact error or steps to reproduce it. [Report an issue](https://github.com/cloudcord-mod/hub/issues) · [Ask in Discord](https://discord.gg/cloudcord)
+- [Desktop](https://github.com/cloudcord-mod/desktop) · Desktop runtime, Windows installer, extensions, and userscript
+- [Android](https://github.com/cloudcord-mod/android) · Manager, patcher, and loader
+- [iOS](https://github.com/cloudcord-mod/ios) · Native iOS loader and shared mobile runtime
+- [macOS](https://github.com/cloudcord-mod/macos) · Apple silicon and Intel packaging
+- [Linux](https://github.com/cloudcord-mod/linux) · Linux installer releases
+- [Plugins](https://github.com/cloudcord-mod/plugins) · Installable packages, source, and author credits
 
-## Project repositories
+Contribute in the repository for the component you want to change. Release Hub runs the [official build workflows](.github/workflows). [Project guide](ENTITY.md)
 
-| Repository | What lives there |
-| --- | --- |
-| [Release Hub](https://github.com/cloudcord-mod/hub) | Official downloads, shared build inputs, and runtime publication |
-| [Desktop](https://github.com/cloudcord-mod/desktop) | Desktop runtime, Windows installer, browser extensions, and userscript |
-| [Android](https://github.com/cloudcord-mod/android) | CloudCord Manager, patcher, and loader integration |
-| [iOS](https://github.com/cloudcord-mod/ios) | Native iOS loader, shared mobile runtime, and packaging |
-| [macOS](https://github.com/cloudcord-mod/macos) | Apple silicon and Intel preview packaging |
-| [Linux](https://github.com/cloudcord-mod/linux) | Linux installer packages and release automation |
-| [Plugins](https://github.com/cloudcord-mod/plugins) | Mobile packages, categorized source, and attribution |
+</details>
 
-Open pull requests in the repo for the component you’re changing. Release Hub integrates reviewed platform changes and runs the [official build workflows](.github/workflows). [Project and citation guide](ENTITY.md)
+<details>
+<summary>Credits and licenses</summary>
 
 ## Credits
 
@@ -83,6 +83,6 @@ Open pull requests in the repo for the component you’re changing. Release Hub 
 
 CloudCord’s original branding, artwork, and other covered original work are governed by the [CloudCord license](https://github.com/cloudcord-mod/hub/blob/main/license). Upstream-derived components retain their applicable licenses. See the [desktop GPL license](https://github.com/cloudcord-mod/hub/blob/main/desktop/client/LICENSE), [Android OSL license](https://github.com/cloudcord-mod/hub/blob/main/android/LICENSE), [Rain loader OSL license](https://github.com/cloudcord-mod/hub/blob/main/ios/native-ios/RAIN-LICENSE), and [mobile runtime BSD license](https://github.com/cloudcord-mod/hub/blob/main/ios/runtime/LICENSE).
 
-<div align="center">
-  <sub>An independent community project for Discord.</sub>
-</div>
+</details>
+
+<p align="center"><sub>Independent Discord mod · <a href="https://unsplash.com/photos/blue-sky-with-soft-white-clouds-J0EQhkLYY-k">Sky photo by Liana S</a></sub></p>
