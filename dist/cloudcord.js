@@ -69827,13 +69827,13 @@ ${iife}
     return src.amounts?.[key] != null && Number.isFinite(value) && value >= 0 ? value : tierAmount;
   }
   function activityDirectoryEntry(entry, src) {
-    var badge = ACTIVITY_BADGES.find((item) => item.badgeId === entry.badge_id);
+    var badge = ACTIVITY_BADGES.find((item) => item.badgeId === Number(entry.badge_id));
     var tier = badge ? activityTier(src, badge.key) : -1;
     if (!badge || tier < 0)
       return null;
     var amount = activityAmount(src, badge.key, badge.tiers[tier][1]);
     return {
-      ...tieredEntry(entry, tier, badge.key === "account_age" ? monthsAgo(amount * 12) : monthsAgo(1), badge.label(amount), src.hidden.includes(entry.badge_id)),
+      ...tieredEntry(entry, tier, badge.key === "account_age" ? monthsAgo(amount * 12) : monthsAgo(1), badge.label(amount), src.hidden.includes(badge.badgeId)),
       progress: []
     };
   }
@@ -69998,15 +69998,20 @@ ${iife}
     }
     return false;
   }
+  function badgeInfoLabel(value) {
+    return typeof value === "string" ? value.trim() || void 0 : void 0;
+  }
   function learnBadgeInfo(entries2) {
     var learned = {
       ...rootSettings.cloudcordBadgeInfo || {}
     };
     var changed = false;
     for (var entry of entries2) {
-      if (!entry?.owned || !entry.info_label || entry.tiers?.length || DIRECTORY_ONLY_BADGES.has(entry.badge_id) || learned[entry.badge_id] === entry.info_label)
+      var badgeId = Number(entry?.badge_id);
+      var label2 = badgeInfoLabel(entry?.info_label);
+      if (!entry?.owned || !Number.isInteger(badgeId) || badgeId < 1 || !label2 || entry.tiers?.length || DIRECTORY_ONLY_BADGES.has(badgeId) || learned[badgeId] === label2)
         continue;
-      learned[entry.badge_id] = entry.info_label;
+      learned[badgeId] = label2;
       changed = true;
     }
     if (changed)
@@ -70075,13 +70080,14 @@ ${iife}
   function fakeDirectoryEntry(entry, src, owned) {
     if (!entry)
       return entry;
-    var hidden = src.hidden.includes(entry.badge_id);
-    if (DIRECTORY_ONLY_BADGES.has(entry.badge_id))
+    var badgeId = Number(entry.badge_id);
+    var hidden = src.hidden.includes(badgeId);
+    if (DIRECTORY_ONLY_BADGES.has(badgeId))
       return activityDirectoryEntry(entry, src) ?? (src.replace ? {
         ...entry,
         owned: false
       } : entry);
-    var fake = owned.get(entry.badge_id);
+    var fake = owned.get(badgeId);
     if (!fake)
       return src.replace ? {
         ...entry,
@@ -70090,21 +70096,22 @@ ${iife}
         next_tier: void 0,
         info_label: void 0
       } : entry;
-    if (entry.badge_id === 1) {
+    if (badgeId === 1) {
       var since = nitroSinceFor(src.nitroMonths, src.nitroSince);
       return tieredEntry(entry, NITRO_DURATIONS.indexOf(src.nitroMonths), since, "Subscriber since " + shortDate(since), hidden);
     }
-    if (entry.badge_id === 12) {
+    if (badgeId === 12) {
       var since1 = monthsAgo(BOOST_MONTHS[src.boostIndex] || 1);
       return tieredEntry(entry, src.boostIndex, since1, "Boosting since " + shortDate(since1), hidden);
     }
-    if (entry.badge_id === 17)
+    if (badgeId === 17)
       return tieredEntry(entry, src.giftLevel, monthsAgo(1), fake.description, hidden);
+    var info = badgeInfoLabel(entry.info_label) ?? badgeInfoLabel(rootSettings.cloudcordBadgeInfo?.[badgeId]) ?? KNOWN_BADGE_INFO[badgeId] ?? badgeInfoLabel(fake.description) ?? badgeInfoLabel(entry.name);
     return {
       ...entry,
       owned: true,
       hidden,
-      info_label: entry.info_label ?? rootSettings.cloudcordBadgeInfo?.[entry.badge_id] ?? KNOWN_BADGE_INFO[entry.badge_id]
+      info_label: info
     };
   }
   function rememberNativeBadgeDirectory(id, badges) {
@@ -70142,7 +70149,7 @@ ${iife}
       }
       if (Array.isArray(action.badges)) {
         var entries2 = action.badges.map((entry) => fakeDirectoryEntry(entry, src, owned));
-        var listed = new Set(entries2.map((entry) => entry?.badge_id));
+        var listed = new Set(entries2.map((entry) => Number(entry?.badge_id)));
         var store = findByStoreName("BadgeDirectoryStore");
         if (!isCurrentUser(id) && currentUserId)
           for (var badgeId1 of owned.keys()) {
@@ -71883,23 +71890,21 @@ ${iife}
     return value;
   }
   function regroupMemberList(guildId, props) {
-    var fake = boostFor(guildId);
+    var selectedRoles = boostFor(guildId)?.roles;
     var me = currentUserId;
-    if (!fake?.roles?.length || !me || !props || !Array.isArray(props.rows))
+    if (!selectedRoles?.length || !me || !props || !Array.isArray(props.rows))
       return props;
-    var byId = new Map(rolesOf(guildId).map((role) => [
-      role.id,
-      role
-    ]));
-    var hoist = fake.roles.map((id2) => byId.get(id2)).filter((role) => role?.hoist).sort((a, b3) => (b3.position ?? 0) - (a.position ?? 0))[0];
+    var roles = rolesOf(guildId);
+    var hoist = roles.find((role) => role.hoist && selectedRoles.includes(role.id));
     var rowIndex = props.rows.findIndex((row2) => row2?.type === "MEMBER" && String(row2.userId ?? row2.user?.id ?? row2.member?.userId ?? row2.member?.user?.id) === me);
     var mineRow = rowIndex >= 0 ? props.rows[rowIndex] : selfMemberRow(guildId, me);
     if (!mineRow)
       return props;
-    if (!hoist && rowIndex < 0)
-      return props;
+    var mine = mineRow.member ?? mineRow;
     if (!hoist) {
-      var member = fakeMember(guildId, mineRow.member ?? mineRow);
+      if (rowIndex < 0)
+        return props;
+      var member = fakeMember(guildId, mine);
       var rows = props.rows.slice();
       rows[rowIndex] = mineRow.member ? {
         ...mineRow,
@@ -71913,62 +71918,84 @@ ${iife}
         rows
       };
     }
-    var current = byId.get(mineRow.hoistRoleId);
-    if (current && (current.position ?? 0) >= (hoist.position ?? 0))
+    var oldHeader = rowIndex - 1;
+    while (oldHeader >= 0 && props.rows[oldHeader]?.type !== "GROUP")
+      oldHeader--;
+    var status = mineRow.status ?? mine.status;
+    var statusGroup = status === "offline" || status === "invisible" ? "offline" : "online";
+    var memberHoistId = String(mineRow.hoistRoleId ?? mine.hoistRoleId ?? "");
+    var oldGroup = oldHeader >= 0 ? String(props.rows[oldHeader].id) : memberHoistId && !selectedRoles.includes(memberHoistId) ? memberHoistId : statusGroup;
+    var byId = new Map(roles.map((role) => [
+      String(role.id),
+      role
+    ]));
+    var current = byId.get(oldGroup);
+    if (current && Number(current.position ?? 0) >= Number(hoist.position ?? 0))
       return props;
-    var key = hoist.id + "|" + props.rows.length + "|" + rowIndex + "|" + (mineRow.status || "");
+    var key = JSON.stringify([
+      hoist.id,
+      hoist.name,
+      hoist.position,
+      selectedRoles,
+      oldGroup,
+      rowIndex,
+      status,
+      props.version,
+      props.rows.length
+    ]);
     var hit = listCache.get(props);
-    if (hit && hit.key === key)
+    if (hit?.key === key)
       return hit.value;
     var rows1 = props.rows.slice();
-    var counts = new Map((props.groups ?? []).map((group) => [
+    var nativeGroups = new Map((props.groups ?? []).map((group) => [
       String(group.id),
+      group
+    ]));
+    var counts = new Map(Array.from(nativeGroups, ([id, group]) => [
+      id,
       group.count ?? 0
     ]));
-    var oldHeader = -1;
-    if (rowIndex >= 0) {
+    if (rowIndex >= 0)
       rows1.splice(rowIndex, 1);
-      for (var i = rowIndex - 1; i >= 0; i--)
-        if (rows1[i]?.type === "GROUP") {
-          oldHeader = i;
-          break;
-        }
-    } else {
-      var statusGroup = mineRow.status === "offline" || mineRow.status === "invisible" ? "offline" : "online";
-      if (counts.has(statusGroup))
-        counts.set(statusGroup, Math.max(0, (counts.get(statusGroup) ?? 1) - 1));
-    }
-    if (oldHeader >= 0) {
-      var id = String(rows1[oldHeader].id);
-      counts.set(id, Math.max(0, (counts.get(id) ?? 1) - 1));
-      if (!counts.get(id) && rows1[oldHeader + 1]?.type !== "MEMBER")
+    if (oldHeader >= 0 || counts.has(oldGroup)) {
+      counts.set(oldGroup, Math.max(0, (counts.get(oldGroup) ?? 1) - 1));
+      if (oldHeader >= 0 && !counts.get(oldGroup) && rows1[oldHeader + 1]?.type !== "MEMBER")
         rows1.splice(oldHeader, 1);
     }
-    var row = {
-      ...mineRow,
+    var member1 = fakeMember(guildId, mine);
+    var fields = {
       hoistRoleId: hoist.id,
       roles: [
         .../* @__PURE__ */ new Set([
           ...mineRow.roles ?? [],
-          ...fake.roles
+          ...member1.roles ?? [],
+          ...selectedRoles
         ])
-      ]
+      ],
+      colorString: member1.colorString ?? mineRow.colorString,
+      colorStrings: member1.colorStrings ?? mineRow.colorStrings,
+      colorRoleId: member1.colorRoleId ?? mineRow.colorRoleId,
+      iconRoleId: member1.iconRoleId ?? mineRow.iconRoleId,
+      highestRoleId: member1.highestRoleId ?? mineRow.highestRoleId
     };
-    try {
-      var member1 = fakeMember(guildId, mineRow);
-      Object.assign(row, {
-        colorString: member1.colorString,
-        colorStrings: member1.colorStrings,
-        colorRoleId: member1.colorRoleId,
-        iconRoleId: member1.iconRoleId,
-        highestRoleId: member1.highestRoleId,
-        hoistRoleId: hoist.id
-      });
-    } catch (e) {
-    }
+    var row = {
+      ...mineRow,
+      ...fields,
+      ...mineRow.member ? {
+        member: {
+          ...member1,
+          ...fields
+        }
+      } : {}
+    };
     var header = rows1.findIndex((entry) => entry?.type === "GROUP" && String(entry.id) === hoist.id);
     if (header < 0) {
-      header = rows1.findIndex((entry) => entry?.type === "GROUP" && (byId.has(String(entry.id)) ? (byId.get(String(entry.id)).position ?? 0) < (hoist.position ?? 0) : true));
+      header = rows1.findIndex((entry) => {
+        if (entry?.type !== "GROUP")
+          return false;
+        var role = byId.get(String(entry.id));
+        return !role || Number(role.position ?? 0) < Number(hoist.position ?? 0);
+      });
       if (header < 0)
         header = rows1.length;
       rows1.splice(header, 0, {
@@ -71980,11 +72007,14 @@ ${iife}
     }
     rows1.splice(header + 1, 0, row);
     counts.set(hoist.id, (counts.get(hoist.id) ?? 0) + 1);
-    var groups = rows1.map((entry, index) => entry?.type === "GROUP" ? {
-      ...entry,
-      count: counts.get(String(entry.id)) ?? 0,
-      index
-    } : null).filter(Boolean);
+    var groups = rows1.flatMap((entry, index) => entry?.type === "GROUP" ? [
+      {
+        ...nativeGroups.get(String(entry.id)),
+        ...entry,
+        count: counts.get(String(entry.id)) ?? 0,
+        index
+      }
+    ] : []);
     var value = {
       ...props,
       rows: rows1,
@@ -85013,7 +85043,7 @@ Type: ${asset.type}`,
   init_asyncIteratorSymbol();
   init_promiseAllSettled();
   init_async_to_generator();
-  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "f42279dc9877e9b8c4cd6d2ea62bd04a904e4fbf";
+  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "ef8e28f186adea0da0b0c26fb0ec2789daf8096b";
   var root2 = globalThis;
   var rain = root2.__RAIN_LOADER__;
   var existingLoader = root2.__CLOUDCORD_LOADER__;
