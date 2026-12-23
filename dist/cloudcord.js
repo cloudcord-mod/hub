@@ -15451,6 +15451,156 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
     }
   });
 
+  // src/lib/utils/badgeDescriptions.ts
+  function badgeDescriptionPreview(badgeId) {
+    var text = nativeBadgePreviews.get(badgeId);
+    return text ? `Cosmetic badge
+${text}` : void 0;
+  }
+  function hasDescription(value) {
+    return typeof value === "string" && value.trim().length > 0;
+  }
+  function createBadgeDescriptionCache() {
+    var viewerId = null;
+    var users2 = /* @__PURE__ */ new Map();
+    var catalogEarnability = /* @__PURE__ */ new Map();
+    return {
+      remember(viewer, target, badges) {
+        if (viewer !== viewerId) {
+          viewerId = viewer;
+          users2.clear();
+          catalogEarnability.clear();
+        }
+        if (!viewer || !target)
+          return;
+        var details = users2.get(target) ?? /* @__PURE__ */ new Map();
+        for (var badge of badges) {
+          var id = Number(badge?.badge_id);
+          if (!badge || !Number.isSafeInteger(id) || id < 1)
+            continue;
+          var description = hasDescription(badge.description) ? badge.description : void 0;
+          var earnable = typeof badge.is_earnable === "boolean" ? badge.is_earnable : void 0;
+          if (earnable !== void 0)
+            catalogEarnability.set(id, earnable);
+          if (description !== void 0)
+            details.set(id, description);
+        }
+        if (!details.size)
+          return;
+        users2.delete(target);
+        users2.set(target, details);
+        if (users2.size > 100)
+          users2.delete(users2.keys().next().value);
+      },
+      restore(viewer, target, badge) {
+        if (!badge)
+          return badge;
+        var id = Number(badge.badge_id);
+        if (!Number.isSafeInteger(id) || id < 1)
+          return badge;
+        var activeViewer = viewer === viewerId;
+        var cached = activeViewer ? users2.get(target)?.get(id) : void 0;
+        var description = hasDescription(badge.description) ? badge.description : cached;
+        var earnable = typeof badge.is_earnable === "boolean" ? badge.is_earnable : activeViewer ? catalogEarnability.get(id) : void 0;
+        var hasEarnable = earnable !== void 0 && earnable !== badge.is_earnable;
+        if (id === badge.badge_id && description === badge.description && !hasEarnable)
+          return badge;
+        return {
+          ...badge,
+          badge_id: id,
+          description,
+          ...hasEarnable ? {
+            is_earnable: earnable
+          } : {}
+        };
+      }
+    };
+  }
+  var previews, badgeDescriptionPreviews, nativeBadgePreviews, id, text;
+  var init_badgeDescriptions = __esm({
+    "src/lib/utils/badgeDescriptions.ts"() {
+      "use strict";
+      init_asyncIteratorSymbol();
+      init_promiseAllSettled();
+      previews = [
+        [
+          11,
+          "early",
+          "Subscribed to Nitro before October 11, 2018."
+        ],
+        [
+          2,
+          "partner",
+          "Owner of a Discord Partner server."
+        ],
+        [
+          4,
+          "hypesquad",
+          "Member of HypeSquad Events."
+        ],
+        [
+          8,
+          "bug1",
+          "Recognized for reporting bugs to Discord."
+        ],
+        [
+          9,
+          "bug2",
+          "Recognized for exceptional bug reporting."
+        ],
+        [
+          null,
+          "active",
+          "Recognized for developing an active Discord app."
+        ],
+        [
+          5,
+          "bravery",
+          "Member of HypeSquad House Bravery."
+        ],
+        [
+          6,
+          "brilliance",
+          "Member of HypeSquad House Brilliance."
+        ],
+        [
+          7,
+          "balance",
+          "Member of HypeSquad House Balance."
+        ],
+        [
+          14,
+          "quest",
+          "Completed a Discord Quest."
+        ],
+        [
+          22,
+          "staff",
+          "For members of the Discord team."
+        ],
+        [
+          10,
+          "vdev",
+          "Recognizes early verified bot developers."
+        ],
+        [
+          3,
+          "mod",
+          "For alumni of Discord\u2019s moderator programs."
+        ]
+      ];
+      badgeDescriptionPreviews = Object.fromEntries(previews.map(([, key, text]) => [
+        key,
+        text
+      ]));
+      nativeBadgePreviews = /* @__PURE__ */ new Map();
+      for ([id, , text] of previews) {
+        if (id !== null)
+          nativeBadgePreviews.set(id, text);
+      }
+    }
+  });
+
   // src/lib/api/profileAppearance.ts
   function mergeCustomSocialLookup(before3, current, incoming) {
     if (!current || before3.id !== current.id || ("service" in before3 ? before3.service : before3.userId) !== ("service" in current ? current.service : current.userId))
@@ -70107,11 +70257,13 @@ ${iife}
     if (badgeId === 17)
       return tieredEntry(entry, src.giftLevel, monthsAgo(1), fake.description, hidden);
     var info = badgeInfoLabel(entry.info_label) ?? badgeInfoLabel(rootSettings.cloudcordBadgeInfo?.[badgeId]) ?? KNOWN_BADGE_INFO[badgeId] ?? badgeInfoLabel(fake.description) ?? badgeInfoLabel(entry.name);
+    var description = entry.description ?? (entry.owned === true ? void 0 : badgeDescriptionPreview(badgeId));
     return {
       ...entry,
       owned: true,
       hidden,
-      info_label: info
+      info_label: info,
+      description
     };
   }
   function rememberNativeBadgeDirectory(id, badges) {
@@ -70127,16 +70279,23 @@ ${iife}
     if (type !== "BADGE_DIRECTORY_FETCH_SUCCESS" && type !== "BADGE_FETCH_SUCCESS" && type !== "BADGE_SUMMARY_FETCH_SUCCESS")
       return false;
     var id = String(action.userId || "");
+    var restoreDescription = (entry) => badgeDescriptions.restore(currentUserId, id, entry);
     if (!badgeDirectoryReplays.has(action)) {
+      var entries2 = Array.isArray(action.badges) ? action.badges : action.badge ? [
+        action.badge
+      ] : [];
+      badgeDescriptions.remember(currentUserId, id, entries2);
       if (/^\d{15,22}$/.test(id) && type === "BADGE_DIRECTORY_FETCH_SUCCESS" && Array.isArray(action.badges))
         rememberNativeBadgeDirectory(id, action.badges);
       try {
-        learnBadgeInfo(Array.isArray(action.badges) ? action.badges : action.badge ? [
-          action.badge
-        ] : []);
+        learnBadgeInfo(entries2);
       } catch (e) {
       }
     }
+    if (Array.isArray(action.badges))
+      action.badges = action.badges.map(restoreDescription);
+    if (action.badge)
+      action.badge = restoreDescription(action.badge);
     var src = id ? badgeSourceFor(id) : void 0;
     if (!src)
       return false;
@@ -70148,23 +70307,26 @@ ${iife}
           owned.set(badgeId, badge);
       }
       if (Array.isArray(action.badges)) {
-        var entries2 = action.badges.map((entry) => fakeDirectoryEntry(entry, src, owned));
-        var listed = new Set(entries2.map((entry) => Number(entry?.badge_id)));
+        var entries1 = action.badges.map((entry) => fakeDirectoryEntry(entry, src, owned));
+        var listed = new Set(entries1.map((entry) => Number(entry?.badge_id)));
         var store = findByStoreName("BadgeDirectoryStore");
         if (!isCurrentUser(id) && currentUserId)
           for (var badgeId1 of owned.keys()) {
             if (listed.has(badgeId1))
               continue;
             var template = store?.getBadgeById?.(badgeId1, currentUserId);
-            if (template)
-              entries2.push(fakeDirectoryEntry({
+            if (template) {
+              var badge1 = restoreDescription({
                 ...template,
                 owned: false,
                 info_label: void 0,
+                description: void 0,
                 progress: void 0
-              }, src, owned));
+              });
+              entries1.push(fakeDirectoryEntry(badge1, src, owned));
+            }
           }
-        action.badges = entries2;
+        action.badges = entries1;
       }
       if (action.badge)
         action.badge = fakeDirectoryEntry(action.badge, src, owned);
@@ -77770,21 +77932,6 @@ ${iife}
                                     "vdev",
                                     "mod"
                                   ].includes(key);
-                                  var descriptions = {
-                                    early: "Subscribed to Nitro before October 11, 2018.",
-                                    partner: "Owner of a Discord Partner server.",
-                                    hypesquad: "Member of HypeSquad Events.",
-                                    bug1: "Recognized for reporting bugs to Discord.",
-                                    bug2: "Recognized for exceptional bug reporting.",
-                                    active: "Recognized for developing an active Discord app.",
-                                    bravery: "Member of HypeSquad House Bravery.",
-                                    brilliance: "Member of HypeSquad House Brilliance.",
-                                    balance: "Member of HypeSquad House Balance.",
-                                    quest: "Completed a Discord Quest.",
-                                    staff: "For members of the Discord team.",
-                                    vdev: "Recognizes early verified bot developers.",
-                                    mod: "For alumni of Discord\u2019s moderator programs."
-                                  };
                                   return /* @__PURE__ */ jsxs(import_react_native45.View, {
                                     style: {
                                       gap: 12
@@ -77841,11 +77988,11 @@ ${iife}
                                             },
                                             children: label2
                                           }),
-                                          descriptions[key] ? /* @__PURE__ */ jsx(Text, {
+                                          badgeDescriptionPreviews[key] ? /* @__PURE__ */ jsx(Text, {
                                             style: {
                                               color: ink
                                             },
-                                            children: descriptions[key]
+                                            children: badgeDescriptionPreviews[key]
                                           }) : null,
                                           /* @__PURE__ */ jsx(Text, {
                                             variant: "text-xs/normal",
@@ -79501,7 +79648,7 @@ ${iife}
         };
     }
   }
-  var import_react17, import_react_native45, EXPERIMENTAL_BADGE_GROUPS, EVENT_BADGES, EXTRA_BADGES, BADGES, GIFT_LEVELS, CLOUDCORD_BADGE_ICON, CLOUDCORD_STAFF_ROLES, useBadgesModule2, useUserProfileModule, useDisplayProfileModule, badgeRenderProps, simpleSheets, LinearGradient, NITRO_DURATIONS, BOOST_DURATIONS, NITRO_ICONS, NITRO_LABELS, BOOST_ICONS, BOOST_ICON_BY_MONTHS, rootSettings, defaultPreview, preview, configReady, initPromise, realCordSyncTimer, realCordManagedPlugins, realCordConfigFingerprint, REALCORD_NITRO_MONTHS, diagnostics, initialized, currentUserId, realCurrentUser, readNativeProfile, readNativePresence, userCache, profileCache, SHARED_PROFILE_API, sharedProfiles, sharedProfileFetchedAt, sharedRequests, publishTimer, sharedSyncTimer, fakeProfileEditorOpen, suppressOwnPullUntil, mediaSelections, REPLACE_BADGES_SYNC_ID, activeMobileTemplate, profileSyncFeedback, profileSyncRetry, profileSyncListeners, sharedProfileSeenAt, SHARED_RECENT_PROFILE_LIMIT, SHARED_PROFILE_CACHE_LIMIT, sharedRenderTimer, realProfileMenuConnected, checkingPrivacy, mergedOverrides, sharedUserPresentation, sharedDecorations, collectiblesCatalog, collectiblesRequest, collectiblesGeneration, decorationRequest, publishedBadges, publishedBadgeRequest, publishedBadgeFetchedAt, nativeBadgeRows, NATIVE_BADGE_IDS, DIRECTORY_BADGE_IDS, BOOST_MONTHS, DIRECTORY_ONLY_BADGES, shortDate, ACTIVITY_BADGES, ACTIVITY_ICON_HASHES, originalProfileBadges, restoredProfileBadges, KNOWN_BADGE_INFO, nativeBadgeDirectories, badgeDirectoryReplays, queuedBadgeDirectoryReplays, nativeBadgeHooksInstalled, identityRefreshers, identityRenderers, socialRenderers, socialWrapperTypes, EXTRAS_KEY, NITRO_APP_ID, NITRO_SKU, NITRO_BASIC_SKU, GIFT_PLANS, GIFT_STYLES, fakeRequestIds, localRequestActions, ownedNitroOverride, shopPaused, shopResumeTimer, resumeAfterShop, pauseForShop, rememberTheme, themeTimer, restoreKeptTheme, fakeNitroActive, currentUserNitroHooked, giftHookInstalled, activeGiftCode, rawUser, guildOverlays, overlaySet, featureCache, boostHooksInstalled, orbHooked, fakeOrbCount, orbPreviews, orbSearches, switcherHooked, switcherSearches, fakeMemberCache, listCache, ownerRowCache, countCache, hexNumber, visualRoleCache, visualRoleLists, roleHooksInstalled, leavingServers, fakeMessages, NamePreviewBoundary, androidNameFonts, fontFamilies, SHARE_VISIBILITIES, shareLink, shareCodeFrom, TEMPLATE_CATEGORIES, countTemplateUse, DISCORD_BADGE_FLAGS, PROFILE_COLORS;
+  var import_react17, import_react_native45, EXPERIMENTAL_BADGE_GROUPS, EVENT_BADGES, EXTRA_BADGES, BADGES, GIFT_LEVELS, CLOUDCORD_BADGE_ICON, CLOUDCORD_STAFF_ROLES, useBadgesModule2, useUserProfileModule, useDisplayProfileModule, badgeRenderProps, simpleSheets, LinearGradient, NITRO_DURATIONS, BOOST_DURATIONS, NITRO_ICONS, NITRO_LABELS, BOOST_ICONS, BOOST_ICON_BY_MONTHS, rootSettings, defaultPreview, preview, configReady, initPromise, realCordSyncTimer, realCordManagedPlugins, realCordConfigFingerprint, REALCORD_NITRO_MONTHS, diagnostics, initialized, currentUserId, realCurrentUser, readNativeProfile, readNativePresence, userCache, profileCache, SHARED_PROFILE_API, sharedProfiles, sharedProfileFetchedAt, sharedRequests, publishTimer, sharedSyncTimer, fakeProfileEditorOpen, suppressOwnPullUntil, mediaSelections, REPLACE_BADGES_SYNC_ID, activeMobileTemplate, profileSyncFeedback, profileSyncRetry, profileSyncListeners, sharedProfileSeenAt, SHARED_RECENT_PROFILE_LIMIT, SHARED_PROFILE_CACHE_LIMIT, sharedRenderTimer, realProfileMenuConnected, checkingPrivacy, mergedOverrides, sharedUserPresentation, sharedDecorations, collectiblesCatalog, collectiblesRequest, collectiblesGeneration, decorationRequest, publishedBadges, publishedBadgeRequest, publishedBadgeFetchedAt, nativeBadgeRows, NATIVE_BADGE_IDS, DIRECTORY_BADGE_IDS, BOOST_MONTHS, DIRECTORY_ONLY_BADGES, shortDate, ACTIVITY_BADGES, ACTIVITY_ICON_HASHES, originalProfileBadges, restoredProfileBadges, KNOWN_BADGE_INFO, nativeBadgeDirectories, badgeDescriptions, badgeDirectoryReplays, queuedBadgeDirectoryReplays, nativeBadgeHooksInstalled, identityRefreshers, identityRenderers, socialRenderers, socialWrapperTypes, EXTRAS_KEY, NITRO_APP_ID, NITRO_SKU, NITRO_BASIC_SKU, GIFT_PLANS, GIFT_STYLES, fakeRequestIds, localRequestActions, ownedNitroOverride, shopPaused, shopResumeTimer, resumeAfterShop, pauseForShop, rememberTheme, themeTimer, restoreKeptTheme, fakeNitroActive, currentUserNitroHooked, giftHookInstalled, activeGiftCode, rawUser, guildOverlays, overlaySet, featureCache, boostHooksInstalled, orbHooked, fakeOrbCount, orbPreviews, orbSearches, switcherHooked, switcherSearches, fakeMemberCache, listCache, ownerRowCache, countCache, hexNumber, visualRoleCache, visualRoleLists, roleHooksInstalled, leavingServers, fakeMessages, NamePreviewBoundary, androidNameFonts, fontFamilies, SHARE_VISIBILITIES, shareLink, shareCodeFrom, TEMPLATE_CATEGORIES, countTemplateUse, DISCORD_BADGE_FLAGS, PROFILE_COLORS;
   var init_FakeProfile = __esm({
     "src/core/ui/settings/pages/FakeProfile/index.tsx"() {
       "use strict";
@@ -79523,6 +79670,7 @@ ${iife}
       init_jsx();
       init_asyncTimeout();
       init_profileSyncNetwork();
+      init_badgeDescriptions();
       init_profileAppearance();
       init_profileAppearance();
       init_profileIdentity();
@@ -80541,6 +80689,7 @@ ${iife}
         16: "This is just the beginning..."
       };
       nativeBadgeDirectories = /* @__PURE__ */ new Map();
+      badgeDescriptions = createBadgeDescriptionCache();
       badgeDirectoryReplays = /* @__PURE__ */ new WeakSet();
       queuedBadgeDirectoryReplays = /* @__PURE__ */ new Set();
       nativeBadgeHooksInstalled = false;
@@ -83785,7 +83934,7 @@ Type: ${asset.type}`,
     var canApply = isFontSupported();
     var installed2 = Boolean(fonts[font.name]);
     var selected = fonts.__selected === font.name;
-    var preview2 = previews[font.name];
+    var preview2 = previews2[font.name];
     return /* @__PURE__ */ jsx(Card, {
       children: /* @__PURE__ */ jsx(Stack, {
         spacing: 16,
@@ -83891,7 +84040,7 @@ Type: ${asset.type}`,
       })
     });
   }
-  var import_react24, import_react_native57, previews;
+  var import_react24, import_react_native57, previews2;
   var init_FontCard = __esm({
     "src/core/ui/settings/pages/Fonts/FontCard.tsx"() {
       "use strict";
@@ -83913,7 +84062,7 @@ Type: ${asset.type}`,
       init_FontEditor();
       init_fontPreviews();
       init_color();
-      previews = fontPreviews_default;
+      previews2 = fontPreviews_default;
     }
   });
 
@@ -85043,7 +85192,7 @@ Type: ${asset.type}`,
   init_asyncIteratorSymbol();
   init_promiseAllSettled();
   init_async_to_generator();
-  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "ef8e28f186adea0da0b0c26fb0ec2789daf8096b";
+  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "20bc824a67fb95d474a6277d2bad5ba2da5d1b97";
   var root2 = globalThis;
   var rain = root2.__RAIN_LOADER__;
   var existingLoader = root2.__CLOUDCORD_LOADER__;
