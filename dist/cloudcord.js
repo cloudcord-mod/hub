@@ -15395,6 +15395,580 @@ Download the latest CloudCord bundle without reinstalling the app. Your account 
           category: "flags",
           url: "https://i.ibb.co/Q6CLZyM/ezgif-7-126237475a.png",
           emoji: "<emoji_iraq:1269814275225157684>"
+        },
+        {
+          id: "1277733174860058634",
+          skuId: "1277733174860058634",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_c58a9fe37aa945ca41892f04fc61314b.png?size=160&passthrough=true",
+          label: "Angry Frog",
+          category: "decorations"
+        },
+        {
+          id: "1440063059740852315",
+          skuId: "1440063059740852315",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_c7b40675ee8e5d4a658a933629ac992f.png?size=160&passthrough=true",
+          label: "Aurora Ice Fox",
+          category: "decorations"
+        },
+        {
+          id: "1440063059833126962",
+          skuId: "1440063059833126962",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_4f8e2a19fe964b9e9693ffd13df23d83.png?size=160&passthrough=true",
+          label: "Aurora Icicles",
+          category: "decorations"
+        },
+        {
+          id: "1474488112833888299",
+          skuId: "1474488112833888299",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_3c7df314c4e0931bdc9de3a35a7a13d2.png?size=160&passthrough=true",
+          label: "Banana",
+          category: "decorations"
+        },
+        {
+          id: "1179493515038818329",
+          skuId: "1179493515038818329",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_e11ac0d3f2b1301173847b84a1a3268f.png?size=160&passthrough=true",
+          label: "Beamchop",
+          category: "decorations"
+        },
+        {
+          id: "1144057249392771145",
+          skuId: "1144057249392771145",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_faaa56d945e2d0f6c41cf940d122cb9e.png?size=160&passthrough=true",
+          label: "Blueberry Jam",
+          category: "decorations"
+        },
+        {
+          id: "1474488442540003410",
+          skuId: "1474488442540003410",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_b28b97bc8ecc335a2bbe8539c4df0ad7.png?size=160&passthrough=true",
+          label: "Bonsai",
+          category: "decorations"
+        },
+        {
+          id: "1418326116166533330",
+          skuId: "1418326116166533330",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_3835acaf56f5b8cdfb7be072580e618d.png?size=160&passthrough=true",
+          label: "Boo! (Treat)",
+          category: "decorations"
+        },
+        {
+          id: "1418326115927326830",
+          skuId: "1418326115927326830",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_843b6925894c8fa530432ad197eb8dcd.png?size=160&passthrough=true",
+          label: "Boo! (Trick)",
+          category: "decorations"
+        },
+        {
+          id: "1277733174985887754",
+          skuId: "1277733174985887754",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_280c991d6e124b13e4994941c02e00b4.png?size=160&passthrough=true",
+          label: "Burnt Toast",
+          category: "decorations"
+        },
+        {
+          id: "1474488681862529035",
+          skuId: "1474488681862529035",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_b20e3f13d48c5db0073f3629a170d49d.png?size=160&passthrough=true",
+          label: "Capybara",
+          category: "decorations"
+        },
+        {
+          id: "1474489307493306495",
+          skuId: "1474489307493306495",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_cf9e0fff308b5dcdcba1a66d5b9f67a4.png?size=160&passthrough=true",
+          label: "Cassette",
+          category: "decorations"
+        },
+        {
+          id: "1474489440771641599",
+          skuId: "1474489440771641599",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_a1035747f9a437cf875dc7b2088e397d.png?size=160&passthrough=true",
+          label: "Cat",
+          category: "decorations"
+        },
+        {
+          id: "1179493515038818332",
+          skuId: "1179493515038818332",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_129e3e818c8319e031d34d4194cf8ecd.png?size=160&passthrough=true",
+          label: "Chewbert",
+          category: "decorations"
+        },
+        {
+          id: "1179493515076579369",
+          skuId: "1179493515076579369",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_68b9ced89df522993b81a33f43490ef1.png?size=160&passthrough=true",
+          label: "Chuck",
+          category: "decorations"
+        },
+        {
+          id: "1436367668834861167",
+          skuId: "1436367668834861167",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_1e2a221bcd64321b8893b696df4e67f4.png?size=160&passthrough=true",
+          label: "COD Squad Up",
+          category: "decorations"
+        },
+        {
+          id: "1436367668805501048",
+          skuId: "1436367668805501048",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_b050935c268141f49e8d9c40e3fd1126.png?size=160&passthrough=true",
+          label: "Cymbal Monkey",
+          category: "decorations"
+        },
+        {
+          id: "1474489611865821373",
+          skuId: "1474489611865821373",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_3ed7a3fb874bab85bedc0ebc857e9acd.png?size=160&passthrough=true",
+          label: "Disco",
+          category: "decorations"
+        },
+        {
+          id: "1474488978664194130",
+          skuId: "1474488978664194130",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_2297f17ed6c7b1214577ea4f24c0155b.png?size=160&passthrough=true",
+          label: "Donut",
+          category: "decorations"
+        },
+        {
+          id: "1179493515076579372",
+          skuId: "1179493515076579372",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_48ca99fcfa4ecc11acdc323534a0ecbb.png?size=160&passthrough=true",
+          label: "Doodlezard",
+          category: "decorations"
+        },
+        {
+          id: "1144057486203158560",
+          skuId: "1144057486203158560",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_8b0d858b65a81ea0c537091a4650a6d4.png?size=160&passthrough=true",
+          label: "Doughnut",
+          category: "decorations"
+        },
+        {
+          id: "1400163655135400036",
+          skuId: "1400163655135400036",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_f1a2dc0cceccbc3da0838627460bd6ee.png?size=160&passthrough=true",
+          label: "Dragon Balls",
+          category: "decorations"
+        },
+        {
+          id: "1474489149871362304",
+          skuId: "1474489149871362304",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_a5d58e6a82f189ed12810da11fec61b1.png?size=160&passthrough=true",
+          label: "Ducky",
+          category: "decorations"
+        },
+        {
+          id: "1436367668881133598",
+          skuId: "1436367668881133598",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_6eb50e191f4dc26e8df7a6f1c0440567.png?size=160&passthrough=true",
+          label: "Embrace the Madness",
+          category: "decorations"
+        },
+        {
+          id: "1436367668855832667",
+          skuId: "1436367668855832667",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_81922bb4666163e74bfb033c8c6867b8.png?size=160&passthrough=true",
+          label: "Final Circle",
+          category: "decorations"
+        },
+        {
+          id: "1262491137394868311",
+          skuId: "1262491137394868311",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_d9ff5ff133ed9176895a4a2b5e58f1b8.png?size=160&passthrough=true",
+          label: "Flower Clouds",
+          category: "decorations"
+        },
+        {
+          id: "1144057023726628945",
+          skuId: "1144057023726628945",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_9b7b74e72efe1bc5a6beddced3da3c0f.png?size=160&passthrough=true",
+          label: "Fried Egg",
+          category: "decorations"
+        },
+        {
+          id: "1157407831348228139",
+          skuId: "1157407831348228139",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_4936aa6c33a101b593f9607d48d686ec.png?size=160&passthrough=true",
+          label: "Frog Hat",
+          category: "decorations"
+        },
+        {
+          id: "1262491690900656258",
+          skuId: "1262491690900656258",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_4db5b8518672197225c69fe72f07a945.png?size=160&passthrough=true",
+          label: "Gary the Snail",
+          category: "decorations"
+        },
+        {
+          id: "1179493515118514192",
+          skuId: "1179493515118514192",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_be797b0a0efafd45a9ee49aaedbde4d2.png?size=160&passthrough=true",
+          label: "Gawblehop",
+          category: "decorations"
+        },
+        {
+          id: "1157411685687115858",
+          skuId: "1157411685687115858",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_b9a64088e30fd3a6f2456c2e0f44f173.png?size=160&passthrough=true",
+          label: "Ghosts",
+          category: "decorations"
+        },
+        {
+          id: "1179493515118514189",
+          skuId: "1179493515118514189",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_42f43a32539de2f3f30a348dc8a880e1.png?size=160&passthrough=true",
+          label: "Glop",
+          category: "decorations"
+        },
+        {
+          id: "1400163655278133389",
+          skuId: "1400163655278133389",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_2bd0c5be907e9e41cb3bfcf54a60e03e.png?size=160&passthrough=true",
+          label: "Glorio",
+          category: "decorations"
+        },
+        {
+          id: "1277733175027830814",
+          skuId: "1277733175027830814",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_aae302f5cec90c98beab424443d0f04d.png?size=160&passthrough=true",
+          label: "Goblin Stinkums",
+          category: "decorations"
+        },
+        {
+          id: "1400163655164887110",
+          skuId: "1400163655164887110",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_4cb3f6e0d7869b30b2ed561dd205e7f8.png?size=160&passthrough=true",
+          label: "Gomah",
+          category: "decorations"
+        },
+        {
+          id: "1157411984371880118",
+          skuId: "1157411984371880118",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_ad4e2cad924bbb3a2fddf5c527370479.png?size=160&passthrough=true",
+          label: "Graveyard Cat",
+          category: "decorations"
+        },
+        {
+          id: "1277733174922973215",
+          skuId: "1277733174922973215",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_9ca8e3ef11dfed7ac8b38f1c83abb782.png?size=160&passthrough=true",
+          label: "Green Fried Egg",
+          category: "decorations"
+        },
+        {
+          id: "1277733174839087114",
+          skuId: "1277733174839087114",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_d6760c807d460b45e06427c09ab61390.png?size=160&passthrough=true",
+          label: "Gyoiko Sakura",
+          category: "decorations"
+        },
+        {
+          id: "1447609132986138698",
+          skuId: "1447609132986138698",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_fe187e3369c4f3c37774b06df6a6b684.png?size=160&passthrough=true",
+          label: "Hallelujah Mountains",
+          category: "decorations"
+        },
+        {
+          id: "1436367668897775757",
+          skuId: "1436367668897775757",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_57807030ab60f7ac0c4a1998aa091bbf.png?size=160&passthrough=true",
+          label: "Hallucination",
+          category: "decorations"
+        },
+        {
+          id: "1216908559548289084",
+          skuId: "1216908559548289084",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_5e1210779d99ece1c0b4f438a5bc6e72.png?size=160&passthrough=true",
+          label: "I'm a Clown",
+          category: "decorations"
+        },
+        {
+          id: "1262491137394868305",
+          skuId: "1262491137394868305",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_bba669bfb28f492b64852e00fde4989d.png?size=160&passthrough=true",
+          label: "Imagination",
+          category: "decorations"
+        },
+        {
+          id: "1157412388509864068",
+          skuId: "1157412388509864068",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_50939e8f95b0ddfa596809480b0eb3e1.png?size=160&passthrough=true",
+          label: "Jack-o\u2019-lantern",
+          category: "decorations"
+        },
+        {
+          id: "1418326116094967808",
+          skuId: "1418326116094967808",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_f8fdf29cd07f09487165818605cab1dd.png?size=160&passthrough=true",
+          label: "Just Hangin\u2019 (Treat)",
+          category: "decorations"
+        },
+        {
+          id: "1418326115893907677",
+          skuId: "1418326115893907677",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_f6fbc6e9dedd53a1b70e5573499ddd11.png?size=160&passthrough=true",
+          label: "Just Hangin\u2019 (Trick)",
+          category: "decorations"
+        },
+        {
+          id: "1400163655223607467",
+          skuId: "1400163655223607467",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_32b48fb7742f69d1f870bccfeb42044d.png?size=160&passthrough=true",
+          label: "Mini Goku",
+          category: "decorations"
+        },
+        {
+          id: "1400163655341047859",
+          skuId: "1400163655341047859",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_fe93404cffc76809692f753f4311234b.png?size=160&passthrough=true",
+          label: "Mini Piccolo",
+          category: "decorations"
+        },
+        {
+          id: "1400163655307493417",
+          skuId: "1400163655307493417",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_89f8a8380086df9c310ce007fad36f33.png?size=160&passthrough=true",
+          label: "Mini Supreme Kai",
+          category: "decorations"
+        },
+        {
+          id: "1400163655252967504",
+          skuId: "1400163655252967504",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_25e6d6c44079a0c58648295e591968b0.png?size=160&passthrough=true",
+          label: "Mini Vegeta",
+          category: "decorations"
+        },
+        {
+          id: "1157412779335090267",
+          skuId: "1157412779335090267",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_f979ba5f9c2ba83db3149cc02f489f7c.png?size=160&passthrough=true",
+          label: "Minions",
+          category: "decorations"
+        },
+        {
+          id: "1226939756617793606",
+          skuId: "1226939756617793606",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_89cd445201a0c6c64d46876503d0e90e.png?size=160&passthrough=true",
+          label: "Mokoko",
+          category: "decorations"
+        },
+        {
+          id: "1144056631374647458",
+          skuId: "1144056631374647458",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_aa2e1c2b3cf05b24f6ec7b8b4141f5fc.png?size=160&passthrough=true",
+          label: "Morning Coffee",
+          category: "decorations"
+        },
+        {
+          id: "1418326116053287093",
+          skuId: "1418326116053287093",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_8636994a8d0b1c5c8353ebce125c2cef.png?size=160&passthrough=true",
+          label: "Mr Jack O\u2019 Lantern (Treat)",
+          category: "decorations"
+        },
+        {
+          id: "1418326115876864070",
+          skuId: "1418326115876864070",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_dec0db5e1395a9d7df152d6981443cd8.png?size=160&passthrough=true",
+          label: "Mr Jack O\u2019 Lantern (Trick)",
+          category: "decorations"
+        },
+        {
+          id: "1262491690900656264",
+          skuId: "1262491690900656264",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_2249f064370a3d5e9f0e7189099d521e.png?size=160&passthrough=true",
+          label: "MuscleBob",
+          category: "decorations"
+        },
+        {
+          id: "1174459415924064376",
+          skuId: "1174459415924064376",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_a46f14932ac02de32f64139d3b9057b8.png?size=160&passthrough=true",
+          label: "New Year",
+          category: "decorations"
+        },
+        {
+          id: "1447609132889673738",
+          skuId: "1447609132889673738",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_9eaaf9cd10824e3856b65e85b490c056.png?size=160&passthrough=true",
+          label: "Nightwraith",
+          category: "decorations"
+        },
+        {
+          id: "1474489914853953738",
+          skuId: "1474489914853953738",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_7ed4a1f0777b56b3b9e0c6e3a7adb30b.png?size=160&passthrough=true",
+          label: "Origami",
+          category: "decorations"
+        },
+        {
+          id: "1144057737475534889",
+          skuId: "1144057737475534889",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_950aea7686c5674b4e2f5df0830d153b.png?size=160&passthrough=true",
+          label: "Pancakes",
+          category: "decorations"
+        },
+        {
+          id: "1447609132763975690",
+          skuId: "1447609132763975690",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_d2bf761ee4331af2b64ff9294ecf229f.png?size=160&passthrough=true",
+          label: "Pandoran Seas",
+          category: "decorations"
+        },
+        {
+          id: "1400163655370408066",
+          skuId: "1400163655370408066",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_918f5d4088854a5d12cfb0e9b821396d.png?size=160&passthrough=true",
+          label: "Panzy",
+          category: "decorations"
+        },
+        {
+          id: "1262491137394868308",
+          skuId: "1262491137394868308",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_0f7fa66bc185c858f92a7918ea4dd47a.png?size=160&passthrough=true",
+          label: "Patrick Star",
+          category: "decorations"
+        },
+        {
+          id: "1277733174797008931",
+          skuId: "1277733174797008931",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_9c70ff0db80d85ee6d9690a0eeded0c8.png?size=160&passthrough=true",
+          label: "Pink Sakura",
+          category: "decorations"
+        },
+        {
+          id: "1447609132860313671",
+          skuId: "1447609132860313671",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_c2ec946198832c80b4c79f9be601d600.png?size=160&passthrough=true",
+          label: "Playful Ilu",
+          category: "decorations"
+        },
+        {
+          id: "1157409869448618016",
+          skuId: "1157409869448618016",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_145dffeb81bcfff96be683fd9f6db20a.png?size=160&passthrough=true",
+          label: "Pumpkin Spice",
+          category: "decorations"
+        },
+        {
+          id: "1418326116128788590",
+          skuId: "1418326116128788590",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_46d01a1f046e4f58894f5b5361ab2e61.png?size=160&passthrough=true",
+          label: "Rest in Peace (Treat)",
+          category: "decorations"
+        },
+        {
+          id: "1418326115910680656",
+          skuId: "1418326115910680656",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_6f0c33fb534c1a0a21c606b50683e9a9.png?size=160&passthrough=true",
+          label: "Rest in Peace (Trick)",
+          category: "decorations"
+        },
+        {
+          id: "1277733174767783966",
+          skuId: "1277733174767783966",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_37dc2b53b273a457ff19ac2e3fda7e4c.png?size=160&passthrough=true",
+          label: "Sakura",
+          category: "decorations"
+        },
+        {
+          id: "1262491690900656261",
+          skuId: "1262491690900656261",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_96e669a80b3a3e3d57035293750291ed.png?size=160&passthrough=true",
+          label: "Sandy Cheeks",
+          category: "decorations"
+        },
+        {
+          id: "1400163655194247300",
+          skuId: "1400163655194247300",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_3ce0ab2726378ba762fcc5318b87ee6f.png?size=160&passthrough=true",
+          label: "Shenron",
+          category: "decorations"
+        },
+        {
+          id: "1144308196723408958",
+          skuId: "1144308196723408958",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_f1b2fd4706ab02b54d3a58f84b3ef564.png?size=160&passthrough=true",
+          label: "Shocked",
+          category: "decorations"
+        },
+        {
+          id: "1277733174881030155",
+          skuId: "1277733174881030155",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_683904e98e8e7bca912125d360293cc6.png?size=160&passthrough=true",
+          label: "Silly Frog",
+          category: "decorations"
+        },
+        {
+          id: "1474489757265297501",
+          skuId: "1474489757265297501",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_a60bd38495c75edb9d7aae0109162e59.png?size=160&passthrough=true",
+          label: "Snail",
+          category: "decorations"
+        },
+        {
+          id: "1174459546748600481",
+          skuId: "1174459546748600481",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_85a8f9ca60cb4328378270a7f13ed7fd.png?size=160&passthrough=true",
+          label: "Snowglobe",
+          category: "decorations"
+        },
+        {
+          id: "1262491137386614812",
+          skuId: "1262491137386614812",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_914f20f4984a11b5255f0e42c661fa5b.png?size=160&passthrough=true",
+          label: "SpongeBob",
+          category: "decorations"
+        },
+        {
+          id: "1179493515076579375",
+          skuId: "1179493515076579375",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_ea8e2e628bacdddb1ef18cb382aa454c.png?size=160&passthrough=true",
+          label: "Stinkums",
+          category: "decorations"
+        },
+        {
+          id: "1447609132935938240",
+          skuId: "1447609132935938240",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_718ff5ab6804a14ccca4cf2f95de0e4e.png?size=160&passthrough=true",
+          label: "The Wind Traders",
+          category: "decorations"
+        },
+        {
+          id: "1144056139584127058",
+          skuId: "1144056139584127058",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_21c7a425b490017478a5558f33f33c63.png?size=160&passthrough=true",
+          label: "Toast",
+          category: "decorations"
+        },
+        {
+          id: "1144056139584127058",
+          skuId: "1144056139584127058",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_911e48f3a695c7f6c267843ab6a96f2f.png?size=160&passthrough=true",
+          label: "Toast",
+          category: "decorations"
+        },
+        {
+          id: "1277733174813921497",
+          skuId: "1277733174813921497",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_669e4e5337a7ebeffd87fe3f1008535f.png?size=160&passthrough=true",
+          label: "Ukon Sakura",
+          category: "decorations"
+        },
+        {
+          id: "1179493515118514186",
+          skuId: "1179493515118514186",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_8b7ad8479ad8cc9996b508b75410e2f9.png?size=160&passthrough=true",
+          label: "Winkle",
+          category: "decorations"
+        },
+        {
+          id: "1447609132965298278",
+          skuId: "1447609132965298278",
+          url: "https://cdn.discordapp.com/avatar-decoration-presets/a_a53c1f92a2a6eeb44a1a5903706d95d5.png?size=160&passthrough=true",
+          label: "Woodsprites",
+          category: "decorations"
         }
       ];
     }
@@ -17756,7 +18330,7 @@ ${text}` : void 0;
           if (!active || !id)
             return original.apply(this, args);
           if (method2 === "put")
-            return Promise.reject(new Error("This is a device-only preview, not a real friend request. Remove it with Ignore."));
+            return Promise.reject(new Error("This relationship is a device-only preview."));
           dismiss(id);
           return Promise.resolve({
             ok: true,
@@ -65159,19 +65733,26 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
     });
   }
   function FakeFriends() {
+    var friendsApi = (init_FakeProfile(), __toCommonJS(FakeProfile_exports));
+    useProxy(settings);
     var [draft, setDraft] = (0, import_react14.useState)("");
-    var [friends, setFriends] = (0, import_react14.useState)([]);
-    var name = draft.trim();
-    var duplicate = friends.some((friend) => friend.toLowerCase() === name.toLowerCase());
-    var add = () => {
-      if (!name || duplicate || friends.length >= 30)
+    var [busy, setBusy] = (0, import_react14.useState)(false);
+    var [error, setError] = (0, import_react14.useState)("");
+    var friends = friendsApi.savedFakeFriends();
+    var add = () => _async_to_generator(function* () {
+      if (!draft.trim() || busy)
         return;
-      setFriends([
-        ...friends,
-        name
-      ]);
-      setDraft("");
-    };
+      setBusy(true);
+      setError("");
+      try {
+        yield friendsApi.addFakeFriendById(draft);
+        setDraft("");
+      } catch (error2) {
+        setError(error2 instanceof Error ? error2.message : "Couldn't add this user.");
+      } finally {
+        setBusy(false);
+      }
+    })();
     return /* @__PURE__ */ jsx(import_react_native40.ScrollView, {
       keyboardShouldPersistTaps: "handled",
       contentContainerStyle: {
@@ -65180,45 +65761,51 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
       children: /* @__PURE__ */ jsxs(Stack, {
         spacing: 12,
         children: [
-          /* @__PURE__ */ jsxs(Text, {
+          /* @__PURE__ */ jsx(Text, {
             variant: "heading-lg/bold",
-            children: [
-              "Friends \xB7 ",
-              friends.length
-            ]
+            children: "Fake Friends"
           }),
           /* @__PURE__ */ jsx(Text, {
             variant: "text-sm/normal",
-            children: "Local preview. Closing this page clears the list. No requests are sent."
+            children: "Add someone to your Friends list on this device. No request is sent."
           }),
           /* @__PURE__ */ jsx(TextInput, {
-            accessibilityLabel: "Friend name",
-            placeholder: "Display name",
-            maxLength: 32,
+            accessibilityLabel: "Discord user ID",
+            placeholder: "Paste a Discord user ID",
+            maxLength: 20,
+            keyboardType: "number-pad",
             value: draft,
-            onChange: setDraft
+            onChange: (value) => {
+              setDraft(value);
+              setError("");
+            }
           }),
           /* @__PURE__ */ jsx(Button, {
-            text: duplicate ? "Already in list" : "Add to preview",
-            disabled: !name || duplicate || friends.length >= 30,
-            onPress: add
+            text: busy ? "Looking up user\u2026" : "Add fake friend",
+            disabled: !draft.trim() || busy,
+            onPress: () => void add()
           }),
+          error ? /* @__PURE__ */ jsx(Text, {
+            variant: "text-sm/medium",
+            color: "text-danger",
+            children: error
+          }) : null,
           friends.map((friend) => /* @__PURE__ */ jsx(Card, {
             children: /* @__PURE__ */ jsxs(Stack, {
               spacing: 8,
               children: [
                 /* @__PURE__ */ jsx(Text, {
                   variant: "text-md/bold",
-                  children: friend
+                  children: friend.user.global_name || friend.user.username
                 }),
                 /* @__PURE__ */ jsx(Button, {
                   variant: "secondary",
-                  text: "Remove",
-                  onPress: () => setFriends(friends.filter((item) => item !== friend))
+                  text: "Remove fake friend",
+                  onPress: () => friendsApi.removeFakeFriendById(friend.id)
                 })
               ]
             })
-          }, friend))
+          }, friend.id))
         ]
       })
     });
@@ -65714,7 +66301,15 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
           get useState() {
             return import_react14.useState;
           },
-          modules: {}
+          get useProxy() {
+            return useProxy;
+          },
+          get settings() {
+            return settings;
+          },
+          modules: {
+            "@core/ui/settings/pages/FakeProfile": (init_FakeProfile(), __toCommonJS(FakeProfile_exports))
+          }
         };
     }
   }
@@ -65859,7 +66454,7 @@ ${over.slice(0, 20).join("\n")}` : `All ${lines.length} lines fit within ${maxim
         },
         {
           name: "FakeFriends",
-          description: "Preview a friends list on this device.",
+          description: "Add a local fake friend by Discord user ID.",
           icon: "FriendsIcon",
           load: () => FakeFriends
         },
@@ -67816,10 +68411,13 @@ ${iife}
     AccountToolsPage: () => AccountToolsPage,
     PreviewsPage: () => PreviewsPage,
     ProfilePluginExtras: () => ProfilePluginExtras,
+    addFakeFriendById: () => addFakeFriendById,
     cloudCordToolBindings: () => cloudCordToolBindings4,
     default: () => FakeProfile,
     initializeFakeProfile: () => initializeFakeProfile,
     isBuiltInEnabled: () => isBuiltInEnabled,
+    removeFakeFriendById: () => removeFakeFriendById,
+    savedFakeFriends: () => savedFakeFriends,
     setBuiltInEnabled: () => setBuiltInEnabled
   });
   function Card2(props) {
@@ -69205,7 +69803,7 @@ ${iife}
   }
   function decorationSkuFor(asset) {
     try {
-      return collectiblesCatalog?.decorations?.find((item) => item.id === asset)?.skuId || "";
+      return collectiblesCatalog?.decorations?.find((item) => item.id === asset)?.skuId || cloudcord_decorations_default.find((item) => item.category === "decorations" && item.skuId && decorationAsset(item.url) === asset)?.skuId || "";
     } catch (e) {
       return "";
     }
@@ -69404,9 +70002,10 @@ ${iife}
         if (!asset)
           continue;
         var label2 = String(item.label || item.name || "Discord decoration");
-        found.set(`${asset}:`, {
+        var skuId = typeof item.skuId === "string" ? item.skuId : "";
+        found.set(`${asset}:${skuId}`, {
           asset,
-          skuId: "",
+          skuId,
           label: label2,
           uri
         });
@@ -69422,11 +70021,11 @@ ${iife}
         var asset2 = String(decoration?.asset || value.asset || "");
         var looksLikeDecoration = !!decoration || /decoration/i.test(String(value.type || value.productType || value.name || ""));
         if (asset2 && looksLikeDecoration) {
-          var skuId = String(value.skuId || value.sku_id || value.sku?.id || decoration?.skuId || decoration?.sku_id || "");
+          var skuId2 = String(value.skuId || value.sku_id || value.sku?.id || decoration?.skuId || decoration?.sku_id || "");
           var label3 = String(value.name || value.title || value.label || value.sku?.name || "Discord decoration");
-          found.set(`${asset2}:${skuId}`, {
+          found.set(`${asset2}:${skuId2}`, {
             asset: asset2,
-            skuId,
+            skuId: skuId2,
             label: label3,
             uri: decorationUri(asset2)
           });
@@ -71723,6 +72322,105 @@ ${iife}
       return original(...args);
     });
   }
+  function savedFakeFriends(owner = friendOwner()) {
+    var friends = owner && settings.cloudcordFakeFriendsByAccount?.[owner];
+    return Array.isArray(friends) ? friends : [];
+  }
+  function saveFakeFriends(owner, friends) {
+    settings.cloudcordFakeFriendsByAccount = {
+      ...settings.cloudcordFakeFriendsByAccount,
+      [owner]: friends
+    };
+  }
+  function showFakeFriend(owner, friend) {
+    if (!localRequestActions?.ready || friendOwner() !== owner || friendRelationship(friend.id))
+      return;
+    localFriendOwners.set(friend.id, owner);
+    FluxDispatcher.dispatch({
+      type: "RELATIONSHIP_ADD",
+      cloudcordFakeFriend: true,
+      relationship: {
+        id: friend.id,
+        type: 1,
+        user: friend.user,
+        since: friend.since,
+        nickname: null
+      },
+      shouldNotify: false
+    });
+  }
+  function restoreFakeFriends() {
+    var owner = friendOwner();
+    if (!owner)
+      return;
+    for (var friend of savedFakeFriends(owner))
+      showFakeFriend(owner, friend);
+  }
+  function addFakeFriendById(input) {
+    return _async_to_generator(function* () {
+      yield initializeFakeProfile();
+      var owner = friendOwner();
+      var id = input.trim();
+      if (!owner || !localRequestActions?.ready)
+        throw new Error("FakeFriends is unavailable on this build.");
+      if (!/^\d{17,20}$/.test(id))
+        throw new Error("Enter a Discord user ID using digits only.");
+      if (id === owner)
+        throw new Error("Enter someone else's user ID.");
+      if (savedFakeFriends(owner).some((friend2) => friend2.id === id))
+        throw new Error("This user is already in FakeFriends.");
+      if (friendRelationship(id))
+        throw new Error("You already have a relationship with this user.");
+      var user = safeStore("UserStore")?.getUser?.(id);
+      if (!user) {
+        try {
+          user = (yield withTimeout(Promise.resolve(extrasHttp()?.get({
+            url: "/users/" + id
+          })), 8e3))?.body;
+        } catch (e) {
+        }
+      }
+      if (friendOwner() !== owner)
+        throw new Error("Your Discord account changed. Try again.");
+      if (user?.id !== id || user.bot)
+        throw new Error("Couldn't find a user for that ID.");
+      var friends = savedFakeFriends(owner);
+      if (friendRelationship(id) || friends.some((friend2) => friend2.id === id))
+        throw new Error("This user is already in your list.");
+      if (friends.length >= 30)
+        throw new Error("Remove a fake friend before adding another.");
+      var friend = {
+        id,
+        user: rawUser(user),
+        since: (/* @__PURE__ */ new Date()).toISOString()
+      };
+      showFakeFriend(owner, friend);
+      saveFakeFriends(owner, [
+        ...friends,
+        friend
+      ]);
+    })();
+  }
+  function hideFakeFriend(id, owner) {
+    if (localFriendOwners.get(id) !== owner)
+      return;
+    localFriendOwners.delete(id);
+    if (friendRelationship(id) === 1)
+      FluxDispatcher.dispatch({
+        type: "RELATIONSHIP_REMOVE",
+        relationship: {
+          id,
+          type: 1
+        }
+      });
+  }
+  function removeFakeFriendById(id) {
+    var owner = friendOwner();
+    if (!owner)
+      return;
+    saveFakeFriends(owner, savedFakeFriends(owner).filter((friend) => friend.id !== id));
+    hideFakeFriend(id, owner);
+  }
   function savedFakeRequests() {
     var list = extrasState().fakeRequests;
     return Array.isArray(list) ? list.filter((item) => item && /^\d{17,20}$/.test(item.id) && item.user) : [];
@@ -73174,6 +73872,10 @@ ${iife}
               } catch (e) {
               }
             }
+          var owner = friendOwner();
+          if (owner)
+            for (var id of localFriendOwners.keys())
+              hideFakeFriend(id, owner);
           setExtras({});
           applyFakeNitro();
           clearFakeFriendRequests();
@@ -74002,7 +74704,11 @@ ${iife}
         }
         ensurePatches();
         localRequestActions?.stop();
-        localRequestActions = installLocalRelationshipActions(extrasHttp(), (id) => fakeRequestIds.has(id) && findByStoreName("RelationshipStore")?.getRelationshipType?.(id) === 3, (id) => {
+        localRequestActions = installLocalRelationshipActions(extrasHttp(), (id) => localFriendOwners.get(id) === friendOwner() && localFriendOwners.has(id) && friendRelationship(id) === 1 || fakeRequestIds.has(id) && friendRelationship(id) === 3, (id) => {
+          if (localFriendOwners.has(id)) {
+            removeFakeFriendById(id);
+            return;
+          }
           fakeRequestIds.delete(id);
           setExtras({
             ...extrasState(),
@@ -74123,11 +74829,16 @@ ${iife}
             restoreFakeRequests();
           } catch (e) {
           }
+          try {
+            restoreFakeFriends();
+          } catch (e) {
+          }
         }, 1500);
         restoreLater();
         try {
           FluxDispatcher.subscribe("CONNECTION_OPEN", () => {
             fakeRequestIds.clear();
+            localFriendOwners.clear();
             try {
               applyFakeNitro();
             } catch (e) {
@@ -74135,6 +74846,18 @@ ${iife}
             restoreLater();
           });
         } catch (e) {
+        }
+        for (var action of [
+          "RELATIONSHIP_ADD",
+          "RELATIONSHIP_UPDATE"
+        ]) {
+          try {
+            FluxDispatcher.subscribe(action, (event) => {
+              if (!event?.cloudcordFakeFriend)
+                localFriendOwners.delete(event?.relationship?.id);
+            });
+          } catch (e) {
+          }
         }
         try {
           FluxDispatcher.subscribe("CURRENT_USER_UPDATE", () => {
@@ -79648,7 +80371,7 @@ ${iife}
         };
     }
   }
-  var import_react17, import_react_native45, EXPERIMENTAL_BADGE_GROUPS, EVENT_BADGES, EXTRA_BADGES, BADGES, GIFT_LEVELS, CLOUDCORD_BADGE_ICON, CLOUDCORD_STAFF_ROLES, useBadgesModule2, useUserProfileModule, useDisplayProfileModule, badgeRenderProps, simpleSheets, LinearGradient, NITRO_DURATIONS, BOOST_DURATIONS, NITRO_ICONS, NITRO_LABELS, BOOST_ICONS, BOOST_ICON_BY_MONTHS, rootSettings, defaultPreview, preview, configReady, initPromise, realCordSyncTimer, realCordManagedPlugins, realCordConfigFingerprint, REALCORD_NITRO_MONTHS, diagnostics, initialized, currentUserId, realCurrentUser, readNativeProfile, readNativePresence, userCache, profileCache, SHARED_PROFILE_API, sharedProfiles, sharedProfileFetchedAt, sharedRequests, publishTimer, sharedSyncTimer, fakeProfileEditorOpen, suppressOwnPullUntil, mediaSelections, REPLACE_BADGES_SYNC_ID, activeMobileTemplate, profileSyncFeedback, profileSyncRetry, profileSyncListeners, sharedProfileSeenAt, SHARED_RECENT_PROFILE_LIMIT, SHARED_PROFILE_CACHE_LIMIT, sharedRenderTimer, realProfileMenuConnected, checkingPrivacy, mergedOverrides, sharedUserPresentation, sharedDecorations, collectiblesCatalog, collectiblesRequest, collectiblesGeneration, decorationRequest, publishedBadges, publishedBadgeRequest, publishedBadgeFetchedAt, nativeBadgeRows, NATIVE_BADGE_IDS, DIRECTORY_BADGE_IDS, BOOST_MONTHS, DIRECTORY_ONLY_BADGES, shortDate, ACTIVITY_BADGES, ACTIVITY_ICON_HASHES, originalProfileBadges, restoredProfileBadges, KNOWN_BADGE_INFO, nativeBadgeDirectories, badgeDescriptions, badgeDirectoryReplays, queuedBadgeDirectoryReplays, nativeBadgeHooksInstalled, identityRefreshers, identityRenderers, socialRenderers, socialWrapperTypes, EXTRAS_KEY, NITRO_APP_ID, NITRO_SKU, NITRO_BASIC_SKU, GIFT_PLANS, GIFT_STYLES, fakeRequestIds, localRequestActions, ownedNitroOverride, shopPaused, shopResumeTimer, resumeAfterShop, pauseForShop, rememberTheme, themeTimer, restoreKeptTheme, fakeNitroActive, currentUserNitroHooked, giftHookInstalled, activeGiftCode, rawUser, guildOverlays, overlaySet, featureCache, boostHooksInstalled, orbHooked, fakeOrbCount, orbPreviews, orbSearches, switcherHooked, switcherSearches, fakeMemberCache, listCache, ownerRowCache, countCache, hexNumber, visualRoleCache, visualRoleLists, roleHooksInstalled, leavingServers, fakeMessages, NamePreviewBoundary, androidNameFonts, fontFamilies, SHARE_VISIBILITIES, shareLink, shareCodeFrom, TEMPLATE_CATEGORIES, countTemplateUse, DISCORD_BADGE_FLAGS, PROFILE_COLORS;
+  var import_react17, import_react_native45, EXPERIMENTAL_BADGE_GROUPS, EVENT_BADGES, EXTRA_BADGES, BADGES, GIFT_LEVELS, CLOUDCORD_BADGE_ICON, CLOUDCORD_STAFF_ROLES, useBadgesModule2, useUserProfileModule, useDisplayProfileModule, badgeRenderProps, simpleSheets, LinearGradient, NITRO_DURATIONS, BOOST_DURATIONS, NITRO_ICONS, NITRO_LABELS, BOOST_ICONS, BOOST_ICON_BY_MONTHS, rootSettings, defaultPreview, preview, configReady, initPromise, realCordSyncTimer, realCordManagedPlugins, realCordConfigFingerprint, REALCORD_NITRO_MONTHS, diagnostics, initialized, currentUserId, realCurrentUser, readNativeProfile, readNativePresence, userCache, profileCache, SHARED_PROFILE_API, sharedProfiles, sharedProfileFetchedAt, sharedRequests, publishTimer, sharedSyncTimer, fakeProfileEditorOpen, suppressOwnPullUntil, mediaSelections, REPLACE_BADGES_SYNC_ID, activeMobileTemplate, profileSyncFeedback, profileSyncRetry, profileSyncListeners, sharedProfileSeenAt, SHARED_RECENT_PROFILE_LIMIT, SHARED_PROFILE_CACHE_LIMIT, sharedRenderTimer, realProfileMenuConnected, checkingPrivacy, mergedOverrides, sharedUserPresentation, sharedDecorations, collectiblesCatalog, collectiblesRequest, collectiblesGeneration, decorationRequest, publishedBadges, publishedBadgeRequest, publishedBadgeFetchedAt, nativeBadgeRows, NATIVE_BADGE_IDS, DIRECTORY_BADGE_IDS, BOOST_MONTHS, DIRECTORY_ONLY_BADGES, shortDate, ACTIVITY_BADGES, ACTIVITY_ICON_HASHES, originalProfileBadges, restoredProfileBadges, KNOWN_BADGE_INFO, nativeBadgeDirectories, badgeDescriptions, badgeDirectoryReplays, queuedBadgeDirectoryReplays, nativeBadgeHooksInstalled, identityRefreshers, identityRenderers, socialRenderers, socialWrapperTypes, EXTRAS_KEY, NITRO_APP_ID, NITRO_SKU, NITRO_BASIC_SKU, GIFT_PLANS, GIFT_STYLES, fakeRequestIds, localRequestActions, ownedNitroOverride, shopPaused, shopResumeTimer, resumeAfterShop, pauseForShop, rememberTheme, themeTimer, restoreKeptTheme, fakeNitroActive, currentUserNitroHooked, giftHookInstalled, activeGiftCode, localFriendOwners, friendOwner, friendRelationship, rawUser, guildOverlays, overlaySet, featureCache, boostHooksInstalled, orbHooked, fakeOrbCount, orbPreviews, orbSearches, switcherHooked, switcherSearches, fakeMemberCache, listCache, ownerRowCache, countCache, hexNumber, visualRoleCache, visualRoleLists, roleHooksInstalled, leavingServers, fakeMessages, NamePreviewBoundary, androidNameFonts, fontFamilies, SHARE_VISIBILITIES, shareLink, shareCodeFrom, TEMPLATE_CATEGORIES, countTemplateUse, DISCORD_BADGE_FLAGS, PROFILE_COLORS;
   var init_FakeProfile = __esm({
     "src/core/ui/settings/pages/FakeProfile/index.tsx"() {
       "use strict";
@@ -80844,6 +81567,9 @@ ${iife}
         var state2 = extrasState();
         return state2.giftPaused ? void 0 : state2.giftCode;
       };
+      localFriendOwners = /* @__PURE__ */ new Map();
+      friendOwner = () => safeStore("UserStore")?.getCurrentUser?.()?.id;
+      friendRelationship = (id) => safeStore("RelationshipStore")?.getRelationshipType?.(id) ?? 0;
       rawUser = (user) => ({
         id: user.id,
         username: user.username,
@@ -85192,7 +85918,7 @@ Type: ${asset.type}`,
   init_asyncIteratorSymbol();
   init_promiseAllSettled();
   init_async_to_generator();
-  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "20bc824a67fb95d474a6277d2bad5ba2da5d1b97";
+  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "6f3352e908dc7d5fbbb707efe9b8eb0a71810346";
   var root2 = globalThis;
   var rain = root2.__RAIN_LOADER__;
   var existingLoader = root2.__CLOUDCORD_LOADER__;
