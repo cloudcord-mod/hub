@@ -1,0 +1,113 @@
+name: Archive CloudCord desktop build
+
+on:
+  workflow_call:
+    inputs:
+      commit:
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full commit SHA from main to archive for the version picker
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudcord-desktop-archive-${{ inputs.commit }}
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    permissions:
+      contents: write
+    env:
+      ARCHIVE_COMMIT: ${{ inputs.commit }}
+    steps:
+      - name: Check for an existing archive
+        id: archive
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          [[ "$ARCHIVE_COMMIT" =~ ^[a-f0-9]{40}$ ]]
+          tag="desktop-build-$ARCHIVE_COMMIT"
+          if release=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" 2>&1); then
+            if jq -e '.draft == false and any(.assets[]; .name == "cloudcord-pinned.asar" and .state == "uploaded" and ((.digest // "") | test("^sha256:[a-f0-9]{64}$")))' <<< "$release"; then
+              echo "Archived build already exists for $ARCHIVE_COMMIT."
+              echo "exists=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            printf 'Existing archive for %s is incomplete.\n' "$ARCHIVE_COMMIT" >&2
+            exit 1
+          fi
+          if [[ "$release" != *"HTTP 404"* ]]; then
+            printf '%s\n' "$release" >&2
+            exit 1
+          fi
+          echo "exists=false" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout main
+        if: steps.archive.outputs.exists == 'false'
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Select the archived commit
+        if: steps.archive.outputs.exists == 'false'
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor "$ARCHIVE_COMMIT" HEAD
+          git switch --detach "$ARCHIVE_COMMIT"
+          grep -q -- '--disable-updater' desktop/client/scripts/build/common.mjs
+
+      - uses: actions/setup-node@v4
+        if: steps.archive.outputs.exists == 'false'
+        with:
+          node-version: 22
+
+      - uses: pnpm/action-setup@v4
+        if: steps.archive.outputs.exists == 'false'
+        with:
+          version: 11.0.9
+
+      - name: Build the runtime with automatic updates disabled
+        if: steps.archive.outputs.exists == 'false'
+        working-directory: desktop/client
+        run: |
+          set -euo pipefail
+          pnpm install --frozen-lockfile=false
+          pnpm build --standalone --disable-updater
+          test -s dist/desktop/patcher.js
+          if grep -Fq 'Runtime update unavailable; keeping current version' dist/desktop/patcher.js; then
+            echo "The pinned runtime still contains the rolling updater." >&2
+            exit 1
+          fi
+          pnpm exec asar pack dist/desktop dist/cloudcord-pinned.asar
+
+      - name: Publish the archived runtime by commit
+        if: steps.archive.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="desktop-build-$ARCHIVE_COMMIT"
+          asset="desktop/client/dist/cloudcord-pinned.asar"
+          gh release create "$tag" "$asset" --repo "$GITHUB_REPOSITORY" \
+            --target "$ARCHIVE_COMMIT" --title "CloudCord Desktop Archive $ARCHIVE_COMMIT" \
+            --notes "Pinned desktop build from $ARCHIVE_COMMIT. Install through the CloudCord Setup version picker." \
+            --prerelease --latest=false
+          expected="sha256:$(sha256sum "$asset" | cut -d' ' -f1)"
+          actual=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" \
+            --jq '.assets[] | select(.name == "cloudcord-pinned.asar" and .state == "uploaded") | .digest')
+          [[ "$actual" == "$expected" ]]

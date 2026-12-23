@@ -65,6 +65,7 @@ func main() {
 	var uninstallOpenAsarFlag = flag.Bool("uninstall-openasar", false, "Uninstall OpenAsar")
 	var locationFlag = flag.String("location", "", "The location of the Discord install to modify")
 	var branchFlag = flag.String("branch", "", "The branch of Discord to modify [auto|stable|ptb|canary]")
+	desktopBuildFlag := flag.String("desktop-build", "", "Install latest or a full archived desktop commit ID (defaults to the saved version)")
 	flag.Parse()
 
 	if *helpFlag {
@@ -153,17 +154,24 @@ func main() {
 
 	var err error
 	var errSilent error
-	if install {
-		errSilent = PromptDiscord("patch", *locationFlag, *branchFlag).patch()
+	if install || update {
+		discord := PromptDiscord("install", *locationFlag, *branchFlag)
+		var build desktopBuild
+		switch *desktopBuildFlag {
+		case "":
+			build, err = discord.readDesktopPin()
+		case "latest":
+		default:
+			if !desktopVersionPickerEnabled() {
+				die("Archived builds are available in the regular desktop installer")
+			}
+			build, err = getDesktopBuild(*desktopBuildFlag)
+		}
+		if err == nil {
+			err = discord.installDesktopBuild(build, update)
+		}
 	} else if uninstall {
 		errSilent = PromptDiscord("unpatch", *locationFlag, *branchFlag).unpatch()
-	} else if update {
-		Log.Info("Downloading latest CloudCord files...")
-		err := installLatestBuilds()
-		Log.Info("Done!")
-		if err == nil {
-			errSilent = PromptDiscord("repair", *locationFlag, *branchFlag).patch()
-		}
 	} else if installOpenAsar {
 		discord := PromptDiscord("patch", *locationFlag, *branchFlag)
 		if !discord.IsOpenAsar() {
@@ -287,10 +295,6 @@ func PromptDiscord(action, dir, branch string) *DiscordInstall {
 
 		Log.Error("Invalid Discord install!")
 	}
-}
-
-func InstallLatestBuilds() error {
-	return installLatestBuilds()
 }
 
 func HandleScuffedInstall() {

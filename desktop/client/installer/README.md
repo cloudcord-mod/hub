@@ -21,6 +21,14 @@ Linux
 - [GUI](https://github.com/cloudcord-mod/release-hub/releases/latest/download/CloudCordSetup-x11)
 - [CLI](https://github.com/cloudcord-mod/release-hub/releases/latest/download/CloudCordSetupCli-Linux)
 
+## Choosing a desktop version
+
+Select **Latest** for automatic CloudCord updates. Select an archived build to pin it for the selected Discord installation. **Repair pinned build** keeps that version, and **Switch to Latest** resumes automatic CloudCord updates.
+
+In the CLI, use `--desktop-build latest` or `--desktop-build <full-commit-sha>` with `--install` or `--repair`. Without this flag, the installer repairs the saved version.
+
+Maintainers can archive a previous commit from `main` using the **Archive CloudCord desktop build** workflow. The workflow builds the runtime with its updater disabled.
+
 ## Building from source
 
 ### Prerequisites

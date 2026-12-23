@@ -36,11 +36,14 @@ var frontendFiles embed.FS
 type App struct {
 	ctx context.Context
 
-	mu           sync.Mutex
-	discords     []any
-	busy         bool
-	status       string
-	releaseReady bool
+	mu                sync.Mutex
+	discords          []any
+	busy              bool
+	status            string
+	releaseReady      bool
+	builds            []desktopBuild
+	buildsReady       bool
+	buildsUnavailable bool
 }
 
 var app = &App{}
@@ -93,6 +96,15 @@ func (a *App) startup(ctx context.Context) {
 		a.releaseReady = true
 		a.mu.Unlock()
 		wr.EventsEmit(a.ctx, "state")
+		if desktopVersionPickerEnabled() {
+			builds, err := listDesktopBuilds()
+			a.mu.Lock()
+			a.builds = builds
+			a.buildsReady = true
+			a.buildsUnavailable = err != nil
+			a.mu.Unlock()
+			wr.EventsEmit(a.ctx, "state")
+		}
 	}()
 	go func() {
 		waitForSelfUpdateCheck()
@@ -101,43 +113,62 @@ func (a *App) startup(ctx context.Context) {
 }
 
 type InstallView struct {
-	Label   string `json:"label"`
-	Path    string `json:"path"`
-	Branch  string `json:"branch"`
-	Patched bool   `json:"patched"`
+	Label       string `json:"label"`
+	Path        string `json:"path"`
+	Branch      string `json:"branch"`
+	Patched     bool   `json:"patched"`
+	PinnedBuild string `json:"pinnedBuild"`
+}
+
+type DesktopBuildView struct {
+	Commit string `json:"commit"`
+	Date   string `json:"date"`
 }
 
 type StateView struct {
-	Installs        []InstallView `json:"installs"`
-	ReleaseReady    bool          `json:"releaseReady"`
-	Busy            bool          `json:"busy"`
-	Status          string        `json:"status"`
-	Version         string        `json:"version"`
-	UpdateAvailable bool          `json:"updateAvailable"`
-	DownloadURL     string        `json:"downloadUrl"`
-	OS              string        `json:"os"`
+	Installs          []InstallView      `json:"installs"`
+	ReleaseReady      bool               `json:"releaseReady"`
+	Busy              bool               `json:"busy"`
+	Status            string             `json:"status"`
+	Version           string             `json:"version"`
+	UpdateAvailable   bool               `json:"updateAvailable"`
+	DownloadURL       string             `json:"downloadUrl"`
+	OS                string             `json:"os"`
+	VersionPicker     bool               `json:"versionPicker"`
+	BuildsReady       bool               `json:"buildsReady"`
+	BuildsUnavailable bool               `json:"buildsUnavailable"`
+	Builds            []DesktopBuildView `json:"builds"`
 }
 
 func (a *App) State() StateView {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	view := StateView{
-		Installs:        []InstallView{},
-		ReleaseReady:    a.releaseReady,
-		Busy:            a.busy,
-		Status:          a.status,
-		Version:         buildinfo.InstallerTag,
-		UpdateAvailable: IsSelfOutdated,
-		DownloadURL:     GetInstallerDownloadLink(),
-		OS:              runtime.GOOS,
+		Installs:          []InstallView{},
+		ReleaseReady:      a.releaseReady,
+		Busy:              a.busy,
+		Status:            a.status,
+		Version:           buildinfo.InstallerTag,
+		UpdateAvailable:   IsSelfOutdated,
+		DownloadURL:       GetInstallerDownloadLink(),
+		OS:                runtime.GOOS,
+		VersionPicker:     desktopVersionPickerEnabled(),
+		BuildsReady:       a.buildsReady,
+		BuildsUnavailable: a.buildsUnavailable,
+		Builds:            []DesktopBuildView{},
+	}
+	for _, build := range a.builds {
+		view.Builds = append(view.Builds, DesktopBuildView{Commit: build.Commit, Date: build.Date})
 	}
 	for _, candidate := range a.discords {
 		di := candidate.(*DiscordInstall)
+		pin, _ := di.readDesktopPin()
 		view.Installs = append(view.Installs, InstallView{
-			Label:   strings.Title(di.branch),
-			Path:    di.path,
-			Branch:  di.branch,
-			Patched: di.isPatched,
+			Label:       strings.Title(di.branch),
+			Path:        di.path,
+			Branch:      di.branch,
+			Patched:     di.isPatched,
+			PinnedBuild: pin.Commit,
 		})
 	}
 	return view
@@ -192,17 +223,27 @@ func (a *App) chosen(index int, customDir string) *DiscordInstall {
 	return choice
 }
 
+func (a *App) PinnedBuild(customDir string) string {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if di := a.chosen(-1, customDir); di != nil {
+		pin, _ := di.readDesktopPin()
+		return pin.Commit
+	}
+	return ""
+}
+
 // Install patches (or repairs) the chosen Discord. Progress and the result
 // arrive as "state" and "done" events. A non-empty return is an immediate error.
-func (a *App) Install(index int, customDir string, update bool) string {
-	return a.run(index, customDir, "install", update)
+func (a *App) Install(index int, customDir string, update bool, version string) string {
+	return a.run(index, customDir, "install", update, version)
 }
 
 func (a *App) Uninstall(index int, customDir string) string {
-	return a.run(index, customDir, "uninstall", false)
+	return a.run(index, customDir, "uninstall", false, "")
 }
 
-func (a *App) run(index int, customDir, action string, update bool) string {
+func (a *App) run(index int, customDir, action string, update bool, version string) string {
 	a.mu.Lock()
 	if a.busy {
 		a.mu.Unlock()
@@ -221,10 +262,29 @@ func (a *App) run(index int, customDir, action string, update bool) string {
 		a.mu.Unlock()
 		return "" // CheckScuffedInstall already showed the notice
 	}
+	var build desktopBuild
+	if action == "install" && version != "latest" {
+		for _, candidate := range a.builds {
+			if candidate.Commit == version {
+				build = candidate
+				break
+			}
+		}
+		if !build.valid() {
+			pin, err := choice.readDesktopPin()
+			if err != nil || pin.Commit != version || !pin.valid() {
+				a.mu.Unlock()
+				return "That CloudCord build is unavailable. Choose a version from the list."
+			}
+			build = pin
+		}
+	}
 	work := *choice
 	a.busy = true
-	if action == "install" {
-		a.status = "Downloading the latest CloudCord build…"
+	if action == "install" && build.valid() {
+		a.status = "Preparing CloudCord build " + build.Commit[:8] + "…"
+	} else if action == "install" {
+		a.status = "Preparing the latest CloudCord build…"
 	} else {
 		a.status = "Removing CloudCord…"
 	}
@@ -234,7 +294,7 @@ func (a *App) run(index int, customDir, action string, update bool) string {
 	go func() {
 		var err error
 		if action == "install" {
-			err = work.patch()
+			err = work.installDesktopBuild(build, update)
 		} else {
 			err = work.unpatch()
 		}
@@ -248,6 +308,8 @@ func (a *App) run(index int, customDir, action string, update bool) string {
 		ok := err == nil
 		var title, msg string
 		switch {
+		case ok && action == "install" && build.valid():
+			title, msg = "CloudCord version pinned", "Build "+build.Commit[:8]+" will stay installed for this Discord. Choose Latest in CloudCord Setup when you want updates again."
 		case ok && action == "install" && update:
 			title, msg = "CloudCord updated", "Open Discord. Your plugins, themes and settings were kept."
 		case ok && action == "install":
@@ -270,13 +332,6 @@ func (a *App) run(index int, customDir, action string, update bool) string {
 		wr.EventsEmit(a.ctx, "done", map[string]any{"ok": ok, "title": title, "message": msg})
 	}()
 	return ""
-}
-
-func InstallLatestBuilds() (err error) {
-	if IsDevInstall {
-		return
-	}
-	return installLatestBuilds()
 }
 
 func ShowInstallerNotice(title, desc string) {

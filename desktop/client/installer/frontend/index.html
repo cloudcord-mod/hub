@@ -94,6 +94,12 @@
   .track i { display: block; height: 100%; width: 35%; background: var(--text); animation: slide 1.2s ease-in-out infinite; }
   @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
 
+  .version-field { display: grid; gap: 6px; color: var(--muted); font-size: 13px; }
+  .version-field[hidden] { display: none; }
+  .version-field select { width: 100%; padding: 8px 11px; border: 1px solid var(--line-strong);
+    border-radius: 8px; background: var(--panel); color: var(--text); color-scheme: dark; font: inherit; }
+  .version-field select:focus-visible { outline: 2px solid #95ccff; outline-offset: 2px; }
+  .version-field small { color: var(--faint); font-size: 11px; }
   .actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
   .primary { height: 46px; border-radius: 10px; border: 0; background: var(--text); color: var(--bg); font-weight: 600; font-size: 15px;
              transition: transform .12s, opacity .12s; }
@@ -150,6 +156,11 @@
   <main>
     <div class="label">Discord install <button id="rescan">Rescan</button></div>
     <div class="list" id="list"></div>
+    <div class="version-field" id="version-field" hidden>
+      <label for="desktop-version">CloudCord version</label>
+      <select id="desktop-version" aria-describedby="version-hint"></select>
+      <small id="version-hint"></small>
+    </div>
     <div class="status" id="status"></div>
     <div class="actions">
       <button class="primary" id="install">Install</button>
@@ -170,7 +181,7 @@
   const $ = (id) => document.getElementById(id);
   const go = (m, ...a) => window.go.main.App[m](...a);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  let state = { installs: [] }, pick = 0, custom = "";
+  let state = { installs: [] }, pick = 0, custom = "", customPin = "", versionOverride = null;
 
   // drifting background clouds
   for (let i = 0; i < 6; i++) {
@@ -203,12 +214,48 @@
     list.querySelectorAll(".opt").forEach((el) => el.onclick = async () => {
       if (state.busy) return;
       pick = +el.dataset.i;
-      if (pick === ci) custom = (await go("PickFolder")) || custom;
+      versionOverride = null;
+      if (pick === ci) {
+        custom = (await go("PickFolder")) || custom;
+        customPin = custom ? await go("PinnedBuild", custom) : "";
+      }
       render();
     });
 
     const sel = selected();
-    $("install").textContent = sel && sel.patched ? "Update / Repair" : "Install";
+    const pin = sel ? sel.pinnedBuild : customPin;
+    const current = pin || "latest";
+    const desired = versionOverride || current;
+    const versions = $("desktop-version");
+    $("version-field").hidden = !state.versionPicker;
+    versions.replaceChildren(new Option("Latest (automatic updates)", "latest"));
+    for (const build of state.builds || []) {
+      const short = build.commit.slice(0, 8);
+      const title = "Archived release";
+      versions.add(new Option([title, short, build.date].filter(Boolean).join(" · "), build.commit));
+    }
+    if (pin && !Array.from(versions.options).some(option => option.value === pin)) {
+      versions.add(new Option("Pinned build · " + pin.slice(0, 8), pin));
+    }
+    versions.value = desired;
+    if (!versions.value) versions.value = current;
+    versions.disabled = state.busy || !state.releaseReady;
+    const chosenVersion = versions.value;
+    $("version-hint").textContent = chosenVersion !== "latest"
+      ? "This Discord install stays on the selected build until you choose Latest."
+      : !state.buildsReady ? "Checking for archived builds…"
+      : state.buildsUnavailable ? "Couldn't load archived builds."
+      : state.builds.length === 0 ? "No previous builds are available yet."
+      : "Choose a previous build to pause updates for this Discord install.";
+    let action = chosenVersion === "latest" ? "Install" : "Install and pin";
+    if (sel?.patched) {
+      if (chosenVersion === current) {
+        action = pin ? "Repair pinned build" : "Update / Repair";
+      } else if (chosenVersion === "latest") {
+        action = "Switch to Latest";
+      }
+    }
+    $("install").textContent = action;
     $("install").disabled = state.busy || !state.releaseReady || (pick === ci && !custom);
     $("remove").disabled = state.busy || (sel ? !sel.patched : !custom);
     $("rescan").disabled = state.busy;
@@ -233,6 +280,11 @@
     refresh();
   }
 
+  $("desktop-version").onchange = (event) => {
+    versionOverride = event.target.value;
+    render();
+  };
+
   function show(ok, title, msg) {
     $("mark").style.color = ok ? "var(--ok)" : "var(--bad)";
     $("mark").innerHTML = ok
@@ -244,10 +296,16 @@
   }
 
   $("close").onclick = () => $("sheet").classList.remove("show");
-  $("rescan").onclick = async () => { state = await go("Rescan"); pick = Math.min(pick, state.installs.length); render(); };
+  $("rescan").onclick = async () => {
+    state = await go("Rescan");
+    pick = Math.min(pick, state.installs.length);
+    versionOverride = null;
+    render();
+  };
   $("install").onclick = () => {
     const sel = selected();
-    act("Install", sel ? pick : -1, sel ? "" : custom, !!(sel && sel.patched));
+    act("Install", sel ? pick : -1, sel ? "" : custom, !!(sel && sel.patched),
+      state.versionPicker ? $("desktop-version").value : "latest");
   };
   $("remove").onclick = () => {
     const sel = selected();
@@ -256,7 +314,14 @@
 
   window.addEventListener("load", () => {
     window.runtime.EventsOn("state", refresh);
-    window.runtime.EventsOn("done", (r) => show(r.ok, r.title, r.message));
+    window.runtime.EventsOn("done", async (r) => {
+      if (r.ok) {
+        versionOverride = null;
+        if (!selected() && custom) customPin = await go("PinnedBuild", custom);
+        await refresh();
+      }
+      show(r.ok, r.title, r.message);
+    });
     refresh();
   });
 </script>

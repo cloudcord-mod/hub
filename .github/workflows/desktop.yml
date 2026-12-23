@@ -21,6 +21,8 @@ on:
 jobs:
   windows:
     runs-on: windows-latest
+    outputs:
+      previous_commit: ${{ steps.desktop_release.outputs.previous_commit }}
     defaults:
       run:
         shell: bash
@@ -326,6 +328,9 @@ jobs:
               fi
             fi
           fi
+          if [[ -n "${published_sha:-}" && "$published_sha" != "$GITHUB_SHA" ]]; then
+            echo "previous_commit=$published_sha" >> "$GITHUB_OUTPUT"
+          fi
           echo "publish=true" >> "$GITHUB_OUTPUT"
 
       - name: Upload binaries to GitHub Release (Production)
@@ -402,3 +407,21 @@ jobs:
             desktop/client/dist/cloudcord-test.asar
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  archive_desktop:
+    needs: windows
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/archive-desktop.yml
+    permissions:
+      contents: write
+    with:
+      commit: ${{ github.sha }}
+
+  archive_previous_desktop:
+    needs: windows
+    if: github.ref == 'refs/heads/main' && needs.windows.outputs.previous_commit != ''
+    uses: ./.github/workflows/archive-desktop.yml
+    permissions:
+      contents: write
+    with:
+      commit: ${{ needs.windows.outputs.previous_commit }}

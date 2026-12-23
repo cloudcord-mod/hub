@@ -15,12 +15,15 @@ import (
 	path "path/filepath"
 	"regexp"
 	"strings"
+	"time"
 )
 
 type GithubRelease struct {
-	Name    string `json:"name"`
-	TagName string `json:"tag_name"`
-	Assets  []struct {
+	Name        string    `json:"name"`
+	TagName     string    `json:"tag_name"`
+	Draft       bool      `json:"draft"`
+	PublishedAt time.Time `json:"published_at"`
+	Assets      []struct {
 		Name        string `json:"name"`
 		DownloadURL string `json:"browser_download_url"`
 		Digest      string `json:"digest"`

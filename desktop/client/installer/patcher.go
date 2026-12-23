@@ -79,7 +79,7 @@ type DiscordInstall struct {
 	isOpenAsar       *bool
 }
 
-func patchAppAsar(dir string, isSystemElectron bool) (err error) {
+func patchAppAsar(dir string, isSystemElectron bool, runtimePath string) (err error) {
 	appAsar := path.Join(dir, "app.asar")
 	_appAsar := path.Join(dir, "_app.asar")
 
@@ -116,7 +116,7 @@ func patchAppAsar(dir string, isSystemElectron bool) (err error) {
 	}
 
 	Log.Debug("Writing custom app.asar to", appAsar)
-	if err := WriteAppAsar(appAsar, CloudCordDirectory); err != nil {
+	if err := WriteAppAsar(appAsar, runtimePath); err != nil {
 		return err
 	}
 	// Discord on Linux now installs itself under ~/.config/discord. There the new app.asar
@@ -130,14 +130,9 @@ func patchAppAsar(dir string, isSystemElectron bool) (err error) {
 	return nil
 }
 
-func (di *DiscordInstall) patch() error {
+func (di *DiscordInstall) patchRuntime(runtimePath string) error {
 	Log.Info("Patching " + di.path + "...")
 	PreparePatch(di)
-	if LatestHash != InstalledHash {
-		if err := InstallLatestBuilds(); err != nil {
-			return err
-		}
-	}
 
 	if di.isPatched {
 		Log.Info(di.path, "is already patched. Unpatching first...")
@@ -150,11 +145,11 @@ func (di *DiscordInstall) patch() error {
 	}
 
 	if di.isSystemElectron {
-		if err := patchAppAsar(di.path, true); err != nil {
+		if err := patchAppAsar(di.path, true, runtimePath); err != nil {
 			return err
 		}
 	} else {
-		if err := patchAppAsar(path.Join(di.appPath, ".."), false); err != nil {
+		if err := patchAppAsar(path.Join(di.appPath, ".."), false, runtimePath); err != nil {
 			return err
 		}
 	}
@@ -172,14 +167,14 @@ func (di *DiscordInstall) patch() error {
 			}
 		}
 
-		Log.Debug("This is a flatpak. Trying to grant the Flatpak access to", CloudCordDirectory+"...")
+		Log.Debug("This is a flatpak. Trying to grant the Flatpak access to", runtimePath+"...")
 
 		isSystemFlatpak := strings.HasPrefix(di.path, "/var")
 		var args []string
 		if !isSystemFlatpak {
 			args = append(args, "--user")
 		}
-		args = append(args, "override", name, "--filesystem="+CloudCordDirectory)
+		args = append(args, "override", name, "--filesystem="+runtimePath)
 		fullCmd := "flatpak " + strings.Join(args, " ")
 
 		Log.Debug("Running", fullCmd)
@@ -200,7 +195,7 @@ func (di *DiscordInstall) patch() error {
 			err = cmd.Run()
 		}
 		if err != nil {
-			return errors.New("Failed to grant Discord Flatpak access to " + CloudCordDirectory + ": " + err.Error())
+			return errors.New("Failed to grant Discord Flatpak access to " + runtimePath + ": " + err.Error())
 		}
 	}
 	return nil
