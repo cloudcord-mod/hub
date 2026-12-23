@@ -103,8 +103,18 @@ jobs:
           set -euo pipefail
           tag="desktop-build-$ARCHIVE_COMMIT"
           asset="desktop/client/dist/cloudcord-pinned.asar"
+          ref="refs/tags/$tag"
+          remote_tag=$(git ls-remote --refs origin "$ref")
+          if [[ -z "$remote_tag" ]]; then
+            # Create the tag with Git before asking the Releases API to attach the asset.
+            # The Actions token cannot create an older commit's tag through release creation.
+            GIT_TERMINAL_PROMPT=0 git -c credential.helper= \
+              -c 'credential.helper=!gh auth git-credential' push origin "$ARCHIVE_COMMIT:$ref"
+            remote_tag=$(git ls-remote --refs origin "$ref")
+          fi
+          [[ "${remote_tag%%$'\t'*}" == "$ARCHIVE_COMMIT" ]]
           gh release create "$tag" "$asset" --repo "$GITHUB_REPOSITORY" \
-            --target "$ARCHIVE_COMMIT" --title "CloudCord Desktop Archive $ARCHIVE_COMMIT" \
+            --verify-tag --title "CloudCord Desktop Archive $ARCHIVE_COMMIT" \
             --notes "Pinned desktop build from $ARCHIVE_COMMIT. Install through the CloudCord Setup version picker." \
             --prerelease --latest=false
           expected="sha256:$(sha256sum "$asset" | cut -d' ' -f1)"
