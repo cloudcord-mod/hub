@@ -124,25 +124,37 @@ function ProfilePalette() {
 }
 
 function FakeFriends() {
+  const friendsApi = require("@core/ui/settings/pages/FakeProfile");
+  useProxy(settings);
   const [draft, setDraft] = useState("");
-  const [friends, setFriends] = useState<string[]>([]);
-  const name = draft.trim();
-  const duplicate = friends.some(friend => friend.toLowerCase() === name.toLowerCase());
-  const add = () => {
-    if (!name || duplicate || friends.length >= 30) return;
-    setFriends([...friends, name]);
-    setDraft("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const friends = friendsApi.savedFakeFriends() as { id: string; user: { username: string; global_name?: string } }[];
+  const add = async () => {
+    if (!draft.trim() || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await friendsApi.addFakeFriendById(draft);
+      setDraft("");
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Couldn't add this user.");
+    } finally {
+      setBusy(false);
+    }
   };
   return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16 }}>
     <Stack spacing={12}>
-      <Text variant="heading-lg/bold">Friends · {friends.length}</Text>
-      <Text variant="text-sm/normal">Local preview. Closing this page clears the list. No requests are sent.</Text>
-      <TextInput accessibilityLabel="Friend name" placeholder="Display name" maxLength={32} value={draft} onChange={setDraft} />
-      <Button text={duplicate ? "Already in list" : "Add to preview"} disabled={!name || duplicate || friends.length >= 30} onPress={add} />
-      {friends.map(friend => <Card key={friend}>
+      <Text variant="heading-lg/bold">Fake Friends</Text>
+      <Text variant="text-sm/normal">Add someone to your Friends list on this device. No request is sent.</Text>
+      <TextInput accessibilityLabel="Discord user ID" placeholder="Paste a Discord user ID" maxLength={20}
+        keyboardType="number-pad" value={draft} onChange={value => { setDraft(value); setError(""); }} />
+      <Button text={busy ? "Looking up user…" : "Add fake friend"} disabled={!draft.trim() || busy} onPress={() => void add()} />
+      {error ? <Text variant="text-sm/medium" color="text-danger">{error}</Text> : null}
+      {friends.map(friend => <Card key={friend.id}>
         <Stack spacing={8}>
-          <Text variant="text-md/bold">{friend}</Text>
-          <Button variant="secondary" text="Remove" onPress={() => setFriends(friends.filter(item => item !== friend))} />
+          <Text variant="text-md/bold">{friend.user.global_name || friend.user.username}</Text>
+          <Button variant="secondary" text="Remove fake friend" onPress={() => friendsApi.removeFakeFriendById(friend.id)} />
         </Stack>
       </Card>)}
     </Stack>
@@ -159,7 +171,7 @@ const cloudCordTools = [
   { name: "FakeRoles", description: "Configure local roles and role appearance.", icon: "ShieldIcon", tool: "roles" },
   { name: "BioStudio", description: "Format a profile bio and check its length before copying.", icon: "PencilIcon", load: () => BioStudio },
   { name: "ProfilePalette", description: "Preview a two-color profile gradient and copy the hex codes.", icon: "PaintPaletteIcon", load: () => ProfilePalette },
-  { name: "FakeFriends", description: "Preview a friends list on this device.", icon: "FriendsIcon", load: () => FakeFriends },
+  { name: "FakeFriends", description: "Add a local fake friend by Discord user ID.", icon: "FriendsIcon", load: () => FakeFriends },
   { name: "FakeFriendRequests", description: "Manage device-only request previews.", icon: "UserPlusIcon", tool: "requests" },
   { name: "FakeMessages", description: "Configure local message previews.", icon: "ChatIcon", tool: "messages" },
   { name: "FakeConversations", description: "Manage local conversation previews.", icon: "DirectMessageIcon", tool: "conversations" },
@@ -467,6 +479,6 @@ export function cloudCordToolBindings(id: string) {
     switch (id) {
         case "cloudcord.biostudio": return { get Button() { return Button; }, get Card() { return Card; }, get ScrollView() { return ScrollView; }, get Stack() { return Stack; }, get Text() { return Text; }, get TextInput() { return TextInput; }, get clipboard() { return clipboard; }, get showToast() { return showToast; }, get useState() { return useState; }, modules: {} };
         case "cloudcord.profilepalette": return { get Button() { return Button; }, get ScrollView() { return ScrollView; }, get Stack() { return Stack; }, get Text() { return Text; }, get TextInput() { return TextInput; }, get View() { return View; }, get clipboard() { return clipboard; }, get showToast() { return showToast; }, get useState() { return useState; }, modules: {} };
-        case "cloudcord.fakefriends": return { get Button() { return Button; }, get Card() { return Card; }, get ScrollView() { return ScrollView; }, get Stack() { return Stack; }, get Text() { return Text; }, get TextInput() { return TextInput; }, get useState() { return useState; }, modules: {} };
+        case "cloudcord.fakefriends": return { get Button() { return Button; }, get Card() { return Card; }, get ScrollView() { return ScrollView; }, get Stack() { return Stack; }, get Text() { return Text; }, get TextInput() { return TextInput; }, get useState() { return useState; }, get useProxy() { return useProxy; }, get settings() { return settings; }, modules: { "@core/ui/settings/pages/FakeProfile": require("@core/ui/settings/pages/FakeProfile") } };
     }
 }

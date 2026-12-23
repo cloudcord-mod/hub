@@ -14,6 +14,7 @@ export interface Settings {
     cloudcordTabOrder?: string[];
     customProfileDeveloperMode?: boolean;
     cloudcordModeChosen?: boolean;
+    cloudcordFakeFriendsByAccount?: Record<string, { id: string; user: { username: string; global_name?: string }; since: string }[]>;
     cloudcordSectionHidden?: boolean;
     cxRememberedAppearance?: { name: string; revision: string; selected: string[]; numberValues?: Record<string, number>; }[];
     safeMode?: {

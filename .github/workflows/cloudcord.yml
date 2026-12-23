@@ -1588,7 +1588,11 @@ jobs:
           }
 
           function decorationSkuFor(asset: string) {
-              try { return collectiblesCatalog?.decorations?.find((item: any) => item.id === asset)?.skuId || ""; } catch { return ""; }
+              try {
+                  return collectiblesCatalog?.decorations?.find(item => item.id === asset)?.skuId
+                      || bundledDecorationCatalog.find(item => item.category === "decorations" && item.skuId && decorationAsset(item.url) === asset)?.skuId
+                      || "";
+              } catch { return ""; }
           }
           function applyAvatarDecoration(target: any, data: any) {
               if (!target || !data?.avatarDecoration) return;
@@ -1693,7 +1697,8 @@ jobs:
                   const asset = decorationAsset(uri);
                   if (!asset) continue;
                   const label = String(item.label || item.name || "Discord decoration");
-                  found.set(`${asset}:`, { asset, skuId: "", label, uri });
+                  const skuId = typeof item.skuId === "string" ? item.skuId : "";
+                  found.set(`${asset}:${skuId}`, { asset, skuId, label, uri });
               }
               const seen = new Set<any>();
               const visit = (value: any, depth = 0) => {
@@ -3361,6 +3366,68 @@ jobs:
               });
           }
           type FakeRequest = { id: string; user: any; since: string };
+          const localFriendOwners = new Map<string, string>();
+          const friendOwner = () => (safeStore("UserStore") as any)?.getCurrentUser?.()?.id as string | undefined;
+          const friendRelationship = (id: string) => (safeStore("RelationshipStore") as any)?.getRelationshipType?.(id) ?? 0;
+
+          export function savedFakeFriends(owner = friendOwner()): FakeRequest[] {
+              const friends = owner && settings.cloudcordFakeFriendsByAccount?.[owner];
+              return Array.isArray(friends) ? friends : [];
+          }
+
+          function saveFakeFriends(owner: string, friends: FakeRequest[]) {
+              settings.cloudcordFakeFriendsByAccount = { ...settings.cloudcordFakeFriendsByAccount, [owner]: friends };
+          }
+
+          function showFakeFriend(owner: string, friend: FakeRequest) {
+              if (!localRequestActions?.ready || friendOwner() !== owner || friendRelationship(friend.id)) return;
+              localFriendOwners.set(friend.id, owner);
+              FluxDispatcher.dispatch({ type: "RELATIONSHIP_ADD", cloudcordFakeFriend: true,
+                  relationship: { id: friend.id, type: 1, user: friend.user, since: friend.since, nickname: null },
+                  shouldNotify: false });
+          }
+
+          function restoreFakeFriends() {
+              const owner = friendOwner();
+              if (!owner) return;
+              for (const friend of savedFakeFriends(owner)) showFakeFriend(owner, friend);
+          }
+
+          export async function addFakeFriendById(input: string) {
+              await initializeFakeProfile();
+              const owner = friendOwner();
+              const id = input.trim();
+              if (!owner || !localRequestActions?.ready) throw new Error("FakeFriends is unavailable on this build.");
+              if (!/^\d{17,20}$/.test(id)) throw new Error("Enter a Discord user ID using digits only.");
+              if (id === owner) throw new Error("Enter someone else's user ID.");
+              if (savedFakeFriends(owner).some(friend => friend.id === id)) throw new Error("This user is already in FakeFriends.");
+              if (friendRelationship(id)) throw new Error("You already have a relationship with this user.");
+              let user = (safeStore("UserStore") as any)?.getUser?.(id);
+              if (!user) {
+                  try { user = (await withTimeout(Promise.resolve(extrasHttp()?.get({ url: "/users/" + id })), 8000))?.body; } catch {}
+              }
+              if (friendOwner() !== owner) throw new Error("Your Discord account changed. Try again.");
+              if (user?.id !== id || user.bot) throw new Error("Couldn't find a user for that ID.");
+              const friends = savedFakeFriends(owner);
+              if (friendRelationship(id) || friends.some(friend => friend.id === id)) throw new Error("This user is already in your list.");
+              if (friends.length >= 30) throw new Error("Remove a fake friend before adding another.");
+              const friend = { id, user: rawUser(user), since: new Date().toISOString() };
+              showFakeFriend(owner, friend);
+              saveFakeFriends(owner, [...friends, friend]);
+          }
+
+          function hideFakeFriend(id: string, owner: string) {
+              if (localFriendOwners.get(id) !== owner) return;
+              localFriendOwners.delete(id);
+              if (friendRelationship(id) === 1) FluxDispatcher.dispatch({ type: "RELATIONSHIP_REMOVE", relationship: { id, type: 1 } });
+          }
+
+          export function removeFakeFriendById(id: string) {
+              const owner = friendOwner();
+              if (!owner) return;
+              saveFakeFriends(owner, savedFakeFriends(owner).filter(friend => friend.id !== id));
+              hideFakeFriend(id, owner);
+          }
           const rawUser = (user: any) => ({ id: user.id, username: user.username, global_name: user.globalName ?? user.global_name ?? null, avatar: user.avatar ?? null, discriminator: user.discriminator ?? "0", public_flags: user.publicFlags ?? user.public_flags ?? 0, bot: user.bot ?? false });
           function savedFakeRequests(): FakeRequest[] { const list = (extrasState() as any).fakeRequests; return Array.isArray(list) ? list.filter((item: any) => item && /^\d{17,20}$/.test(item.id) && item.user) : []; }
           function showFakeRequest(item: FakeRequest) {
@@ -3923,6 +3990,8 @@ jobs:
                   { text: "Cancel", style: "cancel" },
                   { text: "Reset everything", style: "destructive", onPress: () => {
                       for (const key of Object.keys(settings as any)) if (/^(fakeProfile|cloudcord|localProfiles|customBadge)/i.test(key)) { try { delete (settings as any)[key]; } catch {} }
+                      const owner = friendOwner();
+                      if (owner) for (const id of localFriendOwners.keys()) hideFakeFriend(id, owner);
                       setExtras({}); applyFakeNitro(); clearFakeFriendRequests();
                       onDone();
                       showToast("CloudCord reset. Restart Discord to finish.");
@@ -4165,7 +4234,10 @@ jobs:
                       }
                       ensurePatches();
                       localRequestActions?.stop();
-                      localRequestActions = installLocalRelationshipActions(extrasHttp(), id => fakeRequestIds.has(id) && (findByStoreName("RelationshipStore") as any)?.getRelationshipType?.(id) === 3, id => {
+                      localRequestActions = installLocalRelationshipActions(extrasHttp(), id =>
+                          (localFriendOwners.get(id) === friendOwner() && localFriendOwners.has(id) && friendRelationship(id) === 1)
+                          || (fakeRequestIds.has(id) && friendRelationship(id) === 3), id => {
+                          if (localFriendOwners.has(id)) { removeFakeFriendById(id); return; }
                           fakeRequestIds.delete(id);
                           setExtras({ ...extrasState(), fakeRequests: savedFakeRequests().filter(item => item.id !== id) } as any);
                           FluxDispatcher.dispatch({ type: "RELATIONSHIP_REMOVE", relationship: { id, type: 3 } });
@@ -4211,9 +4283,17 @@ jobs:
                       // One late retry for stores that load after startup. A miss scans every module on mobile, so no polling.
                       installOrbPreviewPanels();
                       setTimeout(() => { for (const step of [installSwitcherHook]) { try { step(); } catch {} } if (fakeOrbCount() !== null) { try { installOrbHooks(); } catch {} } }, 15000);
-                      const restoreLater = () => setTimeout(() => { try { restoreFakeRequests(); } catch {} }, 1500);
+                      const restoreLater = () => setTimeout(() => {
+                          try { restoreFakeRequests(); } catch {}
+                          try { restoreFakeFriends(); } catch {}
+                      }, 1500);
                       restoreLater();
-                      try { FluxDispatcher.subscribe("CONNECTION_OPEN", () => { fakeRequestIds.clear(); try { applyFakeNitro(); } catch {} restoreLater(); }); } catch {}
+                      try { FluxDispatcher.subscribe("CONNECTION_OPEN", () => { fakeRequestIds.clear(); localFriendOwners.clear(); try { applyFakeNitro(); } catch {} restoreLater(); }); } catch {}
+                      for (const action of ["RELATIONSHIP_ADD", "RELATIONSHIP_UPDATE"]) {
+                          try { FluxDispatcher.subscribe(action, event => {
+                              if (!event?.cloudcordFakeFriend) localFriendOwners.delete(event?.relationship?.id);
+                          }); } catch {}
+                      }
                       try { FluxDispatcher.subscribe("CURRENT_USER_UPDATE", () => { try { applyFakeNitro(); } catch {} }); } catch {}
                       for (const type of ["COLLECTIBLES_SHOP_OPEN","COLLECTIBLES_PRODUCT_DETAILS_OPEN","COLLECTIBLES_SHOP_HOME_FETCH","SKU_PURCHASE_MODAL_OPEN","PREMIUM_PAYMENT_MODAL_OPEN"]) { try { FluxDispatcher.subscribe(type, pauseForShop); } catch {} }
                       for (const type of ["SKU_PURCHASE_MODAL_CLOSE","SKU_PURCHASE_SUCCESS","PREMIUM_PAYMENT_MODAL_CLOSED","CHANNEL_SELECT"]) { try { FluxDispatcher.subscribe(type, resumeAfterShop); } catch {} }

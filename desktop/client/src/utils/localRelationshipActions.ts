@@ -1,4 +1,4 @@
-/** Synthetic requests must never change a Discord relationship. */
+/** Synthetic relationships must never change a Discord relationship. */
 export function installLocalRelationshipActions(rest: any, isLocal: (id: string) => boolean, dismiss: (id: string) => void) {
     let active = true;
     const cleanups: (() => void)[] = [];
@@ -15,7 +15,7 @@ export function installLocalRelationshipActions(rest: any, isLocal: (id: string)
                     if (id && !isLocal(id)) id = undefined;
                 } catch { id = undefined; }
                 if (!active || !id) return original.apply(this, args);
-                if (method === "put") return Promise.reject(new Error("This is a device-only preview, not a real friend request. Remove it with Ignore."));
+                if (method === "put") return Promise.reject(new Error("This relationship is a device-only preview."));
                 dismiss(id);
                 return Promise.resolve({ ok: true, status: 204, body: null });
             };

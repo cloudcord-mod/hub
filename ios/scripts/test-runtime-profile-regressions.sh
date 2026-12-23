@@ -16,6 +16,7 @@ node ios/scripts/test-settings-deferred.cjs
 node ios/scripts/test-addon-loading.cjs
 (cd desktop/client && node scripts/test-addons-navigation.cjs)
 node ios/scripts/test-mobile-account-isolation.cjs
+node ios/scripts/test-mobile-fake-friends.cjs
 node ios/scripts/test-modal-compatibility.cjs
 node ios/scripts/test-media-load-races.cjs
 node ios/scripts/test-media-sync-snapshot.cjs
