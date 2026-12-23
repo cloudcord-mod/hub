@@ -116,7 +116,12 @@ const scheduled = [];
 const catalogs = new Map();
 const learned = [];
 let cosmetic = true;
+const descriptionModule = { exports: {} };
+vm.runInNewContext(compile(fs.readFileSync('ios/runtime/src/lib/utils/badgeDescriptions.ts', 'utf8')), {
+    module: descriptionModule, exports: descriptionModule.exports
+});
 const directory = vm.createContext({
+    createBadgeDescriptionCache: descriptionModule.exports.createBadgeDescriptionCache,
     setTimeout: work => scheduled.push(work),
     badgeSourceFor: uid => cosmetic && uid === id ? { replace: false } : undefined,
     nativeBadgesFor: () => [{ id: 'early_supporter' }],
@@ -128,7 +133,7 @@ const directory = vm.createContext({
     findByStoreName: () => ({
         hasCatalogFor: uid => catalogs.has(uid),
         getBadges: uid => catalogs.get(uid),
-        getBadgeById: badgeId => ({ badge_id: badgeId, owned: false }),
+        getBadgeById: badgeId => ({ badge_id: badgeId, owned: false, description: 'Private to the template account' }),
     }),
     FluxDispatcher: { dispatch: action => dispatchDirectory(action) },
 });
@@ -140,6 +145,7 @@ function dispatchDirectory(action) {
 const directoryAction = uid => ({ type: 'BADGE_DIRECTORY_FETCH_SUCCESS', userId: uid, badges: [] });
 dispatchDirectory(directoryAction(id));
 assert.equal(catalogs.get(id)[0]?.owned, true, 'CloudCord badges can populate Discord’s native directory');
+assert.equal(catalogs.get(id)[0]?.description, undefined, 'catalog templates cannot copy another account’s badge description');
 cosmetic = false;
 directory.reapplyBadgeDirectory(id);
 directory.reapplyBadgeDirectory(id);
@@ -210,3 +216,23 @@ assert.equal(badgeViewer.viewedSharedProfile(id, true), undefined);
 assert.match(source, /const data = getProfileOverride\(id, true\)/);
 assert.match(desktopSource, /function badgesHiddenFor\(/);
 console.log('PASS account-scoped real-profile choices, legacy migration, stale menu isolation and reversible native profile badges');
+
+// A full directory, a summary without its description and a blank single
+// record can all arrive while the sheet stays open. Preserve the native text
+// even when the viewer has switched that profile to its real appearance.
+cosmetic = false;
+for (const badgeId of [8, 9, 11, 22, 99]) {
+    const badge = { badge_id: badgeId, owned: true, description: `Native criteria ${badgeId}`, info_label: 'Native subtitle' };
+    dispatchDirectory({ type: 'BADGE_DIRECTORY_FETCH_SUCCESS', userId: id, badges: [badge] });
+    const summary = { type: 'BADGE_SUMMARY_FETCH_SUCCESS', userId: id, badge: { badge_id: badgeId, info_label: 'Fresh subtitle' } };
+    directory.rewriteBadgeDirectory(summary);
+    assert.equal(summary.badge.description, badge.description);
+    assert.equal(summary.badge.info_label, 'Fresh subtitle');
+    const blank = { type: 'BADGE_FETCH_SUCCESS', userId: id, badge: { badge_id: badgeId, description: '' } };
+    directory.rewriteBadgeDirectory(blank);
+    assert.equal(blank.badge.description, badge.description);
+    const missing = { type: 'BADGE_FETCH_SUCCESS', userId: alternate, badge: { badge_id: badgeId, description: '' } };
+    directory.rewriteBadgeDirectory(missing);
+    assert.equal(missing.badge.description, undefined, 'a different account never inherits the native box');
+}
+console.log('PASS native badge detail cards survive sparse directory and detail responses without leaking across profiles');

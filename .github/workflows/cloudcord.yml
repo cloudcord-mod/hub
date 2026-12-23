@@ -116,6 +116,7 @@ jobs:
           mkdir -p src/core/ui/settings/components
           cp "../ios/runtime/src/lib/utils/asyncTimeout.ts" "src/lib/utils/asyncTimeout.ts"
           cp "../ios/runtime/src/lib/utils/profileSyncNetwork.ts" "src/lib/utils/profileSyncNetwork.ts"
+          cp "../ios/runtime/src/lib/utils/badgeDescriptions.ts" "src/lib/utils/badgeDescriptions.ts"
           cp "../ios/runtime/src/core/ui/settings/components/FakeProfileGlass.tsx" "src/core/ui/settings/components/FakeProfileGlass.tsx"
           cp "../ios/runtime/src/core/ui/settings/components/ProfileEditorKit.tsx" "src/core/ui/settings/components/ProfileEditorKit.tsx"
           cp "../ios/runtime/src/core/ui/components/CloudSky.tsx" "src/core/ui/components/CloudSky.tsx"
@@ -298,6 +299,7 @@ jobs:
           import { onJsxCreate } from "@lib/api/react/jsx";
           import { withTimeout } from "@lib/utils/asyncTimeout";
           import { fetchProfileResponse } from "@lib/utils/profileSyncNetwork";
+          import { badgeDescriptionPreview, badgeDescriptionPreviews, createBadgeDescriptionCache } from "@lib/utils/badgeDescriptions";
           import { ACTIVITY_TYPES, appearanceOptions, availableServerTags, copyProfilePresentation, customServerTagIcon, createNativeSocialFriendsReader, customDiscordMediaURL, customSocialValidationErrors, isProfileViewUserId, nameplateAssetURL, nativeActivities, nativeCollectibles, nativeSocialFriends, nativeSocialProfile, nativeProfileAppearance, nativeProfilePreviewSurface, nativePreviewDecoration, normalizeProfileAppearance, normalizeProfileViewUsers, parseCatalog, parseServerTagIcon, PRESENCE_STATUSES, profileAvatarPresentation, profilePreviewColor, serverTagIconURL, streamURL } from "@lib/api/profileAppearance";
           import { decodePortableLook, duplicateSavedLook, encodePortableLook, profileMentionAliasScore, profilePreviewStatus, profilePreviewTagIcon, SAVED_LOOK_PAGE_SIZE, selectSavedLooks, sharedProfileColorPair, sharedProfileColorsEnabled } from "@lib/api/profileAppearance";
           import type { Catalog, ProfileActivity, ProfileNameplate } from "@lib/api/profileAppearance";
@@ -2258,11 +2260,13 @@ jobs:
               if (badgeId === 17) return tieredEntry(entry, src.giftLevel, monthsAgo(1), fake.description, hidden);
               const info = badgeInfoLabel(entry.info_label) ?? badgeInfoLabel(rootSettings.cloudcordBadgeInfo?.[badgeId])
                   ?? KNOWN_BADGE_INFO[badgeId] ?? badgeInfoLabel(fake.description) ?? badgeInfoLabel(entry.name);
-              return { ...entry, owned: true, hidden, info_label: info };
+              const description = entry.description ?? (entry.owned === true ? undefined : badgeDescriptionPreview(badgeId));
+              return { ...entry, owned: true, hidden, info_label: info, description };
           }
           // Save Discord's unmodified directory for local refreshes. The store
           // can already contain CloudCord's badges from a previous interception.
           const nativeBadgeDirectories = new Map<string, any[]>();
+          const badgeDescriptions = createBadgeDescriptionCache();
           const badgeDirectoryReplays = new WeakSet<object>();
           const queuedBadgeDirectoryReplays = new Set<string>();
           function rememberNativeBadgeDirectory(id: string, badges: any[]) {
@@ -2275,10 +2279,15 @@ jobs:
               const type = action?.type;
               if (type !== "BADGE_DIRECTORY_FETCH_SUCCESS" && type !== "BADGE_FETCH_SUCCESS" && type !== "BADGE_SUMMARY_FETCH_SUCCESS") return false;
               const id = String(action.userId || "");
+              const restoreDescription = (entry: any) => badgeDescriptions.restore(currentUserId, id, entry);
               if (!badgeDirectoryReplays.has(action)) {
+                  const entries = Array.isArray(action.badges) ? action.badges : action.badge ? [action.badge] : [];
+                  badgeDescriptions.remember(currentUserId, id, entries);
                   if (/^\d{15,22}$/.test(id) && type === "BADGE_DIRECTORY_FETCH_SUCCESS" && Array.isArray(action.badges)) rememberNativeBadgeDirectory(id, action.badges);
-                  try { learnBadgeInfo(Array.isArray(action.badges) ? action.badges : action.badge ? [action.badge] : []); } catch {}
+                  try { learnBadgeInfo(entries); } catch {}
               }
+              if (Array.isArray(action.badges)) action.badges = action.badges.map(restoreDescription);
+              if (action.badge) action.badge = restoreDescription(action.badge);
               const src = id ? badgeSourceFor(id) : undefined;
               if (!src) return false;
               try {
@@ -2293,7 +2302,10 @@ jobs:
                       if (!isCurrentUser(id) && currentUserId) for (const badgeId of owned.keys()) {
                           if (listed.has(badgeId)) continue;
                           const template = store?.getBadgeById?.(badgeId, currentUserId);
-                          if (template) entries.push(fakeDirectoryEntry({ ...template, owned: false, info_label: undefined, progress: undefined }, src, owned));
+                          if (template) {
+                              const badge = restoreDescription({ ...template, owned: false, info_label: undefined, description: undefined, progress: undefined });
+                              entries.push(fakeDirectoryEntry(badge, src, owned));
+                          }
                       }
                       action.badges = entries;
                   }
@@ -5620,21 +5632,6 @@ jobs:
                                       if (!selected) return null;
                                       const [key, label] = selected;
                                       const legacy = ["early", "vdev", "mod"].includes(key);
-                                      const descriptions: Record<string, string> = {
-                                          early: "Subscribed to Nitro before October 11, 2018.",
-                                          partner: "Owner of a Discord Partner server.",
-                                          hypesquad: "Member of HypeSquad Events.",
-                                          bug1: "Recognized for reporting bugs to Discord.",
-                                          bug2: "Recognized for exceptional bug reporting.",
-                                          active: "Recognized for developing an active Discord app.",
-                                          bravery: "Member of HypeSquad House Bravery.",
-                                          brilliance: "Member of HypeSquad House Brilliance.",
-                                          balance: "Member of HypeSquad House Balance.",
-                                          quest: "Completed a Discord Quest.",
-                                          staff: "For members of the Discord team.",
-                                          vdev: "Recognizes early verified bot developers.",
-                                          mod: "For alumni of Discord’s moderator programs.",
-                                      };
                                       return <View key={key} style={{ gap: 12 }}>
                                           <ScrollView horizontal keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 8 }}>
                                               {picks.map(([id, name, , uri]) => <Pressable key={id} accessibilityLabel={name} accessibilityRole="button" accessibilityState={{ selected: key === id }} onPress={() => setDetailBadge(id)} style={{ padding: 10, borderRadius: 12, backgroundColor: id === key ? "#5865f24a" : "#8899aa1a" }}><Image source={{ uri }} style={{ width: 24, height: 24 }} /></Pressable>)}
@@ -5642,7 +5639,7 @@ jobs:
                                           <View style={{ borderRadius: 16, padding: 16, gap: 8, backgroundColor: "#8899aa20" }}>
                                               <Text variant="text-xs/bold" style={{ color: mutedInk }}>{legacy ? "CUSTOM PREVIEW  •  LEGACY" : "CUSTOM PREVIEW"}</Text>
                                               <Text variant="heading-md/semibold" style={{ color: ink }}>{label}</Text>
-                                              {descriptions[key] ? <Text style={{ color: ink }}>{descriptions[key]}</Text> : null}
+                                              {badgeDescriptionPreviews[key] ? <Text style={{ color: ink }}>{badgeDescriptionPreviews[key]}</Text> : null}
                                               <Text variant="text-xs/normal" style={{ color: mutedInk }}>Badge preview only.</Text>
                                           </View>
                                       </View>;

@@ -65,7 +65,16 @@ context.preview.nitroEnabled = true;
 context.localBadgesHidden = () => true;
 assert.deepEqual(Array.from(callback([{ id: '123456789012345' }], native), row => row.id), native.map(row => row.id), 'hiding device-only cosmetics must retain the real badge list');
 
-const badgeDetails = vm.createContext({ rootSettings: { cloudcordBadgeInfo: { 9: '  ' } }, DIRECTORY_ONLY_BADGES: new Set() });
+const descriptionSource = fs.readFileSync('ios/runtime/src/lib/utils/badgeDescriptions.ts', 'utf8');
+const badgeUtilities = { exports: {} };
+vm.runInNewContext(esbuild.transformSync(descriptionSource, { loader: 'ts', format: 'cjs' }).code, {
+    module: badgeUtilities, exports: badgeUtilities.exports
+});
+const { badgeDescriptionPreview, createBadgeDescriptionCache } = badgeUtilities.exports;
+const badgeDetails = vm.createContext({
+    rootSettings: { cloudcordBadgeInfo: { 9: '  ' } }, DIRECTORY_ONLY_BADGES: new Set(),
+    badgeDescriptionPreview
+});
 vm.runInContext(compile(source.slice(source.indexOf('const KNOWN_BADGE_INFO:'), source.indexOf('// Save Discord'))), badgeDetails);
 const goldBugHunter = { badge_id: 9, name: 'Golden Bug Hunter' };
 const selectedBadge = new Map([[9, { description: 'Golden Bug Hunter' }]]);
@@ -79,6 +88,43 @@ assert.equal(nextBadge(goldBugHunter).info_label, 'Description fournie par Disco
 assert.equal(nextBadge({ ...goldBugHunter, info_label: 'Description de cette fiche' }).info_label, 'Description de cette fiche');
 const unrelated = { badge_id: 8, owned: true, info_label: 'Native description' };
 assert.equal(nextBadge(unrelated), unrelated, 'genuine badges are unchanged');
+assert.equal(nextBadge(goldBugHunter).description, 'Cosmetic badge\nRecognized for exceptional bug reporting.');
+assert.equal(nextBadge({ ...goldBugHunter, owned: true }).description, undefined, 'real badges never get cosmetic fallback text');
+assert.equal(nextBadge({ ...goldBugHunter, description: 'Localized native unlock criteria' }).description, 'Localized native unlock criteria');
+for (const badgeId of [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 22]) {
+    const entry = badgeDetails.fakeDirectoryEntry({ badge_id: badgeId }, { hidden: [] }, new Map([[badgeId, { description: 'Subtitle' }]]));
+    assert.match(entry.description, /^Cosmetic badge\n/);
+}
+assert.equal(badgeDescriptionPreview(100), undefined, 'badges without known criteria get no synthetic detail card');
+
+const descriptionCache = createBadgeDescriptionCache();
+const earned = Object.freeze({ badge_id: 11, description: '  Discord-supplied unlock text  ', info_label: 'Subtitle', is_earnable: false });
+const sparse = Object.freeze({ badge_id: '11', description: '   ', info_label: 'New subtitle' });
+descriptionCache.remember('viewer', 'owner', [earned]);
+descriptionCache.remember('viewer', 'owner', [sparse]);
+const restored = descriptionCache.restore('viewer', 'owner', sparse);
+assert.equal(restored.description, earned.description);
+assert.equal(restored.info_label, sparse.info_label, 'the lower card does not replace the subtitle');
+assert.equal(restored.is_earnable, false, 'sparse responses retain Discord’s legacy state');
+assert.equal(descriptionCache.restore('viewer', 'owner', { ...sparse, is_earnable: true }).is_earnable, true, 'an explicit native earnable state takes priority');
+assert.equal(restored.badge_id, 11, 'the native Legacy and CTA lookups receive the numeric badge ID');
+assert.equal(descriptionCache.restore('viewer', 'other', sparse).is_earnable, false, 'known catalog earnability also applies to other profiles');
+assert.equal(descriptionCache.restore('viewer', 'other', { badge_id: 100 }).is_earnable, undefined, 'the cache does not add an unverified flag');
+const openStaffCta = () => {};
+const nativeCtas = new Map([[22, openStaffCta]]);
+const staffEntry = descriptionCache.restore('viewer', 'owner', { badge_id: '22', description: 'Native staff criteria' });
+assert.equal(nativeCtas.get(staffEntry.badge_id), openStaffCta);
+assert.equal(nativeCtas.get(restored.badge_id), undefined, 'normalization does not add buttons to badges without one');
+assert.equal(descriptionCache.restore('viewer', 'owner', { badge_id: 'cloudcord-custom', description: 'Custom' }).badge_id, 'cloudcord-custom');
+descriptionCache.remember('viewer', 'owner', [{ badge_id: 11, is_earnable: true }]);
+assert.equal(descriptionCache.restore('viewer', 'owner', sparse).is_earnable, true);
+assert.equal(descriptionCache.restore('viewer', 'owner', sparse).description, earned.description);
+assert.equal(sparse.description, '   ', 'native inputs are left intact');
+assert.equal(descriptionCache.restore('viewer', 'other', sparse).description, undefined);
+assert.equal(descriptionCache.restore('other-viewer', 'owner', sparse).description, undefined);
+descriptionCache.remember('other-viewer', 'other', []);
+assert.equal(descriptionCache.restore('viewer', 'owner', sparse).description, undefined, 'account changes discard cached details');
+
 
 let emits = 0;
 let fetches = 0;
