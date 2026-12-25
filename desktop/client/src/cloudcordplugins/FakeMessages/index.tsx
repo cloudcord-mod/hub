@@ -8,9 +8,10 @@ import "./style.css";
 
 import { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import { DataStore } from "@api/index";
+import { SettingsModal } from "@components/settings/SettingsModal";
 import { Devs } from "@utils/constants";
 import { FakeConversation, FakeLine, FakePerson, installFakeMessages, MAX_FAKE_LINES, MAX_FAKE_PEOPLE, newKey, newLocalChannelId, normalizeConversation } from "@utils/fakeMessages";
-import { ModalCloseButton, ModalContent, ModalFooter, ModalHeader, ModalProps, ModalRoot, ModalSize, openModal } from "@utils/modal";
+import { ModalProps, openModal } from "@utils/modal";
 import definePlugin from "@utils/types";
 import { ChannelStore, FluxDispatcher, IconUtils, Menu, NavigationRouter, React, RelationshipStore, RestAPI, showToast, Toasts, UserStore, UserUtils } from "@webpack/common";
 
@@ -102,9 +103,8 @@ function Editor({ channelId, dmUser, rootProps }: { channelId?: string; dmUser?:
         update({ dm: { person: person.key, local: target.local }, channelId: target.channelId });
     };
 
-    return <ModalRoot {...rootProps} size={ModalSize.LARGE}>
-        <ModalHeader><h2 className="cc-fm-title">Fake conversation</h2><ModalCloseButton onClick={rootProps.onClose} /></ModalHeader>
-        <ModalContent className="cc-fm">
+    return <SettingsModal {...rootProps} title="Fake conversation">
+        <div className="cc-fm">
             <p className="cc-fm-note">Only you see these messages. Nothing is sent, and they disappear for you if you delete the conversation.</p>
             {existing.length > 1 && <select className="cc-fm-input" value={draft.id} onChange={event => setDraft(structuredClone(existing.find(item => item.id === event.currentTarget.value)!))}>
                 {existing.map(conversation => <option key={conversation.id} value={conversation.id}>{conversation.name}</option>)}
@@ -167,12 +167,12 @@ function Editor({ channelId, dmUser, rootProps }: { channelId?: string; dmUser?:
                     <button className="cc-fm-btn danger" onClick={() => void remove(conversation.id)}>Delete</button>
                 </div>)}
             </div>
-        </ModalContent>
-        <ModalFooter className="cc-fm-footer">
+        </div>
+        <footer className="cc-fm-footer">
             <button className="cc-fm-btn primary" onClick={show}>{draft.dm ? "Show as DM" : "Show in this chat"}</button>
             {conversations.some(item => item.id === draft.id) && <button className="cc-fm-btn danger" onClick={() => void remove()}>Delete conversation</button>}
-        </ModalFooter>
-    </ModalRoot>;
+        </footer>
+    </SettingsModal>;
 }
 
 const openEditor = (channelId?: string | null) => {
@@ -182,7 +182,7 @@ const openEditor = (channelId?: string | null) => {
 /** Used by Extras in the profile editor. */
 export const openFakeConversation = openEditor;
 export function openFakeDm(userId: string) {
-    if (!/^d{15,22}$/.test(userId)) return showToast("Enter a Discord user ID.", Toasts.Type.FAILURE);
+    if (!/^\d{15,22}$/.test(userId)) return showToast("Enter a Discord user ID.", Toasts.Type.FAILURE);
     void UserUtils.getUser(userId).catch(() => null).then(() => openModal(props => <Editor dmUser={userId} rootProps={props} />));
 }
 export const fakeConversationCount = () => conversations.length;

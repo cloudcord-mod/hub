@@ -7,7 +7,7 @@
 .vc-switch-indicator {
     background: var(--switch-background-default);
     border: 1px solid var(--switch-border-default);
-    border-radius: var(--radius-lg);
+    border-radius: 999px;
     box-sizing: border-box;
     cursor: pointer;
     height: 24px;

@@ -12,7 +12,10 @@ const React = {
 };
 const FocusLock = () => {};
 const ErrorBoundary = () => {};
-const context = vm.createContext({ React, FocusLock, ErrorBoundary });
+class HTMLElement {
+    matches() { return true; }
+}
+const context = vm.createContext({ React, FocusLock, ErrorBoundary, HTMLElement });
 const code = esbuild.transformSync(source.replace(/^import .*;\r?\n/gm, '').replace('export function SettingsModal', 'function SettingsModal'), { loader: 'tsx', jsxFactory: 'React.createElement' }).code;
 vm.runInContext(code, context);
 const tree = context.SettingsModal({ title: 'Plugins', children: 'input', onClose() {} });
@@ -26,9 +29,11 @@ assert.match(commonComponents, /waitForComponent<t\.FocusLock>\("FocusLock"[^\n]
 const dialog = scope.props.children[0].props.children[0];
 assert.equal(dialog.props.ref, ref);
 let prevented = false;
-dialog.props.onKeyDown({ key: 'a', preventDefault() { prevented = true; } });
+let stopped = false;
+dialog.props.onKeyDown({ key: 'a', nativeEvent: {}, target: new HTMLElement(), preventDefault() { prevented = true; }, stopPropagation() { stopped = true; } });
 assert.equal(prevented, false, 'typing must not be prevented');
-dialog.props.onKeyDown({ key: 'Process', isComposing: true, preventDefault() { prevented = true; } });
+assert.equal(stopped, true, 'settings inputs must keep typed keys out of the chat shortcuts');
+dialog.props.onKeyDown({ key: 'Escape', nativeEvent: { isComposing: true }, preventDefault() { prevented = true; }, stopPropagation() {} });
 assert.equal(prevented, false, 'IME input must not be prevented');
 const botcordDir = 'src/components/settings/tabs/botcord';
 const botcord = fs.readdirSync(botcordDir).filter(file => file.endsWith('.tsx')).map(file => fs.readFileSync(`${botcordDir}/${file}`, 'utf8')).join('\n');

@@ -14,7 +14,7 @@
 .cc-store-search { display: flex; align-items: center; gap: 6px; width: 220px; padding: 6px 10px; border-radius: 6px; color: var(--interactive-normal, var(--text-muted));
     background: var(--background-base-lowest, var(--background-tertiary)); }
 .cc-store-search:focus-within { outline: 2px solid var(--focus-primary, var(--cc-accent)); }
-.cc-store-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--text-default, var(--text-normal)); font-size: 13px; }
+.cc-store-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--text-default, var(--text-normal)); font-size: 13px; app-region: no-drag; }
 .cc-store-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .cc-store-basic, .cc-store-advanced, .cc-store-views { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .cc-store-advanced { gap: 14px; }
@@ -25,6 +25,19 @@
 .cc-store-select select { padding: 4px 6px; border: 0; border-radius: 4px; outline: 0; font-size: 13px; color: var(--text-default, var(--text-normal)); background: var(--background-base-lowest, var(--background-tertiary)); }
 .cc-store-list { display: grid; grid-template-columns: 1fr; gap: 10px; }
 .cc-store-grid { grid-template-columns: 1fr 1fr; }
+.cc-store-list .vc-switch-container {
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: transparent;
+}
+
+.cc-store-list .vc-switch-checked .vc-switch-indicator {
+    --switch-background-selected-default: #a9d8ff;
+    --switch-background-selected-hover: #c1e4ff;
+    --switch-border-selected-default: #a9d8ff;
+    --switch-border-selected-hover: #c1e4ff;
+    --switch-thumb-background-selected-default: #153251;
+}
 .cc-store-empty { padding: 32px; text-align: center; color: var(--text-muted); }
 .cc-store-version { font-size: 12px; color: var(--text-muted); }
 .cc-store-empty code { padding: 1px 4px; border-radius: 3px; background: var(--background-base-lowest, var(--background-tertiary)); }

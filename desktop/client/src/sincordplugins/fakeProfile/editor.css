@@ -223,6 +223,23 @@ textarea.cpx-input { min-height: 96px; resize: vertical; line-height: 1.45; }
     margin-top: 16px;
 }
 
+.cpx-root.cc-plugin-tool {
+    --cpx-text: var(--text-default, var(--text-normal, #f2f3f5));
+    --cpx-muted: var(--text-subtle, var(--text-muted, #a9b4c3));
+
+    margin: 0;
+    padding: 4px 0;
+    background: transparent !important;
+}
+
+.cc-plugin-tool .cpx-section-body {
+    gap: 12px;
+}
+
+.cc-plugin-tool .cpx-inline {
+    flex-wrap: wrap;
+}
+
 /* Saved profiles: cards drawn like Discord's profile popout */
 .cpx-saved-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(232px, 100%), 1fr)); gap: 16px; align-items: start; }
 .cpx-saved-item { display: flex; flex-direction: column; gap: 10px; }

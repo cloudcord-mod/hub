@@ -33,7 +33,7 @@ const cxAddons = () => require("@sincordplugins/cxExtensions") as typeof import(
 
 const renderExtras = (name: string, section: ExtrasSection) => {
     const { ExtrasPanel } = require("@sincordplugins/fakeProfile/extras") as typeof import("@sincordplugins/fakeProfile/extras");
-    const Page = () => <div className="cpx-root cpx-page"><ExtrasPanel section={section} /></div>;
+    const Page = () => <div className="cpx-root cpx-page cc-plugin-tool"><ExtrasPanel section={section} /></div>;
     Page.displayName = name;
     openSettingsTabModal(Page);
 };
@@ -80,7 +80,12 @@ export function AddonHeader({ title, query, setQuery }: { title: string; query: 
         <div className={cl("header")}>
             <label className={cl("search")}>
                 <SearchIcon width={16} height={16} />
-                <input type="search" aria-label={`Search ${title.toLowerCase()}`} value={query} onChange={e => setQuery(e.currentTarget.value)} placeholder={`Search ${title.toLowerCase()}`} />
+                <input type="search" aria-label={`Search ${title.toLowerCase()}`} value={query}
+                    onChange={e => setQuery(e.currentTarget.value)}
+                    onKeyDown={event => {
+                        if (event.key !== "Tab" && event.key !== "Escape") event.stopPropagation();
+                    }}
+                    placeholder={`Search ${title.toLowerCase()}`} />
             </label>
         </div>
     );
