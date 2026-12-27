@@ -68523,6 +68523,52 @@ ${iife}
       return "gifting";
     return id;
   }
+  function isBadgeHidden(badge, hidden) {
+    if (!hidden.size)
+      return false;
+    var legacyKey = badgeLayoutKey(badge);
+    if (hidden.has(legacyKey))
+      return true;
+    var raw = badge?.badge_id ?? badge?.id;
+    var catalogKeys = {
+      "1": "nitro",
+      "2": "partner",
+      "3": "mod",
+      "4": "hypesquad",
+      "5": "bravery",
+      "6": "brilliance",
+      "7": "balance",
+      "8": "bug1",
+      "9": "bug2",
+      "10": "vdev",
+      "11": "early",
+      "12": "boost",
+      "13": "oldname",
+      "14": "quest",
+      "16": "orbs",
+      "17": "gifting",
+      "18": "account_age",
+      "19": "streaming",
+      "20": "game_time",
+      "21": "game_variety",
+      "22": "staff"
+    };
+    var key = typeof raw === "number" || typeof raw === "string" ? Object.prototype.hasOwnProperty.call(catalogKeys, String(raw)) ? catalogKeys[String(raw)] : badgeLayoutKey({
+      id: raw
+    }) : "";
+    if (hidden.has(key) || raw != null && hidden.has(String(raw)))
+      return true;
+    if (key === "orb_profile_badge" && hidden.has("orbs") || key === "orbs" && hidden.has("orb_profile_badge"))
+      return true;
+    return [
+      "account_age",
+      "streaming",
+      "game_time",
+      "game_variety"
+    ].includes(key) && [
+      ...hidden
+    ].some((id) => id.startsWith(key + "_") && /^[0-9]+$/.test(id.slice(key.length + 1)));
+  }
   function applyBadgeLayout(badges, layout) {
     if (!layout)
       return badges;
@@ -68537,7 +68583,7 @@ ${iife}
       badge,
       index,
       key: badgeLayoutKey(badge)
-    })).filter((item) => !hidden.has(item.key)).sort((a, b3) => (rank.get(a.key) ?? order.length) - (rank.get(b3.key) ?? order.length) || a.index - b3.index).map((item) => item.badge);
+    })).filter((item) => !isBadgeHidden(item.badge, hidden)).sort((a, b3) => (rank.get(a.key) ?? order.length) - (rank.get(b3.key) ?? order.length) || a.index - b3.index).map((item) => item.badge);
   }
   function moveBadgeOrder(keys, key, direction) {
     var order = [
@@ -71000,6 +71046,21 @@ ${iife}
       }
     });
   }
+  function applyOwnBadgeVisibility(props) {
+    var id = String(props?.userId || "");
+    if (!id || !isCurrentUser(id) || isRealProfileView(id) || !preview.enabled)
+      return;
+    var hidden = new Set(Array.isArray(preview.hiddenBadgeIds) ? preview.hiddenBadgeIds : []);
+    if (!hidden.size)
+      return;
+    for (var field of [
+      "badges",
+      "catalogBadges"
+    ]) {
+      if (Array.isArray(props[field]))
+        props[field] = props[field].filter((badge) => !isBadgeHidden(badge, hidden));
+    }
+  }
   function connectBadgeRenderer() {
     onJsxCreate("BadgeSection", (_component, rendered) => {
       var props = rendered.props;
@@ -71051,6 +71112,9 @@ ${iife}
         ];
       }
     });
+    onJsxCreate("ProfileBadgeRows", (_component, rendered) => {
+      applyOwnBadgeVisibility(rendered.props);
+    }, true);
     try {
       after("default", useBadgesModule2, ([user], result) => {
         if (!Array.isArray(result))
@@ -85918,7 +85982,7 @@ Type: ${asset.type}`,
   init_asyncIteratorSymbol();
   init_promiseAllSettled();
   init_async_to_generator();
-  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "6f3352e908dc7d5fbbb707efe9b8eb0a71810346";
+  globalThis.__CLOUDCORD_RUNTIME_REVISION__ = "e775ca757bcdd73410e272fb31b486219c9852df";
   var root2 = globalThis;
   var rain = root2.__RAIN_LOADER__;
   var existingLoader = root2.__CLOUDCORD_LOADER__;
