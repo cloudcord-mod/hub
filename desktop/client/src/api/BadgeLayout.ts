@@ -24,6 +24,31 @@ export function badgeLayoutKey(badge: any): string {
     return id;
 }
 
+// Badge visibility applies only to the rendered list, including the numeric
+// catalog IDs used by the newer profile UI. Never alter ownership or badge data.
+function isBadgeHidden(badge: any, hidden: ReadonlySet<string>): boolean {
+    if (!hidden.size) return false;
+    const legacyKey = badgeLayoutKey(badge);
+    if (hidden.has(legacyKey)) return true;
+    const raw = badge?.badge_id ?? badge?.id;
+    const catalogKeys: Readonly<Record<string, string>> = {
+        "1": "nitro", "2": "partner", "3": "mod", "4": "hypesquad",
+        "5": "bravery", "6": "brilliance", "7": "balance",
+        "8": "bug1", "9": "bug2", "10": "vdev", "11": "early",
+        "12": "boost", "13": "oldname", "14": "quest", "16": "orbs",
+        "17": "gifting", "18": "account_age", "19": "streaming",
+        "20": "game_time", "21": "game_variety", "22": "staff",
+    };
+    const key = typeof raw === "number" || typeof raw === "string"
+        ? (Object.prototype.hasOwnProperty.call(catalogKeys, String(raw)) ? catalogKeys[String(raw)] : badgeLayoutKey({ id: raw }))
+        : "";
+    if (hidden.has(key) || (raw != null && hidden.has(String(raw)))) return true;
+    if ((key === "orb_profile_badge" && hidden.has("orbs")) || (key === "orbs" && hidden.has("orb_profile_badge"))) return true;
+    // Each numeric activity category represents the single displayed tier.
+    return ["account_age", "streaming", "game_time", "game_variety"].includes(key)
+        && [...hidden].some(id => id.startsWith(key + "_") && /^[0-9]+$/.test(id.slice(key.length + 1)));
+}
+
 export function applyBadgeLayout<T>(badges: T[], layout: { hiddenBadgeIds?: string[]; badgeOrder?: string[] } | null | undefined): T[] {
     if (!layout) return badges;
     const hidden = new Set(Array.isArray(layout.hiddenBadgeIds) ? layout.hiddenBadgeIds.filter(id => typeof id === "string") : []);
@@ -31,7 +56,7 @@ export function applyBadgeLayout<T>(badges: T[], layout: { hiddenBadgeIds?: stri
     const rank = new Map<string, number>();
     order.forEach((id, index) => { if (!rank.has(id)) rank.set(id, index); });
     return badges.map((badge, index) => ({ badge, index, key: badgeLayoutKey(badge) }))
-        .filter(item => !hidden.has(item.key))
+        .filter(item => !isBadgeHidden(item.badge, hidden))
         .sort((a, b) => (rank.get(a.key) ?? order.length) - (rank.get(b.key) ?? order.length) || a.index - b.index)
         .map(item => item.badge);
 }

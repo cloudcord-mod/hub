@@ -47,6 +47,42 @@ for (const context of contexts) {
     const defaultRows = context.applyBadgeLayout([{ id: 'cloudcord-official-founder' }, { id: 'sp_staff' }, { id: 'premium' }], { badgeOrder: context.defaultBadgeOrder([]) });
     assert.deepEqual(result(defaultRows.map(context.badgeLayoutKey)), ['nitro', 'staff', 'cloudcord-official-founder']);
 }
+// Newer badge catalogs carry numeric badge_id, not the old logical ID.
+for (const context of contexts) {
+    const rows = Object.freeze([
+        { badge_id: 2 }, { badge_id: 1 }, { badge_id: "16" },
+        { id: "orb_profile_badge" }, { badge_id: 20 }, { id: "cloudcord-custom-abc" },
+        { badge_id: 999 }
+    ].map(Object.freeze));
+    const hidden = { hiddenBadgeIds: ["partner", "nitro", "orbs", "game_time_3"] };
+    assert.deepEqual(result(context.applyBadgeLayout(rows, hidden)), result([rows[5], rows[6]]));
+    assert.deepEqual(result(context.applyBadgeLayout(rows, { hiddenBadgeIds: [] })), result(rows));
+    assert.equal(context.applyBadgeLayout([{ badge_id: 16 }], { hiddenBadgeIds: ["orb_profile_badge"] }).length, 0);
+    assert.equal(context.applyBadgeLayout([{ badge_id: 2 }], { hiddenBadgeIds: ["2"] }).length, 0);
+}
+const visibilityHost = contexts[1];
+Object.assign(visibilityHost, {
+    isCurrentUser: id => id === "self", isRealProfileView: () => false,
+    preview: { enabled: true, hiddenBadgeIds: ["partner"] }
+});
+const localVisibility = mobile.slice(mobile.indexOf('function applyOwnBadgeVisibility('), mobile.indexOf('function connectBadgeRenderer('));
+vm.runInContext(esbuild.transformSync(localVisibility, { loader: 'ts' }).code, visibilityHost);
+const legacy = Object.freeze([{ id: "partner" }, { id: "staff" }].map(Object.freeze));
+const catalog = Object.freeze([{ badge_id: 2 }, { badge_id: 22 }].map(Object.freeze));
+const ownRow = { userId: "self", badges: legacy, catalogBadges: catalog };
+visibilityHost.applyOwnBadgeVisibility(ownRow);
+assert.deepEqual(result(ownRow.badges), result([legacy[1]]));
+assert.deepEqual(result(ownRow.catalogBadges), result([catalog[1]]));
+const otherRow = { userId: "other", badges: legacy, catalogBadges: catalog };
+visibilityHost.applyOwnBadgeVisibility(otherRow);
+assert.equal(otherRow.badges, legacy);
+assert.equal(otherRow.catalogBadges, catalog);
+visibilityHost.preview.hiddenBadgeIds = [];
+const restoredRow = { userId: "self", badges: legacy, catalogBadges: catalog };
+visibilityHost.applyOwnBadgeVisibility(restoredRow);
+assert.equal(restoredRow.badges, legacy);
+assert.equal(restoredRow.catalogBadges, catalog);
+
 // Verify the desktop patch transforms the whole native+custom badge list, not
 // just badges returned by CloudCord. The original getter stays available.
 const original = 'class Profile {constructor(){this.userId="123"}getBadges(){let flags=1;return[{id:"premium"},{id:"hypesquad_house_1"}]}getLegacyUsername(){return null}}';
