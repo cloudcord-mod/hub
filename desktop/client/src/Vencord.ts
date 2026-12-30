@@ -32,6 +32,7 @@ export { PlainSettings, Settings };
 import { coreStyleRootNode, initStyles } from "@api/Styles";
 import { openSettingsTabModal, UpdaterTab } from "@components/settings";
 import { debounce } from "@shared/debounce";
+import { startDesktopActiveClientReport } from "@utils/activeClientReportDesktop";
 import { IS_WINDOWS } from "@utils/constants";
 import { createAndAppendStyle } from "@utils/css";
 import { StartAt } from "@utils/types";
@@ -206,6 +207,7 @@ function initTrayIpc() {
 async function init() {
     await onceReady;
     startAllPlugins(StartAt.WebpackReady);
+    startDesktopActiveClientReport();
     void loadRuntimePlugins().catch(error => console.error("CloudCord could not restore user plugins", error));
 
     syncSettings();
