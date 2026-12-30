@@ -53,6 +53,7 @@ export const CspPolicies: PolicyMap = {
     "cdn.jsdelivr.net": ImageScriptsAndCssSrc,
 
     // Function Specific
+    "https://getcloudcord.com/v1/usage/active/check": ConnectSrc, // optional first-party daily active-client report
     "api.github.com": ConnectSrc, // used for updating Vencord itself
     "https://en.wikipedia.org/api/rest_v1/page/summary/": ConnectSrc, // CX WikiLookup
     "ws.audioscrobbler.com": ConnectSrc, // Last.fm API

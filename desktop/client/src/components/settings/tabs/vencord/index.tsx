@@ -23,6 +23,7 @@ import { QuickAction, QuickActionCard } from "@components/settings/QuickAction";
 import { SpecialCard } from "@components/settings/SpecialCard";
 import BadgeAPI from "@plugins/_api/badges";
 import { gitHashShort, gitRemote } from "@shared/vencordUserAgent";
+import { desktopActiveClientReport, desktopActiveReportingSupported } from "@utils/activeClientReportDesktop";
 import { DONOR_ROLE_ID, GUILD_ID, IS_WINDOWS, VC_DONOR_ROLE_ID, VC_GUILD_ID } from "@utils/constants";
 import { classNameFactory } from "@utils/css";
 import { CLOUDCORD_FAVICON } from "@utils/cloudCordAssets";
@@ -209,6 +210,35 @@ function CustomizeSettings() {
     );
 }
 
+function ActiveClientReportSetting() {
+    const [value, setValue] = React.useState<boolean>();
+    const [saving, setSaving] = React.useState(false);
+
+    React.useEffect(() => {
+        let disposed = false;
+        if (desktopActiveReportingSupported()) {
+            void desktopActiveClientReport.enabled().then(enabled => {
+                if (!disposed) setValue(enabled);
+            });
+        }
+        return () => { disposed = true; };
+    }, []);
+
+    if (!desktopActiveReportingSupported()) return null;
+
+    return <FormSwitch
+        title="Share anonymous daily CloudCord activity"
+        description="Off by default. If enabled, CloudCord sends the UTC date and a new random daily token when you open or return to the app. This helps count active clients, not accounts. No account ID, device ID or cookies are sent. The connection exposes your network address to the server. This does not turn on Discord tracking or change NoTrack. You can switch it off at any time."
+        value={value === true}
+        disabled={value === undefined || saving}
+        onChange={async enabled => {
+            setSaving(true);
+            setValue(await desktopActiveClientReport.setEnabled(enabled));
+            setSaving(false);
+        }}
+    />;
+}
+
 function ClientSettings() {
     const customization = cloudCordSettings.use(["diagnosticsMode"]);
 
@@ -237,6 +267,7 @@ function ClientSettings() {
                 hideBorder
             />
             <Switches />
+            <ActiveClientReportSetting />
 
             <MacOSVibrancySettings />
             <WindowsMaterialSettings />
