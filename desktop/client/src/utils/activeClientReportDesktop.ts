@@ -23,7 +23,7 @@ export const desktopActiveClientReport = createActiveClientDailyReport({
     // Use the real browser fetch, not the userscript GM polyfill, so the
     // no-credentials and no-redirect options are consistently honored.
     fetch: (url, options) => globalThis.fetch(url, options),
-    random: bytes => globalThis.crypto.getRandomValues(bytes),
+    random: () => globalThis.crypto.getRandomValues(new Uint8Array(16)),
     now: () => Date.now(),
     visible: () => document.visibilityState === "visible",
 });

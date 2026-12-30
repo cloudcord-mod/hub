@@ -23,7 +23,7 @@ function fixture() {
             if (status === 0) throw new Error("offline");
             return { status };
         },
-        random(bytes) { return bytes.fill(++randomCalls); },
+        random() { return new Uint8Array(16).fill(++randomCalls); },
         now: () => date,
         visible: () => visible,
     };

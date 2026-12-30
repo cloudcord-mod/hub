@@ -15,7 +15,7 @@ type Dependencies = {
     read(): Promise<ActiveClientReportState | undefined>;
     update(change: (before: ActiveClientReportState | undefined) => ActiveClientReportState): Promise<void>;
     fetch(url: string, options: RequestInit): Promise<Response>;
-    random(bytes: Uint8Array): Uint8Array;
+    random(): Uint8Array;
     now(): number;
     visible(): boolean;
 };
@@ -69,7 +69,7 @@ export function createActiveClientDailyReport(deps: Dependencies) {
                 if (before?.enabled !== true || optingOut) return before ?? { enabled: false };
                 const claim = before.claim?.day === day ? before.claim : undefined;
                 if (claim && (!claim.token || claim.attempts >= 2 || now < claim.retryAt)) return before;
-                token = claim?.token ?? Array.from(deps.random(new Uint8Array(16)), n => n.toString(16).padStart(2, "0")).join("");
+                token = claim?.token ?? Array.from(deps.random(), n => n.toString(16).padStart(2, "0")).join("");
                 if (!/^[0-9a-f]{32}$/.test(token)) throw new Error("Secure randomness unavailable");
                 return { enabled: true, claim: { day, token, attempts: (claim?.attempts ?? 0) + 1, retryAt: now + RETRY_MS } };
             });
